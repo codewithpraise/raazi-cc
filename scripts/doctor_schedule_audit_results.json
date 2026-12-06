@@ -1,0 +1,4556 @@
+[
+  {
+    "docId": 1,
+    "slug": "haroon-rashid",
+    "name": "Dr Haroon Rashid",
+    "match": {
+      "sr": "22",
+      "name": "Dr Haroon Rashid",
+      "spec": "Orthopedic",
+      "qual": "M.B.B.S,  PGT",
+      "pmc": "43699-P",
+      "days": "Mon to Fri",
+      "timing": "9am to 1pm",
+      "norm": "haroonrashid"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "09:00 AM",
+        "end": "01:00 PM",
+        "note": "Data Sheet 1.1 Verified (Mon to Fri 9am to 1pm)"
+      }
+    ]
+  },
+  {
+    "docId": 2,
+    "slug": "muhammad-saqib-butt",
+    "name": "Dr Muhammad Saqib Butt",
+    "match": {
+      "sr": "122",
+      "name": "Dr Muhammad Saqib Butt",
+      "spec": "Anesthesiology",
+      "qual": "M.B.B.S , Master of Anesthesiology",
+      "pmc": "3064-P",
+      "days": "Thur, Friday Only",
+      "timing": "9am to 2pm",
+      "norm": "muhammadsaqibbutt"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "thu",
+          "fri"
+        ],
+        "start": "09:00 AM",
+        "end": "02:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 3,
+    "slug": "riaz-anwar-bashir",
+    "name": "Dr Brig Riaz Anwar Bashir",
+    "match": {
+      "sr": "46",
+      "name": "Dr Riaz Anwar Bashir",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery",
+      "pmc": "3844-P",
+      "days": "Only Sat",
+      "timing": "11am to 1pm",
+      "norm": "riazanwarbashir"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "sat"
+        ],
+        "start": "11:00 AM",
+        "end": "01:00 PM",
+        "note": "Data Sheet 1.1 Verified (Only Sat 11am to 1pm)"
+      }
+    ]
+  },
+  {
+    "docId": 4,
+    "slug": "raffia-shahid",
+    "name": "Dr Raffia Shahid",
+    "match": {
+      "sr": "83",
+      "name": "Dr Raffia Shahid",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S, F.C.P.S, (OBS & Gynaecology)",
+      "pmc": "11999-P",
+      "days": "Mon To Fri",
+      "timing": "11am to 1pm",
+      "norm": "raffiashahid"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "11:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 5,
+    "slug": "hassaan-zia",
+    "name": "Dr Hassaan Zia",
+    "match": {
+      "sr": "23",
+      "name": "Dr Hassaan Zia",
+      "spec": "Orthopedic",
+      "qual": "M.B.B.S,  F.C.P.S",
+      "pmc": "69960-P",
+      "days": "Mon to sat",
+      "timing": "4PM-6PM",
+      "norm": "hassaanzia"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "04:00 PM",
+        "end": "06:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 6,
+    "slug": "naveed-butt",
+    "name": "Dr Naveed Butt",
+    "match": {
+      "sr": "58",
+      "name": "Dr Naveed Butt",
+      "spec": "Peads",
+      "qual": "M.B.B.S  M.C.P.S ,F.C.P.S  Paeds",
+      "pmc": "3090-N",
+      "days": "Mon to Fri",
+      "timing": "9am to 1:30Pm",
+      "norm": "naveedbutt"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "09:00 AM",
+        "end": "01:30 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 7,
+    "slug": "madiha-maryum-azam",
+    "name": "Dr Madiha Maryum Azam",
+    "match": {
+      "sr": "99",
+      "name": "Dr Madiha Maryum Azam",
+      "spec": "Radiologist",
+      "qual": "M.B.B.S , F.C.P.S Diagnostic Radiology",
+      "pmc": "64601-p",
+      "days": "Mon to Sat",
+      "timing": "9am to 1pm",
+      "norm": "madihamaryumazam"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "09:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 8,
+    "slug": "amir-nasir-khan",
+    "name": "Dr Amir Nasir Khan",
+    "match": {
+      "sr": "118",
+      "name": "Dr Amir Nasir Khan",
+      "spec": "Anesthesiology",
+      "qual": "M.B.B.S, F.C.P.S Anesthesiology",
+      "pmc": "3008-AJK",
+      "days": "Mon",
+      "timing": "7AM-7PM",
+      "norm": "amirnasirkhan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon"
+        ],
+        "start": "07:00 AM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 9,
+    "slug": "m-javed-khan-niazi",
+    "name": "Dr M Javed Khan Niazi",
+    "match": {
+      "sr": "113",
+      "name": "Dr M Javed Khan Niazi",
+      "spec": "Anesthesiology",
+      "qual": "Diploma In Anesthesiology , M.C.P.S",
+      "pmc": "40884-P",
+      "days": "Mon to Sat",
+      "timing": "8am to 2pm",
+      "norm": "mjavedkhanniazi"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "08:00 AM",
+        "end": "02:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 10,
+    "slug": "m-khawar-baloch",
+    "name": "Dr M. Khawar Baloch",
+    "match": {
+      "sr": "117",
+      "name": "Dr M. Khawar Baloch",
+      "spec": "Anesthesiology",
+      "qual": "M.B.B.S Diploma In Anesthesiology",
+      "pmc": "86035-P",
+      "days": "Tue & Wed",
+      "timing": "7AM-7PM",
+      "norm": "mkhawarbaloch"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "tue",
+          "wed"
+        ],
+        "start": "07:00 AM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 11,
+    "slug": "misbah-asghar",
+    "name": "Dr Misbah Asghar",
+    "match": {
+      "sr": "121",
+      "name": "Dr Misbah Asghar",
+      "spec": "Anesthesiology",
+      "qual": "M.B.B.S, M.C.P.S Anaesresiology , F.C.P.S Anesthesiology, MSc pain Medicine",
+      "pmc": "55103-P",
+      "days": "fri & Sat",
+      "timing": "8am to 2pm",
+      "norm": "misbahasghar"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "fri",
+          "sat"
+        ],
+        "start": "08:00 AM",
+        "end": "02:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 12,
+    "slug": "muhammad-yousaf-dar",
+    "name": "Dr Muhammad Yousaf Dar",
+    "match": {
+      "sr": "114",
+      "name": "Dr Muhammad Yousaf Dar",
+      "spec": "Anesthesiology",
+      "qual": "M.B.B.S Diploma In Anesthesiology, M.C.P.S",
+      "pmc": "119151-P",
+      "days": "Mon,Wed,Fri",
+      "timing": "alternate Days 2pm to 8pm",
+      "norm": "muhammadyousafdar"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "wed",
+          "fri"
+        ],
+        "start": "02:00 PM",
+        "end": "08:00 PM",
+        "note": "Alternate Days"
+      }
+    ]
+  },
+  {
+    "docId": 13,
+    "slug": "saima-naqib",
+    "name": "Dr Saima Naqib",
+    "match": {
+      "sr": "119",
+      "name": "Dr Saima Naqib",
+      "spec": "Anesthesiology",
+      "qual": "M.B.B.S , M.C.P.S",
+      "pmc": "4083-AJK",
+      "days": "Mon, tue & Fri",
+      "timing": "7AM-7PM",
+      "norm": "saimanaqib"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "fri"
+        ],
+        "start": "07:00 AM",
+        "end": "07:00 PM",
+        "note": "Data Sheet 1.1 Verified (Mon, Tue & Fri 7am to 7pm)"
+      }
+    ]
+  },
+  {
+    "docId": 14,
+    "slug": "shams-ud-din-tahir",
+    "name": "Dr Shams Ud Din Tahir",
+    "match": {
+      "sr": "115",
+      "name": "Dr Shams UD Din Tahir",
+      "spec": "Anesthesiology",
+      "qual": "M.B.B.S , M.C.P.S",
+      "pmc": "13213-P",
+      "days": "Tue,Thu Sat",
+      "timing": "alternate days 8am to 8pm",
+      "norm": "shamsuddintahir"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "tue",
+          "thu",
+          "sat"
+        ],
+        "start": "08:00 AM",
+        "end": "08:00 PM",
+        "note": "Alternate Days"
+      }
+    ]
+  },
+  {
+    "docId": 15,
+    "slug": "zahoor-muhammad-khan",
+    "name": "Dr Zahoor Muhammad Khan",
+    "match": {
+      "sr": "116",
+      "name": "Dr Zahoor Muhammad Khan",
+      "spec": "Anesthesiology",
+      "qual": "M.B.B.S Diploma In Anesthesiology",
+      "pmc": "23602-N",
+      "days": "Thur-fri & sund to Mon",
+      "timing": "7AM-7PM &7Am to 7Am",
+      "norm": "zahoormuhammadkhan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "thu",
+          "fri",
+          "sun",
+          "mon"
+        ],
+        "start": "07:00 AM",
+        "end": "07:00 PM",
+        "note": ""
+      },
+      {
+        "days": [
+          "thu",
+          "fri",
+          "sun",
+          "mon"
+        ],
+        "start": "07:00 AM",
+        "end": "07:00 AM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 16,
+    "slug": "asif-rasheed-rana",
+    "name": "Asif Rasheed Rana",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "07:00 PM",
+        "end": "09:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 17,
+    "slug": "ghulam-abbas",
+    "name": "Dr Ghulam Abbas",
+    "match": {
+      "sr": "30",
+      "name": "Dr Ghulam Abbas",
+      "spec": "Cardiology",
+      "qual": "M.B.B.S , Diploma In CARDIOLOGY",
+      "pmc": "1052-AJK",
+      "days": "Mon ,Wed ,Fri",
+      "timing": "5pm to 9pm",
+      "norm": "ghulamabbas"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "wed",
+          "fri"
+        ],
+        "start": "05:00 PM",
+        "end": "09:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 18,
+    "slug": "muhammad-abdul-wahab",
+    "name": "Asso Prof Dr Muhammad Abdul Wahab",
+    "match": {
+      "sr": "31",
+      "name": "Dr Muhammad Abdul Wahab",
+      "spec": "Cardiology",
+      "qual": "M.B.B.S , F.C.P.S Cardiology",
+      "pmc": "24153-N",
+      "days": "Mon to Sat",
+      "timing": "2pm to 4pm",
+      "norm": "muhammadabdulwahab"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "02:00 PM",
+        "end": "04:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 19,
+    "slug": "muhammad-afzal-abbasi",
+    "name": "Dr Muhammad Afzal Abbasi",
+    "match": {
+      "sr": "33",
+      "name": "Dr Muhammad Afzal Abbasi",
+      "spec": "Cardiology",
+      "qual": "M.B.B.S , F.C.P.S Cardiology",
+      "pmc": "2676-AJK",
+      "days": "Mon to fri",
+      "timing": "9am to 12 pm",
+      "norm": "muhammadafzalabbasi"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "09:00 AM",
+        "end": "12:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 20,
+    "slug": "muhammad-waleed-hassan",
+    "name": "Dr Muhammad Waleed Hassan",
+    "match": {
+      "sr": "34",
+      "name": "Dr Muhammad Waleed Hassan",
+      "spec": "Interventional Cardiology",
+      "qual": "M.B.B.S , F.C.P.S Cardiology,FCPS interventional Cardiology",
+      "pmc": "70910-P",
+      "days": "sat & Sun",
+      "timing": "10:30am to 1:00pm",
+      "norm": "muhammadwaleedhassan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "sat",
+          "sun"
+        ],
+        "start": "10:30 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 21,
+    "slug": "naima-shehzadi-qazi",
+    "name": "Dr Naima Shehzadi Qazi",
+    "match": {
+      "sr": "32",
+      "name": "Dr Naima Shehzadi Qazi",
+      "spec": "Cardiology",
+      "qual": "M.B.B.S, MD Cardiologist",
+      "pmc": "83226-P",
+      "days": "Mon to fri",
+      "timing": "11am to 2pm",
+      "norm": "naimashehzadiqazi"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "11:00 AM",
+        "end": "02:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 22,
+    "slug": "rizwan-ahmed",
+    "name": "Dr Rizwan Ahmed",
+    "match": {
+      "sr": "35",
+      "name": "Dr Rizwan Ahmed",
+      "spec": "Cardiology",
+      "qual": "M.B.B.S , F.C.P.SCardiology",
+      "pmc": "64403-P",
+      "days": "Mon to sat",
+      "timing": "3PM-6PM",
+      "norm": "rizwanahmed"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "03:00 PM",
+        "end": "06:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 23,
+    "slug": "kiran-javed",
+    "name": "Dr Kiran Javed",
+    "match": {
+      "sr": "108",
+      "name": "Dr Kiran Javed",
+      "spec": "Dentistry",
+      "qual": "B.D.S, FCPS Prosthodontics",
+      "pmc": "19668-D",
+      "days": "Fri & Sat",
+      "timing": "3:30pm to 5:30pm",
+      "norm": "kiranjaved"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "fri",
+          "sat"
+        ],
+        "start": "03:30 PM",
+        "end": "05:30 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 24,
+    "slug": "saima-zaman",
+    "name": "Dr Saima Zaman",
+    "match": {
+      "sr": "108",
+      "name": "Dr Saima Zaman",
+      "spec": "Dentistry",
+      "qual": "B.D.S",
+      "pmc": "6823-D",
+      "days": "Mon To Sat",
+      "timing": "11am to 1pm & 4:30pm to 6:30pm",
+      "norm": "saimazaman"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "11:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      },
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "04:30 PM",
+        "end": "06:30 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 25,
+    "slug": "syed-ahmed-hussain-shah-shirazi",
+    "name": "Dr Syed Ahmed Hussain Shah Shirazi",
+    "match": {
+      "sr": "107",
+      "name": "Dr Syed Ahmed Hussain Shah Shirazi",
+      "spec": "Dentistry",
+      "qual": "B.D.S , MS Orthodontics",
+      "pmc": "8524-D",
+      "days": "Mon To Sat",
+      "timing": "10AM-3PM & 10AM-6PM",
+      "norm": "syedahmedhussainshahshirazi"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "10:00 AM",
+        "end": "03:00 PM",
+        "note": ""
+      },
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "10:00 AM",
+        "end": "06:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 26,
+    "slug": "talha-bin-aslam",
+    "name": "Dr Talha Bin Aslam",
+    "match": {
+      "sr": "109",
+      "name": "Dr Talha bin Aslam",
+      "spec": "Maxillofacial Surgeon",
+      "qual": "B.D.S , FCPS Maxillofacial Surgery",
+      "pmc": "7616-D",
+      "days": "Thur to Sat",
+      "timing": "8:00am to 10:00am",
+      "norm": "talhabinaslam"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "08:00 AM",
+        "end": "10:00 AM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 27,
+    "slug": "nida-yaqoob",
+    "name": "Dr Nida Yaqoob",
+    "match": {
+      "sr": "110",
+      "name": "Dr Nida Yaqoob",
+      "spec": "Dermatology",
+      "qual": "M.B.B.S. , F.C.PS. , (Dermatology)",
+      "pmc": "57981-P",
+      "days": "Tue & Fri",
+      "timing": "11am to 2pm",
+      "norm": "nidayaqoob"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "tue",
+          "fri"
+        ],
+        "start": "11:00 AM",
+        "end": "02:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 28,
+    "slug": "rabeea-naveed",
+    "name": "Dr Rabeea Naveed",
+    "match": {
+      "sr": "112",
+      "name": "Dr Rabeea Naveed",
+      "spec": "Dermatology",
+      "qual": "M.B.B.S, M.C.P.S Dermatology",
+      "pmc": "65615-P",
+      "days": "Tuesday & Wednesday",
+      "timing": "4:30 pm to 6:30",
+      "norm": "rabeeanaveed"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "tue",
+          "wed"
+        ],
+        "start": "04:30 PM",
+        "end": "06:30 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 29,
+    "slug": "samina-arshad",
+    "name": "Dr Samina Arshad",
+    "match": {
+      "sr": "112",
+      "name": "Dr Samina Arshad",
+      "spec": "Dermatology",
+      "qual": "M.B.B.S. , F.C.PS. , (Dermatology)",
+      "pmc": "61693-P",
+      "days": "Fri & Sat",
+      "timing": "4pm to 6pm",
+      "norm": "saminaarshad"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "fri",
+          "sat"
+        ],
+        "start": "04:00 PM",
+        "end": "06:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 30,
+    "slug": "sara-ahmed",
+    "name": "Dr Sara Ahmed",
+    "match": {
+      "sr": "111",
+      "name": "Dr Sara Ahmed",
+      "spec": "Dermatology",
+      "qual": "M.B.B.S, F.C.P.S Dermatology",
+      "pmc": "64685-P",
+      "days": "Thurs, fri, Saturday",
+      "timing": "5pm to 6:30 pm",
+      "norm": "saraahmed"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "05:00 PM",
+        "end": "06:30 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 31,
+    "slug": "tanveer-hussain",
+    "name": "Dr Tanveer Hussain",
+    "match": {
+      "sr": "111",
+      "name": "Dr Tanveer Hussain",
+      "spec": "Dermatology",
+      "qual": "M.B.B.S , M.D",
+      "pmc": "47946-P",
+      "days": "Mon, Thu, sat",
+      "timing": "9.30AM-1PM",
+      "norm": "tanveerhussain"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "thu",
+          "sat"
+        ],
+        "start": "09:30 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 32,
+    "slug": "asad-ullah",
+    "name": "Dr Asad Ullah",
+    "match": {
+      "sr": "72",
+      "name": "Dr Asad Ullah",
+      "spec": "ENT",
+      "qual": "F.C.P.S",
+      "pmc": "20048-N",
+      "days": "Mon to Thu",
+      "timing": "4PM-6PM",
+      "norm": "asadullah"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu"
+        ],
+        "start": "04:00 PM",
+        "end": "06:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 33,
+    "slug": "danyal-rashid",
+    "name": "Dr Brig Danyal Rashid",
+    "match": {
+      "sr": "67",
+      "name": "Dr Danyal Rashid",
+      "spec": "ENT",
+      "qual": "M.B.B.S , D.L.O. , F.R.C.S. ( OTO-RHINO-LARYNGOLOGY )",
+      "pmc": "21428-P",
+      "days": "Wed, Thu, Sat",
+      "timing": "11am to 1pm",
+      "norm": "danyalrashid"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "wed",
+          "thu",
+          "sat"
+        ],
+        "start": "11:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 34,
+    "slug": "haitham-akaash",
+    "name": "Dr Haitham Akaash",
+    "match": {
+      "sr": "69",
+      "name": "Dr Haitham Akaash",
+      "spec": "ENT",
+      "qual": "M.B.B.S. , F.C.P.S. (Oto Rhin Laryngology)",
+      "pmc": "66263-P",
+      "days": "Tue to Fri",
+      "timing": "4pm to 5pm",
+      "norm": "haithamakaash"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "04:00 PM",
+        "end": "05:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 35,
+    "slug": "shaiza-kiran",
+    "name": "Dr Shaiza Kiran",
+    "match": {
+      "sr": "70",
+      "name": "Dr Shaiza Kiran",
+      "spec": "ENT",
+      "qual": "M.B.B.S , M.S Otorhinolaryngology",
+      "pmc": "81288-P",
+      "days": "Mon to Sat",
+      "timing": "10am to 1pm",
+      "norm": "shaizakiran"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "10:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 36,
+    "slug": "waseem-sajjad",
+    "name": "Dr Waseem Sajjad",
+    "match": {
+      "sr": "68",
+      "name": "Dr Waseem Sajjad",
+      "spec": "ENT",
+      "qual": "M.B.B.S",
+      "pmc": "23048-P",
+      "days": "Mon to Sat",
+      "timing": "6pm to 8pm",
+      "norm": "waseemsajjad"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "06:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 37,
+    "slug": "adnan-qadir",
+    "name": "Dr Adnan Qadir",
+    "match": {
+      "sr": "11",
+      "name": "Dr Adnan Qadir",
+      "spec": "Gastroenterology",
+      "qual": "MBBS F.C.P.S (Gastroentology)",
+      "pmc": "2439-AJK",
+      "days": "Tue,Wed,Sat",
+      "timing": "5pm to 7pm",
+      "norm": "adnanqadir"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "tue",
+          "wed",
+          "sat"
+        ],
+        "start": "05:00 PM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 38,
+    "slug": "aftab-raheem",
+    "name": "Dr Aftab Raheem",
+    "match": {
+      "sr": "12",
+      "name": "Dr Aftab Raheem",
+      "spec": "Gastroenterology",
+      "qual": "MBBS , MD (Gastroentology)",
+      "pmc": "72911-P",
+      "days": "Mon to Sat",
+      "timing": "10am to 1pm",
+      "norm": "aftabraheem"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "10:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 39,
+    "slug": "asim-hassan",
+    "name": "Dr Asim Hassan",
+    "match": {
+      "sr": "11",
+      "name": "Dr Asim Hassan",
+      "spec": "Gastroenterology",
+      "qual": "M.D , F.C.P.S, Gastronologist",
+      "pmc": "17859-N",
+      "days": "Mon To fri",
+      "timing": "3PM-5PM",
+      "norm": "asimhassan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "03:00 PM",
+        "end": "05:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 40,
+    "slug": "muhammad-mansoor",
+    "name": "Dr Muhammad Mansoor",
+    "match": {
+      "sr": "13",
+      "name": "Dr Muhammad Mansoor",
+      "spec": "Gastroenterology",
+      "qual": "M.B.B.S, M.R.C.P, FRCP",
+      "pmc": "36174-P",
+      "days": "Mon , Fri",
+      "timing": "10am to 12pm",
+      "norm": "muhammadmansoor"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "fri"
+        ],
+        "start": "10:00 AM",
+        "end": "12:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 41,
+    "slug": "muhammad-tariq",
+    "name": "Dr Muhammad Tariq",
+    "match": {
+      "sr": "10",
+      "name": "Dr Muhammad Tariq",
+      "spec": "Gastroenterology",
+      "qual": "M.D , F.C.P.S, Gastronologist",
+      "pmc": "78911-P",
+      "days": "Mon To fri",
+      "timing": "7pm to 10pm",
+      "norm": "muhammadtariq"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "07:00 PM",
+        "end": "10:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 42,
+    "slug": "sadia-ahmed",
+    "name": "Dr Sadia Ahmed",
+    "match": {
+      "sr": "12",
+      "name": "Dr Sadia Ahmed",
+      "spec": "Gastroenterology",
+      "qual": "MBBS F.C.P.S (Gastroentology)",
+      "pmc": "55707-P",
+      "days": "Mon to Thu & Sat",
+      "timing": "2pm to 5pm",
+      "norm": "sadiaahmed"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "sat"
+        ],
+        "start": "02:00 PM",
+        "end": "05:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 43,
+    "slug": "afia-ayub",
+    "name": "Dr Afia Ayub",
+    "match": {
+      "sr": "40",
+      "name": "Dr Afia Ayub",
+      "spec": "Plastic Surgeon",
+      "qual": "M.B.B.S, F.C.P.S",
+      "pmc": "21571-N",
+      "days": "Mon to Sat",
+      "timing": "8am to 2pm",
+      "norm": "afiaayub"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "08:00 AM",
+        "end": "02:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 44,
+    "slug": "ahmed-abdul-rehman-butt",
+    "name": "Dr Ahmed Abdul Rehman Butt",
+    "match": {
+      "sr": "51",
+      "name": "Dr Ahmed Abdul Rehman Butt",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery",
+      "pmc": "71269-P",
+      "days": "only Sunday",
+      "timing": "3pm to 8pm",
+      "norm": "ahmedabdulrehmanbutt"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "sun"
+        ],
+        "start": "03:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 45,
+    "slug": "farukh-gulzar-khawaja",
+    "name": "Dr Farukh Gulzar Khawaja",
+    "match": {
+      "sr": "57",
+      "name": "Dr Farukh Gulzar Khawaja",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery",
+      "pmc": "3565-AJK",
+      "days": "Mon to Sat",
+      "timing": "5pm to 7pm",
+      "norm": "farukhgulzarkhawaja"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "05:00 PM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 46,
+    "slug": "ikram-ullah-khan",
+    "name": "Dr Ikram Ullah Khan",
+    "match": {
+      "sr": "43",
+      "name": "Dr Ikram Ullah Khan",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery",
+      "pmc": "33853-P",
+      "days": "Mon to Sat",
+      "timing": "4pm to 6pm",
+      "norm": "ikramullahkhan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "04:00 PM",
+        "end": "06:00 PM",
+        "note": null
+      },
+      {
+        "days": [
+          "tue"
+        ],
+        "start": "OT Day",
+        "end": null,
+        "note": "ot_day"
+      }
+    ]
+  },
+  {
+    "docId": 47,
+    "slug": "mohsin-raza-minhas",
+    "name": "Dr Mohsin Raza Minhas",
+    "match": {
+      "sr": "52",
+      "name": "Dr Mohsin Raza Minhas",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery",
+      "pmc": "88348-P",
+      "days": "Wed Only",
+      "timing": "8am to 12pm",
+      "norm": "mohsinrazaminhas"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "wed"
+        ],
+        "start": "08:00 AM",
+        "end": "12:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 48,
+    "slug": "muhammad-farooq",
+    "name": "Dr Muhammad Farooq",
+    "match": {
+      "sr": "49",
+      "name": "Dr Muhammad Farooq",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S, F.R.C.S",
+      "pmc": "2453-p",
+      "days": "Mon , Tuesday & Wed",
+      "timing": "8pm to 10pm",
+      "norm": "muhammadfarooq"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed"
+        ],
+        "start": "08:00 PM",
+        "end": "10:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 49,
+    "slug": "muhammad-iqbal",
+    "name": "Prof Dr Muhammad Iqbal",
+    "match": {
+      "sr": "42",
+      "name": "Dr Muhammad Iqbal",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery",
+      "pmc": "38519-P",
+      "days": "Mon to Sat",
+      "timing": "2pm to 4pm",
+      "norm": "muhammadiqbal"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "02:00 PM",
+        "end": "04:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 50,
+    "slug": "muhammad-shahbaz-bakht-kayani",
+    "name": "Prof Dr Muhammad Shahbaz Bakht Kayani",
+    "match": {
+      "sr": "53",
+      "name": "Dr Muhammad Shahbaz Bakht Kayani",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery",
+      "pmc": "27143-P",
+      "days": "wed & Fri only",
+      "timing": "6pm to 8pm",
+      "norm": "muhammadshahbazbakhtkayani"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "wed",
+          "fri"
+        ],
+        "start": "06:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 51,
+    "slug": "muhammad-suleman-mushtaq",
+    "name": "Dr Muhammad Suleman Mushtaq",
+    "match": {
+      "sr": "50",
+      "name": "Dr Muhammad Suleman Mushtaq",
+      "spec": "General Surgery",
+      "qual": "M.B.B.B   MS General Surgery",
+      "pmc": "64327-P",
+      "days": "Mon to sat",
+      "timing": "9AM-2PM",
+      "norm": "muhammadsulemanmushtaq"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "09:00 AM",
+        "end": "02:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 52,
+    "slug": "muhammad-talha-saeed",
+    "name": "Dr Muhammad Talha Saeed",
+    "match": {
+      "sr": "44",
+      "name": "Dr Muhammad Talha Saeed",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery",
+      "pmc": "87645-P",
+      "days": "Mon to Sat",
+      "timing": "7pm to 9pm",
+      "norm": "muhammadtalhasaeed"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "07:00 PM",
+        "end": "09:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 53,
+    "slug": "noshaba-akram",
+    "name": "Dr Noshaba Akram",
+    "match": {
+      "sr": "56",
+      "name": "Dr Noshaba Akram",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery",
+      "pmc": "82422-P",
+      "days": "tue,wed,thur, sat",
+      "timing": "9AM-1PM",
+      "norm": "noshabaakram"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "wed",
+          "thu",
+          "sat"
+        ],
+        "start": "09:00 AM",
+        "end": "01:00 PM",
+        "note": null
+      },
+      {
+        "days": [
+          "tue"
+        ],
+        "start": "OT Day",
+        "end": null,
+        "note": "ot_day"
+      }
+    ]
+  },
+  {
+    "docId": 54,
+    "slug": "ramlah-ghaznzfor",
+    "name": "Dr Ramlah Ghaznzfor",
+    "match": {
+      "sr": "55",
+      "name": "Dr Ramlah Ghaznzfor",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery, F.C.P.S Vascular Surgeon",
+      "pmc": "65254-p",
+      "days": "Mon ,Tue Wed,Fri,Sat",
+      "timing": "6pm to 7pm",
+      "norm": "ramlahghaznzfor"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "fri",
+          "sat"
+        ],
+        "start": "06:00 PM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 55,
+    "slug": "sajid-rashid",
+    "name": "Dr Sajid Rashid",
+    "match": {
+      "sr": "47",
+      "name": "Dr Sajid Rashid",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery, M.C.P.S Surgery",
+      "pmc": "31984-P",
+      "days": "Mon & Wed",
+      "timing": "12.30PM-1.30PM",
+      "norm": "sajidrashid"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "wed"
+        ],
+        "start": "12:30 PM",
+        "end": "01:30 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 56,
+    "slug": "saleha-anjum-khan",
+    "name": "Dr Saleha Anjum Khan",
+    "match": {
+      "sr": "54",
+      "name": "Dr Saleha Anjum khan",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery",
+      "pmc": "35906-P",
+      "days": "Mon to Fri",
+      "timing": "12pm to 2pm",
+      "norm": "salehaanjumkhan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "12:00 PM",
+        "end": "02:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 57,
+    "slug": "saqib-qayyum",
+    "name": "Dr Saqib Qayyum",
+    "match": {
+      "sr": "45",
+      "name": "Dr Saqib Qayyum",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery, F.C.P.S Vascular Surgeon",
+      "pmc": "17022-N",
+      "days": "Mon to Sat",
+      "timing": "6pm to 8pm",
+      "norm": "saqibqayyum"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "06:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 58,
+    "slug": "sarmad-arslan",
+    "name": "Dr Sarmad Arslan",
+    "match": {
+      "sr": "48",
+      "name": "Dr Sarmad Arslan",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery",
+      "pmc": "3099-AJK",
+      "days": "Thursday to Saturday",
+      "timing": "8pm to 10pm",
+      "norm": "sarmadarslan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "08:00 PM",
+        "end": "10:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 59,
+    "slug": "zohra-jabeen-akram",
+    "name": "Dr Zohra Jabeen Akram",
+    "match": {
+      "sr": "66",
+      "name": "Dr Zohra Jabeen Akram",
+      "spec": "Breast Surgeon",
+      "qual": "M.B.B.S. , F.C.P.S Surgery, F.C.P.S Breast Surgery",
+      "pmc": "55568-P",
+      "days": "Mon to Sat",
+      "timing": "9am to 2pm",
+      "norm": "zohrajabeenakram"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "09:00 AM",
+        "end": "02:00 PM",
+        "note": "Data Sheet 1.1 Verified (Mon to Sat 9am to 2pm)"
+      }
+    ]
+  },
+  {
+    "docId": 60,
+    "slug": "aisha-hassan",
+    "name": "Dr Aisha Hassan",
+    "match": {
+      "sr": "84",
+      "name": "Dr Aisha Hassan",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S, F.C.P.S, (OBS & Gynaecology)",
+      "pmc": "3608-N",
+      "days": "Mon to Thu & Sat",
+      "timing": "9am to 1pm",
+      "norm": "aishahassan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "sat"
+        ],
+        "start": "09:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 61,
+    "slug": "amara-arooj",
+    "name": "Dr Amara Arooj",
+    "match": {
+      "sr": "98",
+      "name": "Dr Amara Arooj",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S, F.C.P.S, (OBS & Gynaecology)",
+      "pmc": "55093-P",
+      "days": "Mon to Sat",
+      "timing": "6PM-8PM",
+      "norm": "amaraarooj"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "06:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 62,
+    "slug": "farah-deeba",
+    "name": "Dr Farah Deeba",
+    "match": {
+      "sr": "89",
+      "name": "Dr Farah Deeba",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S, F.C.P.S, (OBS & Gynaecology)",
+      "pmc": "44432-P",
+      "days": "Mon , Tue, Thu, Sat",
+      "timing": "6pm to 8pm",
+      "norm": "farahdeeba"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "thu",
+          "sat"
+        ],
+        "start": "06:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 63,
+    "slug": "hina-gul",
+    "name": "Dr Hina Gul",
+    "match": {
+      "sr": "93",
+      "name": "Dr Hina Gul",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S, M.C.P.S,F.C.P.S, (OBS & Gynaecology)",
+      "pmc": "37072-P",
+      "days": "Tue, thu, sat",
+      "timing": "5PM-7PM",
+      "norm": "hinagul"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "tue",
+          "thu",
+          "sat"
+        ],
+        "start": "05:00 PM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 64,
+    "slug": "javaria-gulzar",
+    "name": "Dr Javaria Gulzar",
+    "match": {
+      "sr": "96",
+      "name": "Dr Javaria Gulzar",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S, M.C.P.S, (OBS & Gynaecology)",
+      "pmc": "12371-N",
+      "days": "Wed,Thu,Fri",
+      "timing": "6pm to 8pm",
+      "norm": "javariagulzar"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "06:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 65,
+    "slug": "naila-haseeb",
+    "name": "Dr Naila Haseeb",
+    "match": {
+      "sr": "87",
+      "name": "Dr Naila Haseeb",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S, F.C.P.S, (OBS & Gynaecology)",
+      "pmc": "40043-P",
+      "days": "Mon,Wed,Thu,Sat",
+      "timing": "9am to 1pm",
+      "norm": "nailahaseeb"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "wed",
+          "sat",
+          "thu"
+        ],
+        "start": "09:00 AM",
+        "end": "01:00 PM",
+        "note": null
+      },
+      {
+        "days": [
+          "tue"
+        ],
+        "start": "OT Day",
+        "end": null,
+        "note": "ot_day"
+      }
+    ]
+  },
+  {
+    "docId": 66,
+    "slug": "nighat-naheed",
+    "name": "Dr Nighat Naheed",
+    "match": {
+      "sr": "92",
+      "name": "Dr Nighat Naheed",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S, F.C.P.S, (OBS & Gynaecology)",
+      "pmc": "42932-S",
+      "days": "Mon , wed, Fri",
+      "timing": "5PM-7PM",
+      "norm": "nighatnaheed"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "wed",
+          "fri"
+        ],
+        "start": "05:00 PM",
+        "end": "07:00 PM",
+        "note": null
+      }
+    ]
+  },
+  {
+    "docId": 67,
+    "slug": "saba-ahtesham",
+    "name": "Dr Saba Ahtesham",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "09:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 68,
+    "slug": "saira-lateef-mufti",
+    "name": "Dr Saira Lateef Mufti",
+    "match": {
+      "sr": "90",
+      "name": "Dr Saira lateef Mufti",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S, F.C.P.S, (OBS & Gynaecology)",
+      "pmc": "36786-P",
+      "days": "Mon To sat",
+      "timing": "4PM-6PM",
+      "norm": "sairalateefmufti"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "04:00 PM",
+        "end": "06:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 69,
+    "slug": "shahida-farrakh",
+    "name": "Dr Shahida Farrakh",
+    "match": {
+      "sr": "95",
+      "name": "Dr Shahida Farrakh",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S , DIP.INO Gynae.& OBSTETRICS",
+      "pmc": "15827-p",
+      "days": "Mon to Sat",
+      "timing": "3pm to 5pm",
+      "norm": "shahidafarrakh"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "03:00 PM",
+        "end": "05:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 70,
+    "slug": "shazia-tabassum",
+    "name": "Dr Shazia Tabassum",
+    "match": {
+      "sr": "88",
+      "name": "Dr Shazia Tabassum",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S, F.C.P.S, M.C.P.S (OBS & Gynaecology)",
+      "pmc": "36688-P",
+      "days": "Mon ,Tue, Thu,Fri",
+      "timing": "9am to 1pm",
+      "norm": "shaziatabassum"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "thu",
+          "fri"
+        ],
+        "start": "09:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 71,
+    "slug": "shifa-ghazanfar",
+    "name": "Dr Shifa Ghazanfar",
+    "match": {
+      "sr": "85",
+      "name": "Dr Shifa Ghazanfar",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S, F.C.P.S, (OBS & Gynaecology)",
+      "pmc": "71819-P",
+      "days": "Mon To Sat",
+      "timing": "4pm to 7pm",
+      "norm": "shifaghazanfar"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "04:00 PM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 72,
+    "slug": "sobia-luqman",
+    "name": "Dr Sobia Luqman",
+    "match": {
+      "sr": "94",
+      "name": "Dr Sobia Luqman",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S, F.C.P.S, (OBS & Gynaecology)",
+      "pmc": "39921-P",
+      "days": "Mon to sat",
+      "timing": "2-5PM",
+      "norm": "sobialuqman"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "02:00 PM",
+        "end": "05:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 73,
+    "slug": "tahira-khalid",
+    "name": "Dr Tahira Khalid",
+    "match": {
+      "sr": "91",
+      "name": "Dr Tahira Khalid",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S, F.C.P.S, (OBS & Gynaecology)",
+      "pmc": "24958-p",
+      "days": "Mon , Tue,Wed, Fri,Sat",
+      "timing": "6pm to 8pm",
+      "norm": "tahirakhalid"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "fri",
+          "sat"
+        ],
+        "start": "06:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 74,
+    "slug": "abdul-manan-medicine",
+    "name": "Dr Abdul Manan",
+    "match": {
+      "sr": "4",
+      "name": "Dr Abdul Manan",
+      "spec": "Medicine",
+      "qual": "MBBS MD Internal Medicine",
+      "pmc": "62053-P",
+      "days": "Mon to Sat",
+      "timing": "5:00pm to 8pm",
+      "norm": "abdulmanan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "05:00 PM",
+        "end": "08:00 PM",
+        "note": "Data Sheet 1.1 Verified (Mon to Sat 5pm to 8pm)"
+      }
+    ]
+  },
+  {
+    "docId": 75,
+    "slug": "ahmed-rasheed-ghani",
+    "name": "Dr Ahmed Rasheed Ghani",
+    "match": {
+      "sr": "5",
+      "name": "Dr Ahmed Rasheed Ghani",
+      "spec": "Medicine",
+      "qual": "MBBS F.C.P.S Medicine  M.R.C.P",
+      "pmc": "47526-P",
+      "days": "Mon ,Fri",
+      "timing": "5pm to 7pm",
+      "norm": "ahmedrasheedghani"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "fri"
+        ],
+        "start": "05:00 PM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 76,
+    "slug": "fauzia-saeed-qureshi",
+    "name": "Dr Fauzia Saeed Qureshi",
+    "match": {
+      "sr": "7",
+      "name": "Dr Fauzia Saeed Qureshi",
+      "spec": "Medicine",
+      "qual": "M.B.B.S , F.C.P.S Medicine",
+      "pmc": "2709-AJK",
+      "days": "Mon to Sat",
+      "timing": "9:30 to 1:30pm",
+      "norm": "fauziasaeedqureshi"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "09:30 AM",
+        "end": "01:30 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 77,
+    "slug": "lubna-meraj-chaudhary",
+    "name": "Dr Lubna Meraj Chaudhary",
+    "match": {
+      "sr": "6",
+      "name": "Dr Lubna Meraj Chaudhary",
+      "spec": "Medicine",
+      "qual": "M.B.B.S, M.C.P.S Medicine, F.C.P.S Medicine",
+      "pmc": "37665-P",
+      "days": "Mon to Fri",
+      "timing": "2pm to 4pm",
+      "norm": "lubnamerajchaudhary"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "02:00 PM",
+        "end": "04:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 78,
+    "slug": "m-imran-saeed",
+    "name": "Dr M Imran Saeed",
+    "match": {
+      "sr": "2",
+      "name": "Dr M Imran Saeed",
+      "spec": "Medicine",
+      "qual": "M.B.B.S , F.C.P.S Medicine",
+      "pmc": "43541-P",
+      "days": "Mon to Sat",
+      "timing": "7:30 to 10:00pm",
+      "norm": "mimransaeed"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "07:30 PM",
+        "end": "10:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 79,
+    "slug": "mohammad-tariq-baqai",
+    "name": "Prof Dr Mohammad Tariq Baqai",
+    "match": {
+      "sr": "3",
+      "name": "Dr Mohammad Tariq Baqai",
+      "spec": "Medicine",
+      "qual": "M.B.B.S. ,  M.R.C.P Medicine",
+      "pmc": "4409-P",
+      "days": "Wed, Thu, Sat",
+      "timing": "11am to 1pm",
+      "norm": "mohammadtariqbaqai"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "wed",
+          "thu",
+          "sat"
+        ],
+        "start": "11:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 80,
+    "slug": "usman-zafar",
+    "name": "Asso Prof Dr Usman Zafar",
+    "match": {
+      "sr": "1",
+      "name": "Dr Usman Zafar",
+      "spec": "Diabetology",
+      "qual": "M.B.B.S. ,  M.R.C.P Medicine",
+      "pmc": "37935-P",
+      "days": "Mon to Sat",
+      "timing": "4pm to 7pm",
+      "norm": "usmanzafar"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "04:00 PM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 81,
+    "slug": "wasiq-hassan",
+    "name": "Dr Wasiq Hassan",
+    "match": {
+      "sr": "8",
+      "name": "Dr Wasiq Hassan",
+      "spec": "Medicine",
+      "qual": "M.B.B.S , F.C.P.S Medicine",
+      "pmc": "19249-P",
+      "days": "Mon to Fri",
+      "timing": "8pm to 9pm",
+      "norm": "wasiqhassan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "08:00 PM",
+        "end": "09:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 82,
+    "slug": "ghulam-mustafa",
+    "name": "Dr Ghulam Mustafa",
+    "match": {
+      "sr": "77",
+      "name": "Dr Ghulam Mustafa",
+      "spec": "Nephrologist",
+      "qual": "MD, F.C.P.S Nephrology",
+      "pmc": "4061-AJK",
+      "days": "Mon to Thurs",
+      "timing": "1pm To 4pm",
+      "norm": "ghulammustafa"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu"
+        ],
+        "start": "01:00 PM",
+        "end": "04:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 83,
+    "slug": "jais-kumar",
+    "name": "Dr Jais Kumar",
+    "match": {
+      "sr": "79",
+      "name": "Dr Jais Kumar",
+      "spec": "Nephrology",
+      "qual": "MBBS, MD Nephrology",
+      "pmc": "42050-S",
+      "days": "Mon to sat",
+      "timing": "9pm to 10pm",
+      "norm": "jaiskumar"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "09:00 PM",
+        "end": "10:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 84,
+    "slug": "malik-abdul-rehman",
+    "name": "Dr Malik Abdul Rehman",
+    "match": {
+      "sr": "78",
+      "name": "Dr Malik Abdul Rehman",
+      "spec": "Nephrology",
+      "qual": "MBBS, MD Nephrology",
+      "pmc": "75247-P",
+      "days": "Thur to Sat",
+      "timing": "2pm to 7pm & 10am to 1pm",
+      "norm": "malikabdulrehman"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "02:00 PM",
+        "end": "07:00 PM",
+        "note": ""
+      },
+      {
+        "days": [
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "10:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 85,
+    "slug": "mudassar-murtaza-cheema",
+    "name": "Dr Mudassar Murtaza Cheema",
+    "match": {
+      "sr": "82",
+      "name": "Dr Mudassar Murtaza Cheema",
+      "spec": "Nephrology",
+      "qual": "MBBS  F.C.P.S Nephrology",
+      "pmc": "50103-P",
+      "days": "Thur & Sat",
+      "timing": "7pm to 10pm",
+      "norm": "mudassarmurtazacheema"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "thu",
+          "sat"
+        ],
+        "start": "07:00 PM",
+        "end": "10:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 86,
+    "slug": "muhamad-irfan",
+    "name": "Dr Muhamad Irfan",
+    "match": {
+      "sr": "76",
+      "name": "Dr Muhamad Irfan",
+      "spec": "Nephrologist",
+      "qual": "MBBS, F.C.P.S Nephrology",
+      "pmc": "60659-p",
+      "days": "",
+      "timing": "",
+      "norm": "muhamadirfan"
+    },
+    "hasDbSched": false,
+    "currentSched": []
+  },
+  {
+    "docId": 87,
+    "slug": "naveed-sarwar",
+    "name": "Dr Naveed Sarwar",
+    "match": {
+      "sr": "80",
+      "name": "Dr Naveed Sarwar",
+      "spec": "Nephrology",
+      "qual": "MBBS  F.C.P.S Nephrology",
+      "pmc": "59528-P",
+      "days": "",
+      "timing": "",
+      "norm": "naveedsarwar"
+    },
+    "hasDbSched": false,
+    "currentSched": []
+  },
+  {
+    "docId": 88,
+    "slug": "zahid-nabi",
+    "name": "Dr Zahid Nabi",
+    "match": {
+      "sr": "81",
+      "name": "Dr Zahid Nabi",
+      "spec": "Nephrology",
+      "qual": "MBBS  F.C.P.S Nephrology F,C.P.S Medicine",
+      "pmc": "1142-AJK",
+      "days": "Tue to Fri",
+      "timing": "4pm to 7pm",
+      "norm": "zahidnabi"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "04:00 PM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 89,
+    "slug": "rashid-usman",
+    "name": "Dr Rashid Usman",
+    "match": {
+      "sr": "38",
+      "name": "Dr Rashid Usman",
+      "spec": "Neurophysician",
+      "qual": "M.B.B.S, M.R.C.P, F.C.P.S Neuro Surgery",
+      "pmc": "25077-N",
+      "days": "Mon to fri",
+      "timing": "6PM-8PM",
+      "norm": "rashidusman"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "06:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 90,
+    "slug": "bushra-tariq-ali",
+    "name": "Dr Bushra Tariq Ali",
+    "match": {
+      "sr": "37",
+      "name": "Dr Bushra Tariq Ali",
+      "spec": "Neuro Surgon",
+      "qual": "M.B.B.S, MS Neuro Surgery",
+      "pmc": "76619-P",
+      "days": "",
+      "timing": "",
+      "norm": "bushratariqali"
+    },
+    "hasDbSched": false,
+    "currentSched": []
+  },
+  {
+    "docId": 91,
+    "slug": "fraz-mehmood",
+    "name": "Dr Fraz Mehmood",
+    "match": {
+      "sr": "36",
+      "name": "Dr Fraz Mehmood",
+      "spec": "Neuro Surgon",
+      "qual": "M.B.B.S, F.C.P.S Neuro Surgery",
+      "pmc": "51180-P",
+      "days": "Mon to sat",
+      "timing": "7PM-9PM",
+      "norm": "frazmehmood"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "07:00 PM",
+        "end": "09:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 92,
+    "slug": "umer-farooq-raina",
+    "name": "Dr Umer Farooq Raina",
+    "match": {
+      "sr": "37",
+      "name": "Dr Umer Farooq Raina",
+      "spec": "Neuro Surgon",
+      "qual": "M.B.B.S, MS Neuro Surgery",
+      "pmc": "100332-P",
+      "days": "Mon to sat",
+      "timing": "11am-2pm",
+      "norm": "umerfarooqraina"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "11:00 AM",
+        "end": "02:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 93,
+    "slug": "umaira-asim",
+    "name": "Umaira Asim",
+    "match": {
+      "sr": "134",
+      "name": "Umaira Asim",
+      "spec": "Nutritionist",
+      "qual": "Master in Food and Nutritrions",
+      "pmc": "N/A",
+      "days": "Daliy Conf",
+      "timing": "4pm-6pm",
+      "norm": "umairaasim"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "04:00 PM",
+        "end": "06:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 94,
+    "slug": "fakhra-nain-qureshi",
+    "name": "Dr Fakhra Nain Qureshi",
+    "match": {
+      "sr": "41",
+      "name": "Dr Fakhra nain Qureshi",
+      "spec": "Oncologist",
+      "qual": "M.B.B.S, F.C.P.S",
+      "pmc": "5053-AJK",
+      "days": "Mon to Fri",
+      "timing": "8am to 2pm",
+      "norm": "fakhranainqureshi"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "08:00 AM",
+        "end": "02:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 95,
+    "slug": "ahmad-mafaz-nasir",
+    "name": "Dr Ahmad Mafaz Nasir",
+    "match": {
+      "sr": "17",
+      "name": "Dr Ahmad Mafaz Nasir",
+      "spec": "Ophthalmologist",
+      "qual": "MBBS",
+      "pmc": "24156-P",
+      "days": "Mon to sat",
+      "timing": "4pm to 6pm",
+      "norm": "ahmadmafaznasir"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "04:00 PM",
+        "end": "06:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 96,
+    "slug": "ayesha-parvaiz",
+    "name": "Dr Ayesha Parvaiz",
+    "match": {
+      "sr": "19",
+      "name": "Dr Ayesha Parvaiz",
+      "spec": "Ophthalmologist",
+      "qual": "M.B.B.S, FCPS Ophthalmology",
+      "pmc": "64776-P",
+      "days": "Friday",
+      "timing": "2pm to 4pm",
+      "norm": "ayeshaparvaiz"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "fri"
+        ],
+        "start": "02:00 PM",
+        "end": "04:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 97,
+    "slug": "furqan-ahmad-khan",
+    "name": "Dr Furqan Ahmad Khan",
+    "match": {
+      "sr": "18",
+      "name": "Dr Furqan Ahmad Khan",
+      "spec": "Ophthalmologist",
+      "qual": "M.B.B.S. , F.C.P.S. , Ophthalmology",
+      "pmc": "44848-P",
+      "days": "Only Mon",
+      "timing": "9AM-10.30AM",
+      "norm": "furqanahmadkhan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon"
+        ],
+        "start": "09:00 AM",
+        "end": "10:30 AM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 98,
+    "slug": "imran-azam-butt",
+    "name": "Dr Imran Azam Butt",
+    "match": {
+      "sr": "19",
+      "name": "Dr Imran Azam Butt",
+      "spec": "Ophthalmologist",
+      "qual": "M.B.B.S. , F.C.P.S.(Ophthalmology) , D.O.M.S.(Ophthalmolic Medicine & Surgery)",
+      "pmc": "436-AJK",
+      "days": "Mon, wed,Thu,Sat",
+      "timing": "11am to 1pm",
+      "norm": "imranazambutt"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "wed",
+          "thu",
+          "sat"
+        ],
+        "start": "11:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 99,
+    "slug": "maryam-nasrullah",
+    "name": "Dr Maryam Nasrullah",
+    "match": {
+      "sr": "20",
+      "name": "Dr Maryam Nasrullah",
+      "spec": "Ophthalmologist",
+      "qual": "M.B.B.S, PGt Ophthalmology",
+      "pmc": "97795-P",
+      "days": "tue, fri, sat",
+      "timing": "8:30am to 10:00Am",
+      "norm": "maryamnasrullah"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "tue",
+          "fri",
+          "sat"
+        ],
+        "start": "08:30 AM",
+        "end": "10:00 AM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 100,
+    "slug": "moiz-azam",
+    "name": "Dr Moiz Azam",
+    "match": {
+      "sr": "21",
+      "name": "Dr Moiz Azam",
+      "spec": "Ophthalmologist",
+      "qual": "M.B.B.S. , Diploma in Ophthalmology",
+      "pmc": "105482-P",
+      "days": "Mon to Thur",
+      "timing": "2:30pm to 5:00pm",
+      "norm": "moizazam"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu"
+        ],
+        "start": "02:30 PM",
+        "end": "05:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 101,
+    "slug": "nahid-ghani",
+    "name": "Dr Nahid Ghani",
+    "match": {
+      "sr": "17",
+      "name": "Dr Nahid Ghani",
+      "spec": "Ophthalmologist",
+      "qual": "M.B.B.S. , Diploma in Ophthalmology",
+      "pmc": "3347-P",
+      "days": "Mon to Fri",
+      "timing": "6:30pm to 8pm",
+      "norm": "nahidghani"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "06:30 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 102,
+    "slug": "tahir-farooq",
+    "name": "Dr Tahir Farooq",
+    "match": {
+      "sr": "16",
+      "name": "Dr Tahir Farooq",
+      "spec": "Ophthalmologist",
+      "qual": "M.B.B.S. , F.C.P.S. , Ophthalmology",
+      "pmc": "35818-P",
+      "days": "Wed to Fri",
+      "timing": "9am to 10am",
+      "norm": "tahirfarooq"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "09:00 AM",
+        "end": "10:00 AM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 103,
+    "slug": "waqar-ahmad",
+    "name": "Dr Waqar Ahmad",
+    "match": {
+      "sr": "18",
+      "name": "Dr Waqar Ahmad",
+      "spec": "Ophthalmologist",
+      "qual": "MD, Diploma in Ophthalmic Medicine & Surgery",
+      "pmc": "52093-P",
+      "days": "",
+      "timing": "",
+      "norm": "waqarahmad"
+    },
+    "hasDbSched": false,
+    "currentSched": []
+  },
+  {
+    "docId": 104,
+    "slug": "aamir-nawaz-khan",
+    "name": "Dr Aamir Nawaz Khan",
+    "match": {
+      "sr": "25",
+      "name": "Dr Aamir Nawaz khan",
+      "spec": "Orthopedic",
+      "qual": "M.B.B.S, MS Orthopedic Surgery",
+      "pmc": "47407-P",
+      "days": "Mon to Sat",
+      "timing": "7pm to 8pm",
+      "norm": "aamirnawazkhan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "07:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 105,
+    "slug": "suliman-khan",
+    "name": "Dr Suliman Khan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "09:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 106,
+    "slug": "hassan-u-din-hassan",
+    "name": "Dr Hassan U Din Hassan",
+    "match": {
+      "sr": "24",
+      "name": "Dr Hassan U Din Hassan",
+      "spec": "Orthopedic",
+      "qual": "M.B.B.S,  F.C.P.S",
+      "pmc": "70963-P",
+      "days": "Only sat",
+      "timing": "4PM-5.30PM",
+      "norm": "hassanudinhassan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "sat"
+        ],
+        "start": "04:00 PM",
+        "end": "05:30 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 107,
+    "slug": "hidayat-ullah",
+    "name": "Dr Hidayat Ullah",
+    "match": {
+      "sr": "28",
+      "name": "Dr Hidayat Ullah",
+      "spec": "Orthopedic",
+      "qual": "M.B.B.S,  F.C.P.S",
+      "pmc": "16225-N",
+      "days": "Mon to Sat",
+      "timing": "8am to 10am & 8pm to 10pm",
+      "norm": "hidayatullah"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "08:00 AM",
+        "end": "10:00 AM",
+        "note": ""
+      },
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "08:00 PM",
+        "end": "10:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 108,
+    "slug": "khalil-ahmad",
+    "name": "Dr Khalil Ahmad",
+    "match": {
+      "sr": "27",
+      "name": "Dr Khalil Ahmad",
+      "spec": "Orthopedic",
+      "qual": "M.B.B.S, F.R.C.S.(TR.& ORTH.)",
+      "pmc": "12142-P",
+      "days": "Mon to fri",
+      "timing": "2PM-4PM",
+      "norm": "khalilahmad"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "02:00 PM",
+        "end": "04:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 109,
+    "slug": "muhammad-nasir-nawaz",
+    "name": "Dr Muhammad Nasir Nawaz",
+    "match": {
+      "sr": "26",
+      "name": "Dr Muhammad Nasir Nawaz",
+      "spec": "Paeds Orthopedic",
+      "qual": "M.B.B.S. , F.C.P.S.     Orthopedic Surgery",
+      "pmc": "610111-P",
+      "days": "Mon,Tues, Thur",
+      "timing": "5.30PM-7PM",
+      "norm": "muhammadnasirnawaz"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "thu"
+        ],
+        "start": "05:30 PM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 110,
+    "slug": "sehar-bano",
+    "name": "Dr Sehar Bano",
+    "match": {
+      "sr": "29",
+      "name": "Sehar Bano",
+      "spec": "Orthotics & prostheics",
+      "qual": "BS in Orthotic & Prosthetic",
+      "pmc": "N/A",
+      "days": "",
+      "timing": "2pm to 5Pm",
+      "norm": "seharbano"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "02:00 PM",
+        "end": "05:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 111,
+    "slug": "arooba-idris",
+    "name": "Dr Arooba Idris",
+    "match": {
+      "sr": "61",
+      "name": "Dr Arooba Idris",
+      "spec": "Peads",
+      "qual": "M.B.B.S  F.C.P.S  Paeds",
+      "pmc": "65148-P",
+      "days": "Mon to Sat",
+      "timing": "5PM-7PM",
+      "norm": "aroobaidris"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "05:00 PM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 112,
+    "slug": "beenish-jabeen",
+    "name": "Dr Beenish Jabeen",
+    "match": {
+      "sr": "61",
+      "name": "Dr Beenish Jabeen",
+      "spec": "Peads",
+      "qual": "M.B.B.S  F.C.P.S  Paeds",
+      "pmc": "68253-P",
+      "days": "Mon to Sat",
+      "timing": "3pm-5pm",
+      "norm": "beenishjabeen"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "03:00 PM",
+        "end": "05:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 113,
+    "slug": "bilal-ahmed",
+    "name": "Dr Bilal Ahmed",
+    "match": {
+      "sr": "59",
+      "name": "Dr Bilal Ahmed",
+      "spec": "Peads",
+      "qual": "M.B.B.S  F.C.P.S  Paeds",
+      "pmc": "50111-P",
+      "days": "Mon to Sat",
+      "timing": "5pm to 8:30pm",
+      "norm": "bilalahmed"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "05:00 PM",
+        "end": "08:30 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 114,
+    "slug": "kamran",
+    "name": "Dr Kamran",
+    "match": {
+      "sr": "63",
+      "name": "Dr Kamran",
+      "spec": "Peads Surgeon",
+      "qual": "M.B.B.S , F.C.P.S Paediatric Surgery",
+      "pmc": "81384-P",
+      "days": "Mon to Sat",
+      "timing": "5PM-7PM",
+      "norm": "kamran"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "05:00 PM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 115,
+    "slug": "madeeha-saleem",
+    "name": "Dr Madeeha Saleem",
+    "match": {
+      "sr": "59",
+      "name": "Dr Madeeha Saleem",
+      "spec": "Peads",
+      "qual": "MBBS, F.C.P.S  Paeds",
+      "pmc": "52956-P",
+      "days": "Mon to Sat",
+      "timing": "9.30AM-1PM",
+      "norm": "madeehasaleem"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "09:30 AM",
+        "end": "01:00 PM",
+        "note": "Data Sheet 1.1 Verified (Mon to Sat 9:30am to 1pm)"
+      }
+    ]
+  },
+  {
+    "docId": 116,
+    "slug": "mubarak-khan",
+    "name": "Dr Mubarak Khan",
+    "match": {
+      "sr": "62",
+      "name": "Dr Mubarak Khan",
+      "spec": "Peads",
+      "qual": "M.B.B.S  F.C.P.S  Paeds",
+      "pmc": "25807-N",
+      "days": "only Sunday",
+      "timing": "1:30pm to 6:30pm",
+      "norm": "mubarakkhan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "sun"
+        ],
+        "start": "01:30 PM",
+        "end": "06:30 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 117,
+    "slug": "muhammad-amir-ali-khan",
+    "name": "Dr Muhammad Amir Ali Khan",
+    "match": {
+      "sr": "62",
+      "name": "Dr Muhammad Amir Ali khan",
+      "spec": "Peads",
+      "qual": "M.B.B.S  F.C.P.S  Paeds",
+      "pmc": "41804-S",
+      "days": "Mon to Sat",
+      "timing": "9.30AM-12.45PM",
+      "norm": "muhammadamiralikhan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "09:30 AM",
+        "end": "12:45 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 118,
+    "slug": "muhammad-umer-qureshi",
+    "name": "Dr Muhammad Umer Qureshi",
+    "match": {
+      "sr": "64",
+      "name": "Dr Muhammad Umer Qureshi",
+      "spec": "Peads Surgeon",
+      "qual": "M.B.B.S , F.C.P.S Paediatric Surgery",
+      "pmc": "22420-N",
+      "days": "Mon to wed",
+      "timing": "11am-2pm",
+      "norm": "muhammadumerqureshi"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed"
+        ],
+        "start": "11:00 AM",
+        "end": "02:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 119,
+    "slug": "mumtaz-hussain-shah",
+    "name": "Prof Dr Mumtaz Hussain Shah",
+    "match": {
+      "sr": "65",
+      "name": "Dr Mumtaz Hussain Shah",
+      "spec": "Peads Surgeon",
+      "qual": "MBBS, F.C.P.S Peads Surgery",
+      "pmc": "11782-P",
+      "days": "Mon to fri",
+      "timing": "2PM-4PM",
+      "norm": "mumtazhussainshah"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "02:00 PM",
+        "end": "04:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 120,
+    "slug": "omair-arshad-dar",
+    "name": "Dr Omair Arshad Dar",
+    "match": {
+      "sr": "64",
+      "name": "Dr Omair Arshad Dar",
+      "spec": "Peads Surgeon",
+      "qual": "M.B.B.S , F.C.P.S Paediatric Surgery",
+      "pmc": "70965-P",
+      "days": "Mon to sun",
+      "timing": "8pm to 10:30pm",
+      "norm": "omairarshaddar"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "start": "08:00 PM",
+        "end": "10:30 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 121,
+    "slug": "qurat-ul-ain-peads",
+    "name": "Dr Qurat Ul Ain",
+    "match": {
+      "sr": "60",
+      "name": "Dr Qurat Ul Ain",
+      "spec": "Peads",
+      "qual": "M.B.B.S  F.C.P.S  Paeds",
+      "pmc": "51947-P",
+      "days": "Mon to Sat",
+      "timing": "1.30PM-4.30PM",
+      "norm": "quratulain"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "01:30 PM",
+        "end": "04:30 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 122,
+    "slug": "said-ali-shah",
+    "name": "Dr Said Ali Shah",
+    "match": {
+      "sr": "60",
+      "name": "Dr Said Ali Shah",
+      "spec": "Peads",
+      "qual": "M.B.B.S  F.C.P.S  Paeds",
+      "pmc": "26573-N",
+      "days": "Mon to Sat",
+      "timing": "7PM-10PM",
+      "norm": "saidalishah"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "07:00 PM",
+        "end": "10:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 123,
+    "slug": "farha-hanif",
+    "name": "Dr Farha Hanif",
+    "match": {
+      "sr": "126",
+      "name": "Dr Farha Hanif",
+      "spec": "Pathology",
+      "qual": "MBBS, Mphil Haematology, M.C.P.S Pathology",
+      "pmc": "52569-P",
+      "days": "Mon to sat",
+      "timing": "2pm to 4pm",
+      "norm": "farhahanif"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "02:00 PM",
+        "end": "04:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 124,
+    "slug": "mudassira-zahid",
+    "name": "Dr Mudassira Zahid",
+    "match": {
+      "sr": "127",
+      "name": "Dr Mudassira Zahid",
+      "spec": "Histopathology",
+      "qual": "M.B.B.S, F.C.P.S, Histopathology",
+      "pmc": "38991-p",
+      "days": "",
+      "timing": "",
+      "norm": "mudassirazahid"
+    },
+    "hasDbSched": false,
+    "currentSched": []
+  },
+  {
+    "docId": 125,
+    "slug": "maryam-basharat",
+    "name": "Dr Maryam Basharat PT",
+    "match": {
+      "sr": "125",
+      "name": "Maryam Basharat",
+      "spec": "Physiotherapy",
+      "qual": "MS Physical Therapy",
+      "pmc": "N/A",
+      "days": "Mon to Sat",
+      "timing": "8am to 4pm",
+      "norm": "maryambasharat"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "08:00 AM",
+        "end": "04:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 126,
+    "slug": "mirza-obaid-baig",
+    "name": "Mirza Obaid Baig PT",
+    "match": {
+      "sr": "123",
+      "name": "Mirza Obaid Baig",
+      "spec": "Physiotherapy",
+      "qual": "Master Of Science ( Physiotheraoist)",
+      "pmc": "N/A",
+      "days": "Mon to Fri",
+      "timing": "6pm to 8pm",
+      "norm": "mirzaobaidbaig"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "06:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 127,
+    "slug": "owais-qayyum",
+    "name": "Owais Qayyum PT",
+    "match": {
+      "sr": "124",
+      "name": "Owais Qayyum",
+      "spec": "Physiotherapy",
+      "qual": "BPT, DPT",
+      "pmc": "N/A",
+      "days": "Mon to Fri",
+      "timing": "8am to 2pm",
+      "norm": "owaisqayyum"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "08:00 AM",
+        "end": "02:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 128,
+    "slug": "muhammad-saifullah-qureshi",
+    "name": "Asst. Prof Dr Muhammad Saifullah Qureshi",
+    "match": {
+      "sr": "129",
+      "name": "Dr Muhammad Saifullah Qureshi",
+      "spec": "Clinical psychologist",
+      "qual": "PHD Clinical Physcologist",
+      "pmc": "N/A",
+      "days": "Tur to Fri",
+      "timing": "7PM-10PM",
+      "norm": "muhammadsaifullahqureshi"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "fri"
+        ],
+        "start": "07:00 PM",
+        "end": "10:00 PM",
+        "note": null
+      }
+    ]
+  },
+  {
+    "docId": 129,
+    "slug": "azmat-shaheen",
+    "name": "Dr Azmat Shaheen",
+    "match": {
+      "sr": "131",
+      "name": "Dr Azmat Shaheen",
+      "spec": "Clinical psychologist",
+      "qual": "Master in Physicology",
+      "pmc": "N/A",
+      "days": "Thursday",
+      "timing": "3PM-5PM",
+      "norm": "azmatshaheen"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "thu"
+        ],
+        "start": "03:00 PM",
+        "end": "05:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 130,
+    "slug": "muhammad-azfar-maqsood",
+    "name": "Dr Muhammad Azfar Maqsood",
+    "match": {
+      "sr": "132",
+      "name": "Dr Muhammad Azfar Maqsood",
+      "spec": "Clinical Psychiatrist",
+      "qual": "FCPS Psychiatrist",
+      "pmc": "85514-P",
+      "days": "Mon to Sat",
+      "timing": "5:00pm-8:00pm",
+      "norm": "muhammadazfarmaqsood"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "05:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 131,
+    "slug": "muhammad-nasir",
+    "name": "Dr Muhammad Nasir",
+    "match": {
+      "sr": "128",
+      "name": "Dr Muhammad Nasir",
+      "spec": "Clinical psychologist",
+      "qual": "MS Clinical Physcologist",
+      "pmc": "N/A",
+      "days": "Mon To  sat",
+      "timing": "4.30PM-7PM",
+      "norm": "muhammadnasir"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "04:30 PM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 132,
+    "slug": "nazish-shabbir",
+    "name": "Dr Nazish Shabbir",
+    "match": {
+      "sr": "130",
+      "name": "Dr Nazish Shabbir",
+      "spec": "Clinical psychologist",
+      "qual": "MS Clinical Physcologist",
+      "pmc": "N/A",
+      "days": "On call",
+      "timing": "",
+      "norm": "nazishshabbir"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "Call Before Visit",
+        "end": "Call Before Visit",
+        "note": "call_before_visit"
+      }
+    ]
+  },
+  {
+    "docId": 133,
+    "slug": "nabila-zaheer",
+    "name": "Dr Nabila Zaheer",
+    "match": {
+      "sr": "9",
+      "name": "Dr Nabila Zaheer",
+      "spec": "Pulmonology",
+      "qual": "MBBS F.C.P.S ,Pulmonology",
+      "pmc": "57472-P",
+      "days": "Mon to Sat",
+      "timing": "6pm to 8pm",
+      "norm": "nabilazaheer"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "06:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 134,
+    "slug": "amna-mubashar",
+    "name": "Dr Amna Mubashar",
+    "match": {
+      "sr": "104",
+      "name": "Dr Amna Mubashar",
+      "spec": "Sonologist",
+      "qual": "M.B.B.S, PG (t), MCP",
+      "pmc": "48149-p",
+      "days": "Mon, wed, Fri",
+      "timing": "9am to 1pm",
+      "norm": "amnamubashar"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "wed",
+          "fri"
+        ],
+        "start": "09:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 135,
+    "slug": "ashfaq-ahmed-khan",
+    "name": "Dr Ashfaq Ahmed Khan",
+    "match": {
+      "sr": "100",
+      "name": "Dr Ashfaq Ahmed Khan",
+      "spec": "Radiologist",
+      "qual": "M.B.B.S.  , D.M.R.D.(Medical Radiology )",
+      "pmc": "47710-P",
+      "days": "Mon to Sat",
+      "timing": "3pm to 5pm",
+      "norm": "ashfaqahmedkhan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "03:00 PM",
+        "end": "05:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 136,
+    "slug": "bushra-shaheen",
+    "name": "Dr Bushra Shaheen",
+    "match": {
+      "sr": "102",
+      "name": "Dr Bushra Shaheen",
+      "spec": "Radiologist",
+      "qual": "M.B.B.S , M.C.P.S Radiology",
+      "pmc": "49472-P",
+      "days": "Mon to sat Except Fri",
+      "timing": "2pm to 5pm",
+      "norm": "bushrashaheen"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "sat"
+        ],
+        "start": "02:00 PM",
+        "end": "05:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 137,
+    "slug": "humaira-riaz",
+    "name": "Dr Humaira Riaz",
+    "match": {
+      "sr": "102",
+      "name": "Dr Humaira Riaz",
+      "spec": "Radiologist",
+      "qual": "M.B.B.S , F.C.P.S Diagnostic Radiology",
+      "pmc": "77742-P",
+      "days": "Mon to Sat",
+      "timing": "8am to 2pm",
+      "norm": "humairariaz"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "08:00 AM",
+        "end": "02:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 138,
+    "slug": "imran-ullah-javed",
+    "name": "Dr Imran Ullah Javed",
+    "match": {
+      "sr": "105",
+      "name": "Dr Imran Ullah Javed",
+      "spec": "Radiologist",
+      "qual": "M.B.B.S ,FCPS Training Completed.IMM Cleard, FRCR-2A",
+      "pmc": "5611-AJK",
+      "days": "Mon to Sat",
+      "timing": "7pm to 10pm",
+      "norm": "imranullahjaved"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "07:00 PM",
+        "end": "10:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 139,
+    "slug": "mashroof-abdullah",
+    "name": "Dr Mashroof Abdullah",
+    "match": {
+      "sr": "105",
+      "name": "Dr Mashroof Abdullah",
+      "spec": "Sonologist",
+      "qual": "M.B.B.S ,Training Completed",
+      "pmc": "5036-AJK",
+      "days": "Mon to Sat",
+      "timing": "9Am to 1.30pm",
+      "norm": "mashroofabdullah"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "09:00 AM",
+        "end": "01:30 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 140,
+    "slug": "muhammad-abubakar",
+    "name": "Dr Muhammad Abubakar",
+    "match": {
+      "sr": "106",
+      "name": "Dr Muhammad Abubakar",
+      "spec": "Radiologist",
+      "qual": "M.B.B.S, MD Radiology",
+      "pmc": "53858-P",
+      "days": "Mon to Thur",
+      "timing": "2:30pm to 6pm",
+      "norm": "muhammadabubakar"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu"
+        ],
+        "start": "02:30 PM",
+        "end": "06:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 141,
+    "slug": "qurat-ul-ain-radiology",
+    "name": "Dr Qurat Ul Ain",
+    "match": {
+      "sr": "60",
+      "name": "Dr Qurat Ul Ain",
+      "spec": "Peads",
+      "qual": "M.B.B.S  F.C.P.S  Paeds",
+      "pmc": "51947-P",
+      "days": "Mon to Sat",
+      "timing": "1.30PM-4.30PM",
+      "norm": "quratulain"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "01:30 PM",
+        "end": "04:30 PM",
+        "note": "Data Sheet 1.1 Verified (Mon to Sat 1:30pm to 4:30pm)"
+      }
+    ]
+  },
+  {
+    "docId": 142,
+    "slug": "sajida-nasreen",
+    "name": "Dr Sajida Nasreen",
+    "match": {
+      "sr": "104",
+      "name": "Dr Sajida Nasreen",
+      "spec": "Sonologist",
+      "qual": "M.B.B.S",
+      "pmc": "11241-p",
+      "days": "Mon to Saturday",
+      "timing": "5pm to 8pm",
+      "norm": "sajidanasreen"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "05:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 143,
+    "slug": "sidra-mahmood-minhas",
+    "name": "Dr Sidra Mahmood Minhas",
+    "match": {
+      "sr": "101",
+      "name": "Dr Sidra Mahmood Minhas",
+      "spec": "Radiologist",
+      "qual": "M.B.B.S , F.C.P.S Diagnostic Radiology",
+      "pmc": "68749-p",
+      "days": "Mon to Sat",
+      "timing": "8am to 1pm",
+      "norm": "sidramahmoodminhas"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "08:00 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 144,
+    "slug": "tayaba-kanwal-aamir",
+    "name": "Dr Tayaba Kanwal Aamir",
+    "match": {
+      "sr": "101",
+      "name": "Dr Tayaba Kanwal Aamir",
+      "spec": "Radiologist",
+      "qual": "M.B.B.S , M.C.P.S Radiology",
+      "pmc": "61330-P",
+      "days": "Mon to Sat",
+      "timing": "5PM-8PM",
+      "norm": "tayabakanwalaamir"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "05:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 145,
+    "slug": "dr-rahman-ali-khan",
+    "name": "Dr.rahman Ali Khan",
+    "match": {
+      "sr": "103",
+      "name": "Dr.Rahman Ali Khan",
+      "spec": "Radiologist",
+      "qual": "M.B.B.S , F.C.P.S Diagnostic Radiology",
+      "pmc": "27106-N",
+      "days": "Mon to Sat",
+      "timing": "7pm to 10; 30 pm",
+      "norm": "rahmanalikhan"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "07:00 PM",
+        "end": "10:30 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 146,
+    "slug": "aisha-rehman",
+    "name": "Dr Aisha Rehman",
+    "match": {
+      "sr": "15",
+      "name": "Dr Aisha Rehman",
+      "spec": "RHEUMATOLOGY",
+      "qual": "MBBS,MRCP Medicine, FCPS Medicine, FCPS Rheumatology",
+      "pmc": "16556-N",
+      "days": "Mon to fri",
+      "timing": "9:30am to 1pm",
+      "norm": "aisharehman"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri"
+        ],
+        "start": "09:30 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 147,
+    "slug": "maimoona-firdus",
+    "name": "Dr Maimoona Firdus",
+    "match": {
+      "sr": "14",
+      "name": "Dr Maimoona Firdus",
+      "spec": "RHEUMATOLOGY",
+      "qual": "MBBS, FCPS Medicine & PGT In Rheumatology",
+      "pmc": "81611-P",
+      "days": "Mon to Sat",
+      "timing": "6pm to 8pm",
+      "norm": "maimoonafirdus"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "06:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 148,
+    "slug": "monib-ahmed",
+    "name": "Dr Monib Ahmed",
+    "match": {
+      "sr": "75",
+      "name": "Dr Monib Ahmed",
+      "spec": "Urology",
+      "qual": "MBBS, MS Urology",
+      "pmc": "71861-P",
+      "days": "Mon to sat",
+      "timing": "3PM-6PM",
+      "norm": "monibahmed"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "03:00 PM",
+        "end": "06:00 PM",
+        "note": "Data Sheet 1.1 Verified (Mon to Sat 3pm to 6pm)"
+      }
+    ]
+  },
+  {
+    "docId": 149,
+    "slug": "muhammad-zaheer-ud-din-ayub",
+    "name": "Dr Muhammad Zaheer Ud Din Ayub",
+    "match": {
+      "sr": "75",
+      "name": "Dr Muhammad Zaheer ud Din Ayub",
+      "spec": "Urology",
+      "qual": "MBBS  F.C.P.S UROLOGY",
+      "pmc": "4250-AJK",
+      "days": "Mon to Sat",
+      "timing": "12 pm to 4pm",
+      "norm": "muhammadzaheeruddinayub"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "12:00 PM",
+        "end": "04:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 150,
+    "slug": "naveed-ahmad",
+    "name": "Dr Naveed Ahmad",
+    "match": {
+      "sr": "74",
+      "name": "Dr Naveed",
+      "spec": "Urology",
+      "qual": "MBBS  F.C.P.S UROLOGY",
+      "pmc": "20657-N",
+      "days": "Mon to Sat",
+      "timing": "5am to 8pm",
+      "norm": "naveed"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "05:00 AM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 151,
+    "slug": "syed-hamzah-shirazi",
+    "name": "Dr Syed Hamzah Shirazi",
+    "match": {
+      "sr": "74",
+      "name": "Dr Syed Hamzah Shirazi",
+      "spec": "Urology",
+      "qual": "MBBS  F.C.P.S UROLOGY",
+      "pmc": "20046-N",
+      "days": "Mon to sat",
+      "timing": "11AM-2PM",
+      "norm": "syedhamzahshirazi"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "11:00 AM",
+        "end": "02:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 152,
+    "slug": "zeeshan-qadeer",
+    "name": "Dr Zeeshan Qadeer",
+    "match": {
+      "sr": "73",
+      "name": "Dr Zeeshan Qadeer",
+      "spec": "Urology",
+      "qual": "MBBS  F.C.P.S UROLOGY",
+      "pmc": "35986-P",
+      "days": "Tue, Fri",
+      "timing": "8pm to 9pm",
+      "norm": "zeeshanqadeer"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "tue",
+          "fri"
+        ],
+        "start": "08:00 PM",
+        "end": "09:00 PM",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "docId": 153,
+    "slug": "dr-rukhsana-afridi",
+    "name": "Dr Rukhsana Afridi",
+    "match": {
+      "sr": "97",
+      "name": "Dr Rukhsana Afridi",
+      "spec": "Obs & Gyane",
+      "qual": "M.B.B.S, F.C.P.S, (OBS & Gynaecology)",
+      "pmc": "15074-N",
+      "days": "",
+      "timing": "",
+      "norm": "rukhsanaafridi"
+    },
+    "hasDbSched": false,
+    "currentSched": []
+  },
+  {
+    "docId": 154,
+    "slug": "dr-rehan-ullah",
+    "name": "Dr Rehan Ullah",
+    "hasDbSched": false,
+    "currentSched": []
+  },
+  {
+    "docId": 155,
+    "slug": "dr-zarqa-riaz",
+    "name": "Dr Zarqa Riaz",
+    "hasDbSched": false,
+    "currentSched": []
+  },
+  {
+    "docId": 156,
+    "slug": "ms-ruwaida-noor",
+    "name": "Ms Ruwaida Noor",
+    "hasDbSched": false,
+    "currentSched": []
+  },
+  {
+    "docId": 157,
+    "slug": "ms-amna-naeem",
+    "name": "Ms Amna Naeem",
+    "hasDbSched": false,
+    "currentSched": []
+  },
+  {
+    "docId": 158,
+    "slug": "abdul-mateen-pt",
+    "name": "Dr Abdul Mateen PT",
+    "hasDbSched": false,
+    "currentSched": []
+  },
+  {
+    "docId": 159,
+    "slug": "abdul-rehman-pt",
+    "name": "Dr Abdul Rehman PT",
+    "match": {
+      "sr": "51",
+      "name": "Dr Ahmed Abdul Rehman Butt",
+      "spec": "General Surgery",
+      "qual": "M.B.B.S. , F.C.P.S Surgery",
+      "pmc": "71269-P",
+      "days": "only Sunday",
+      "timing": "3pm to 8pm",
+      "norm": "ahmedabdulrehmanbutt"
+    },
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "days": [
+          "sun"
+        ],
+        "start": "03:00 PM",
+        "end": "08:00 PM",
+        "note": "Data Sheet 1.1 Verified (Only Sunday 3pm to 8pm)"
+      }
+    ]
+  }
+]

@@ -1,0 +1,53 @@
+.env.local
+.env.*.local
+node_modules/
+.next/
+out/
+dist/
+.turbo/
+*.log
+*.tgz
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Generated
+src/types/payload-types.ts
+
+# Test artifacts
+playwright-report/
+test-results/
+coverage/
+
+.vercel
+.env*
+!.env.example
+scratch/
+*.tsbuildinfo
+public/api/data/.env.php
+
+
+# Production ZIP exports (large generated archives)
+*.zip
+
+# Live server runtime data & permanent vaults (must never overwrite production data)
+public/api/data/.schedule_backups/
+public/api/data/.raazi_persistent_vault/
+public/api/data/.schedule_io.lock
+public/api/data/.appointments_io.lock
+public/api/data/.neon_vault_checked.flag
+public/api/data/.permanent_vault_*.json
+public/api/data/doctor_overrides.json
+public/api/data/authoritative_schedule_snapshot.json
+public/api/data/admin_doctors_baseline.json
+public/api/data/doctors_baseline.json
+public/api/data/studio_content.json
+public/api/data/master_catalog.json
+public/api/data/appointments_store.json
+public/api/data/appointment_controls.json
+public/api/data/appointment_consultants_cfg.json

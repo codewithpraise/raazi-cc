@@ -1,0 +1,1472 @@
+[
+  {
+    "blockNumber": 1,
+    "column": 1,
+    "departments": [
+      {
+        "name": "ANESTHETIC",
+        "doctors": [
+          {
+            "name": "DR M.SAQIB BUTT",
+            "days": "daily expt thu",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 2,
+            "slug": "muhammad-saqib-butt"
+          },
+          {
+            "name": "DR JAVED NIAZI",
+            "days": "tue,wed",
+            "timing": "OFF",
+            "loc": "R-5",
+            "id": 9,
+            "slug": "m-javed-khan-niazi"
+          },
+          {
+            "name": "DR MISBAH ASGHAR",
+            "days": "only sat",
+            "timing": "11AM-1PM",
+            "loc": "R-9",
+            "id": 11,
+            "slug": "misbah-asghar"
+          },
+          {
+            "name": "DR AMIR NASIR KHAN",
+            "days": "only fri",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 8,
+            "slug": "amir-nasir-khan"
+          },
+          {
+            "name": "DR MUHAMMAD YOUSAF DAR",
+            "days": "tue,thu",
+            "timing": "8:30AM-9:50AM",
+            "loc": "R-9",
+            "id": 12,
+            "slug": "muhammad-yousaf-dar"
+          },
+          {
+            "name": "DR SHAMS UD DIN TAHIR",
+            "days": "mon,wed",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 14,
+            "slug": "shams-ud-din-tahir"
+          },
+          {
+            "name": "DR M.KHAWAR BLOCH",
+            "days": "only sat",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 10,
+            "slug": "m-khawar-baloch"
+          }
+        ]
+      },
+      {
+        "name": "AUDIOLOGIST",
+        "doctors": [
+          {
+            "name": "ASIF RASHEED RANA",
+            "days": "daily expt sun",
+            "timing": "6PM-8PM",
+            "loc": "R-11",
+            "id": 16,
+            "slug": "asif-rasheed-rana"
+          }
+        ]
+      },
+      {
+        "name": "BREAST SURGEON",
+        "doctors": [
+          {
+            "name": "DR ZOHRA JABEEN AKRAM",
+            "days": "daily expt sun",
+            "timing": "10:30AM-1PM",
+            "loc": "R-9",
+            "id": 59,
+            "slug": "zohra-jabeen-akram"
+          }
+        ]
+      },
+      {
+        "name": "CARDIOLOGIST",
+        "doctors": [
+          {
+            "name": "DR M.AFZAL ABBASI",
+            "days": "daily expt sat,sun",
+            "timing": "call before visit",
+            "loc": "R-6",
+            "id": 19,
+            "slug": "muhammad-afzal-abbasi"
+          },
+          {
+            "name": "DR NAIMA SHEHZADI QAZI",
+            "days": "daily expt sat,sun",
+            "timing": "on leave",
+            "loc": "R-6",
+            "id": 21,
+            "slug": "naima-shehzadi-qazi"
+          },
+          {
+            "name": "ASST PROF DR M.ABDUL WAHAB",
+            "days": "daily exp sun",
+            "timing": "OFF",
+            "loc": "R-6",
+            "id": 18,
+            "slug": "muhammad-abdul-wahab"
+          },
+          {
+            "name": "DR RIZWAN AHMED",
+            "days": "daily expt sun",
+            "timing": "call before visit",
+            "loc": "R-6",
+            "id": 22,
+            "slug": "rizwan-ahmed"
+          },
+          {
+            "name": "DR GHULAM ABBAS",
+            "days": "daily expt sun",
+            "timing": "7PM-9PM",
+            "loc": "R-6",
+            "id": 17,
+            "slug": "ghulam-abbas"
+          },
+          {
+            "name": "DR M WALEED HASSAN",
+            "days": "only sat & sun",
+            "timing": "11AM-1PM",
+            "loc": "R-6",
+            "id": 20,
+            "slug": "muhammad-waleed-hassan"
+          }
+        ]
+      },
+      {
+        "name": "CLUB-FOOT",
+        "doctors": [
+          {
+            "name": "DR HIDAYATULLAH",
+            "days": "only thu",
+            "timing": "OFF",
+            "loc": "R-10",
+            "id": 107,
+            "slug": "hidayat-ullah"
+          },
+          {
+            "name": "SEHAR BANO",
+            "days": "only thu",
+            "timing": "OFF",
+            "loc": "R-10",
+            "id": 110,
+            "slug": "sehar-bano"
+          }
+        ]
+      },
+      {
+        "name": "DENTAL",
+        "doctors": [
+          {
+            "name": "DR SAIMA ZAMAN",
+            "days": "daily expt sun",
+            "timing": "9:30AM-1PM",
+            "loc": "R-2",
+            "id": 24,
+            "slug": "saima-zaman"
+          },
+          {
+            "name": "DR SYED AHMED HUSSAIN SHAH SHIRAZI",
+            "days": "daily expt sun",
+            "timing": "10:30AM-6PM",
+            "loc": "R-2",
+            "id": 25,
+            "slug": "syed-ahmed-hussain-shah-shirazi"
+          },
+          {
+            "name": "DR KIRAN JAVED",
+            "days": "fri & sat",
+            "timing": "3:30PM-5:30PM",
+            "loc": "R-2",
+            "id": 23,
+            "slug": "kiran-javed"
+          },
+          {
+            "name": "DR TALHA BIN ASLAM",
+            "days": "mon,tue",
+            "timing": "OFF",
+            "loc": "R-2",
+            "id": 26,
+            "slug": "talha-bin-aslam"
+          }
+        ]
+      },
+      {
+        "name": "DERMATOLOGIST",
+        "doctors": [
+          {
+            "name": "DR NIDA YAQOOB",
+            "days": "tue,wed,fri",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 27,
+            "slug": "nida-yaqoob"
+          },
+          {
+            "name": "DR RABEEA NAVEED",
+            "days": "mon,tue,wed",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 28,
+            "slug": "rabeea-naveed"
+          },
+          {
+            "name": "DR SARA AHMED",
+            "days": "only thu,fri,sat",
+            "timing": "5PM-6:30PM",
+            "loc": "R-9",
+            "id": 30,
+            "slug": "sara-ahmed"
+          },
+          {
+            "name": "DR SAMINA ARSHAD",
+            "days": "mon,tue,wed",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 29,
+            "slug": "samina-arshad"
+          },
+          {
+            "name": "DR M.TANVEER HUSSAIN",
+            "days": "mon,thu,sat",
+            "timing": "11AM-2PM",
+            "loc": "R-9",
+            "id": 31,
+            "slug": "tanveer-hussain"
+          }
+        ]
+      }
+    ],
+    "hasMainTitle": true
+  },
+  {
+    "blockNumber": 2,
+    "column": 1,
+    "departments": [
+      {
+        "name": "DIETICIAN",
+        "doctors": [
+          {
+            "name": "DR UMAIRA ASIM",
+            "days": "mon,wed,sat",
+            "timing": "11:30AM-1:30PM",
+            "loc": "R-5",
+            "id": 93,
+            "slug": "umaira-asim"
+          },
+          {
+            "name": "DR UMAIRA ASIM",
+            "days": "tue,thu,fri",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 93,
+            "slug": "umaira-asim"
+          }
+        ]
+      },
+      {
+        "name": "ENT SPECIALIST",
+        "doctors": [
+          {
+            "name": "DR WASEEM SAJJAD",
+            "days": "daily",
+            "timing": "3PM-9PM",
+            "loc": "R-6",
+            "id": 36,
+            "slug": "waseem-sajjad"
+          },
+          {
+            "name": "DR SHAIZA KIRAN",
+            "days": "only mon,tue,fri",
+            "timing": "OFF",
+            "loc": "R-6",
+            "id": 35,
+            "slug": "shaiza-kiran"
+          },
+          {
+            "name": "DR BRIG DANYAL RASHID",
+            "days": "only wed,thu,sat",
+            "timing": "11AM-1PM",
+            "loc": "R-6",
+            "id": 33,
+            "slug": "danyal-rashid"
+          },
+          {
+            "name": "DR ASADULLAH",
+            "days": "only mon,tue,wed,thu",
+            "timing": "OFF",
+            "loc": "R-6",
+            "id": 32,
+            "slug": "asad-ullah"
+          }
+        ]
+      },
+      {
+        "name": "EYES SPECIALIST",
+        "doctors": [
+          {
+            "name": "DR TAHIR FAROOQ",
+            "days": "only tue,wed,thu",
+            "timing": "OFF",
+            "loc": "R-3",
+            "id": 102,
+            "slug": "tahir-farooq"
+          },
+          {
+            "name": "DR FURQAN AHMAD KHAN",
+            "days": "only mon",
+            "timing": "OFF",
+            "loc": "R-3",
+            "id": 97,
+            "slug": "furqan-ahmad-khan"
+          },
+          {
+            "name": "DR MOIZ AZAM",
+            "days": "mon,tue,wed,thu",
+            "timing": "OFF",
+            "loc": "R-3",
+            "id": 100,
+            "slug": "moiz-azam"
+          },
+          {
+            "name": "DR MARYAM NASRULLAH",
+            "days": "only sat",
+            "timing": "8:30AM-10:45AM",
+            "loc": "R-3",
+            "id": 99,
+            "slug": "maryam-nasrullah"
+          },
+          {
+            "name": "DR NAHID GHANI",
+            "days": "daily expt sun",
+            "timing": "5PM-9PM",
+            "loc": "R-3",
+            "id": 101,
+            "slug": "nahid-ghani"
+          },
+          {
+            "name": "DR AYESHA PARVAIZ",
+            "days": "only fri,sat",
+            "timing": "2:30PM-4:30PM",
+            "loc": "R-3",
+            "id": 96,
+            "slug": "ayesha-parvaiz"
+          },
+          {
+            "name": "DR PROF IMRAN AZAM BUTT",
+            "days": "only mon,wed,thu,sat",
+            "timing": "11AM-2:30PM",
+            "loc": "R-3",
+            "id": 98,
+            "slug": "imran-azam-butt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "blockNumber": 3,
+    "column": 2,
+    "departments": [
+      {
+        "name": "G.SURGEON MALE",
+        "doctors": [
+          {
+            "name": "DR M.SULEMAN MUSHTAQ",
+            "days": "only mon,tue,thu,fri",
+            "timing": "(O.T)",
+            "loc": "R-6",
+            "id": 51,
+            "slug": "muhammad-suleman-mushtaq"
+          },
+          {
+            "name": "DR SAJID RASHID",
+            "days": "only mon,wed,thu,fri",
+            "timing": "(O.T)",
+            "loc": "R-6",
+            "id": 55,
+            "slug": "sajid-rashid"
+          },
+          {
+            "name": "PROF DR MUHAMMAD IQBAL",
+            "days": "only tue,thu,fri,sat",
+            "timing": "OFF",
+            "loc": "R-6",
+            "id": 49,
+            "slug": "muhammad-iqbal"
+          },
+          {
+            "name": "DR IKRAM ULLAH KHAN",
+            "days": "only mon,wed,fri,sat",
+            "timing": "4PM-6PM",
+            "loc": "R-6",
+            "id": 46,
+            "slug": "ikram-ullah-khan"
+          },
+          {
+            "name": "DR BRIG RIAZ ANWAR BASHIR",
+            "days": "only tue,thu,sat",
+            "timing": "9AM-2PM",
+            "loc": "R-6",
+            "id": 3,
+            "slug": "riaz-anwar-bashir"
+          },
+          {
+            "name": "PROF DR SHAHBAZ BAKHT KAYANI",
+            "days": "only wed,fri",
+            "timing": "OFF",
+            "loc": "R-6",
+            "id": 50,
+            "slug": "muhammad-shahbaz-bakht-kayani"
+          },
+          {
+            "name": "DR AZAZ AYUBI",
+            "days": "only mon,tue,thu,sat",
+            "timing": "6PM-8PM",
+            "loc": "R-6",
+            "id": 160,
+            "slug": "dr-azaz-ayubi"
+          },
+          {
+            "name": "DR MOHSIN RAZA MINHAS",
+            "days": "only mon,tue,wed",
+            "timing": "OFF",
+            "loc": "R-6",
+            "id": 47,
+            "slug": "mohsin-raza-minhas"
+          },
+          {
+            "name": "DR SARMAD ARSLAN",
+            "days": "Only thu,fri,sat",
+            "timing": "call before visit",
+            "loc": "R-6",
+            "id": 58,
+            "slug": "sarmad-arslan"
+          },
+          {
+            "name": "DR AHMAD ABDUL REMAN BUTT",
+            "days": "only sun,wed",
+            "timing": "OFF",
+            "loc": "R-6",
+            "id": 44,
+            "slug": "ahmed-abdul-rehman-butt"
+          }
+        ]
+      },
+      {
+        "name": "G.SURGEON FEMALE",
+        "doctors": [
+          {
+            "name": "DR NOSHABA AKRAM",
+            "days": "only wed,thu,fri,sat",
+            "timing": "11AM-2PM",
+            "loc": "R-6",
+            "id": 53,
+            "slug": "noshaba-akram"
+          },
+          {
+            "name": "DR SALEHA ANJUM KHAN",
+            "days": "only mon,tue,thu,fri",
+            "timing": "OFF",
+            "loc": "R-6",
+            "id": 56,
+            "slug": "saleha-anjum-khan"
+          },
+          {
+            "name": "DR RAMLAH GHAZANFOR",
+            "days": "only mon,tue,wed,fri",
+            "timing": "(O.T)",
+            "loc": "R-6",
+            "id": 54,
+            "slug": "ramlah-ghaznzfor"
+          },
+          {
+            "name": "DR FARUKH GULZAR KHAWAJA",
+            "days": "only thu,sat",
+            "timing": "call before visit",
+            "loc": "R-6",
+            "id": 45,
+            "slug": "farukh-gulzar-khawaja"
+          },
+          {
+            "name": "DR ROMANA IMTIAZ",
+            "days": "",
+            "timing": "call before visit",
+            "loc": "R-6",
+            "id": 171,
+            "slug": "romana-imtiaz"
+          }
+        ]
+      },
+      {
+        "name": "GASTROENTEROLOGIST",
+        "doctors": [
+          {
+            "name": "DR AFTAB RAHEEM",
+            "days": "daily",
+            "timing": "10AM-1PM",
+            "loc": "R-9",
+            "id": 38,
+            "slug": "aftab-raheem"
+          },
+          {
+            "name": "DR ADNAN QADIR",
+            "days": "only tue",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 37,
+            "slug": "adnan-qadir"
+          },
+          {
+            "name": "DR SADIA AHMED",
+            "days": "daily expt fri,sun",
+            "timing": "2PM-4PM",
+            "loc": "R-9",
+            "id": 42,
+            "slug": "sadia-ahmed"
+          },
+          {
+            "name": "DR M.TARIQ KHAN",
+            "days": "daily expt sun",
+            "timing": "5:30PM-8:30PM",
+            "loc": "R-9",
+            "id": 41,
+            "slug": "muhammad-tariq"
+          },
+          {
+            "name": "DR M.MANSOOR",
+            "days": "",
+            "timing": "N/A",
+            "loc": "R-9",
+            "id": 40,
+            "slug": "muhammad-mansoor"
+          }
+        ]
+      },
+      {
+        "name": "GYNAE FERTILITY CENTRE",
+        "doctors": [
+          {
+            "name": "DR ZARQA RIAZ",
+            "days": "daily expt sat,sun",
+            "timing": "OFF",
+            "loc": "R-5",
+            "id": 155,
+            "slug": "dr-zarqa-riaz"
+          },
+          {
+            "name": "DR SHIFA GHAZANFAR",
+            "days": "mon,wed,sat",
+            "timing": "OFF",
+            "loc": "R-5",
+            "id": 71,
+            "slug": "shifa-ghazanfar"
+          }
+        ]
+      },
+      {
+        "name": "GYNAE SPECIALIST",
+        "doctors": [
+          {
+            "name": "H.O.D DR RAFFIA SHAHID",
+            "days": "daily expt sat,sun",
+            "timing": "OFF",
+            "loc": "R-5",
+            "id": 4,
+            "slug": "raffia-shahid"
+          },
+          {
+            "name": "DR AISHA HASSAN",
+            "days": "daily expt fri,sun",
+            "timing": "9AM-2PM",
+            "loc": "R-5",
+            "id": 60,
+            "slug": "aisha-hassan"
+          },
+          {
+            "name": "DR NAILA HASEEB",
+            "days": "mon,wed,thu,sat",
+            "timing": "8AM-2PM",
+            "loc": "R-5",
+            "id": 65,
+            "slug": "naila-haseeb"
+          },
+          {
+            "name": "DR SHAZIA TABASSUM",
+            "days": "mon,tue,thu,fri,sat",
+            "timing": "ON LEAVE",
+            "loc": "R-5",
+            "id": 70,
+            "slug": "shazia-tabassum"
+          },
+          {
+            "name": "DR SABA IHTASHAM",
+            "days": "daily expt sun,mon",
+            "timing": "9AM-2PM",
+            "loc": "R-5",
+            "id": 67,
+            "slug": "saba-ahtesham"
+          },
+          {
+            "name": "DR SOBIA LUQMAN",
+            "days": "daily expt sun,mon",
+            "timing": "2PM-5PM",
+            "loc": "R-5",
+            "id": 72,
+            "slug": "sobia-luqman"
+          },
+          {
+            "name": "DR SAIRA LATEEF MUFTI",
+            "days": "mon,tue,wed,thu",
+            "timing": "OFF",
+            "loc": "R-5",
+            "id": 68,
+            "slug": "saira-lateef-mufti"
+          },
+          {
+            "name": "DR HINA GUL",
+            "days": "tue,thu,sat",
+            "timing": "5PM-7PM",
+            "loc": "R-5",
+            "id": 63,
+            "slug": "hina-gul"
+          },
+          {
+            "name": "DR NIGHAT NAHEED",
+            "days": "mon,wed,fri",
+            "timing": "(O.T)",
+            "loc": "R-5",
+            "id": 66,
+            "slug": "nighat-naheed"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "blockNumber": 4,
+    "column": 2,
+    "departments": [
+      {
+        "name": "GYNAE SPECIALIST",
+        "doctors": [
+          {
+            "name": "DR SHAHIDA FARRAKH",
+            "days": "daily expt fri,sun",
+            "timing": "5:30PM-8PM",
+            "loc": "R-5",
+            "id": 69,
+            "slug": "shahida-farrakh"
+          },
+          {
+            "name": "DR AMARA AROOJ",
+            "days": "daily expt wed,sun",
+            "timing": "on mon",
+            "loc": "R-5",
+            "id": 61,
+            "slug": "amara-arooj"
+          },
+          {
+            "name": "DR TAHIRA KHALID",
+            "days": "daily expt thu,sun",
+            "timing": "5:30PM-8:30PM",
+            "loc": "R-5",
+            "id": 73,
+            "slug": "tahira-khalid"
+          },
+          {
+            "name": "DR JAWERIA GULZAR",
+            "days": "wed,thu,fri",
+            "timing": "(O.T)",
+            "loc": "R-5",
+            "id": 64,
+            "slug": "javaria-gulzar"
+          },
+          {
+            "name": "DR SHIFA GHAZANFAR",
+            "days": "daily expt thu,sun",
+            "timing": "on mon",
+            "loc": "R-5",
+            "id": 71,
+            "slug": "shifa-ghazanfar"
+          },
+          {
+            "name": "DR FARAH DEEBA",
+            "days": "mon,tue,thu,sat",
+            "timing": "OFF",
+            "loc": "R-5",
+            "id": 62,
+            "slug": "farah-deeba"
+          }
+        ]
+      },
+      {
+        "name": "HEMATOLOGIST",
+        "doctors": [
+          {
+            "name": "DR FARAH HANIF",
+            "days": "only fri",
+            "timing": "OFF",
+            "loc": "R-5",
+            "id": 123,
+            "slug": "farha-hanif"
+          }
+        ]
+      },
+      {
+        "name": "MEDICAL SPECIALIST",
+        "doctors": [
+          {
+            "name": "ASSO PROF DR USMAN ZAFAR",
+            "days": "",
+            "timing": "12PM-4PM",
+            "loc": "R-1",
+            "id": 80,
+            "slug": "usman-zafar"
+          },
+          {
+            "name": "DR FOUZIA SAEED QURESHI",
+            "days": "daily expt sun",
+            "timing": "10:30AM-2PM",
+            "loc": "R-9",
+            "id": 76,
+            "slug": "fauzia-saeed-qureshi"
+          },
+          {
+            "name": "DR ABDUL MANAN",
+            "days": "daily expt sun",
+            "timing": "5:30PM-8PM",
+            "loc": "R-9",
+            "id": 74,
+            "slug": "abdul-manan-medicine"
+          },
+          {
+            "name": "DR LUBNA MERAJ CHAUDHARY",
+            "days": "daily expt sun",
+            "timing": "3PM-6PM",
+            "loc": "R-9",
+            "id": 77,
+            "slug": "lubna-meraj-chaudhary"
+          },
+          {
+            "name": "DR IMRAN SAEED",
+            "days": "daily expt sun",
+            "timing": "6PM-9PM",
+            "loc": "R-9",
+            "id": 78,
+            "slug": "m-imran-saeed"
+          },
+          {
+            "name": "DR WASIQ HASSAN",
+            "days": "daily expt sun",
+            "timing": "on 24 NOV",
+            "loc": "R-9",
+            "id": 81,
+            "slug": "wasiq-hassan"
+          },
+          {
+            "name": "PROF DR M.TARIQ BAQAI",
+            "days": "only wed,thu,sat",
+            "timing": "11AM-1PM",
+            "loc": "R-9",
+            "id": 79,
+            "slug": "mohammad-tariq-baqai"
+          },
+          {
+            "name": "DR AHMAD RASHEED GHANI",
+            "days": "only fri",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 75,
+            "slug": "ahmed-rasheed-ghani"
+          },
+          {
+            "name": "DR H.ARMAGHAN SAEED",
+            "days": "",
+            "timing": "N/A",
+            "loc": "R-9",
+            "id": 172,
+            "slug": "h-armaghan-saeed"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "blockNumber": 5,
+    "column": 3,
+    "departments": [
+      {
+        "name": "NEPHROLOGIST",
+        "doctors": [
+          {
+            "name": "DR REHAN ULLAH",
+            "days": "mon,tue,wed,thu,fri,sat",
+            "timing": "9AM-12:30PM",
+            "loc": "R-9",
+            "id": 154,
+            "slug": "dr-rehan-ullah"
+          },
+          {
+            "name": "DR GHULAM MUSTAFA",
+            "days": "mon to fri",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 82,
+            "slug": "ghulam-mustafa"
+          },
+          {
+            "name": "DR MALIK ABDUL REHMAN",
+            "days": "thu,sat",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 84,
+            "slug": "malik-abdul-rehman"
+          },
+          {
+            "name": "DR NAVEED SARWAR",
+            "days": "wed,fri",
+            "timing": "OFF",
+            "loc": "R-11",
+            "id": 87,
+            "slug": "naveed-sarwar"
+          }
+        ]
+      },
+      {
+        "name": "NEURO PHYSICIAN",
+        "doctors": [
+          {
+            "name": "DR RASHID USMAN",
+            "days": "daily expt sun",
+            "timing": "4PM-7PM",
+            "loc": "R-9",
+            "id": 89,
+            "slug": "rashid-usman"
+          }
+        ]
+      },
+      {
+        "name": "NEUROSURGEON",
+        "doctors": [
+          {
+            "name": "DR BUSHRA TARIQ ALI",
+            "days": "daily",
+            "timing": "4PM-6PM",
+            "loc": "R-9",
+            "id": 90,
+            "slug": "bushra-tariq-ali"
+          },
+          {
+            "name": "DR FRAZ MEHMOOD",
+            "days": "daily expt sun",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 91,
+            "slug": "fraz-mehmood"
+          },
+          {
+            "name": "DR UMER FAROOQ RAINA",
+            "days": "ONLY SAT-SUN",
+            "timing": "call before visit",
+            "loc": "R-9",
+            "id": 92,
+            "slug": "umer-farooq-raina"
+          }
+        ]
+      },
+      {
+        "name": "ONCOLOGIST",
+        "doctors": [
+          {
+            "name": "DR FAKHRA NAIN QURESHI",
+            "days": "expt sat,sun",
+            "timing": "OFF",
+            "loc": "R-11",
+            "id": 94,
+            "slug": "fakhra-nain-qureshi"
+          }
+        ]
+      },
+      {
+        "name": "ORTHOPEDIC SURGEON",
+        "doctors": [
+          {
+            "name": "DR HIDAYAT ULLAH",
+            "days": "daily expt sun",
+            "timing": "8AM-10AM/8PM-10PM",
+            "loc": "R-6",
+            "id": 107,
+            "slug": "hidayat-ullah"
+          },
+          {
+            "name": "DR HAROON RASHID",
+            "days": "daily expt sun",
+            "timing": "10AM-1PM",
+            "loc": "R-6",
+            "id": 1,
+            "slug": "haroon-rashid"
+          },
+          {
+            "name": "DR KHALIL AHMAD LATIF",
+            "days": "daily expt sun",
+            "timing": "4PM-5:30PM",
+            "loc": "R-6",
+            "id": 108,
+            "slug": "khalil-ahmad"
+          },
+          {
+            "name": "DR HASSAN ZIA",
+            "days": "daily expt sun",
+            "timing": "5:30PM-7PM",
+            "loc": "R-6",
+            "id": 5,
+            "slug": "hassaan-zia"
+          },
+          {
+            "name": "DR AMIR NAWAZ KHAN",
+            "days": "daily expt sun",
+            "timing": "OFF",
+            "loc": "R-6",
+            "id": 104,
+            "slug": "aamir-nawaz-khan"
+          },
+          {
+            "name": "DR HASSAN UD DIN HASSAN",
+            "days": "only sun",
+            "timing": "OFF",
+            "loc": "R-6",
+            "id": 180,
+            "slug": "hassan-u-din-hassan"
+          }
+        ]
+      },
+      {
+        "name": "MEDICAL OFFICER R-6",
+        "doctors": [
+          {
+            "name": "DR FAZAL GHANI",
+            "days": "",
+            "timing": "8AM-3PM",
+            "loc": "R-6",
+            "id": 173,
+            "slug": "fazal-ghani"
+          },
+          {
+            "name": "DR M.SULEMAN",
+            "days": "",
+            "timing": "3PM-10PM",
+            "loc": "R-6",
+            "id": 178,
+            "slug": "m-suleman-mo"
+          },
+          {
+            "name": "DR SHAHID",
+            "days": "",
+            "timing": "10PM-8AM",
+            "loc": "R-6",
+            "id": 179,
+            "slug": "shahid-mo"
+          }
+        ]
+      },
+      {
+        "name": "MEDICAL OFFICER R-10",
+        "doctors": [
+          {
+            "name": "SMO DR HAFSA",
+            "days": "",
+            "timing": "8AM-2PM",
+            "loc": "R-10",
+            "id": 174,
+            "slug": "smo-dr-hafsa"
+          },
+          {
+            "name": "DR ASAD/DR QANTA",
+            "days": "",
+            "timing": "2PM-8PM",
+            "loc": "R-10",
+            "id": 175,
+            "slug": "dr-asad-dr-qanta"
+          },
+          {
+            "name": "DR YOUSAF/DR HAFSA AMIR",
+            "days": "",
+            "timing": "8PM-8AM",
+            "loc": "R-10",
+            "id": 176,
+            "slug": "dr-yousaf-dr-hafsa-amir"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "blockNumber": 6,
+    "column": 3,
+    "departments": [
+      {
+        "name": "PAIN MANAGEMENT",
+        "doctors": [
+          {
+            "name": "DR MISBAH ASGHAR",
+            "days": "tue,thu,sat",
+            "timing": "9AM-11AM",
+            "loc": "R-10",
+            "id": 11,
+            "slug": "misbah-asghar"
+          }
+        ]
+      },
+      {
+        "name": "PEDIATRIC SPECIALIST",
+        "doctors": [
+          {
+            "name": "H.O.D DR NAVEED BUTT",
+            "days": "daily expt sat,sun",
+            "timing": "OFF",
+            "loc": "R-5",
+            "id": 6,
+            "slug": "naveed-butt"
+          },
+          {
+            "name": "DR MADEEHA SALEEM",
+            "days": "daily expt sun",
+            "timing": "OFF",
+            "loc": "R-2",
+            "id": 115,
+            "slug": "madeeha-saleem"
+          },
+          {
+            "name": "DR QURAT UL AIN",
+            "days": "daily expt sun",
+            "timing": "1:30PM-4:30PM",
+            "loc": "R-2",
+            "id": 181,
+            "slug": "qurat-ul-ain-peads"
+          },
+          {
+            "name": "DR MUBARAK KHAN",
+            "days": "daily expt sun",
+            "timing": "(ONLY-NICU)",
+            "loc": "R-2",
+            "id": 116,
+            "slug": "mubarak-khan"
+          },
+          {
+            "name": "DR BILAL AHMAD",
+            "days": "daily expt sun",
+            "timing": "5:30PM-9PM",
+            "loc": "R-2",
+            "id": 113,
+            "slug": "bilal-ahmed"
+          },
+          {
+            "name": "DR M.AMIR ALI KHAN",
+            "days": "daily expt sun",
+            "timing": "9:30AM-1PM",
+            "loc": "R-10",
+            "id": 117,
+            "slug": "muhammad-amir-ali-khan"
+          },
+          {
+            "name": "DR AROOBA IDRIS",
+            "days": "daily expt sun",
+            "timing": "1PM-2PM",
+            "loc": "R-10",
+            "id": 111,
+            "slug": "arooba-idris"
+          },
+          {
+            "name": "DR BEENISH JABEEN",
+            "days": "daily expt sun",
+            "timing": "3PM-6PM",
+            "loc": "R-10",
+            "id": 112,
+            "slug": "beenish-jabeen"
+          },
+          {
+            "name": "DR SAID ALI SHAH",
+            "days": "daily",
+            "timing": "7PM-10PM",
+            "loc": "R-10",
+            "id": 122,
+            "slug": "said-ali-shah"
+          }
+        ]
+      },
+      {
+        "name": "PEDIATRIC ORTHOPEDIC SURGEON",
+        "doctors": [
+          {
+            "name": "DR M.NASIR NAWAZ",
+            "days": "mon,tue,thu",
+            "timing": "OFF",
+            "loc": "R-10",
+            "id": 109,
+            "slug": "muhammad-nasir-nawaz"
+          }
+        ]
+      },
+      {
+        "name": "PEDIATRIC SURGEON",
+        "doctors": [
+          {
+            "name": "DR OMAIR ARSHAD DAR",
+            "days": "daily expt sun",
+            "timing": "REVISED 9:30AM-2PM",
+            "loc": "R-10",
+            "id": 120,
+            "slug": "omair-arshad-dar"
+          },
+          {
+            "name": "DR M.UMER QURESHI",
+            "days": "daily expt sun",
+            "timing": "OFF",
+            "loc": "R-10",
+            "id": 118,
+            "slug": "muhammad-umer-qureshi"
+          },
+          {
+            "name": "PROF DR MUMTAZ HUSSAIN SHAH",
+            "days": "daily expt sat,sun",
+            "timing": "OFF",
+            "loc": "R-10",
+            "id": 119,
+            "slug": "mumtaz-hussain-shah"
+          },
+          {
+            "name": "DR M.KAMRAN",
+            "days": "daily expt thu,sun",
+            "timing": "5PM-7PM",
+            "loc": "R-10",
+            "id": 114,
+            "slug": "kamran"
+          }
+        ]
+      },
+      {
+        "name": "PHYSIOTHERAPIST",
+        "doctors": [
+          {
+            "name": "DR MARYAM BASHARAT",
+            "days": "daily expt sun",
+            "timing": "8:30AM-4PM",
+            "loc": "R-10",
+            "id": 125,
+            "slug": "maryam-basharat"
+          },
+          {
+            "name": "DR OWAIS QUYYUM",
+            "days": "daily expt sun",
+            "timing": "10AM-3PM",
+            "loc": "R-10",
+            "id": 127,
+            "slug": "owais-qayyum"
+          },
+          {
+            "name": "DR ABDUL MATEEN",
+            "days": "daily expt sun",
+            "timing": "4PM-5:30PM",
+            "loc": "R-10",
+            "id": 158,
+            "slug": "abdul-mateen-pt"
+          },
+          {
+            "name": "PROF DR MIRZA UBAID BAIG",
+            "days": "daily expt sat,sun",
+            "timing": "OFF",
+            "loc": "R-10",
+            "id": 126,
+            "slug": "mirza-obaid-baig"
+          }
+        ]
+      },
+      {
+        "name": "PLASTIC SURGEON",
+        "doctors": [
+          {
+            "name": "DR AFIA AYUB",
+            "days": "mon,tue,wed,thu",
+            "timing": "on 17 dec",
+            "loc": "R-9",
+            "id": 43,
+            "slug": "afia-ayub"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "blockNumber": 7,
+    "column": 4,
+    "departments": [
+      {
+        "name": "PSYCHOLOGIST",
+        "doctors": [
+          {
+            "name": "DR AMNA NAEEM",
+            "days": "daily expt sun",
+            "timing": "8AM-4PM",
+            "loc": "R-5",
+            "id": 157,
+            "slug": "ms-amna-naeem"
+          },
+          {
+            "name": "DR RUWIDA NOOR",
+            "days": "mon to fri",
+            "timing": "OFF",
+            "loc": "R-5",
+            "id": 156,
+            "slug": "ms-ruwaida-noor"
+          },
+          {
+            "name": "MRS AZMAT SHAHEEN",
+            "days": "only thu",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 129,
+            "slug": "azmat-shaheen"
+          },
+          {
+            "name": "MRS NAZISH SHABBIR",
+            "days": "",
+            "timing": "on call only",
+            "loc": "R-10",
+            "id": 132,
+            "slug": "nazish-shabbir"
+          },
+          {
+            "name": "MR MUHAMMAD NASIR",
+            "days": "",
+            "timing": "4PM-7PM",
+            "loc": "R-10",
+            "id": 131,
+            "slug": "muhammad-nasir"
+          },
+          {
+            "name": "ASST PROF DR M.SAIFULLAH QURESHI",
+            "days": "wed,thu,fri",
+            "timing": "OFF",
+            "loc": "R-10",
+            "id": 128,
+            "slug": "muhammad-saifullah-qureshi"
+          }
+        ]
+      },
+      {
+        "name": "PULMONOLOGIST",
+        "doctors": [
+          {
+            "name": "DR NABILA ZAHEER",
+            "days": "daily expt sun",
+            "timing": "2:30PM-6PM",
+            "loc": "R-9",
+            "id": 133,
+            "slug": "nabila-zaheer"
+          }
+        ]
+      },
+      {
+        "name": "PSYCHIATRIST",
+        "doctors": [
+          {
+            "name": "DR M.AZFAR MAQSOOD",
+            "days": "daily expt fri & sun",
+            "timing": "5PM-8PM",
+            "loc": "R-10",
+            "id": 130,
+            "slug": "muhammad-azfar-maqsood"
+          }
+        ]
+      },
+      {
+        "name": "RADIOLOGIST FEMALE",
+        "doctors": [
+          {
+            "name": "H.O.D DR MADIHA MARYUM AZAM",
+            "days": "",
+            "timing": "call before visit",
+            "loc": "R-5",
+            "id": 7,
+            "slug": "madiha-maryum-azam"
+          },
+          {
+            "name": "DR SIDRA MINHAS",
+            "days": "daily expt sun",
+            "timing": "call before visit",
+            "loc": "R-5",
+            "id": 143,
+            "slug": "sidra-mahmood-minhas"
+          },
+          {
+            "name": "DR BUSHRA SHAHEEN",
+            "days": "daily expt sun",
+            "timing": "2PM-5PM",
+            "loc": "R-5",
+            "id": 136,
+            "slug": "bushra-shaheen"
+          },
+          {
+            "name": "DR QURAT UL AIN",
+            "days": "daily expt sun",
+            "timing": "5:30PM-8:30PM",
+            "loc": "R-5",
+            "id": 141,
+            "slug": "qurat-ul-ain-radiology"
+          },
+          {
+            "name": "DR TAYABA KANWAL AAMIR",
+            "days": "daily expt sun",
+            "timing": "4:30PM-8:30PM",
+            "loc": "R-5",
+            "id": 144,
+            "slug": "tayaba-kanwal-aamir"
+          }
+        ]
+      },
+      {
+        "name": "RADIOLOGIST MALE",
+        "doctors": [
+          {
+            "name": "DR MASHROOF ABDULLAH",
+            "days": "daily expt sun",
+            "timing": "call before visit",
+            "loc": "R-6",
+            "id": 139,
+            "slug": "mashroof-abdullah"
+          },
+          {
+            "name": "DR ASHFAQ AHMAD KHAN",
+            "days": "daily expt sun",
+            "timing": "12PM-7PM",
+            "loc": "R-6",
+            "id": 135,
+            "slug": "ashfaq-ahmed-khan"
+          },
+          {
+            "name": "DR ABUBAKAR",
+            "days": "daily expt sun",
+            "timing": "call before visit",
+            "loc": "R-10",
+            "id": 140,
+            "slug": "muhammad-abubakar"
+          },
+          {
+            "name": "DR IMRAN",
+            "days": "daily expt sun",
+            "timing": "call before visit",
+            "loc": "R-6",
+            "id": 138,
+            "slug": "imran-ullah-javed"
+          },
+          {
+            "name": "DR RAHMAN ALI KHAN",
+            "days": "daily expt sun",
+            "timing": "call before visit",
+            "loc": "R-6",
+            "id": 145,
+            "slug": "dr-rahman-ali-khan"
+          }
+        ]
+      },
+      {
+        "name": "RHEUMATOLOGIST",
+        "doctors": [
+          {
+            "name": "DR AISHA REHMAN",
+            "days": "daily expt sat,sun",
+            "timing": "on 2nd nov",
+            "loc": "R-9",
+            "id": 146,
+            "slug": "aisha-rehman"
+          },
+          {
+            "name": "DR MAIMOONA FIRDOUS",
+            "days": "daily expt sun",
+            "timing": "4PM-7PM",
+            "loc": "R-9",
+            "id": 147,
+            "slug": "maimoona-firdus"
+          }
+        ]
+      },
+      {
+        "name": "SONOLOGIST",
+        "doctors": [
+          {
+            "name": "DR AMNA MUBASHIR",
+            "days": "daily expt sun",
+            "timing": "8:15AM-2PM",
+            "loc": "R-5",
+            "id": 134,
+            "slug": "amna-mubashar"
+          },
+          {
+            "name": "DR SAJIDA NASREEN",
+            "days": "daily expt sun",
+            "timing": "5:30PM-8:30PM",
+            "loc": "R-5",
+            "id": 142,
+            "slug": "sajida-nasreen"
+          }
+        ]
+      },
+      {
+        "name": "UROLOGIST",
+        "doctors": [
+          {
+            "name": "DR SYED HAMZA SHIRAZI",
+            "days": "",
+            "timing": "call before visit",
+            "loc": "R-10",
+            "id": 151,
+            "slug": "syed-hamzah-shirazi"
+          },
+          {
+            "name": "DR MUNEEB AHMAD",
+            "days": "",
+            "timing": "12:30PM-5PM",
+            "loc": "R-10",
+            "id": 148,
+            "slug": "monib-ahmed"
+          },
+          {
+            "name": "DR ZEESHAN QADEER",
+            "days": "only tue,fri",
+            "timing": "OFF",
+            "loc": "R-9",
+            "id": 152,
+            "slug": "zeeshan-qadeer"
+          },
+          {
+            "name": "DR NAVEED AHMAD",
+            "days": "",
+            "timing": "call before visit",
+            "loc": "R-10",
+            "id": 150,
+            "slug": "naveed-ahmad"
+          },
+          {
+            "name": "DR IBRAHIM AHMAD",
+            "days": "only fri,sat",
+            "timing": "11AM-1PM",
+            "loc": "R-10",
+            "id": 177,
+            "slug": "dr-ibrahim-ahmad"
+          }
+        ]
+      }
+    ]
+  }
+]

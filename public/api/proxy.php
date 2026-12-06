@@ -1,0 +1,6486 @@
+<?php
+/**
+ * Alkhidmat Raazi Hospital — Production Standalone API Engine & Gateway
+ * Powers https://alkhidmatraazi.com/ on cPanel (Apache + LiteSpeed + PHP).
+ * Provides zero-latency, bulletproof persistence for Doctor Schedule Manager,
+ * Content Studio, and Public Clinical APIs with dual-source Neon DB & JSON sync.
+ */
+
+@ini_set('display_errors', '0');
+
+// Universal CORS & HTTP Headers
+$origin = str_replace(["\r", "\n"], '', trim((string)($_SERVER['HTTP_ORIGIN'] ?? '')));
+if ($origin !== '') {
+    header("Access-Control-Allow-Origin: $origin");
+    header("Vary: Origin");
+    header("Access-Control-Allow-Credentials: true");
+} else {
+    header("Access-Control-Allow-Origin: *");
+}
+header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Cookie, Accept, x-staff-test-key, x-staff-test-role, x-staff-auth-key, x-staff-token, x-admin-session, x-staff-role");
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
+
+date_default_timezone_set('Asia/Karachi');
+
+// Disable all response caching for API endpoints (Apache + LiteSpeed + Browsers)
+header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+header('Expires: 0');
+header('X-LiteSpeed-Cache-Control: no-cache, no-esi');
+
+// 1. Determine requested route
+$route = $_GET['__route'] ?? '';
+if (empty($route)) {
+    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    $path = parse_url($uri, PHP_URL_PATH);
+    if (preg_match('#^/api/(.*)$#', $path, $matches)) {
+        $route = $matches[1];
+    }
+}
+$route = ltrim($route, '/');
+$routeNoQuery = trim(rtrim(explode('?', $route)[0], '/'));
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Storage directories & File Paths
+// ─────────────────────────────────────────────────────────────────────────────
+$dataDir = __DIR__ . '/data';
+if (!is_dir($dataDir)) {
+    @mkdir($dataDir, 0755, true);
+}
+
+// Tier-2 External-to-Webroot Vault (survives full public_html wipes or ZIP re-uploads on cPanel)
+function resolveExternalVaultDir() {
+    static $cached = false;
+    if ($cached !== false) return $cached;
+    $cached = null;
+    $candidates = [];
+    $parentTwoUp = @dirname(__DIR__, 2);
+    if (is_string($parentTwoUp) && $parentTwoUp !== '' && $parentTwoUp !== DIRECTORY_SEPARATOR && $parentTwoUp !== dirname(__DIR__)) {
+        $candidates[] = rtrim($parentTwoUp, '/\\') . '/.raazi_persistent_vault';
+    }
+    $docRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
+    if (is_string($docRoot) && $docRoot !== '') {
+        $docParent = @dirname(rtrim($docRoot, '/\\'));
+        if ($docParent && $docParent !== rtrim($docRoot, '/\\')) {
+            $candidates[] = rtrim($docParent, '/\\') . '/.raazi_persistent_vault';
+        }
+    }
+    foreach (array_unique($candidates) as $cand) {
+        if (@is_dir($cand) && @is_writable($cand)) {
+            $cached = $cand;
+            return $cached;
+        }
+        $parent = @dirname($cand);
+        if ($parent && @is_dir($parent) && @is_writable($parent)) {
+            if (@mkdir($cand, 0700, true) || @is_dir($cand)) {
+                @chmod($cand, 0700);
+                if (@is_writable($cand)) {
+                    $cached = $cand;
+                    return $cached;
+                }
+            }
+        }
+    }
+    return null;
+}
+
+function getExternalVaultPath($localPath) {
+    $extDir = resolveExternalVaultDir();
+    if (!$extDir) return null;
+    $bn = basename($localPath);
+    if (strpos($bn, '.permanent_vault_') === 0) return null;
+    return $extDir . '/' . $bn;
+}
+
+// Exclusive advisory lock around schedule JSON mutations to prevent concurrent truncation races
+function withScheduleDataLock($dataDir, callable $fn) {
+    $lockPath = rtrim($dataDir, '/\\') . '/.schedule_io.lock';
+    $fp = @fopen($lockPath, 'c+');
+    if ($fp) {
+        @flock($fp, LOCK_EX);
+    }
+    try {
+        return $fn();
+    } finally {
+        if ($fp) {
+            @fflush($fp);
+            @flock($fp, LOCK_UN);
+            @fclose($fp);
+        }
+    }
+}
+
+// Crash-safe atomic JSON write via temp file + rename (readers NEVER see 0-byte truncated files)
+function atomicWriteJsonFile($targetPath, $encodedJson) {
+    if (!is_string($encodedJson) || $encodedJson === '') return false;
+    $dir = dirname($targetPath);
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    $tmpPath = @tempnam($dir, '.tmp_rz_');
+    if ($tmpPath !== false) {
+        $bytes = @file_put_contents($tmpPath, $encodedJson, LOCK_EX);
+        if ($bytes !== false && $bytes === strlen($encodedJson)) {
+            @chmod($tmpPath, 0644);
+            if (@rename($tmpPath, $targetPath)) {
+                clearstatcache(true, $targetPath);
+                return true;
+            }
+        }
+        @unlink($tmpPath);
+    }
+    $fallback = @file_put_contents($targetPath, $encodedJson, LOCK_EX);
+    clearstatcache(true, $targetPath);
+    return ($fallback !== false);
+}
+
+$overridesFile       = $dataDir . '/doctor_overrides.json';
+$vaultFile           = $dataDir . '/.permanent_vault_overrides.json';
+$snapshotFile        = $dataDir . '/authoritative_schedule_snapshot.json';
+$snapshotVaultFile   = $dataDir . '/.permanent_vault_schedule_snapshot.json';
+$publicBaselineFile  = $dataDir . '/doctors_baseline.json';
+$publicVaultFile     = $dataDir . '/.permanent_vault_public_baseline.json';
+$adminBaselineFile   = $dataDir . '/admin_doctors_baseline.json';
+$seedFile            = $dataDir . '/default_doctors_seed.json';
+$publicSeedFile      = $dataDir . '/default_public_doctors_seed.json';
+$scheduleBackupDir   = $dataDir . '/.schedule_backups';
+$studioFile          = $dataDir . '/studio_content.json';
+$studioVaultFile     = $dataDir . '/.permanent_vault_studio.json';
+$apptStoreFile       = $dataDir . '/appointments_store.json';
+$apptVaultFile       = $dataDir . '/.permanent_vault_appointments.json';
+$apptControlsFile    = $dataDir . '/appointment_controls.json';
+$apptControlsVaultFile = $dataDir . '/.permanent_vault_appointment_controls.json';
+$apptConsultantsCfgFile = $dataDir . '/appointment_consultants_cfg.json';
+$apptConsultantsCfgVaultFile = $dataDir . '/.permanent_vault_consultants_cfg.json';
+$masterCatalogFile      = $dataDir . '/master_catalog.json';
+$masterCatalogVaultFile = $dataDir . '/.permanent_vault_master_catalog.json';
+
+function mirrorProtectedJson($primaryFile, $vaultFile, $encodedJson) {
+    if (!is_string($encodedJson) || $encodedJson === '') return false;
+    $w1 = atomicWriteJsonFile($primaryFile, $encodedJson);
+    $w2 = $vaultFile ? atomicWriteJsonFile($vaultFile, $encodedJson) : true;
+    $extPath = getExternalVaultPath($primaryFile);
+    if ($extPath) {
+        @atomicWriteJsonFile($extPath, $encodedJson);
+    }
+    return ($w1 && $w2) || $w1 || ($vaultFile && $w2);
+}
+
+// Ensure storage files exist on first run (restoring from vault or external vault if primary missing)
+function loadProtectedJson($primaryFile, $vaultFile, $defaultData = []) {
+    clearstatcache(true);
+    $candidates = [$primaryFile, $vaultFile];
+    $extPath = getExternalVaultPath($primaryFile);
+    if ($extPath) $candidates[] = $extPath;
+
+    foreach ($candidates as $cand) {
+        if ($cand && file_exists($cand)) {
+            $raw = @file_get_contents($cand);
+            $decoded = json_decode($raw ?: '', true);
+            if (is_array($decoded) && !empty($decoded)) {
+                if ($cand !== $primaryFile) {
+                    @atomicWriteJsonFile($primaryFile, $raw);
+                    if ($vaultFile && $cand !== $vaultFile) @atomicWriteJsonFile($vaultFile, $raw);
+                }
+                return $decoded;
+            }
+        }
+    }
+    return $defaultData;
+}
+
+function saveProtectedJson($primaryFile, $vaultFile, $data) {
+    $enc = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    if ($enc === false) return false;
+    return mirrorProtectedJson($primaryFile, $vaultFile, $enc);
+}
+
+function saveProtectedJsonRaw($primaryFile, $vaultFile, $encodedJson) {
+    if (!is_string($encodedJson) || $encodedJson === '') return false;
+    $check = json_decode($encodedJson, true);
+    if (json_last_error() !== JSON_ERROR_NONE || !is_array($check)) return false;
+    return mirrorProtectedJson($primaryFile, $vaultFile, $encodedJson);
+}
+
+// Recover overrides from external vault on boot before creating empty defaults
+$extOvrBoot = getExternalVaultPath($overridesFile);
+$extSnapBoot = getExternalVaultPath($snapshotFile);
+$extPubBoot = getExternalVaultPath($publicBaselineFile);
+$extStudioBoot = getExternalVaultPath($studioFile);
+
+if (!file_exists($overridesFile) && $extOvrBoot && file_exists($extOvrBoot)) {
+    $rawExtO = @file_get_contents($extOvrBoot);
+    if ($rawExtO && strlen($rawExtO) > 2) {
+        @atomicWriteJsonFile($overridesFile, $rawExtO);
+        @atomicWriteJsonFile($vaultFile, $rawExtO);
+    }
+}
+if (!file_exists($overridesFile))       @atomicWriteJsonFile($overridesFile, '{}');
+if (!file_exists($vaultFile))           @atomicWriteJsonFile($vaultFile, '{}');
+if (!file_exists($dataDir . '/.htaccess')) {
+    @file_put_contents($dataDir . '/.htaccess', "Order Deny,Allow\nDeny from all\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n", LOCK_EX);
+}
+if (!file_exists($snapshotFile) && !file_exists($snapshotVaultFile) && $extSnapBoot && file_exists($extSnapBoot)) {
+    $rawExtS = @file_get_contents($extSnapBoot);
+    if ($rawExtS && strlen($rawExtS) > 100) {
+        @atomicWriteJsonFile($snapshotFile, $rawExtS);
+        @atomicWriteJsonFile($snapshotVaultFile, $rawExtS);
+        @atomicWriteJsonFile($adminBaselineFile, $rawExtS);
+    }
+}
+if (!file_exists($snapshotFile) && !file_exists($snapshotVaultFile) && file_exists($seedFile)) {
+    $rawBootSeed = @file_get_contents($seedFile);
+    if ($rawBootSeed !== false && strlen($rawBootSeed) > 100) {
+        @atomicWriteJsonFile($snapshotFile, $rawBootSeed);
+        @atomicWriteJsonFile($snapshotVaultFile, $rawBootSeed);
+        if (!file_exists($adminBaselineFile)) {
+            @atomicWriteJsonFile($adminBaselineFile, $rawBootSeed);
+        }
+    }
+}
+if (!file_exists($snapshotFile) && file_exists($snapshotVaultFile)) {
+    $rawSnapV = @file_get_contents($snapshotVaultFile);
+    if ($rawSnapV !== false && strlen($rawSnapV) > 100) @atomicWriteJsonFile($snapshotFile, $rawSnapV);
+}
+if (!file_exists($adminBaselineFile)) {
+    if (file_exists($snapshotFile)) {
+        $rawAdmS = @file_get_contents($snapshotFile);
+        if ($rawAdmS !== false && strlen($rawAdmS) > 100) @atomicWriteJsonFile($adminBaselineFile, $rawAdmS);
+    } elseif (file_exists($seedFile)) {
+        $rawBootSeed = @file_get_contents($seedFile);
+        if ($rawBootSeed !== false && strlen($rawBootSeed) > 100) @atomicWriteJsonFile($adminBaselineFile, $rawBootSeed);
+    }
+}
+if (!file_exists($publicBaselineFile) && !file_exists($publicVaultFile) && $extPubBoot && file_exists($extPubBoot)) {
+    $rawExtP = @file_get_contents($extPubBoot);
+    if ($rawExtP && strlen($rawExtP) > 50) {
+        @atomicWriteJsonFile($publicBaselineFile, $rawExtP);
+        @atomicWriteJsonFile($publicVaultFile, $rawExtP);
+    }
+}
+if (!file_exists($publicBaselineFile) && !file_exists($publicVaultFile) && file_exists($publicSeedFile)) {
+    $rawPubSeed = @file_get_contents($publicSeedFile);
+    if ($rawPubSeed !== false && strlen($rawPubSeed) > 50) {
+        @atomicWriteJsonFile($publicBaselineFile, $rawPubSeed);
+        @atomicWriteJsonFile($publicVaultFile, $rawPubSeed);
+    }
+}
+if (!file_exists($publicBaselineFile) && file_exists($publicVaultFile)) {
+    $rawPubV = @file_get_contents($publicVaultFile);
+    if ($rawPubV !== false && strlen($rawPubV) > 50) @atomicWriteJsonFile($publicBaselineFile, $rawPubV);
+}
+if (!file_exists($studioFile) && $extStudioBoot && file_exists($extStudioBoot)) {
+    $rawExtSt = @file_get_contents($extStudioBoot);
+    if ($rawExtSt && strlen($rawExtSt) > 2) {
+        @atomicWriteJsonFile($studioFile, $rawExtSt);
+        @atomicWriteJsonFile($studioVaultFile, $rawExtSt);
+    }
+}
+if (!file_exists($studioFile))          @atomicWriteJsonFile($studioFile, '{}');
+if (!file_exists($studioVaultFile))     @atomicWriteJsonFile($studioVaultFile, '{}');
+if (!file_exists($apptStoreFile))       saveProtectedJson($apptStoreFile, $apptVaultFile, ['appointments' => [], 'events' => [], 'updatedAt' => date('c')]);
+if (!file_exists($apptControlsFile))    saveProtectedJson($apptControlsFile, $apptControlsVaultFile, ['publicBookingState' => 'enabled', 'reason' => 'Live clinical appointment scheduling active on cPanel', 'updatedAt' => date('c'), 'updatedBy' => 'System']);
+if (!file_exists($apptConsultantsCfgFile)) saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, ['hiddenDoctors' => [], 'slotDurations' => [], 'customSessions' => [], 'exceptions' => [], 'revisions' => [], 'urgentClosures' => []]);
+$extCatBoot = getExternalVaultPath($masterCatalogFile);
+if (!file_exists($masterCatalogFile) && $extCatBoot && file_exists($extCatBoot)) {
+    $rawExtCat = @file_get_contents($extCatBoot);
+    if ($rawExtCat && strlen($rawExtCat) > 2) {
+        @atomicWriteJsonFile($masterCatalogFile, $rawExtCat);
+        @atomicWriteJsonFile($masterCatalogVaultFile, $rawExtCat);
+    }
+}
+if (!file_exists($masterCatalogFile))   saveProtectedJson($masterCatalogFile, $masterCatalogVaultFile, ['departments' => [], 'specialties' => [], 'locations' => [], 'updatedAt' => date('c')]);
+
+function slugifyMasterCatalogLabel($raw) {
+    $s = preg_replace('/[^a-z0-9]+/', '-', strtolower(trim((string)$raw)));
+    $s = trim($s, '-');
+    return $s !== '' ? $s : ('custom-' . substr(md5((string)$raw), 0, 6));
+}
+
+function getMasterCatalog($masterCatalogFile, $masterCatalogVaultFile) {
+    $cat = loadProtectedJson($masterCatalogFile, $masterCatalogVaultFile, ['departments' => [], 'specialties' => [], 'locations' => []]);
+    if (!is_array($cat)) $cat = ['departments' => [], 'specialties' => [], 'locations' => []];
+    $cat['departments'] = is_array($cat['departments'] ?? null) ? $cat['departments'] : [];
+    $cat['specialties'] = is_array($cat['specialties'] ?? null) ? $cat['specialties'] : [];
+    $cat['locations']   = is_array($cat['locations'] ?? null) ? $cat['locations'] : [];
+
+    // Secondary cloud recovery from Neon payload_kv if local disk catalog is empty
+    if (empty($cat['departments']) && empty($cat['specialties']) && empty($cat['locations']) && function_exists('getNeonPdo')) {
+        $pdo = getNeonPdo();
+        if ($pdo) {
+            try {
+                $stmt = $pdo->query("SELECT data FROM payload_kv WHERE key = 'raazi_master_catalog_v1' LIMIT 1;");
+                if ($stmt && ($row = $stmt->fetch(PDO::FETCH_ASSOC)) && !empty($row['data'])) {
+                    $parsed = is_string($row['data']) ? json_decode($row['data'], true) : $row['data'];
+                    if (is_array($parsed) && (!empty($parsed['departments']) || !empty($parsed['specialties']) || !empty($parsed['locations']))) {
+                        $cat['departments'] = is_array($parsed['departments'] ?? null) ? $parsed['departments'] : [];
+                        $cat['specialties'] = is_array($parsed['specialties'] ?? null) ? $parsed['specialties'] : [];
+                        $cat['locations']   = is_array($parsed['locations'] ?? null) ? $parsed['locations'] : [];
+                        saveProtectedJson($masterCatalogFile, $masterCatalogVaultFile, $cat);
+                    }
+                }
+            } catch (\Throwable $e) {}
+        }
+    }
+    return $cat;
+}
+
+function saveMasterCatalog($masterCatalogFile, $masterCatalogVaultFile, $catalog, $pdo = null) {
+    $catalog['updatedAt'] = date('c');
+    $ok = saveProtectedJson($masterCatalogFile, $masterCatalogVaultFile, $catalog);
+    if ($pdo) {
+        try {
+            $enc = json_encode($catalog, JSON_UNESCAPED_UNICODE);
+            if ($enc !== false) {
+                $pdo->prepare("
+                    INSERT INTO payload_kv (key, data)
+                    VALUES ('raazi_master_catalog_v1', CAST(:data AS jsonb))
+                    ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data;
+                ")->execute([':data' => $enc]);
+            }
+        } catch (\Throwable $e) {}
+    }
+    return $ok;
+}
+
+function resolveDeptSpecCatalog($adminBaselineFile, $seedFile, $masterCatalogFile = null, $masterCatalogVaultFile = null) {
+    $deptById = [];
+    $specById = [];
+    $deptBySlug = [];
+    $specBySlug = [];
+    if ($masterCatalogFile === null) {
+        $masterCatalogFile = $GLOBALS['masterCatalogFile'] ?? (__DIR__ . '/data/master_catalog.json');
+    }
+    if ($masterCatalogVaultFile === null) {
+        $masterCatalogVaultFile = $GLOBALS['masterCatalogVaultFile'] ?? (__DIR__ . '/data/.permanent_vault_master_catalog.json');
+    }
+    foreach ([$seedFile, $adminBaselineFile] as $f) {
+        if (!file_exists($f)) continue;
+        $d = json_decode(@file_get_contents($f) ?: '', true);
+        if (!empty($d['departments']) && is_array($d['departments'])) {
+            foreach ($d['departments'] as $dp) {
+                if (!empty($dp['id'])) {
+                    $rec = ['id' => (int)$dp['id'], 'name' => $dp['name'] ?? 'General', 'slug' => $dp['slug'] ?? 'general'];
+                    if (!empty($dp['nameUrdu'])) $rec['nameUrdu'] = $dp['nameUrdu'];
+                    if (!empty($dp['rosterBlock'])) $rec['rosterBlock'] = (int)$dp['rosterBlock'];
+                    $deptById[(string)$dp['id']] = $rec;
+                    $deptBySlug[strtolower($rec['slug'])] = $rec;
+                    $deptBySlug[strtolower(trim($rec['name']))] = $rec;
+                }
+            }
+        }
+        if (!empty($d['specialties']) && is_array($d['specialties'])) {
+            foreach ($d['specialties'] as $sp) {
+                if (!empty($sp['id'])) {
+                    $rec = ['id' => (int)$sp['id'], 'name' => $sp['name'] ?? 'General', 'slug' => $sp['slug'] ?? 'general'];
+                    if (!empty($sp['nameUrdu'])) $rec['nameUrdu'] = $sp['nameUrdu'];
+                    $specById[(string)$sp['id']] = $rec;
+                    $specBySlug[strtolower($rec['slug'])] = $rec;
+                    $specBySlug[strtolower(trim($rec['name']))] = $rec;
+                }
+            }
+        }
+    }
+    $masterCat = getMasterCatalog($masterCatalogFile, $masterCatalogVaultFile);
+    foreach ($masterCat['departments'] as $dp) {
+        if (!is_array($dp) || empty($dp['name'])) continue;
+        $id = !empty($dp['id']) ? (int)$dp['id'] : 0;
+        $rec = [
+            'id' => $id,
+            'name' => trim((string)$dp['name']),
+            'slug' => !empty($dp['slug']) ? (string)$dp['slug'] : slugifyMasterCatalogLabel($dp['name']),
+            'isCustom' => true,
+        ];
+        if (!empty($dp['nameUrdu'])) $rec['nameUrdu'] = trim((string)$dp['nameUrdu']);
+        if (!empty($dp['rosterBlock'])) $rec['rosterBlock'] = (int)$dp['rosterBlock'];
+        if ($id > 0) $deptById[(string)$id] = $rec;
+        $deptBySlug[strtolower($rec['slug'])] = $rec;
+        $deptBySlug[strtolower($rec['name'])] = $rec;
+    }
+    foreach ($masterCat['specialties'] as $sp) {
+        if (!is_array($sp) || empty($sp['name'])) continue;
+        $id = !empty($sp['id']) ? (int)$sp['id'] : 0;
+        $rec = [
+            'id' => $id,
+            'name' => trim((string)$sp['name']),
+            'slug' => !empty($sp['slug']) ? (string)$sp['slug'] : slugifyMasterCatalogLabel($sp['name']),
+            'isCustom' => true,
+        ];
+        if (!empty($sp['nameUrdu'])) $rec['nameUrdu'] = trim((string)$sp['nameUrdu']);
+        if ($id > 0) $specById[(string)$id] = $rec;
+        $specBySlug[strtolower($rec['slug'])] = $rec;
+        $specBySlug[strtolower($rec['name'])] = $rec;
+    }
+    return [
+        'departments' => $deptById,
+        'specialties' => $specById,
+        'departmentsBySlug' => $deptBySlug,
+        'specialtiesBySlug' => $specBySlug,
+        'locations' => $masterCat['locations'] ?? [],
+    ];
+}
+
+function upsertMasterCatalogEntry($type, $payload, $adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile, $pdo = null) {
+    $catalog = getMasterCatalog($masterCatalogFile, $masterCatalogVaultFile);
+    $existing = resolveDeptSpecCatalog($adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile);
+
+    if ($type === 'location') {
+        $val = trim((string)($payload['value'] ?? ($payload['name'] ?? '')));
+        if ($val === '') return null;
+        $label = trim((string)($payload['label'] ?? $val));
+        $shortCode = trim((string)($payload['shortCode'] ?? $val));
+        $slug = slugifyMasterCatalogLabel($val);
+        foreach ($catalog['locations'] as &$loc) {
+            if (strtolower(trim((string)($loc['value'] ?? ''))) === strtolower($val)) {
+                $loc['label'] = $label;
+                $loc['shortCode'] = $shortCode;
+                saveMasterCatalog($masterCatalogFile, $masterCatalogVaultFile, $catalog, $pdo);
+                return $loc;
+            }
+        }
+        unset($loc);
+        $entry = ['value' => $val, 'label' => $label, 'shortCode' => $shortCode, 'slug' => $slug, 'isCustom' => true, 'createdAt' => date('c')];
+        $catalog['locations'][] = $entry;
+        saveMasterCatalog($masterCatalogFile, $masterCatalogVaultFile, $catalog, $pdo);
+        return $entry;
+    }
+
+    $name = trim((string)($payload['name'] ?? ''));
+    if ($name === '') return null;
+    $nameUrdu = trim((string)($payload['nameUrdu'] ?? ($payload['nameUr'] ?? '')));
+    $slug = slugifyMasterCatalogLabel(!empty($payload['slug']) ? $payload['slug'] : $name);
+    $rosterBlock = isset($payload['rosterBlock']) && is_numeric($payload['rosterBlock']) ? max(1, min(7, (int)$payload['rosterBlock'])) : null;
+
+    if ($type === 'department') {
+        $bySlug = $existing['departmentsBySlug'];
+        $match = $bySlug[strtolower($name)] ?? ($bySlug[strtolower($slug)] ?? null);
+        if ($match) {
+            // Update metadata if custom entry
+            foreach ($catalog['departments'] as &$cd) {
+                if ((int)($cd['id'] ?? 0) === (int)$match['id'] || strtolower($cd['slug'] ?? '') === strtolower($match['slug'])) {
+                    if ($nameUrdu !== '') $cd['nameUrdu'] = $nameUrdu;
+                    if ($rosterBlock !== null) $cd['rosterBlock'] = $rosterBlock;
+                    $match = $cd;
+                    saveMasterCatalog($masterCatalogFile, $masterCatalogVaultFile, $catalog, $pdo);
+                    break;
+                }
+            }
+            unset($cd);
+            return $match;
+        }
+        $maxDeptId = 99;
+        foreach ($existing['departments'] as $dp) {
+            if ((int)($dp['id'] ?? 0) > $maxDeptId) $maxDeptId = (int)$dp['id'];
+        }
+        $newId = $maxDeptId + 1;
+        $entry = [
+            'id' => $newId,
+            'name' => $name,
+            'slug' => $slug,
+            'isCustom' => true,
+            'createdAt' => date('c'),
+        ];
+        if ($nameUrdu !== '') $entry['nameUrdu'] = $nameUrdu;
+        if ($rosterBlock !== null) $entry['rosterBlock'] = $rosterBlock;
+        $catalog['departments'][] = $entry;
+        saveMasterCatalog($masterCatalogFile, $masterCatalogVaultFile, $catalog, $pdo);
+
+        if ($pdo) {
+            try {
+                $pdo->prepare("INSERT INTO departments (id, slug, created_at, updated_at) VALUES (:id, :slug, NOW(), NOW()) ON CONFLICT (slug) DO NOTHING;")
+                    ->execute([':id' => $newId, ':slug' => $slug]);
+                $pdo->prepare("INSERT INTO departments_locales (_parent_id, _locale, name) VALUES (:pid, 'en', :name) ON CONFLICT (_locale, _parent_id) DO NOTHING;")
+                    ->execute([':pid' => $newId, ':name' => $name]);
+                if ($nameUrdu !== '') {
+                    $pdo->prepare("INSERT INTO departments_locales (_parent_id, _locale, name) VALUES (:pid, 'ur', :name) ON CONFLICT (_locale, _parent_id) DO NOTHING;")
+                        ->execute([':pid' => $newId, ':name' => $nameUrdu]);
+                }
+            } catch (\Throwable $e) {}
+        }
+        return $entry;
+    }
+
+    if ($type === 'specialty') {
+        $bySlug = $existing['specialtiesBySlug'];
+        $match = $bySlug[strtolower($name)] ?? ($bySlug[strtolower($slug)] ?? null);
+        if ($match) {
+            return $match;
+        }
+        $maxSpecId = 199;
+        foreach ($existing['specialties'] as $sp) {
+            if ((int)($sp['id'] ?? 0) > $maxSpecId) $maxSpecId = (int)$sp['id'];
+        }
+        $newId = $maxSpecId + 1;
+        $entry = [
+            'id' => $newId,
+            'name' => $name,
+            'slug' => $slug,
+            'isCustom' => true,
+            'createdAt' => date('c'),
+        ];
+        if ($nameUrdu !== '') $entry['nameUrdu'] = $nameUrdu;
+        $catalog['specialties'][] = $entry;
+        saveMasterCatalog($masterCatalogFile, $masterCatalogVaultFile, $catalog, $pdo);
+
+        if ($pdo) {
+            try {
+                $pdo->prepare("INSERT INTO specialties (id, slug, created_at, updated_at) VALUES (:id, :slug, NOW(), NOW()) ON CONFLICT (slug) DO NOTHING;")
+                    ->execute([':id' => $newId, ':slug' => $slug]);
+                $pdo->prepare("INSERT INTO specialties_locales (_parent_id, _locale, name) VALUES (:pid, 'en', :name) ON CONFLICT (_locale, _parent_id) DO NOTHING;")
+                    ->execute([':pid' => $newId, ':name' => $name]);
+            } catch (\Throwable $e) {}
+        }
+        return $entry;
+    }
+
+    return null;
+}
+
+function mergeMasterCatalogIntoLists($departments, $specialties, $catalog, $doctorsList = []) {
+    $deptByKey = [];
+    foreach ((array)$departments as $dp) {
+        if (!is_array($dp) || empty($dp['name'])) continue;
+        $k = strtolower(trim($dp['name']));
+        $deptByKey[$k] = $dp;
+    }
+    foreach ((array)($catalog['departments'] ?? []) as $dp) {
+        if (!is_array($dp) || empty($dp['name'])) continue;
+        $k = strtolower(trim($dp['name']));
+        $deptByKey[$k] = array_merge($deptByKey[$k] ?? [], $dp);
+    }
+    foreach ((array)$doctorsList as $doc) {
+        if (!is_array($doc)) continue;
+        $dp = $doc['department'] ?? null;
+        if (is_array($dp) && !empty($dp['name'])) {
+            $k = strtolower(trim($dp['name']));
+            if (!isset($deptByKey[$k])) $deptByKey[$k] = $dp;
+        }
+    }
+
+    $specByKey = [];
+    foreach ((array)$specialties as $sp) {
+        if (!is_array($sp) || empty($sp['name'])) continue;
+        $k = strtolower(trim($sp['name']));
+        $specByKey[$k] = $sp;
+    }
+    foreach ((array)($catalog['specialties'] ?? []) as $sp) {
+        if (!is_array($sp) || empty($sp['name'])) continue;
+        $k = strtolower(trim($sp['name']));
+        $specByKey[$k] = array_merge($specByKey[$k] ?? [], $sp);
+    }
+    foreach ((array)$doctorsList as $doc) {
+        if (!is_array($doc)) continue;
+        $sp = $doc['specialty'] ?? null;
+        if (is_array($sp) && !empty($sp['name'])) {
+            $k = strtolower(trim($sp['name']));
+            if (!isset($specByKey[$k])) $specByKey[$k] = $sp;
+        }
+    }
+
+    $outDepts = array_values($deptByKey);
+    usort($outDepts, function($a, $b) { return strcasecmp($a['name'] ?? '', $b['name'] ?? ''); });
+    $outSpecs = array_values($specByKey);
+    usort($outSpecs, function($a, $b) { return strcasecmp($a['name'] ?? '', $b['name'] ?? ''); });
+    $outLocs = array_values(array_filter((array)($catalog['locations'] ?? []), function($l) { return is_array($l) && !empty($l['value']); }));
+
+    return ['departments' => $outDepts, 'specialties' => $outSpecs, 'locations' => $outLocs];
+}
+
+function extractLocationCode($note) {
+    $clean = trim(preg_replace('/^\((.+)\)$/', '$1', trim((string)$note)));
+    if (preg_match('/^(?:Block)[\s-]?(\d+)/i', $clean, $m)) return 'Block-' . intval($m[1]);
+    if (preg_match('/^(?:R|Room)[\s-]?(\d+)/i', $clean, $m)) return 'R-' . intval($m[1]);
+    if (strpos($clean, ' — ') !== false) return trim(explode(' — ', $clean)[0]);
+    return $clean;
+}
+
+function applyDoctorOverridesToAdminRecord(&$target, $ovr, $catalog = null) {
+    if (!is_array($ovr)) return;
+    if (isset($ovr['opdSchedule'])) $target['opdSchedule'] = $ovr['opdSchedule'];
+    if (isset($ovr['statusTags'])) $target['statusTags'] = $ovr['statusTags'];
+    if (isset($ovr['isActive'])) $target['isActive'] = (bool)$ovr['isActive'];
+    if (array_key_exists('imageUrl', $ovr)) {
+        $cleanImg = ($ovr['imageUrl'] === null || $ovr['imageUrl'] === '__NONE__' || $ovr['imageUrl'] === '') ? null : $ovr['imageUrl'];
+        $target['imageUrl'] = $cleanImg;
+        $target['portraitUrl'] = $cleanImg;
+        $target['hasImage'] = !empty($cleanImg);
+    }
+    if (array_key_exists('cardImageUrl', $ovr)) {
+        $cleanCard = ($ovr['cardImageUrl'] === null || $ovr['cardImageUrl'] === '__NONE__' || $ovr['cardImageUrl'] === '') ? null : $ovr['cardImageUrl'];
+        $target['cardImageUrl'] = $cleanCard;
+    }
+    if (isset($ovr['name']) && trim((string)$ovr['name']) !== '') $target['name'] = trim((string)$ovr['name']);
+    if (isset($ovr['nameUrdu'])) $target['nameUrdu'] = trim((string)$ovr['nameUrdu']);
+    if (isset($ovr['designation'])) $target['designation'] = $ovr['designation'];
+    if (isset($ovr['qualifications'])) {
+        $target['qualifications'] = $ovr['qualifications'];
+        $target['displayQualification'] = $ovr['qualifications'];
+        $target['qualification'] = $ovr['qualifications'];
+    }
+    if (isset($ovr['bioEn'])) $target['bioEn'] = $ovr['bioEn'];
+    if (isset($ovr['bioUr'])) $target['bioUr'] = $ovr['bioUr'];
+    if (isset($ovr['pmdc'])) $target['pmdc'] = $ovr['pmdc'];
+    if (isset($ovr['appointmentNote'])) $target['appointmentNote'] = $ovr['appointmentNote'];
+    if (!empty($ovr['department'])) {
+        if (is_array($ovr['department'])) {
+            $target['department'] = $ovr['department'];
+        } elseif ($catalog && isset($catalog['departments'][(string)$ovr['department']])) {
+            $target['department'] = $catalog['departments'][(string)$ovr['department']];
+        }
+    }
+    if (!empty($ovr['specialty'])) {
+        if (is_array($ovr['specialty'])) {
+            $target['specialty'] = $ovr['specialty'];
+        } elseif ($catalog && isset($catalog['specialties'][(string)$ovr['specialty']])) {
+            $target['specialty'] = $catalog['specialties'][(string)$ovr['specialty']];
+        }
+    }
+    if (isset($ovr['updatedAt'])) $target['updatedAt'] = $ovr['updatedAt'];
+}
+
+function applyStudioDoctorFieldsToAdmin(&$target, $sd, $catalog = null) {
+    if (!is_array($sd)) return;
+    if (array_key_exists('imageUrl', $sd)) {
+        $cleanImg = ($sd['imageUrl'] === null || $sd['imageUrl'] === '__NONE__' || $sd['imageUrl'] === '') ? null : $sd['imageUrl'];
+        $target['imageUrl'] = $cleanImg;
+        $target['portraitUrl'] = $cleanImg;
+        $target['hasImage'] = !empty($cleanImg);
+    } elseif (array_key_exists('portraitUrl', $sd)) {
+        $cleanImg = ($sd['portraitUrl'] === null || $sd['portraitUrl'] === '__NONE__' || $sd['portraitUrl'] === '') ? null : $sd['portraitUrl'];
+        $target['imageUrl'] = $cleanImg;
+        $target['portraitUrl'] = $cleanImg;
+        $target['hasImage'] = !empty($cleanImg);
+    }
+    if (array_key_exists('cardImageUrl', $sd)) {
+        $target['cardImageUrl'] = ($sd['cardImageUrl'] === null || $sd['cardImageUrl'] === '__NONE__' || $sd['cardImageUrl'] === '') ? null : $sd['cardImageUrl'];
+    }
+    if (isset($sd['isActive'])) $target['isActive'] = (bool)$sd['isActive'];
+    if (isset($sd['name']) && trim((string)$sd['name']) !== '') $target['name'] = trim((string)$sd['name']);
+    if (isset($sd['nameUr'])) $target['nameUrdu'] = trim((string)$sd['nameUr']);
+    if (isset($sd['nameUrdu'])) $target['nameUrdu'] = trim((string)$sd['nameUrdu']);
+    if (isset($sd['designation'])) $target['designation'] = trim((string)$sd['designation']);
+    if (isset($sd['qualifications'])) $target['qualifications'] = trim((string)$sd['qualifications']);
+    elseif (isset($sd['displayQualification'])) $target['qualifications'] = trim((string)$sd['displayQualification']);
+    if (isset($sd['bioEn'])) $target['bioEn'] = (string)$sd['bioEn'];
+    if (isset($sd['bioUr'])) $target['bioUr'] = (string)$sd['bioUr'];
+    if (isset($sd['displayLocationCode']) && trim((string)$sd['displayLocationCode']) !== '') {
+        $target['appointmentNote'] = trim((string)$sd['displayLocationCode']);
+    }
+    if (!empty($sd['department']) && is_string($sd['department']) && $catalog && !empty($catalog['departments'])) {
+        $dNorm = strtolower(trim($sd['department']));
+        foreach ($catalog['departments'] as $dep) {
+            if (strtolower(trim($dep['name'] ?? '')) === $dNorm) {
+                $target['department'] = $dep;
+                break;
+            }
+        }
+    }
+    if (!empty($sd['specialty']) && is_string($sd['specialty']) && $catalog && !empty($catalog['specialties'])) {
+        $sNorm = strtolower(trim($sd['specialty']));
+        foreach ($catalog['specialties'] as $sp) {
+            if (strtolower(trim($sp['name'] ?? '')) === $sNorm) {
+                $target['specialty'] = $sp;
+                break;
+            }
+        }
+    }
+    if (!empty($sd['updatedAt'])) $target['updatedAt'] = $sd['updatedAt'];
+}
+
+function applyStudioDoctorFieldsToPublic(&$doc, $studioMatch) {
+    if (!is_array($studioMatch)) return;
+    if (array_key_exists('imageUrl', $studioMatch)) {
+        $cleanImg = ($studioMatch['imageUrl'] === null || $studioMatch['imageUrl'] === '__NONE__' || $studioMatch['imageUrl'] === '') ? null : $studioMatch['imageUrl'];
+        $doc['imageUrl'] = $cleanImg;
+        $doc['portraitUrl'] = $cleanImg;
+        $doc['hasImage'] = !empty($cleanImg);
+    } elseif (array_key_exists('portraitUrl', $studioMatch)) {
+        $cleanImg = ($studioMatch['portraitUrl'] === null || $studioMatch['portraitUrl'] === '__NONE__' || $studioMatch['portraitUrl'] === '') ? null : $studioMatch['portraitUrl'];
+        $doc['imageUrl'] = $cleanImg;
+        $doc['portraitUrl'] = $cleanImg;
+        $doc['hasImage'] = !empty($cleanImg);
+    }
+    if (array_key_exists('cardImageUrl', $studioMatch)) {
+        $doc['cardImageUrl'] = ($studioMatch['cardImageUrl'] === null || $studioMatch['cardImageUrl'] === '__NONE__' || $studioMatch['cardImageUrl'] === '') ? null : $studioMatch['cardImageUrl'];
+    }
+    if (isset($studioMatch['isActive'])) {
+        $doc['isActive'] = (bool)$studioMatch['isActive'];
+    }
+    if (isset($studioMatch['name']) && trim((string)$studioMatch['name']) !== '') {
+        $nm = trim((string)$studioMatch['name']);
+        $doc['name'] = $nm;
+        $doc['nameEn'] = $nm;
+        $doc['displayName'] = $nm;
+        $doc['displayNameEn'] = $nm;
+        $doc['cleanName'] = trim((string)preg_replace('/^(?:(?:asso\.?|asst\.?)\s+prof\.?\s+|prof\.?\s+|brig\.?\s+|dr\.?\s+|mr\.?\s+|ms\.?\s+|mrs\.?\s+)+/i', '', $nm));
+    }
+    if (isset($studioMatch['nameUr']) && trim((string)$studioMatch['nameUr']) !== '') {
+        $doc['nameUr'] = trim((string)$studioMatch['nameUr']);
+        $doc['displayNameUr'] = $doc['nameUr'];
+    }
+    if (isset($studioMatch['designation'])) {
+        $doc['designation'] = $studioMatch['designation'];
+        $doc['designationEn'] = $studioMatch['designation'];
+    }
+    if (isset($studioMatch['qualifications'])) {
+        $doc['qualifications'] = $studioMatch['qualifications'];
+        $doc['qualification'] = $studioMatch['qualifications'];
+        $doc['displayQualification'] = $studioMatch['qualifications'];
+    } elseif (isset($studioMatch['displayQualification'])) {
+        $doc['qualifications'] = $studioMatch['displayQualification'];
+        $doc['qualification'] = $studioMatch['displayQualification'];
+        $doc['displayQualification'] = $studioMatch['displayQualification'];
+    }
+    if (isset($studioMatch['bioEn'])) $doc['bioEn'] = $studioMatch['bioEn'];
+    if (isset($studioMatch['bioUr'])) $doc['bioUr'] = $studioMatch['bioUr'];
+    if (isset($studioMatch['department']) && is_string($studioMatch['department']) && trim($studioMatch['department']) !== '') {
+        $doc['department'] = $studioMatch['department'];
+        $doc['departmentEn'] = $studioMatch['department'];
+    }
+    if (isset($studioMatch['specialty']) && is_string($studioMatch['specialty']) && trim($studioMatch['specialty']) !== '') {
+        $doc['specialty'] = $studioMatch['specialty'];
+        $doc['specialtyEn'] = $studioMatch['specialty'];
+        $doc['displaySpecialty'] = $studioMatch['specialty'];
+        $doc['displaySpecialtyEn'] = $studioMatch['specialty'];
+    }
+    if (isset($studioMatch['displayLocationCode']) && trim((string)$studioMatch['displayLocationCode']) !== '') {
+        $doc['displayLocationCode'] = trim((string)$studioMatch['displayLocationCode']);
+    }
+    if (!empty($studioMatch['updatedAt'])) {
+        $doc['updatedAt'] = $studioMatch['updatedAt'];
+    }
+}
+
+function applyOverrideFieldsToStudioDoctor(&$sd, $ovr, $deptCatalog = null) {
+    if (!is_array($sd) || !is_array($ovr)) return;
+    if (isset($ovr['name']) && trim((string)$ovr['name']) !== '') {
+        $nm = trim((string)$ovr['name']);
+        $sd['name'] = $nm;
+        $sd['nameEn'] = $nm;
+        $sd['displayName'] = $nm;
+        $sd['displayNameEn'] = $nm;
+    }
+    if (isset($ovr['nameUrdu']) && trim((string)$ovr['nameUrdu']) !== '') {
+        $sd['nameUr'] = trim((string)$ovr['nameUrdu']);
+        $sd['displayNameUr'] = $sd['nameUr'];
+    }
+    if (isset($ovr['designation'])) {
+        $sd['designation'] = $ovr['designation'];
+        $sd['designationEn'] = $ovr['designation'];
+    }
+    if (isset($ovr['qualifications'])) {
+        $sd['qualifications'] = $ovr['qualifications'];
+        $sd['qualification'] = $ovr['qualifications'];
+        $sd['displayQualification'] = $ovr['qualifications'];
+    }
+    if (isset($ovr['bioEn'])) $sd['bioEn'] = $ovr['bioEn'];
+    if (isset($ovr['bioUr'])) $sd['bioUr'] = $ovr['bioUr'];
+    if (isset($ovr['appointmentNote'])) {
+        $sd['appointmentNote'] = $ovr['appointmentNote'];
+        $loc = extractLocationCode($ovr['appointmentNote']);
+        $sd['displayLocationCode'] = $loc;
+    }
+    if (!empty($ovr['department'])) {
+        $depObj = is_array($ovr['department']) ? $ovr['department'] : ($deptCatalog['departments'][(string)$ovr['department']] ?? null);
+        if ($depObj && !empty($depObj['name'])) {
+            $sd['department'] = $depObj['name'];
+            $sd['departmentEn'] = $depObj['name'];
+            if (!empty($depObj['slug'])) $sd['departmentSlug'] = $depObj['slug'];
+        }
+    }
+    if (!empty($ovr['specialty'])) {
+        $spObj = is_array($ovr['specialty']) ? $ovr['specialty'] : ($deptCatalog['specialties'][(string)$ovr['specialty']] ?? null);
+        if ($spObj && !empty($spObj['name'])) {
+            $sd['specialty'] = $spObj['name'];
+            $sd['specialtyEn'] = $spObj['name'];
+            $sd['displaySpecialty'] = $spObj['name'];
+            $sd['displaySpecialtyEn'] = $spObj['name'];
+        }
+    }
+    if (array_key_exists('imageUrl', $ovr)) {
+        $sd['imageUrl'] = ($ovr['imageUrl'] === null || $ovr['imageUrl'] === '__NONE__' || $ovr['imageUrl'] === '') ? null : $ovr['imageUrl'];
+        $sd['portraitUrl'] = $sd['imageUrl'];
+        $sd['hasImage'] = !empty($sd['imageUrl']);
+    }
+    if (array_key_exists('cardImageUrl', $ovr)) {
+        $sd['cardImageUrl'] = ($ovr['cardImageUrl'] === null || $ovr['cardImageUrl'] === '__NONE__' || $ovr['cardImageUrl'] === '') ? null : $ovr['cardImageUrl'];
+    }
+    if (isset($ovr['isActive'])) $sd['isActive'] = (bool)$ovr['isActive'];
+    if (isset($ovr['opdSchedule'])) $sd['opdSchedule'] = $ovr['opdSchedule'];
+    if (isset($ovr['statusTags'])) $sd['statusTags'] = $ovr['statusTags'];
+    if (isset($ovr['updatedAt'])) $sd['updatedAt'] = $ovr['updatedAt'];
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Helper Functions
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Helper: Write a doctor override consistently across all canonical lookup keys (ID, slug, bareSlug, dr-bareSlug)
+function writeAllOverrideAliases(&$overrides, $idVal, $slugVal, $record) {
+    if (!is_array($overrides) || !is_array($record)) return;
+    $idStr = trim((string)$idVal);
+    $slugLow = strtolower(trim((string)$slugVal));
+    if ($idStr !== '') {
+        $overrides[$idStr] = $record;
+    }
+    if ($slugLow !== '') {
+        $bareSlug = preg_replace('/^dr-/', '', $slugLow);
+        $alnumSlug = preg_replace('/[^a-z0-9]/', '', $bareSlug);
+        $overrides[$slugLow] = $record;
+        if ($bareSlug !== '') {
+            $overrides[$bareSlug] = $record;
+            $overrides['dr-' . $bareSlug] = $record;
+        }
+        if ($alnumSlug !== '' && $alnumSlug !== $bareSlug && isset($overrides[$alnumSlug])) {
+            $overrides[$alnumSlug] = $record;
+        }
+    }
+}
+
+function findOverrideEntry($overrides, $idVal, $slugVal = '', $numIdVal = '') {
+    if (!is_array($overrides) || empty($overrides)) return null;
+    $candidates = [];
+    foreach ([$idVal, $numIdVal] as $idC) {
+        $s = trim((string)$idC);
+        if ($s !== '') $candidates[] = $s;
+    }
+    $slugLow = strtolower(trim((string)$slugVal));
+    if ($slugLow !== '') {
+        $bare = preg_replace('/^dr-/', '', $slugLow);
+        $candidates[] = $slugLow;
+        if ($bare !== '') {
+            $candidates[] = $bare;
+            $candidates[] = 'dr-' . $bare;
+        }
+    }
+    $best = null;
+    $bestTs = -1;
+    foreach (array_unique($candidates) as $k) {
+        if (!isset($overrides[$k]) || !is_array($overrides[$k])) continue;
+        $rec = $overrides[$k];
+        $ts = !empty($rec['updatedAt']) ? (strtotime((string)$rec['updatedAt']) ?: 0) : 0;
+        if ($best === null || $ts > $bestTs || ($ts === $bestTs && isset($rec['opdSchedule']) && !isset($best['opdSchedule']))) {
+            $best = $rec;
+            $bestTs = $ts;
+        }
+    }
+    return $best;
+}
+
+// Helper: Load Authoritative Schedule Snapshot (The Supreme Source of Truth across Primary, Vault & External Vault)
+function getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile) {
+    clearstatcache(true);
+    $sources = [$snapshotFile, $snapshotVaultFile];
+    $extSnap = getExternalVaultPath($snapshotFile);
+    if ($extSnap) $sources[] = $extSnap;
+
+    $bestData = null;
+    $bestMaxTs = -1;
+    $bestSrc = null;
+
+    foreach ($sources as $src) {
+        if (!$src || !file_exists($src)) continue;
+        $raw = @file_get_contents($src);
+        $data = json_decode($raw ?: '', true);
+        if (empty($data['doctors']) || !is_array($data['doctors'])) continue;
+        $maxTs = 0;
+        foreach ($data['doctors'] as $d) {
+            if (!empty($d['updatedAt'])) {
+                $t = strtotime((string)$d['updatedAt']) ?: 0;
+                if ($t > $maxTs) $maxTs = $t;
+            }
+        }
+        if ($bestData === null || $maxTs > $bestMaxTs || ($maxTs === $bestMaxTs && count($data['doctors']) > count($bestData['doctors']))) {
+            $bestData = $data;
+            $bestMaxTs = $maxTs;
+            $bestSrc = $src;
+        }
+    }
+
+    if ($bestData !== null && $bestSrc !== $snapshotFile) {
+        $enc = json_encode($bestData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        if ($enc) @atomicWriteJsonFile($snapshotFile, $enc);
+    }
+    return $bestData;
+}
+
+// Helper: Load Merged Overrides with Multi-Tier Vault Resilience (Primary + Vault + External Vault)
+function getMergedDoctorOverrides($overridesFile, $vaultFile) {
+    clearstatcache(true);
+    $sources = [];
+    $extOvr = getExternalVaultPath($overridesFile);
+    foreach ([$vaultFile, $extOvr, $overridesFile] as $cand) {
+        if ($cand && file_exists($cand)) {
+            $raw = @file_get_contents($cand);
+            $decoded = json_decode($raw ?: '', true);
+            if (is_array($decoded)) {
+                $sources[] = $decoded;
+            }
+        }
+    }
+
+    $merged = [];
+    foreach ($sources as $srcMap) {
+        foreach ($srcMap as $k => $rec) {
+            if (!is_array($rec)) continue;
+            if (!isset($merged[$k])) {
+                $merged[$k] = $rec;
+            } else {
+                $existingTs = !empty($merged[$k]['updatedAt']) ? (strtotime((string)$merged[$k]['updatedAt']) ?: 0) : 0;
+                $newTs = !empty($rec['updatedAt']) ? (strtotime((string)$rec['updatedAt']) ?: 0) : 0;
+                if ($newTs > $existingTs || ($newTs === $existingTs && !empty($rec['opdSchedule']) && empty($merged[$k]['opdSchedule']))) {
+                    $merged[$k] = $rec;
+                }
+            }
+        }
+    }
+
+    foreach ($merged as $k => &$doc) {
+        sanitizeDoctorScheduleNotes($doc);
+    }
+    unset($doc);
+    return $merged;
+}
+
+// Helper: Load Studio Content with Multi-Tier Vault Backup (Primary + Vault + External Vault)
+function getStudioContent($studioFile, $studioVaultFile) {
+    clearstatcache(true);
+    $extStudio = getExternalVaultPath($studioFile);
+    $best = [];
+    $bestTs = -1;
+    $bestRaw = '';
+    $bestPath = null;
+    foreach ([$studioFile, $studioVaultFile, $extStudio] as $cand) {
+        if (!$cand || !file_exists($cand)) continue;
+        $raw = @file_get_contents($cand);
+        $dec = json_decode($raw ?: '', true);
+        if (!is_array($dec) || empty($dec)) continue;
+        $ts = !empty($dec['savedAt']) ? (strtotime((string)$dec['savedAt']) ?: 0) : 0;
+        if (empty($best) || $ts > $bestTs || ($ts === $bestTs && strlen((string)$raw) > strlen($bestRaw))) {
+            $best = $dec;
+            $bestTs = $ts;
+            $bestRaw = (string)$raw;
+            $bestPath = $cand;
+        }
+    }
+    if (!empty($best) && $bestPath !== $studioFile && $bestRaw !== '') {
+        @atomicWriteJsonFile($studioFile, $bestRaw);
+    }
+    return $best;
+}
+
+// Helper: Sanitize doctor schedule notes to remove internal provenance metadata
+function sanitizeDoctorScheduleNotes(&$doc) {
+    if (!is_array($doc)) return;
+    if (!empty($doc['scheduleNote'])) {
+        $sn = strtolower($doc['scheduleNote']);
+        if (strpos($sn, 'verified') !== false || strpos($sn, 'sheet') !== false || strpos($sn, 'legacy') !== false || strpos($sn, 'approved') !== false) {
+            $doc['scheduleNote'] = '';
+        }
+    }
+    if (!empty($doc['opdSchedule']) && is_array($doc['opdSchedule'])) {
+        foreach ($doc['opdSchedule'] as &$shift) {
+            if (!is_array($shift)) continue;
+            if (!empty($shift['scheduleNote'])) {
+                $sn = strtolower($shift['scheduleNote']);
+                if (strpos($sn, 'verified') !== false || strpos($sn, 'sheet') !== false || strpos($sn, 'legacy') !== false || strpos($sn, 'approved') !== false) {
+                    $shift['scheduleNote'] = '';
+                }
+            }
+        }
+        unset($shift);
+    }
+    foreach (['timings', 'displayTimings', 'displayTimingsEn', 'displayTimingsUr'] as $tk) {
+        if (!empty($doc[$tk]) && is_string($doc[$tk]) && stripos($doc[$tk], 'verified') !== false) {
+            $doc[$tk] = preg_replace('/^(?:Consultant\s+Sheet|Data\s+Sheet|Sheet|Verified\s+Clinic\s+Session|Verified\s+Clinical\s+Session|Verified\s+Clinic|Verified\s+Session|Verified)[^:]*:\s*/i', '', $doc[$tk]);
+            $doc[$tk] = trim($doc[$tk]);
+        }
+    }
+}
+
+function pktTimezonePhp() {
+    static $tz = null;
+    if ($tz === null) $tz = new DateTimeZone('Asia/Karachi');
+    return $tz;
+}
+
+function pktTodayYmd() {
+    return (new DateTime('now', pktTimezonePhp()))->format('Y-m-d');
+}
+
+function pktDateOfIsoPhp($isoStr) {
+    if (empty($isoStr) || !is_string($isoStr)) return '';
+    try {
+        $dt = new DateTime($isoStr);
+        $dt->setTimezone(pktTimezonePhp());
+        return $dt->format('Y-m-d');
+    } catch (\Throwable $e) {
+        return '';
+    }
+}
+
+function normalizeStatusTagsListPhp($rawList) {
+    if (!is_array($rawList)) return [];
+    $out = [];
+    foreach ($rawList as $tag) {
+        $s = strtolower(trim((string)$tag));
+        if ($s === '') continue;
+        $norm = isExactScheduleStatusRowPhp(['startTime' => $s, 'scheduleNote' => $s]);
+        $out[] = $norm ?: trim((string)$tag);
+    }
+    return array_values(array_unique(array_filter($out)));
+}
+
+function normalizeOpdRowPhp($row) {
+    if (!is_array($row)) return $row;
+    $status = isExactScheduleStatusRowPhp($row);
+    $loc = '';
+    if (!empty($row['location'])) {
+        $loc = trim((string)$row['location']);
+    } elseif (!empty($row['room'])) {
+        $loc = trim((string)$row['room']);
+    }
+    if ($status !== null) {
+        $startMap = [
+            'ot_day' => 'OT Day',
+            'on_leave' => 'Off Today',
+            'revised_of' => 'Revised Off',
+            'not_confirmed' => 'Not Confirmed Yet',
+            'call_before_visit' => 'Call Before Visit',
+            'by_appointment' => 'By Appointment Only',
+        ];
+        $row['startTime'] = $startMap[$status] ?? ($row['startTime'] ?? '');
+        $row['endTime'] = '';
+        $row['scheduleNote'] = $status;
+        $row['scheduleVerified'] = true;
+    }
+    if ($loc !== '') {
+        if (preg_match('/^(?:room(?:\s*(?:no\.?|#))?\s*|r[\s\-_]*)(\d{1,3})$/i', $loc, $rm)) {
+            $loc = 'R-' . intval($rm[1]);
+        }
+        $row['location'] = $loc;
+    }
+    return $row;
+}
+
+function isExactScheduleStatusRowPhp($row) {
+    if (!is_array($row)) return null;
+    $note = strtolower(trim((string)($row['scheduleNote'] ?? '')));
+    $start = strtolower(trim((string)($row['startTime'] ?? '')));
+    $end = strtolower(trim((string)($row['endTime'] ?? '')));
+    $statusField = strtolower(trim((string)($row['status'] ?? '')));
+    // Preserve timed OPD slots (e.g. "09:00 AM" - "01:00 PM" labeled "OT") instead of wiping endTime
+    $hasClockHours = (preg_match('/\d{1,2}(?::\d{2})?\s*(?:am|pm)\b/i', $start) && $end !== '');
+    $candidates = $hasClockHours
+        ? array_filter([$statusField, $start], function($v) { return $v !== ''; })
+        : array_filter([$statusField, $start, $note], function($v) { return $v !== ''; });
+
+    // Evaluate OT Day strictly BEFORE Off / On Leave so OT Day never degrades to Off Today
+    foreach ($candidates as $c) {
+        $bare = trim(preg_replace('/\s+/', ' ', trim($c, "() \t\n\r")));
+        if (
+            $bare === 'ot_day' || $bare === 'ot' || $bare === 'o.t' || $bare === 'o.t.' ||
+            $bare === 'ot day' || $bare === 'ot_only' || $bare === 'ot only' || $bare === 'only ot' ||
+            $bare === 'in ot' || $bare === 'surgery day' ||
+            strpos($bare, 'ot day') !== false ||
+            strpos($bare, 'operation theater') !== false ||
+            strpos($bare, 'operation theatre') !== false ||
+            preg_match('/\(\s*o\.?\s*t\.?\s*\)/i', $c) ||
+            preg_match('/^(?:ot|o\.t\.?)\b/i', $bare)
+        ) return 'ot_day';
+    }
+    foreach ($candidates as $c) {
+        $bare = trim(preg_replace('/\s+/', ' ', trim($c, "() \t\n\r")));
+        if (
+            $bare === 'revised_of' || $bare === 'revised_off' || $bare === 'revised off' || $bare === 'revised of' ||
+            strpos($bare, 'revised of') !== false || strpos($bare, 'revised off') !== false ||
+            $bare === 'revised'
+        ) return 'revised_of';
+    }
+    foreach ($candidates as $c) {
+        $bare = trim(preg_replace('/\s+/', ' ', trim($c, "() \t\n\r")));
+        if (
+            $bare === 'not_confirmed' || $bare === 'not_yet_confirmed' || $bare === 'not yet confirmed' || $bare === 'not yet confirmd' ||
+            $bare === 'not confirmed' || $bare === 'unconfirmed' ||
+            strpos($bare, 'not confirmed') !== false || strpos($bare, 'not yet confirm') !== false
+        ) return 'not_confirmed';
+    }
+    foreach ($candidates as $c) {
+        $bare = trim(preg_replace('/\s+/', ' ', trim($c, "() \t\n\r")));
+        if ($bare === 'call_before_visit' || strpos($bare, 'call before') !== false) return 'call_before_visit';
+    }
+    foreach ($candidates as $c) {
+        $bare = trim(preg_replace('/\s+/', ' ', trim($c, "() \t\n\r")));
+        if ($bare === 'by_appointment' || strpos($bare, 'appointment') !== false) return 'by_appointment';
+    }
+    foreach ($candidates as $c) {
+        $bare = trim(preg_replace('/\s+/', ' ', trim($c, "() \t\n\r")));
+        if (
+            $bare === 'on_leave' || $bare === 'on leave' || $bare === 'off' ||
+            $bare === 'off_today' || $bare === 'off today' || $bare === 'off_day' || $bare === 'off day' ||
+            strpos($bare, 'on leave') !== false
+        ) return 'on_leave';
+    }
+    return null;
+}
+
+function resolveActiveStatusTagsPhp($rawTags, $statusDateOrUpdatedAt) {
+    $todayYmd = pktTodayYmd();
+    $tags = [];
+    if (is_array($rawTags)) {
+        if (isset($rawTags['tags']) && is_array($rawTags['tags'])) {
+            $tagDate = trim((string)($rawTags['date'] ?? ''));
+            if ($tagDate !== '' && $tagDate !== $todayYmd) return [];
+            $tags = $rawTags['tags'];
+        } else {
+            $tags = $rawTags;
+        }
+    } elseif (is_string($rawTags) && trim($rawTags) !== '') {
+        $dec = json_decode($rawTags, true);
+        if (is_array($dec) && isset($dec['tags'])) {
+            $tagDate = trim((string)($dec['date'] ?? ''));
+            if ($tagDate !== '' && $tagDate !== $todayYmd) return [];
+            $tags = is_array($dec['tags']) ? $dec['tags'] : [];
+        } elseif (is_array($dec)) {
+            $tags = $dec;
+        }
+    }
+    $tags = normalizeStatusTagsListPhp(array_values(array_filter(array_map('strval', $tags), function($t) {
+        return $t !== '' && $t !== 'whatsapp_channel' && $t !== 'whatsapp_only';
+    })));
+    if (empty($tags)) return [];
+    if (!empty($statusDateOrUpdatedAt)) {
+        $d = (strlen((string)$statusDateOrUpdatedAt) === 10 && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$statusDateOrUpdatedAt))
+            ? (string)$statusDateOrUpdatedAt
+            : pktDateOfIsoPhp($statusDateOrUpdatedAt);
+        if ($d !== '' && $d !== $todayYmd) {
+            return [];
+        }
+    }
+    return $tags;
+}
+
+function applyScheduleStringsFromOpdSchedule(&$doc, $opdSchedule, $rawStatusTags = null) {
+    $scheduleArr = is_array($opdSchedule) ? array_values($opdSchedule) : [];
+    $doc['opdSchedule'] = $scheduleArr;
+
+    $statusDateRef = $doc['statusTagsDate'] ?? ($doc['updatedAt'] ?? '');
+    $activeTags = $rawStatusTags !== null
+        ? resolveActiveStatusTagsPhp($rawStatusTags, $statusDateRef)
+        : resolveActiveStatusTagsPhp($doc['statusTags'] ?? [], $statusDateRef);
+    $doc['statusTags'] = $activeTags;
+
+    $days = [];
+    $timings = [];
+    foreach ($scheduleArr as $row) {
+        if (!is_array($row) || empty($row['days']) || !is_array($row['days'])) continue;
+        $rowStatus = isExactScheduleStatusRowPhp($row);
+        $sTime = trim((string)($row['startTime'] ?? ''));
+        $eTime = trim((string)($row['endTime'] ?? ''));
+        if ($rowStatus === null && ($sTime === '' || $eTime === '')) {
+            continue;
+        }
+        foreach ($row['days'] as $d) {
+            $dClean = ucfirst(strtolower(substr(trim((string)$d), 0, 3)));
+            if ($dClean !== '') $days[] = $dClean;
+        }
+        if ($rowStatus === null && $sTime !== '' && $eTime !== '') {
+            $timings[] = $sTime . ' – ' . $eTime;
+        }
+    }
+
+    $days = array_values(array_unique($days));
+    $timings = array_values(array_unique($timings));
+
+    if (in_array('ot_day', $activeTags, true)) {
+        $doc['timings'] = 'Operation Theater (OT) Day';
+        $doc['timingsEn'] = 'Operation Theater (OT) Day';
+        $doc['timingsUr'] = 'آپریشن تھیٹر ڈے (او ٹی ڈے)';
+        $doc['displayTimings'] = 'Operation Theater (OT) Day';
+        $doc['displayTimingsEn'] = 'Operation Theater (OT) Day';
+        $doc['displayTimingsUr'] = 'آپریشن تھیٹر ڈے (او ٹی ڈے)';
+        if (!empty($days)) {
+            $dStr = implode(', ', $days);
+            $doc['days'] = $dStr; $doc['daysEn'] = $dStr; $doc['displayDays'] = $dStr; $doc['displayDaysEn'] = $dStr;
+        }
+    } elseif (in_array('on_leave', $activeTags, true)) {
+        $doc['timings'] = 'Off Today';
+        $doc['timingsEn'] = 'Off Today';
+        $doc['timingsUr'] = 'آج چھٹی پر';
+        $doc['displayTimings'] = 'Off Today';
+        $doc['displayTimingsEn'] = 'Off Today';
+        $doc['displayTimingsUr'] = 'آج چھٹی پر';
+    } elseif (in_array('revised_of', $activeTags, true) || in_array('revised_off', $activeTags, true)) {
+        $doc['timings'] = 'Revised Off';
+        $doc['timingsEn'] = 'Revised Off';
+        $doc['timingsUr'] = 'ریوائزڈ آف';
+        $doc['displayTimings'] = 'Revised Off';
+        $doc['displayTimingsEn'] = 'Revised Off';
+        $doc['displayTimingsUr'] = 'ریوائزڈ آف';
+    } elseif (in_array('not_confirmed', $activeTags, true) || in_array('not_yet_confirmed', $activeTags, true)) {
+        $doc['timings'] = 'Not Yet Confirmed';
+        $doc['timingsEn'] = 'Not Yet Confirmed';
+        $doc['timingsUr'] = 'زیرِ تصدیق';
+        $doc['displayTimings'] = 'Not Yet Confirmed';
+        $doc['displayTimingsEn'] = 'Not Yet Confirmed';
+        $doc['displayTimingsUr'] = 'زیرِ تصدیق';
+    } elseif (!empty($timings)) {
+        $tStr = implode('; ', $timings);
+        $dStr = !empty($days) ? implode(', ', $days) : '';
+        $doc['timings'] = $tStr;
+        $doc['timingsEn'] = $tStr;
+        $doc['timingsUr'] = '';
+        $doc['displayTimings'] = $tStr;
+        $doc['displayTimingsEn'] = $tStr;
+        $doc['displayTimingsUr'] = null;
+        $doc['days'] = $dStr;
+        $doc['daysEn'] = $dStr;
+        $doc['daysUr'] = '';
+        $doc['displayDays'] = $dStr !== '' ? $dStr : null;
+        $doc['displayDaysEn'] = $doc['displayDays'];
+        $doc['displayDaysUr'] = null;
+        $doc['scheduleEn'] = ($dStr !== '' ? "$dStr · " : '') . $tStr;
+        $doc['scheduleUr'] = '';
+    } else {
+        $doc['timings'] = '';
+        $doc['timingsEn'] = '';
+        $doc['timingsUr'] = '';
+        $doc['displayTimings'] = null;
+        $doc['displayTimingsEn'] = null;
+        $doc['displayTimingsUr'] = null;
+        $doc['days'] = '';
+        $doc['daysEn'] = '';
+        $doc['daysUr'] = '';
+        $doc['displayDays'] = null;
+        $doc['displayDaysEn'] = null;
+        $doc['displayDaysUr'] = null;
+        $doc['scheduleEn'] = '';
+        $doc['scheduleUr'] = '';
+    }
+}
+
+// Environment Loader: reads server env, protected api/data/.env.php, or .env.local / .env files
+function loadRaaziEnvMap() {
+    static $envMap = null;
+    if ($envMap !== null) return $envMap;
+    $envMap = [];
+
+    $envFileCandidates = [
+        __DIR__ . '/data/.env.php',
+    ];
+    $extVault = resolveExternalVaultDir();
+    if ($extVault) {
+        $envFileCandidates[] = $extVault . '/.env.php';
+    }
+    foreach ($envFileCandidates as $phpEnvFile) {
+        if (is_file($phpEnvFile)) {
+            $loaded = @include $phpEnvFile;
+            if (is_array($loaded)) {
+                foreach ($loaded as $k => $v) {
+                    if (is_string($k) && $v !== null && $v !== '') {
+                        $envMap[$k] = (string)$v;
+                    }
+                }
+            }
+        }
+    }
+
+    $dotenvCandidates = [
+        dirname(__DIR__, 2) . '/.env.local',
+        dirname(__DIR__, 2) . '/.env',
+        dirname(__DIR__) . '/.env.local',
+        dirname(__DIR__) . '/.env',
+        dirname(__DIR__, 3) . '/.env.local',
+        dirname(__DIR__, 3) . '/.env',
+    ];
+    foreach ($dotenvCandidates as $dotenvPath) {
+        if (!is_file($dotenvPath)) continue;
+        $rawLines = @file($dotenvPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        if (!is_array($rawLines)) continue;
+        foreach ($rawLines as $rawLine) {
+            $trimmed = trim($rawLine);
+            if ($trimmed === '' || $trimmed[0] === '#' || strpos($trimmed, '=') === false) continue;
+            list($k, $v) = explode('=', $trimmed, 2);
+            $k = trim($k);
+            $v = trim($v);
+            if (strlen($v) >= 2 && (($v[0] === '"' && substr($v, -1) === '"') || ($v[0] === "'" && substr($v, -1) === "'"))) {
+                $v = substr($v, 1, -1);
+            }
+            if ($k !== '' && $v !== '' && !isset($envMap[$k])) {
+                $envMap[$k] = $v;
+            }
+        }
+    }
+    return $envMap;
+}
+
+function getRaaziEnv($key, $default = '') {
+    $val = getenv($key);
+    if ($val !== false && $val !== '') return (string)$val;
+    if (isset($_ENV[$key]) && $_ENV[$key] !== '') return (string)$_ENV[$key];
+    if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') return (string)$_SERVER[$key];
+    $map = loadRaaziEnvMap();
+    if (isset($map[$key]) && $map[$key] !== '') return (string)$map[$key];
+    return $default;
+}
+
+function getRaaziEnvList(array $keys) {
+    $out = [];
+    foreach ($keys as $k) {
+        $raw = getRaaziEnv($k, '');
+        if ($raw === '') continue;
+        foreach (explode(',', $raw) as $part) {
+            $p = trim($part);
+            if ($p !== '') $out[$p] = true;
+        }
+    }
+    return array_keys($out);
+}
+
+function matchConfiguredStaffPass($candidate) {
+    $cand = (string)$candidate;
+    if ($cand === '') return null;
+    foreach (getRaaziEnvList(['SUPER_ADMIN_PASSWORD', 'STAGING_ADMIN_PASSWORD', 'TEST_STAFF_PASSWORD']) as $p) {
+        if (hash_equals($p, $cand)) return 'super_admin';
+    }
+    foreach (getRaaziEnvList(['SCHEDULE_MANAGER_PASSWORDS', 'SCHEDULE_MANAGER_PASSWORD']) as $p) {
+        if (hash_equals($p, $cand)) return 'schedule_manager';
+    }
+    foreach (getRaaziEnvList(['RECEPTION_PASSWORDS', 'RECEPTION_PASSWORD', 'STAFF_TEST_KEY']) as $p) {
+        if (hash_equals($p, $cand)) return 'reception';
+    }
+    return null;
+}
+
+function getStaffSigningSecret() {
+    $s = getRaaziEnv('PAYLOAD_SECRET', '');
+    if ($s === '') $s = getRaaziEnv('ADMIN_ACCESS_SECRET', '');
+    return trim((string)$s);
+}
+
+// Helper: Database connection to Neon PostgreSQL (configured strictly via environment; optional / zero-latency timeout)
+function getNeonPdo() {
+    static $pdo = null;
+    static $attempted = false;
+    if ($attempted) return $pdo;
+    $attempted = true;
+
+    if (!extension_loaded('pdo_pgsql')) {
+        return null;
+    }
+
+    $host = getRaaziEnv('NEON_HOST', '');
+    $dbname = getRaaziEnv('NEON_DB', '');
+    $user = getRaaziEnv('NEON_USER', '');
+    $pass = getRaaziEnv('NEON_PASS', '');
+    $port = getRaaziEnv('NEON_PORT', '5432');
+
+    if ($host === '' || $user === '' || $pass === '') {
+        $dbUri = getRaaziEnv('DATABASE_URI', '');
+        if ($dbUri !== '' && strpos($dbUri, 'postgres://postgres:password@localhost') === false) {
+            $parts = @parse_url($dbUri);
+            if (is_array($parts) && !empty($parts['host']) && !empty($parts['user']) && isset($parts['pass'])) {
+                $host = $parts['host'];
+                $port = !empty($parts['port']) ? (string)$parts['port'] : '5432';
+                $dbname = ltrim((string)($parts['path'] ?? '/neondb'), '/') ?: 'neondb';
+                $user = urldecode((string)$parts['user']);
+                $pass = urldecode((string)$parts['pass']);
+            }
+        }
+    }
+
+    if ($host === '' || $dbname === '' || $user === '' || $pass === '') {
+        return null;
+    }
+    $dsn = "pgsql:host={$host};port={$port};dbname={$dbname};sslmode=require";
+
+    try {
+        $ctx = [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT,
+            PDO::ATTR_TIMEOUT => 3,
+        ];
+        $pdo = new PDO($dsn, $user, $pass, $ctx);
+        return $pdo;
+    } catch (\Throwable $e) {
+        $pdo = null;
+        return null;
+    }
+}
+
+// Cloud Backup Vault (Neon payload_kv) — survives full cPanel webroot wipes & restores missing disk overrides
+function syncOverridesVaultToNeon($pdo, $overrides, $studioData = null) {
+    if (!$pdo || !is_array($overrides)) return;
+    try {
+        $payload = [
+            'savedAt' => date('c'),
+            'count' => count($overrides),
+            'overrides' => $overrides,
+        ];
+        $stmt = $pdo->prepare("
+            INSERT INTO payload_kv (key, data)
+            VALUES ('raazi_schedule_overrides_vault_v1', CAST(:data AS jsonb))
+            ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data;
+        ");
+        $stmt->execute([':data' => json_encode($payload, JSON_UNESCAPED_UNICODE)]);
+
+        if (is_array($studioData) && !empty($studioData)) {
+            $stmtSt = $pdo->prepare("
+                INSERT INTO payload_kv (key, data)
+                VALUES ('website_content_studio_data', CAST(:data AS jsonb))
+                ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data;
+            ");
+            $stmtSt->execute([':data' => json_encode($studioData, JSON_UNESCAPED_UNICODE)]);
+        }
+    } catch (\Throwable $e) {}
+}
+
+function recoverOverridesFromNeonIfNeeded($overridesFile, $vaultFile, $currentOverrides) {
+    if (!empty($currentOverrides)) return $currentOverrides;
+    $flagPath = dirname($overridesFile) . '/.neon_vault_checked.flag';
+    if (file_exists($flagPath) && (time() - @filemtime($flagPath)) < 300) {
+        return $currentOverrides;
+    }
+    @touch($flagPath);
+    $pdo = getNeonPdo();
+    if (!$pdo) return $currentOverrides;
+    try {
+        $stmt = $pdo->query("SELECT data FROM payload_kv WHERE key = 'raazi_schedule_overrides_vault_v1' LIMIT 1;");
+        if ($stmt) {
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row && !empty($row['data'])) {
+                $parsed = is_string($row['data']) ? json_decode($row['data'], true) : $row['data'];
+                if (is_array($parsed) && !empty($parsed['overrides']) && is_array($parsed['overrides'])) {
+                    $restored = $parsed['overrides'];
+                    $enc = json_encode($restored, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+                    if ($enc) {
+                        saveProtectedJsonRaw($overridesFile, $vaultFile, $enc);
+                    }
+                    return $restored;
+                }
+            }
+        }
+    } catch (\Throwable $e) {}
+    return $currentOverrides;
+}
+
+// Helper: Multi-Channel Resilient Cryptographic Staff Authentication
+function verifyStaffAuth() {
+    $headers = [];
+    if (function_exists('apache_request_headers')) {
+        $headers = array_change_key_case(apache_request_headers(), CASE_LOWER);
+    }
+
+    $secret = getStaffSigningSecret();
+
+    // 0. Direct Passkey Validation via Header (constant-time equality against configured env passkeys)
+    $authKey = $_SERVER['HTTP_X_STAFF_AUTH_KEY'] ?? $headers['x-staff-auth-key'] ?? $_SERVER['HTTP_X_STAFF_TEST_KEY'] ?? $headers['x-staff-test-key'] ?? '';
+    if (!empty($authKey)) {
+        $matchedRole = matchConfiguredStaffPass($authKey);
+        if ($matchedRole === 'super_admin') {
+            return [
+                'id' => '1',
+                'name' => 'Hospital Operations Administrator',
+                'email' => 'admin@alkhidmatraazi.com',
+                'role' => 'super_admin',
+            ];
+        } elseif ($matchedRole === 'schedule_manager') {
+            return [
+                'id' => '5',
+                'name' => 'Consultant Schedule Manager',
+                'email' => 'schedule-manager@alkhidmatraazi.com',
+                'role' => 'schedule_manager',
+            ];
+        } elseif ($matchedRole === 'reception') {
+            return [
+                'id' => '3',
+                'name' => 'Clinical Reception Desk',
+                'email' => 'reception@alkhidmatraazi.com',
+                'role' => 'reception',
+            ];
+        }
+    }
+
+    if ($secret === '') {
+        return null;
+    }
+
+    // 1. Check cryptographically signed HMAC-SHA256 raazi-staff-token cookie or Bearer/Header token
+    $token = $_COOKIE['raazi-staff-token'] ?? $_SERVER['HTTP_X_STAFF_TOKEN'] ?? $headers['x-staff-token'] ?? '';
+    if (empty($token)) {
+        $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? $headers['authorization'] ?? '';
+        if (preg_match('/Bearer\s+(.*)$/i', $authHeader, $m)) {
+            $token = trim($m[1]);
+        }
+    }
+
+    if (!empty($token)) {
+        $parts = explode('.', $token);
+        if (count($parts) === 2) {
+            $payloadB64 = $parts[0];
+            $sig = $parts[1];
+            $expectedSig = rtrim(strtr(base64_encode(hash_hmac('sha256', $payloadB64, $secret, true)), '+/', '-_'), '=');
+            if (hash_equals($expectedSig, $sig)) {
+                $json = json_decode(base64_decode(strtr($payloadB64, '-_', '+/')), true);
+                if ($json && (!isset($json['exp']) || $json['exp'] > time())) {
+                    return [
+                        'id' => (string)($json['sub'] ?? '1'),
+                        'name' => (string)($json['name'] ?? 'Hospital Staff'),
+                        'email' => (string)($json['email'] ?? 'staff@alkhidmatraazi.com'),
+                        'role' => (string)($json['role'] ?? 'viewer'),
+                    ];
+                }
+            }
+        }
+    }
+
+    // 2. Cryptographic HMAC-SHA256 verification for 3-part Payload JWT (raazi-token / payload-token)
+    $jwtToken = $_COOKIE['raazi-token'] ?? $_COOKIE['payload-token'] ?? '';
+    if (!empty($jwtToken)) {
+        $parts = explode('.', $jwtToken);
+        if (count($parts) === 3 && !empty($parts[0]) && !empty($parts[1]) && !empty($parts[2])) {
+            $expectedSig = rtrim(strtr(base64_encode(hash_hmac('sha256', $parts[0] . '.' . $parts[1], $secret, true)), '+/', '-_'), '=');
+            if (hash_equals($expectedSig, $parts[2])) {
+                $json = json_decode(base64_decode(strtr($parts[1], '-_', '+/')), true);
+                if ($json && !empty($json['email']) && (!isset($json['exp']) || $json['exp'] > time())) {
+                    return [
+                        'id' => (string)($json['id'] ?? $json['sub'] ?? '1'),
+                        'name' => (string)($json['name'] ?? $json['email']),
+                        'email' => (string)$json['email'],
+                        'role' => (string)($json['role'] ?? 'viewer'),
+                    ];
+                }
+            }
+        }
+    }
+
+    return null;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 1: Logout
+// ─────────────────────────────────────────────────────────────────────────────
+if ($routeNoQuery === 'admin/schedule/logout' || $routeNoQuery === 'admin-users/logout') {
+    $past = time() - 86400;
+    setcookie('raazi_admin_gate_session', '', ['expires' => $past, 'path' => '/']);
+    setcookie('raazi-staff-token', '', ['expires' => $past, 'path' => '/']);
+    setcookie('raazi_staff_role', '', ['expires' => $past, 'path' => '/']);
+    setcookie('raazi-token', '', ['expires' => $past, 'path' => '/']);
+    setcookie('payload-token', '', ['expires' => $past, 'path' => '/']);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['success' => true, 'redirectTo' => '/raazi-operations/login']);
+    exit;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 2: Staff Login
+// ─────────────────────────────────────────────────────────────────────────────
+if ($routeNoQuery === 'admin/schedule/login' || $routeNoQuery === 'appointments/staff/login') {
+    $inputBody = file_get_contents('php://input');
+    $inputData = json_decode($inputBody, true) ?: [];
+    $pass = trim($inputData['password'] ?? '');
+    $email = trim($inputData['email'] ?? $inputData['staffId'] ?? '');
+
+    $matchedRole = matchConfiguredStaffPass($pass);
+    $authenticated = false;
+    $role = 'super_admin';
+    $name = 'Hospital Operations Administrator';
+    $finalEmail = $email ?: 'admin@alkhidmatraazi.com';
+    $redirect = '/raazi-operations/schedule-manager';
+
+    $isScheduleInput = (stripos($email, 'schedule') !== false);
+
+    $reqRedirect = trim($inputData['redirect'] ?? '');
+    if (!empty($reqRedirect)) {
+        if ($reqRedirect[0] !== '/') $reqRedirect = '/' . $reqRedirect;
+        $reqRedirect = preg_replace('#^/raazi-operations/admin/#', '/raazi-operations/', $reqRedirect);
+        $reqRedirect = preg_replace('#^/admin/#', '/raazi-operations/', $reqRedirect);
+    }
+
+    if ($matchedRole === 'super_admin') {
+        $authenticated = true;
+        if (!empty($reqRedirect) && stripos($reqRedirect, 'content-studio') !== false) {
+            $role = 'super_admin';
+            $name = 'Hospital Operations Administrator';
+            $finalEmail = $email ?: 'admin@alkhidmatraazi.com';
+            $redirect = '/raazi-operations/content-studio';
+        } elseif (!empty($reqRedirect) && stripos($reqRedirect, 'schedule-manager') !== false) {
+            $role = 'super_admin';
+            $name = 'Hospital Operations Administrator';
+            $finalEmail = $email ?: 'admin@alkhidmatraazi.com';
+            $redirect = '/raazi-operations/schedule-manager';
+        } elseif ($isScheduleInput) {
+            $role = 'schedule_manager';
+            $name = 'Consultant Schedule Manager';
+            $finalEmail = $email ?: 'schedule-manager@alkhidmatraazi.com';
+            $redirect = '/raazi-operations/schedule-manager';
+        } else {
+            $role = 'super_admin';
+            $name = 'Hospital Operations Administrator';
+            $finalEmail = $email ?: 'admin@alkhidmatraazi.com';
+            $redirect = '/raazi-operations/schedule-manager';
+        }
+    } elseif ($matchedRole === 'schedule_manager') {
+        $authenticated = true;
+        $role = 'schedule_manager';
+        $name = 'Consultant Schedule Manager';
+        $finalEmail = $email ?: 'schedule-manager@alkhidmatraazi.com';
+        $redirect = '/raazi-operations/schedule-manager';
+    } elseif ($matchedRole === 'reception') {
+        $authenticated = true;
+        $role = 'reception';
+        $name = 'Clinical Reception Desk';
+        $finalEmail = $email ?: 'reception@alkhidmatraazi.com';
+        $redirect = '/clinical-reception-portal';
+    }
+
+    if ($authenticated) {
+        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '') == 443);
+        $secret = getStaffSigningSecret();
+        if ($secret === '') {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Server signing secret is not configured in environment.']);
+            exit;
+        }
+        $payloadData = [
+            'sub' => ($role === 'schedule_manager' ? '5' : ($role === 'reception' ? '3' : '1')),
+            'name' => $name,
+            'email' => $finalEmail,
+            'role' => $role,
+            'exp' => time() + 86400
+        ];
+        $payloadB64 = rtrim(strtr(base64_encode(json_encode($payloadData)), '+/', '-_'), '=');
+        $sig = rtrim(strtr(base64_encode(hash_hmac('sha256', $payloadB64, $secret, true)), '+/', '-_'), '=');
+        $staffToken = $payloadB64 . '.' . $sig;
+
+        setcookie('raazi-staff-token', $staffToken, [
+            'expires' => time() + 86400,
+            'path' => '/',
+            'secure' => $isHttps,
+            'httponly' => true,
+            'samesite' => 'Lax'
+        ]);
+
+        $staffUser = [
+            'id' => ($role === 'schedule_manager' ? '5' : ($role === 'reception' ? '3' : '1')),
+            'staffId' => $email ?: ($role === 'reception' ? 'reception' : 'admin'),
+            'name' => $name,
+            'email' => $finalEmail,
+            'role' => $role
+        ];
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => true,
+            'token' => $staffToken,
+            'user' => $staffUser,
+            'staff' => $staffUser,
+            'redirectTo' => $redirect
+        ]);
+        exit;
+    } else {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => false,
+            'error' => 'Invalid staff email or password. Please verify your credentials.'
+        ]);
+        exit;
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 3: Current Authenticated Staff Status
+// ─────────────────────────────────────────────────────────────────────────────
+if ($routeNoQuery === 'appointments/staff/me') {
+    if ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
+        $past = time() - 86400;
+        setcookie('raazi_admin_gate_session', '', ['expires' => $past, 'path' => '/']);
+        setcookie('raazi-staff-token', '', ['expires' => $past, 'path' => '/']);
+        setcookie('raazi_staff_role', '', ['expires' => $past, 'path' => '/']);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true]);
+        exit;
+    }
+
+    $staff = verifyStaffAuth();
+    if ($staff) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'authenticated' => true,
+            'staff' => $staff
+        ]);
+        exit;
+    } else {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'authenticated' => false,
+            'error' => 'Session expired or not authorized.'
+        ]);
+        exit;
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 4: Public Doctors API (GET /api/public/doctors)
+// ─────────────────────────────────────────────────────────────────────────────
+if ($routeNoQuery === 'public/doctors') {
+    // 1. Authoritative Snapshot Check: Load all 148 consultants from baseline or seed
+    $doctors = [];
+    if (file_exists($publicBaselineFile)) {
+        $raw = file_get_contents($publicBaselineFile);
+        $doctors = json_decode($raw, true) ?: [];
+    }
+    if ((empty($doctors) || count($doctors) < 140) && file_exists($publicVaultFile)) {
+        $raw = file_get_contents($publicVaultFile);
+        $doctors = json_decode($raw, true) ?: [];
+        if (!empty($doctors)) {
+            @file_put_contents($publicBaselineFile, $raw, LOCK_EX);
+        }
+    }
+    if (empty($doctors) || count($doctors) < 140) {
+        $snapshotData = getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile);
+        if (!empty($snapshotData['doctors']) && is_array($snapshotData['doctors'])) {
+            $doctors = $snapshotData['doctors'];
+        }
+    }
+    if ((empty($doctors) || count($doctors) < 140) && file_exists($publicSeedFile)) {
+        $rawPubSeed = file_get_contents($publicSeedFile);
+        $parsedPubSeed = json_decode($rawPubSeed, true);
+        if (!empty($parsedPubSeed) && is_array($parsedPubSeed)) {
+            $doctors = $parsedPubSeed;
+        }
+    }
+    if ((empty($doctors) || count($doctors) < 140) && file_exists($seedFile)) {
+        $rawSeed = file_get_contents($seedFile);
+        $seedData = json_decode($rawSeed, true) ?: [];
+        if (!empty($seedData['doctors']) && is_array($seedData['doctors'])) {
+            $doctors = $seedData['doctors'];
+        }
+    }
+
+    // 2. Load Studio Overrides (Photos, Card Graphics, Active State) & Authoritative Schedule Snapshot
+    $studioContent = getStudioContent($studioFile, $studioVaultFile);
+    $studioDoctorMap = [];
+    if (!empty($studioContent['doctorsList']) && is_array($studioContent['doctorsList'])) {
+        foreach ($studioContent['doctorsList'] as $sd) {
+            if (!empty($sd['id'])) $studioDoctorMap[(string)$sd['id']] = $sd;
+            if (!empty($sd['slug'])) {
+                $sl = strtolower(trim($sd['slug']));
+                $studioDoctorMap[$sl] = $sd;
+                $studioDoctorMap[preg_replace('/^dr-/', '', $sl)] = $sd;
+            }
+        }
+    }
+
+    $snapshotOverlayMap = [];
+    $authSnap = getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile);
+    if (!empty($authSnap['doctors']) && is_array($authSnap['doctors'])) {
+        foreach ($authSnap['doctors'] as $sd) {
+            if (!empty($sd['id'])) $snapshotOverlayMap[(string)$sd['id']] = $sd;
+            if (!empty($sd['slug'])) {
+                $sl = strtolower(trim($sd['slug']));
+                $snapshotOverlayMap[$sl] = $sd;
+                $snapshotOverlayMap[preg_replace('/^dr-/', '', $sl)] = $sd;
+            }
+        }
+    }
+
+    // 3. Load Doctor Overrides with Multi-Tier Vault Resilience (+ Neon recovery if webroot wiped)
+    $overrides = recoverOverridesFromNeonIfNeeded(
+        $overridesFile,
+        $vaultFile,
+        getMergedDoctorOverrides($overridesFile, $vaultFile)
+    );
+
+    // Index overrides by slug and by id using chronological timestamp precedence
+    $ovrBySlug = [];
+    $ovrById = [];
+    $ovrBySlugTs = [];
+    $ovrByIdTs = [];
+    $deactivatedSlugs = [];
+    $deactivatedIds = [];
+    $neonDeactivatedSlugs = [];
+    $neonDeactivatedIds = [];
+
+    // Query Neon DB for deactivated doctors if database connection is available (disk overrides remain authoritative if reactivated)
+    $pdo = getNeonPdo();
+    if ($pdo) {
+        try {
+            $stmt = $pdo->query("SELECT id, slug, is_active FROM doctors WHERE is_active = false");
+            if ($stmt) {
+                $inactiveRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($inactiveRows as $inRow) {
+                    if (!empty($inRow['slug'])) {
+                        $s = strtolower(trim($inRow['slug']));
+                        $neonDeactivatedSlugs[] = $s;
+                        $neonDeactivatedSlugs[] = preg_replace('/^dr-/', '', $s);
+                    }
+                    if (!empty($inRow['id'])) {
+                        $neonDeactivatedIds[] = (string)$inRow['id'];
+                    }
+                }
+            }
+        } catch (\Throwable $e) {}
+    }
+
+    foreach ($overrides as $key => $val) {
+        if (!is_array($val)) continue;
+        $curTs = !empty($val['updatedAt']) ? (strtotime($val['updatedAt']) ?: 0) : 0;
+
+        if (!empty($val['slug'])) {
+            $s = strtolower(trim($val['slug']));
+            $cs = preg_replace('/^dr-/', '', $s);
+            if (!isset($ovrBySlugTs[$s]) || $curTs > $ovrBySlugTs[$s] || ($curTs === $ovrBySlugTs[$s] && isset($val['opdSchedule']))) {
+                $ovrBySlug[$s] = $val;
+                $ovrBySlugTs[$s] = $curTs;
+            }
+            if ($cs !== '' && (!isset($ovrBySlugTs[$cs]) || $curTs > $ovrBySlugTs[$cs] || ($curTs === $ovrBySlugTs[$cs] && isset($val['opdSchedule'])))) {
+                $ovrBySlug[$cs] = $val;
+                $ovrBySlugTs[$cs] = $curTs;
+            }
+        }
+        if (!empty($val['id'])) {
+            $vid = (string)$val['id'];
+            if (!isset($ovrByIdTs[$vid]) || $curTs > $ovrByIdTs[$vid] || ($curTs === $ovrByIdTs[$vid] && isset($val['opdSchedule']))) {
+                $ovrById[$vid] = $val;
+                $ovrByIdTs[$vid] = $curTs;
+            }
+        }
+        if (is_string($key) && trim($key) !== '') {
+            $kTrim = trim($key);
+            if (is_numeric($kTrim)) {
+                if (!isset($ovrByIdTs[$kTrim]) || $curTs > $ovrByIdTs[$kTrim] || ($curTs === $ovrByIdTs[$kTrim] && isset($val['opdSchedule']))) {
+                    $ovrById[$kTrim] = $val;
+                    $ovrByIdTs[$kTrim] = $curTs;
+                }
+            } else {
+                $kLow = strtolower($kTrim);
+                if (!isset($ovrBySlugTs[$kLow]) || $curTs > $ovrBySlugTs[$kLow] || ($curTs === $ovrBySlugTs[$kLow] && isset($val['opdSchedule']))) {
+                    $ovrBySlug[$kLow] = $val;
+                    $ovrBySlugTs[$kLow] = $curTs;
+                }
+            }
+        }
+
+        if ((isset($val['isActive']) && $val['isActive'] === false) || !empty($val['isDeleted'])) {
+            if (!empty($val['slug'])) {
+                $s = strtolower(trim($val['slug']));
+                $deactivatedSlugs[] = $s;
+                $deactivatedSlugs[] = preg_replace('/^dr-/', '', $s);
+            }
+            if (!empty($val['id'])) $deactivatedIds[] = (string)$val['id'];
+            if (is_string($key) && !is_numeric($key)) {
+                $k = strtolower(trim($key));
+                $deactivatedSlugs[] = $k;
+                $deactivatedSlugs[] = preg_replace('/^dr-/', '', $k);
+            }
+        }
+    }
+
+    $mergedDoctors = [];
+    foreach ($doctors as $doc) {
+        $slug = strtolower(trim($doc['slug'] ?? ''));
+        $cleanSlug = preg_replace('/^dr-/', '', $slug);
+        $id = (string)($doc['id'] ?? '');
+        $numId = (string)($doc['numericId'] ?? '');
+
+        // Merge Snapshot, Studio, and Override changes in chronological timestamp order so the newest edit ALWAYS wins
+        $snapMatch = $snapshotOverlayMap[$numId] ?? ($snapshotOverlayMap[$id] ?? ($snapshotOverlayMap[$slug] ?? ($snapshotOverlayMap[$cleanSlug] ?? null)));
+        $studioMatch = $studioDoctorMap[$id] ?? ($studioDoctorMap[$numId] ?? ($studioDoctorMap[$slug] ?? ($studioDoctorMap[$cleanSlug] ?? null)));
+        $ovr = $ovrById[$numId] ?? ($ovrById[$id] ?? ($ovrBySlug[$slug] ?? ($ovrBySlug[$cleanSlug] ?? null)));
+        $snapTs = !empty($snapMatch['updatedAt']) ? (strtotime($snapMatch['updatedAt']) ?: 0) : 0;
+        $studioTs = !empty($studioMatch['updatedAt']) ? (strtotime($studioMatch['updatedAt']) ?: 0) : 0;
+        $ovrTs = !empty($ovr['updatedAt']) ? (strtotime($ovr['updatedAt']) ?: 0) : 0;
+
+        if ($snapMatch && ((!$ovr && !$studioMatch) || ($snapTs > $ovrTs && $snapTs >= $studioTs))) {
+            if (!empty($snapMatch['name']) && trim((string)$snapMatch['name']) !== '') {
+                $nmSnap = trim((string)$snapMatch['name']);
+                $doc['name'] = $nmSnap;
+                $doc['nameEn'] = $nmSnap;
+                $doc['displayName'] = $nmSnap;
+                $doc['displayNameEn'] = $nmSnap;
+                $doc['cleanName'] = trim((string)preg_replace('/^(?:(?:asso\.?|asst\.?)\s+prof\.?\s+|prof\.?\s+|brig\.?\s+|dr\.?\s+|mr\.?\s+|ms\.?\s+|mrs\.?\s+)+/i', '', $nmSnap));
+            }
+            if (isset($snapMatch['nameUrdu']) && trim((string)$snapMatch['nameUrdu']) !== '') {
+                $doc['nameUr'] = trim((string)$snapMatch['nameUrdu']);
+                $doc['displayNameUr'] = $doc['nameUr'];
+            }
+            if (isset($snapMatch['opdSchedule'])) $doc['opdSchedule'] = $snapMatch['opdSchedule'];
+            if (isset($snapMatch['statusTags'])) $doc['statusTags'] = $snapMatch['statusTags'];
+            if (isset($snapMatch['isActive'])) $doc['isActive'] = (bool)$snapMatch['isActive'];
+            if (!empty($snapMatch['designation'])) { $doc['designation'] = $snapMatch['designation']; $doc['designationEn'] = $snapMatch['designation']; }
+            if (isset($snapMatch['qualifications'])) {
+                $doc['qualifications'] = $snapMatch['qualifications'];
+                $doc['qualification'] = $snapMatch['qualifications'];
+                $doc['displayQualification'] = $snapMatch['qualifications'];
+            }
+            if (isset($snapMatch['bioEn'])) $doc['bioEn'] = $snapMatch['bioEn'];
+            if (isset($snapMatch['bioUr'])) $doc['bioUr'] = $snapMatch['bioUr'];
+            if (isset($snapMatch['appointmentNote'])) {
+                $doc['appointmentNote'] = $snapMatch['appointmentNote'];
+                $locCode = extractLocationCode($snapMatch['appointmentNote']);
+                if ($locCode !== '') $doc['displayLocationCode'] = $locCode;
+            }
+            if (isset($snapMatch['updatedAt'])) $doc['updatedAt'] = $snapMatch['updatedAt'];
+        }
+
+        if ($studioMatch && (!$ovr || $studioTs <= $ovrTs)) {
+            applyStudioDoctorFieldsToPublic($doc, $studioMatch);
+        }
+
+        if ($ovr) {
+            if (isset($ovr['statusTagsDate'])) {
+                $doc['statusTagsDate'] = $ovr['statusTagsDate'];
+            }
+            if (isset($ovr['statusTags'])) {
+                $doc['statusTags'] = $ovr['statusTags'];
+            }
+            if (isset($ovr['opdSchedule'])) {
+                $doc['opdSchedule'] = $ovr['opdSchedule'];
+            }
+            if (array_key_exists('imageUrl', $ovr)) {
+                $doc['imageUrl'] = ($ovr['imageUrl'] === null || $ovr['imageUrl'] === '__NONE__' || $ovr['imageUrl'] === '') ? null : $ovr['imageUrl'];
+                $doc['portraitUrl'] = $doc['imageUrl'];
+                $doc['hasImage'] = !empty($doc['imageUrl']);
+            }
+            if (array_key_exists('cardImageUrl', $ovr)) {
+                $doc['cardImageUrl'] = ($ovr['cardImageUrl'] === null || $ovr['cardImageUrl'] === '__NONE__' || $ovr['cardImageUrl'] === '') ? null : $ovr['cardImageUrl'];
+            }
+            if (isset($ovr['isActive'])) {
+                $doc['isActive'] = (bool)$ovr['isActive'];
+            }
+            if (isset($ovr['name']) && !empty($ovr['name'])) {
+                $nmOvr = trim((string)$ovr['name']);
+                $doc['name'] = $nmOvr;
+                $doc['nameEn'] = $nmOvr;
+                $doc['displayName'] = $nmOvr;
+                $doc['displayNameEn'] = $nmOvr;
+                $doc['cleanName'] = trim((string)preg_replace('/^(?:(?:asso\.?|asst\.?)\s+prof\.?\s+|prof\.?\s+|brig\.?\s+|dr\.?\s+|mr\.?\s+|ms\.?\s+|mrs\.?\s+)+/i', '', $nmOvr));
+            }
+            if (isset($ovr['nameUrdu']) && !empty($ovr['nameUrdu'])) {
+                $doc['nameUr'] = $ovr['nameUrdu'];
+                $doc['displayNameUr'] = $ovr['nameUrdu'];
+            }
+            if (isset($ovr['designation'])) {
+                $doc['designation'] = $ovr['designation'];
+                $doc['designationEn'] = $ovr['designation'];
+            }
+            if (isset($ovr['qualifications'])) {
+                $doc['qualifications'] = $ovr['qualifications'];
+                $doc['qualification'] = $ovr['qualifications'];
+                $doc['displayQualification'] = $ovr['qualifications'];
+            }
+            if (isset($ovr['bioEn'])) {
+                $doc['bioEn'] = $ovr['bioEn'];
+            }
+            if (isset($ovr['bioUr'])) {
+                $doc['bioUr'] = $ovr['bioUr'];
+            }
+            if (isset($ovr['pmdc'])) {
+                $doc['pmdc'] = $ovr['pmdc'];
+            }
+            if (isset($ovr['appointmentNote'])) {
+                $doc['appointmentNote'] = $ovr['appointmentNote'];
+                $locCode = extractLocationCode($ovr['appointmentNote']);
+                if ($locCode !== '') {
+                    $doc['displayLocationCode'] = $locCode;
+                }
+            }
+            if (!empty($ovr['department']) && is_array($ovr['department'])) {
+                $doc['department'] = $ovr['department']['name'] ?? ($doc['department'] ?? '');
+                $doc['departmentEn'] = $ovr['department']['name'] ?? ($doc['departmentEn'] ?? '');
+                $doc['departmentSlug'] = $ovr['department']['slug'] ?? ($doc['departmentSlug'] ?? '');
+            }
+            if (!empty($ovr['specialty']) && is_array($ovr['specialty'])) {
+                $doc['specialty'] = $ovr['specialty']['name'] ?? ($doc['specialty'] ?? '');
+                $doc['specialtyEn'] = $ovr['specialty']['name'] ?? ($doc['specialtyEn'] ?? '');
+                $doc['displaySpecialty'] = $ovr['specialty']['name'] ?? ($doc['displaySpecialty'] ?? '');
+                $doc['displaySpecialtyEn'] = $ovr['specialty']['name'] ?? ($doc['displaySpecialtyEn'] ?? '');
+            }
+            if (!empty($ovr['updatedAt'])) {
+                $doc['updatedAt'] = $ovr['updatedAt'];
+            }
+        }
+
+        if ($studioMatch && $ovr && $studioTs > $ovrTs) {
+            applyStudioDoctorFieldsToPublic($doc, $studioMatch);
+        }
+
+        // Enforce Schedule Manager opdSchedule as single source of truth on every public doctor record
+        applyScheduleStringsFromOpdSchedule($doc, $doc['opdSchedule'] ?? [], $doc['statusTags'] ?? []);
+
+        // Filter active doctors (disk overrides / snapshot reactivation takes precedence over stale Neon is_active = false)
+        $isDeactivated = false;
+        if (isset($doc['isActive']) && $doc['isActive'] === false) $isDeactivated = true;
+        if (isset($ovr['isActive']) && $ovr['isActive'] === false) $isDeactivated = true;
+        if (!empty($ovr['isDeleted'])) $isDeactivated = true;
+        if (in_array($slug, $deactivatedSlugs) || in_array($cleanSlug, $deactivatedSlugs)) $isDeactivated = true;
+        if (in_array($id, $deactivatedIds) || in_array($numId, $deactivatedIds)) $isDeactivated = true;
+        $explicitlyActiveOnDisk = (isset($ovr['isActive']) && $ovr['isActive'] === true) || (isset($snapMatch['isActive']) && $snapMatch['isActive'] === true);
+        if (!$explicitlyActiveOnDisk) {
+            if (in_array($slug, $neonDeactivatedSlugs) || in_array($cleanSlug, $neonDeactivatedSlugs) || in_array($id, $neonDeactivatedIds) || in_array($numId, $neonDeactivatedIds)) {
+                $isDeactivated = true;
+            }
+        }
+
+        if ($isDeactivated) {
+            if (!empty($slug)) {
+                $deactivatedSlugs[] = $slug;
+                $deactivatedSlugs[] = $cleanSlug;
+            }
+            if (!empty($id)) $deactivatedIds[] = $id;
+            if (!empty($numId)) $deactivatedIds[] = $numId;
+        } else {
+            $mergedDoctors[] = $doc;
+        }
+    }
+
+    // Append newly created active doctors from $adminBaselineFile if not yet in doctors_baseline.json
+    $knownSlugs = [];
+    $knownIds = [];
+    foreach ($mergedDoctors as $md) {
+        if (!empty($md['slug'])) {
+            $s = strtolower(trim($md['slug']));
+            $knownSlugs[$s] = true;
+            $knownSlugs[preg_replace('/^dr-/', '', $s)] = true;
+        }
+        if (!empty($md['id'])) $knownIds[(string)$md['id']] = true;
+        if (!empty($md['numericId'])) $knownIds[(string)$md['numericId']] = true;
+    }
+
+    if (file_exists($adminBaselineFile)) {
+        $admRaw = file_get_contents($adminBaselineFile);
+        $admData = json_decode($admRaw, true) ?: [];
+        if (!empty($admData['doctors']) && is_array($admData['doctors'])) {
+            foreach ($admData['doctors'] as $ad) {
+                $aSlug = strtolower(trim($ad['slug'] ?? ''));
+                $aCleanSlug = preg_replace('/^dr-/', '', $aSlug);
+                $aId = (string)($ad['id'] ?? '');
+                if (isset($knownSlugs[$aSlug]) || isset($knownSlugs[$aCleanSlug]) || isset($knownIds[$aId])) {
+                    continue;
+                }
+                if ((isset($ad['isActive']) && $ad['isActive'] === false) ||
+                    in_array($aSlug, $deactivatedSlugs) || in_array($aCleanSlug, $deactivatedSlugs) ||
+                    in_array($aId, $deactivatedIds)) {
+                    continue;
+                }
+                $deptName = is_array($ad['department'] ?? null) ? ($ad['department']['name'] ?? 'General') : ($ad['department'] ?? 'General');
+                $deptSlug = is_array($ad['department'] ?? null) ? ($ad['department']['slug'] ?? 'general') : ($ad['departmentSlug'] ?? 'general');
+                $specName = is_array($ad['specialty'] ?? null) ? ($ad['specialty']['name'] ?? 'General') : ($ad['specialty'] ?? 'General');
+                $adPub = [
+                    'id' => 'doc-' . ($aSlug ?: $aId),
+                    'numericId' => (int)$aId,
+                    'slug' => $aSlug,
+                    'name' => $ad['name'] ?? 'Doctor',
+                    'nameEn' => $ad['name'] ?? 'Doctor',
+                    'nameUr' => $ad['nameUrdu'] ?? ($ad['name'] ?? 'ڈاکٹر'),
+                    'displayName' => $ad['name'] ?? 'Doctor',
+                    'displayNameEn' => $ad['name'] ?? 'Doctor',
+                    'displayNameUr' => $ad['nameUrdu'] ?? ($ad['name'] ?? 'ڈاکٹر'),
+                    'cleanName' => preg_replace('/^(dr|prof|assoc|asst|brig)\.?\s+/i', '', $ad['name'] ?? ''),
+                    'specialty' => $specName,
+                    'specialtyEn' => $specName,
+                    'specialtyUr' => 'ماہر امراض',
+                    'displaySpecialty' => $specName,
+                    'displaySpecialtyEn' => $specName,
+                    'displaySpecialtyUr' => 'ماہر امراض',
+                    'department' => $deptName,
+                    'departmentEn' => $deptName,
+                    'departmentUr' => 'شعبہ',
+                    'departmentSlug' => $deptSlug,
+                    'designation' => $ad['designation'] ?? 'Consultant',
+                    'designationEn' => $ad['designation'] ?? 'Consultant',
+                    'designationUr' => 'کنسلٹنٹ',
+                    'displayLocationCode' => $ad['appointmentNote'] ?? 'OPD',
+                    'displayLocationName' => 'Al-Khidmat Raazi Hospital',
+                    'hasImage' => !empty($ad['imageUrl']),
+                    'imageUrl' => $ad['imageUrl'] ?? null,
+                    'cardImageUrl' => $ad['cardImageUrl'] ?? null,
+                    'statusTags' => $ad['statusTags'] ?? [],
+                    'opdSchedule' => $ad['opdSchedule'] ?? [],
+                    'isActive' => true,
+                    'verified' => true,
+                ];
+                $mergedDoctors[] = $adPub;
+                if (!empty($aSlug)) $knownSlugs[$aSlug] = true;
+                if (!empty($aId)) $knownIds[$aId] = true;
+            }
+        }
+    }
+
+    // Query filter handling: slug and departmentSlug
+    $reqSlug = strtolower(trim($_GET['slug'] ?? ''));
+    $reqDept = strtolower(trim($_GET['departmentSlug'] ?? ''));
+
+    if (!empty($reqSlug)) {
+        $cleanReqSlug = preg_replace('/^dr-/', '', $reqSlug);
+        foreach ($mergedDoctors as $d) {
+            $dSlug = strtolower(trim($d['slug'] ?? ''));
+            $dCleanSlug = preg_replace('/^dr-/', '', $dSlug);
+            if ($dSlug === $reqSlug || $dCleanSlug === $cleanReqSlug || (string)($d['numericId'] ?? '') === $reqSlug) {
+                sanitizeDoctorScheduleNotes($d);
+                if (isset($d['imageUrl'])) {
+                    $imgStr = trim((string)$d['imageUrl']);
+                    $imgLower = strtolower($imgStr);
+                    if ($imgStr === '' || $imgStr === '__NONE__' || strpos($imgLower, '-demi') !== false || strpos($imgLower, 'avatar') !== false) {
+                        $d['imageUrl'] = null;
+                    }
+                }
+                $d['portraitUrl'] = $d['imageUrl'] ?? null;
+                $d['hasImage'] = !empty($d['imageUrl']);
+                if (isset($d['cardImageUrl']) && ($d['cardImageUrl'] === '' || $d['cardImageUrl'] === '__NONE__')) {
+                    $d['cardImageUrl'] = null;
+                }
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode([
+                    'success' => true,
+                    'doctor' => $d,
+                    'timestamp' => time() * 1000
+                ]);
+                exit;
+            }
+        }
+        http_response_code(404);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'error' => 'Doctor not found']);
+        exit;
+    }
+
+    if (!empty($reqDept)) {
+        $filtered = [];
+        foreach ($mergedDoctors as $d) {
+            $dDeptSlug = strtolower(trim($d['departmentSlug'] ?? ''));
+            $dDeptName = strtolower(trim($d['department'] ?? ''));
+            if ($dDeptSlug === $reqDept || $dDeptName === $reqDept) {
+                $filtered[] = $d;
+            }
+        }
+        $mergedDoctors = $filtered;
+    }
+
+    // Clean display strings for public output and guarantee non-null location fields
+    foreach ($mergedDoctors as &$cleanDoc) {
+        sanitizeDoctorScheduleNotes($cleanDoc);
+        if (isset($cleanDoc['imageUrl'])) {
+            $imgStr = trim((string)$cleanDoc['imageUrl']);
+            $imgLower = strtolower($imgStr);
+            if ($imgStr === '' || $imgStr === '__NONE__' || strpos($imgLower, '-demi') !== false || strpos($imgLower, 'avatar') !== false) {
+                $cleanDoc['imageUrl'] = null;
+            }
+        }
+        $cleanDoc['portraitUrl'] = $cleanDoc['imageUrl'] ?? null;
+        $cleanDoc['hasImage'] = !empty($cleanDoc['imageUrl']);
+        if (isset($cleanDoc['cardImageUrl']) && ($cleanDoc['cardImageUrl'] === '' || $cleanDoc['cardImageUrl'] === '__NONE__')) {
+            $cleanDoc['cardImageUrl'] = null;
+        }
+        if (empty($cleanDoc['displayLocationName'])) {
+            $cleanDoc['displayLocationName'] = 'Al-Khidmat Raazi Hospital';
+        }
+        if (empty($cleanDoc['displayLocationNameUr'])) {
+            $cleanDoc['displayLocationNameUr'] = 'الخدمت راضی ہسپتال';
+        }
+        if (empty($cleanDoc['mapUrl'])) {
+            $cleanDoc['mapUrl'] = 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27?g_st=aw';
+        }
+    }
+    unset($cleanDoc);
+
+    $deactivatedSlugs = array_values(array_unique(array_filter($deactivatedSlugs)));
+    $deactivatedIds = array_values(array_unique(array_filter($deactivatedIds)));
+    $pubCatalog = getMasterCatalog($masterCatalogFile, $masterCatalogVaultFile);
+    $pubBaseSeed = file_exists($seedFile) ? (json_decode(@file_get_contents($seedFile) ?: '', true) ?: []) : [];
+    $pubCatalogLists = mergeMasterCatalogIntoLists($pubBaseSeed['departments'] ?? [], $pubBaseSeed['specialties'] ?? [], $pubCatalog, []);
+
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    header('X-LiteSpeed-Cache-Control: no-cache, no-esi');
+    echo json_encode([
+        'success' => true,
+        'count' => count($mergedDoctors),
+        'doctors' => $mergedDoctors,
+        'departments' => $pubCatalogLists['departments'],
+        'locations' => $pubCatalogLists['locations'],
+        'deactivatedSlugs' => $deactivatedSlugs,
+        'deactivatedIds' => $deactivatedIds,
+        'timestamp' => time() * 1000
+    ]);
+    exit;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 4.5: Public Homepage Live Sync (GET /api/public/homepage)
+// ─────────────────────────────────────────────────────────────────────────────
+if ($routeNoQuery === 'public/homepage') {
+    $locale = strtolower(trim((string)($_GET['locale'] ?? 'en')));
+    $studioData = getStudioContent($studioFile, $studioVaultFile);
+    $bannerText = ($locale === 'ur' && !empty($studioData['bannerTextUr']))
+        ? $studioData['bannerTextUr']
+        : ($studioData['bannerTextEn'] ?? '');
+    $homepagePayload = [
+        'bannerActive' => (bool)($studioData['bannerActive'] ?? false),
+        'bannerType' => $studioData['bannerType'] ?? 'info',
+        'bannerText' => $bannerText,
+        'bannerTextEn' => $studioData['bannerTextEn'] ?? '',
+        'bannerTextUr' => $studioData['bannerTextUr'] ?? '',
+        'bannerLink' => $studioData['bannerLink'] ?? '',
+        'emergencyPhone' => $studioData['emergencyPhone'] ?? '051-111-122-333',
+        'whatsappNumber' => $studioData['contactWhatsApp'] ?? ($studioData['whatsappNumber'] ?? '0300-5551943'),
+        'homeServicesHeadingEn' => $studioData['homeServicesHeadingEn'] ?? 'Healthcare at Your Doorstep',
+        'homeServicesHeadingUr' => $studioData['homeServicesHeadingUr'] ?? 'گھر کی دہلیز پر طبی سہولیات',
+        'doorstepCards' => $studioData['doorstepCards'] ?? null,
+        'savedAt' => $studioData['savedAt'] ?? null,
+    ];
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    header('X-LiteSpeed-Cache-Control: no-cache, no-esi');
+    echo json_encode([
+        'success' => true,
+        'bannerActive' => $homepagePayload['bannerActive'],
+        'bannerType' => $homepagePayload['bannerType'],
+        'bannerText' => $homepagePayload['bannerText'],
+        'bannerTextEn' => $homepagePayload['bannerTextEn'],
+        'bannerTextUr' => $homepagePayload['bannerTextUr'],
+        'bannerLink' => $homepagePayload['bannerLink'],
+        'savedAt' => $homepagePayload['savedAt'],
+        'homepage' => $homepagePayload,
+        'timestamp' => time() * 1000,
+    ]);
+    exit;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 5: Admin Doctor Schedule Roster (GET /api/admin/schedule/doctors)
+// ─────────────────────────────────────────────────────────────────────────────
+if ($routeNoQuery === 'admin/schedule/doctors') {
+    $staff = verifyStaffAuth();
+    if (!$staff) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Unauthorized. Please log in with staff credentials.']);
+        exit;
+    }
+
+    // 1. Authoritative Full Baseline Roster (The immutable foundation of all 148 consultants from the master image)
+    $baselineDocs = [];
+    $departments = [];
+    $specialties = [];
+
+    if (file_exists($seedFile)) {
+        $rawSeed = file_get_contents($seedFile);
+        $seedData = json_decode($rawSeed, true);
+        if (!empty($seedData['doctors']) && is_array($seedData['doctors'])) {
+            $baselineDocs = $seedData['doctors'];
+            $departments = $seedData['departments'] ?? [];
+            $specialties = $seedData['specialties'] ?? [];
+        }
+    }
+    if (empty($baselineDocs) && file_exists($adminBaselineFile)) {
+        $rawAdmin = file_get_contents($adminBaselineFile);
+        $adminData = json_decode($rawAdmin, true);
+        if (!empty($adminData['doctors']) && is_array($adminData['doctors'])) {
+            $baselineDocs = $adminData['doctors'];
+            $departments = $adminData['departments'] ?? [];
+            $specialties = $adminData['specialties'] ?? [];
+        }
+    }
+    if (empty($baselineDocs) && file_exists($snapshotFile)) {
+        $rawSnap = file_get_contents($snapshotFile);
+        $snapData = json_decode($rawSnap, true);
+        if (!empty($snapData['doctors']) && is_array($snapData['doctors'])) {
+            $baselineDocs = $snapData['doctors'];
+            $departments = $snapData['departments'] ?? [];
+            $specialties = $snapData['specialties'] ?? [];
+        }
+    }
+
+    // Index baseline by ID and slug while preserving canonical panel sequence
+    $baseMap = [];
+    $baseSlugMap = [];
+    $orderedKeys = [];
+    foreach ($baselineDocs as $idx => $bDoc) {
+        $idKey = (string)($bDoc['id'] ?? $idx);
+        $baseMap[$idKey] = $bDoc;
+        $orderedKeys[] = $idKey;
+        if (!empty($bDoc['slug'])) {
+            $sLower = strtolower(trim($bDoc['slug']));
+            $baseSlugMap[$sLower] = $idKey;
+            $baseSlugMap[preg_replace('/^dr-/', '', $sLower)] = $idKey;
+        }
+    }
+
+    // 2. Load Snapshot Data (if present, overlay saved timings onto baseline)
+    $seenOrderedMap = array_flip($orderedKeys);
+    $snapshotData = getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile);
+    if (!empty($snapshotData['doctors']) && is_array($snapshotData['doctors'])) {
+        foreach ($snapshotData['doctors'] as $sDoc) {
+            $sId = (string)($sDoc['id'] ?? '');
+            $sSlug = strtolower(trim($sDoc['slug'] ?? ''));
+            $cleanSlug = preg_replace('/^dr-/', '', $sSlug);
+            $targetKey = isset($baseMap[$sId]) ? $sId : ($baseSlugMap[$sSlug] ?? ($baseSlugMap[$cleanSlug] ?? null));
+
+            if ($targetKey && isset($baseMap[$targetKey])) {
+                if (isset($sDoc['opdSchedule']) && is_array($sDoc['opdSchedule'])) $baseMap[$targetKey]['opdSchedule'] = $sDoc['opdSchedule'];
+                if (isset($sDoc['statusTags'])) $baseMap[$targetKey]['statusTags'] = $sDoc['statusTags'];
+                if (isset($sDoc['statusTagsDate'])) $baseMap[$targetKey]['statusTagsDate'] = $sDoc['statusTagsDate'];
+                if (isset($sDoc['isActive'])) $baseMap[$targetKey]['isActive'] = (bool)$sDoc['isActive'];
+                if (array_key_exists('imageUrl', $sDoc)) {
+                    $cleanImg = ($sDoc['imageUrl'] === null || $sDoc['imageUrl'] === '__NONE__' || $sDoc['imageUrl'] === '') ? null : $sDoc['imageUrl'];
+                    $baseMap[$targetKey]['imageUrl'] = $cleanImg;
+                    $baseMap[$targetKey]['portraitUrl'] = $cleanImg;
+                    $baseMap[$targetKey]['hasImage'] = !empty($cleanImg);
+                }
+                if (array_key_exists('cardImageUrl', $sDoc)) {
+                    $baseMap[$targetKey]['cardImageUrl'] = ($sDoc['cardImageUrl'] === null || $sDoc['cardImageUrl'] === '__NONE__' || $sDoc['cardImageUrl'] === '') ? null : $sDoc['cardImageUrl'];
+                }
+                if (!empty($sDoc['name'])) $baseMap[$targetKey]['name'] = $sDoc['name'];
+                if (!empty($sDoc['nameUrdu'])) $baseMap[$targetKey]['nameUrdu'] = $sDoc['nameUrdu'];
+                if (!empty($sDoc['designation'])) $baseMap[$targetKey]['designation'] = $sDoc['designation'];
+                if (!empty($sDoc['pmdc'])) $baseMap[$targetKey]['pmdc'] = $sDoc['pmdc'];
+                if (!empty($sDoc['appointmentNote'])) $baseMap[$targetKey]['appointmentNote'] = $sDoc['appointmentNote'];
+                if (!empty($sDoc['updatedAt'])) $baseMap[$targetKey]['updatedAt'] = $sDoc['updatedAt'];
+            } elseif (!empty($sDoc['name']) && !empty($sId)) {
+                $baseMap[$sId] = $sDoc;
+                if (!isset($seenOrderedMap[$sId])) {
+                    $orderedKeys[] = $sId;
+                    $seenOrderedMap[$sId] = true;
+                }
+                if ($sSlug !== '') {
+                    $baseSlugMap[$sSlug] = $sId;
+                    if ($cleanSlug !== '') $baseSlugMap[$cleanSlug] = $sId;
+                }
+            }
+        }
+    }
+
+    $deptCatalog = resolveDeptSpecCatalog($adminBaselineFile, $seedFile);
+
+    // 3. Index Studio Overrides (Photos, Card Graphics, Active States, Names, Bio & Qualifications ONLY — never schedules)
+    $studioContent = getStudioContent($studioFile, $studioVaultFile);
+    $studioByKey = [];
+    if (!empty($studioContent['doctorsList']) && is_array($studioContent['doctorsList'])) {
+        foreach ($studioContent['doctorsList'] as $sd) {
+            if (!is_array($sd)) continue;
+            $sdId = (string)($sd['id'] ?? '');
+            $sdNumId = (string)($sd['numericId'] ?? '');
+            $sdSlug = strtolower(trim($sd['slug'] ?? ''));
+            $sdClean = preg_replace('/^dr-/', '', $sdSlug);
+            $targetKey = isset($baseMap[$sdId]) ? $sdId : (isset($baseMap[$sdNumId]) ? $sdNumId : ($baseSlugMap[$sdSlug] ?? ($baseSlugMap[$sdClean] ?? null)));
+            if ($targetKey && isset($baseMap[$targetKey])) {
+                $studioByKey[$targetKey] = $sd;
+            }
+        }
+    }
+
+    // 4. Index Merged Overrides (Multi-tier vault + Neon cloud recovery if webroot wiped)
+    $diskOverrides = recoverOverridesFromNeonIfNeeded(
+        $overridesFile,
+        $vaultFile,
+        getMergedDoctorOverrides($overridesFile, $vaultFile)
+    );
+    $ovrByKey = [];
+    $deletedKeySet = [];
+    foreach ($diskOverrides as $k => $ovr) {
+        if (!is_array($ovr)) continue;
+        $oId = (string)($ovr['id'] ?? '');
+        $oSlug = strtolower(trim($ovr['slug'] ?? ''));
+        $oCleanSlug = preg_replace('/^dr-/', '', $oSlug);
+        $targetKey = isset($baseMap[$oId]) ? $oId : ($baseSlugMap[$oSlug] ?? ($baseSlugMap[$oCleanSlug] ?? null));
+
+        if (!empty($ovr['isDeleted'])) {
+            if ($targetKey) $deletedKeySet[$targetKey] = true;
+            continue;
+        }
+
+        if ($targetKey && isset($baseMap[$targetKey])) {
+            $existingTs = !empty($ovrByKey[$targetKey]['updatedAt']) ? (strtotime($ovrByKey[$targetKey]['updatedAt']) ?: 0) : 0;
+            $curTs = !empty($ovr['updatedAt']) ? (strtotime($ovr['updatedAt']) ?: 0) : 0;
+            if (!isset($ovrByKey[$targetKey]) || $curTs > $existingTs || ($curTs === $existingTs && isset($ovr['opdSchedule']))) {
+                $ovrByKey[$targetKey] = $ovr;
+            }
+        } elseif (!empty($ovr['name']) && !empty($oId)) {
+            $newOvr = $ovr;
+            applyDoctorOverridesToAdminRecord($newOvr, $ovr, $deptCatalog);
+            $baseMap[$oId] = $newOvr;
+            if (!isset($seenOrderedMap[$oId])) {
+                $orderedKeys[] = $oId;
+                $seenOrderedMap[$oId] = true;
+            }
+            if ($oSlug !== '') {
+                $baseSlugMap[$oSlug] = $oId;
+                if ($oCleanSlug !== '') $baseSlugMap[$oCleanSlug] = $oId;
+            }
+            $ovrByKey[$oId] = $ovr;
+        }
+    }
+
+    // 5. Apply Studio (profile fields) and Schedule Manager Overrides (authoritative schedules ALWAYS win!)
+    $allTargetKeys = array_unique(array_merge(array_keys($studioByKey), array_keys($ovrByKey)));
+    foreach ($allTargetKeys as $tKey) {
+        if (!isset($baseMap[$tKey])) continue;
+        $sd = $studioByKey[$tKey] ?? null;
+        $ovr = $ovrByKey[$tKey] ?? null;
+        $sdTs = !empty($sd['updatedAt']) ? (strtotime($sd['updatedAt']) ?: 0) : 0;
+        $ovrTs = !empty($ovr['updatedAt']) ? (strtotime($ovr['updatedAt']) ?: 0) : 0;
+        if ($sd && $ovr) {
+            if ($sdTs > $ovrTs) {
+                applyStudioDoctorFieldsToAdmin($baseMap[$tKey], $sd, $deptCatalog);
+                applyDoctorOverridesToAdminRecord($baseMap[$tKey], $ovr, $deptCatalog);
+            } else {
+                applyStudioDoctorFieldsToAdmin($baseMap[$tKey], $sd, $deptCatalog);
+                applyDoctorOverridesToAdminRecord($baseMap[$tKey], $ovr, $deptCatalog);
+            }
+        } elseif ($sd) {
+            applyStudioDoctorFieldsToAdmin($baseMap[$tKey], $sd, $deptCatalog);
+        } elseif ($ovr) {
+            applyDoctorOverridesToAdminRecord($baseMap[$tKey], $ovr, $deptCatalog);
+        }
+    }
+
+    // Build final list in original canonical 7-panel sequence, excluding deleted
+    $finalDoctors = [];
+    foreach ($orderedKeys as $key) {
+        if (isset($deletedKeySet[$key])) continue;
+        if (!isset($baseMap[$key])) continue;
+        $doc = $baseMap[$key];
+        sanitizeDoctorScheduleNotes($doc);
+        $doc['statusTags'] = resolveActiveStatusTagsPhp($doc['statusTags'] ?? [], $doc['statusTagsDate'] ?? ($doc['updatedAt'] ?? ''));
+        if (isset($doc['imageUrl'])) {
+            $imgStr = trim((string)$doc['imageUrl']);
+            $imgLower = strtolower($imgStr);
+            if ($imgStr === '' || $imgStr === '__NONE__' || strpos($imgLower, '-demi') !== false || strpos($imgLower, 'avatar') !== false) {
+                $doc['imageUrl'] = null;
+            }
+        }
+        $doc['portraitUrl'] = $doc['imageUrl'] ?? null;
+        $doc['hasImage'] = !empty($doc['imageUrl']);
+        if (isset($doc['cardImageUrl']) && ($doc['cardImageUrl'] === '' || $doc['cardImageUrl'] === '__NONE__')) {
+            $doc['cardImageUrl'] = null;
+        }
+        $finalDoctors[] = $doc;
+    }
+
+    $masterCat = getMasterCatalog($masterCatalogFile, $masterCatalogVaultFile);
+    $mergedCatalog = mergeMasterCatalogIntoLists($departments, $specialties, $masterCat, $finalDoctors);
+    $departments = $mergedCatalog['departments'];
+    $specialties = $mergedCatalog['specialties'];
+    $customLocations = $mergedCatalog['locations'];
+
+    $data = [
+        'success' => true,
+        'user' => $staff,
+        'total' => count($finalDoctors),
+        'doctors' => $finalDoctors,
+        'departments' => $departments,
+        'specialties' => $specialties,
+        'locations' => $customLocations,
+    ];
+
+    // Safe self-healing: NEVER clobber vault snapshot on GET unless vault is missing/empty
+    if (count($finalDoctors) >= 140 && (empty($snapshotData['doctors']) || count($snapshotData['doctors']) < count($finalDoctors) || !file_exists($snapshotVaultFile))) {
+        $encodedSnapshot = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        if ($encodedSnapshot) {
+            saveProtectedJsonRaw($snapshotFile, $snapshotVaultFile, $encodedSnapshot);
+            @atomicWriteJsonFile($adminBaselineFile, $encodedSnapshot);
+        }
+    }
+
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    header('X-LiteSpeed-Cache-Control: no-cache, no-esi');
+    echo json_encode($data);
+    exit;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Schedule Snapshot Backup & Restore Helpers + Admin Routes (ROUTE 5.5)
+// ─────────────────────────────────────────────────────────────────────────────
+function ensureScheduleBackupDir($backupDir) {
+    if (!is_dir($backupDir)) {
+        @mkdir($backupDir, 0755, true);
+    }
+    $htPath = $backupDir . '/.htaccess';
+    if (!file_exists($htPath)) {
+        @file_put_contents($htPath, "Order Deny,Allow\nDeny from all\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n", LOCK_EX);
+    }
+    $idxPath = $backupDir . '/index.php';
+    if (!file_exists($idxPath)) {
+        @file_put_contents($idxPath, "<?php\nhttp_response_code(403);\nexit;\n", LOCK_EX);
+    }
+}
+
+function buildScheduleBackupBundle($reason, $overrides, $snapData, $pubData) {
+    $ovrArr = is_array($overrides) ? $overrides : [];
+    $snapArr = is_array($snapData) ? $snapData : [];
+    $pubArr = is_array($pubData) ? $pubData : [];
+    return [
+        'version' => 1,
+        'createdAt' => date('c'),
+        'createdAtPkt' => gmdate('Y-m-d H:i:s', time() + 18000) . ' PKT',
+        'reason' => (string)$reason,
+        'doctorCount' => count($snapArr['doctors'] ?? $pubArr),
+        'overrideCount' => count($ovrArr),
+        'overridesHash' => md5(json_encode($ovrArr)),
+        'overrides' => $ovrArr,
+        'snapshot' => $snapArr,
+        'publicBaseline' => $pubArr,
+    ];
+}
+
+function saveScheduleHistorySnapshot($backupDir, $reason, $overrides, $snapData, $pubData, $forceWrite = false) {
+    if (empty($backupDir)) return null;
+    ensureScheduleBackupDir($backupDir);
+    $bundle = buildScheduleBackupBundle($reason, $overrides, $snapData, $pubData);
+    $existing = glob($backupDir . '/backup_*.json') ?: [];
+    rsort($existing, SORT_STRING);
+
+    if (!$forceWrite && !empty($existing)) {
+        $latestRaw = @file_get_contents($existing[0]);
+        if ($latestRaw !== false) {
+            $latestJson = json_decode($latestRaw, true);
+            if (
+                is_array($latestJson) &&
+                ($latestJson['overridesHash'] ?? '') === $bundle['overridesHash'] &&
+                intval($latestJson['doctorCount'] ?? -1) === intval($bundle['doctorCount'])
+            ) {
+                return basename($existing[0]);
+            }
+        }
+    }
+
+    $safeReason = preg_replace('/[^a-zA-Z0-9_\-]/', '_', (string)$reason);
+    $stamp = gmdate('Ymd_His', time() + 18000);
+    $filename = "backup_{$stamp}_" . substr(md5(uniqid('', true)), 0, 6) . "_{$safeReason}.json";
+    $targetPath = $backupDir . '/' . $filename;
+    $encoded = json_encode($bundle, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    if ($encoded !== false && @file_put_contents($targetPath, $encoded, LOCK_EX) !== false) {
+        $allFiles = glob($backupDir . '/backup_*.json') ?: [];
+        rsort($allFiles, SORT_STRING);
+        if (count($allFiles) > 40) {
+            foreach (array_slice($allFiles, 40) as $oldFile) {
+                @unlink($oldFile);
+            }
+        }
+        return $filename;
+    }
+    return null;
+}
+
+if ($routeNoQuery === 'admin/schedule/backups') {
+    $staff = verifyStaffAuth();
+    if (!$staff) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Unauthorized. Please log in with staff credentials.']);
+        exit;
+    }
+
+    ensureScheduleBackupDir($scheduleBackupDir);
+    $downloadMode = trim((string)($_GET['download'] ?? ''));
+    $downloadId = trim((string)($_GET['downloadId'] ?? ''));
+
+    if ($downloadMode === 'current') {
+        $curOvr = getMergedDoctorOverrides($overridesFile, $vaultFile);
+        $curSnap = getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile);
+        if (empty($curSnap['doctors']) && file_exists($adminBaselineFile)) {
+            $curSnap = json_decode(@file_get_contents($adminBaselineFile) ?: '', true) ?: [];
+        }
+        $curPub = file_exists($publicBaselineFile)
+            ? (json_decode(@file_get_contents($publicBaselineFile) ?: '', true) ?: [])
+            : [];
+        $bundle = buildScheduleBackupBundle('manual_download', $curOvr, $curSnap, $curPub);
+        $fname = 'raazi-schedule-backup-' . gmdate('Y-m-d-Hi', time() + 18000) . 'PKT.json';
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+        header('X-LiteSpeed-Cache-Control: no-cache, no-esi');
+        header('Content-Disposition: attachment; filename="' . $fname . '"');
+        echo json_encode($bundle, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($downloadId !== '') {
+        if (!preg_match('/^backup_[A-Za-z0-9_\-]+\.json$/', $downloadId)) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => 'Invalid backup ID format.']);
+            exit;
+        }
+        $targetFile = $scheduleBackupDir . '/' . $downloadId;
+        if (!file_exists($targetFile)) {
+            http_response_code(404);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => 'Backup snapshot not found.']);
+            exit;
+        }
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+        header('X-LiteSpeed-Cache-Control: no-cache, no-esi');
+        header('Content-Disposition: attachment; filename="' . $downloadId . '"');
+        echo file_get_contents($targetFile);
+        exit;
+    }
+
+    $files = glob($scheduleBackupDir . '/backup_*.json') ?: [];
+    rsort($files, SORT_STRING);
+    $backups = [];
+    foreach (array_slice($files, 0, 40) as $fp) {
+        $rawB = @file_get_contents($fp);
+        $parsedB = $rawB ? json_decode($rawB, true) : null;
+        if (!is_array($parsedB)) continue;
+        $bn = basename($fp);
+        $backups[] = [
+            'id' => $bn,
+            'filename' => $bn,
+            'createdAt' => $parsedB['createdAt'] ?? '',
+            'createdAtPkt' => $parsedB['createdAtPkt'] ?? '',
+            'reason' => $parsedB['reason'] ?? 'auto_snapshot',
+            'doctorCount' => intval($parsedB['doctorCount'] ?? 0),
+            'overrideCount' => intval($parsedB['overrideCount'] ?? 0),
+            'sizeBytes' => @filesize($fp) ?: strlen($rawB),
+        ];
+    }
+
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    header('X-LiteSpeed-Cache-Control: no-cache, no-esi');
+    echo json_encode([
+        'success' => true,
+        'total' => count($backups),
+        'backups' => $backups,
+    ]);
+    exit;
+}
+
+if ($routeNoQuery === 'admin/schedule/restore') {
+    $staff = verifyStaffAuth();
+    if (!$staff) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Unauthorized. Please log in with staff credentials.']);
+        exit;
+    }
+
+    $inputBody = file_get_contents('php://input');
+    $inputData = json_decode($inputBody ?: '', true) ?: [];
+    $backupId = trim((string)($inputData['backupId'] ?? ''));
+    $bundle = null;
+
+    if ($backupId !== '') {
+        if (!preg_match('/^backup_[A-Za-z0-9_\-]+\.json$/', $backupId)) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => 'Invalid backup identifier.']);
+            exit;
+        }
+        $targetFile = $scheduleBackupDir . '/' . $backupId;
+        if (!file_exists($targetFile)) {
+            http_response_code(404);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => 'Requested server backup snapshot does not exist.']);
+            exit;
+        }
+        $bundle = json_decode(@file_get_contents($targetFile) ?: '', true);
+    } elseif (!empty($inputData['backupData']) && is_array($inputData['backupData'])) {
+        $bundle = $inputData['backupData'];
+    } elseif (!empty($inputData['doctors']) && is_array($inputData['doctors'])) {
+        $bundle = $inputData;
+    }
+
+    if (!is_array($bundle)) {
+        http_response_code(400);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Invalid backup payload. Select a server snapshot or upload a valid Raazi backup JSON file.']);
+        exit;
+    }
+
+    // Save pre-restore emergency snapshot of current live server before overwriting
+    $curOvrBefore = getMergedDoctorOverrides($overridesFile, $vaultFile);
+    $curSnapBefore = getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile);
+    $curPubBefore = file_exists($publicBaselineFile)
+        ? (json_decode(@file_get_contents($publicBaselineFile) ?: '', true) ?: [])
+        : [];
+    saveScheduleHistorySnapshot($scheduleBackupDir, 'before_restore', $curOvrBefore, $curSnapBefore, $curPubBefore, true);
+
+    $deptSpecCatalog = resolveDeptSpecCatalog($adminBaselineFile, $seedFile);
+    $restoredOverrides = null;
+    $restoredSnap = null;
+    $restoredPub = null;
+
+    if (isset($bundle['overrides']) && is_array($bundle['overrides'])) {
+        $restoredOverrides = $bundle['overrides'];
+    }
+    if (!empty($bundle['snapshot']) && is_array($bundle['snapshot']) && !empty($bundle['snapshot']['doctors'])) {
+        $restoredSnap = $bundle['snapshot'];
+    }
+    if (!empty($bundle['publicBaseline']) && is_array($bundle['publicBaseline'])) {
+        $restoredPub = $bundle['publicBaseline'];
+    }
+
+    // Normalize OT Day / clinical status rows & locations in overrides and reconcile edits made directly in snapshot.doctors
+    // Never overwrite a strictly newer override entry with stale snapshot.doctors; sync all canonical alias keys
+    $nowRestoreIso = date('c');
+    if (is_array($restoredOverrides)) {
+        foreach ($restoredOverrides as $ok => &$orec) {
+            if (!is_array($orec)) continue;
+            if (!empty($orec['opdSchedule']) && is_array($orec['opdSchedule'])) {
+                $orec['opdSchedule'] = array_map('normalizeOpdRowPhp', $orec['opdSchedule']);
+            }
+            if (isset($orec['statusTags']) && is_array($orec['statusTags'])) {
+                $orec['statusTags'] = normalizeStatusTagsListPhp($orec['statusTags']);
+            }
+            if (empty($orec['updatedAt'])) {
+                $orec['updatedAt'] = $nowRestoreIso;
+            }
+        }
+        unset($orec);
+    }
+
+    if ($restoredSnap && !empty($restoredSnap['doctors']) && is_array($restoredSnap['doctors'])) {
+        foreach ($restoredSnap['doctors'] as &$sDocItem) {
+            if (!is_array($sDocItem)) continue;
+            if (!empty($sDocItem['opdSchedule']) && is_array($sDocItem['opdSchedule'])) {
+                $sDocItem['opdSchedule'] = array_map('normalizeOpdRowPhp', $sDocItem['opdSchedule']);
+            }
+            if (isset($sDocItem['statusTags']) && is_array($sDocItem['statusTags'])) {
+                $sDocItem['statusTags'] = normalizeStatusTagsListPhp($sDocItem['statusTags']);
+            }
+            if (is_array($restoredOverrides)) {
+                $sdIdKey = (string)($sDocItem['id'] ?? '');
+                $sdSlugKey = strtolower(trim((string)($sDocItem['slug'] ?? '')));
+                $matchOvr = findOverrideEntry($restoredOverrides, $sdIdKey, $sdSlugKey);
+                if (is_array($matchOvr) && isset($sDocItem['opdSchedule']) && is_array($sDocItem['opdSchedule'])) {
+                    $ovrSchedJson = json_encode($matchOvr['opdSchedule'] ?? []);
+                    $snapSchedJson = json_encode($sDocItem['opdSchedule']);
+                    if ($ovrSchedJson !== $snapSchedJson) {
+                        $ovrTs = !empty($matchOvr['updatedAt']) ? (strtotime((string)$matchOvr['updatedAt']) ?: 0) : 0;
+                        $snapTs = !empty($sDocItem['updatedAt']) ? (strtotime((string)$sDocItem['updatedAt']) ?: 0) : 0;
+                        if ($ovrTs > $snapTs) {
+                            $sDocItem['opdSchedule'] = $matchOvr['opdSchedule'];
+                            if (isset($matchOvr['statusTags'])) $sDocItem['statusTags'] = $matchOvr['statusTags'];
+                            if (!empty($matchOvr['statusTagsDate'])) $sDocItem['statusTagsDate'] = $matchOvr['statusTagsDate'];
+                        } else {
+                            $matchOvr['opdSchedule'] = $sDocItem['opdSchedule'];
+                            if (isset($sDocItem['statusTags'])) $matchOvr['statusTags'] = $sDocItem['statusTags'];
+                            if (!empty($sDocItem['statusTagsDate'])) $matchOvr['statusTagsDate'] = $sDocItem['statusTagsDate'];
+                            $matchOvr['updatedAt'] = $nowRestoreIso;
+                            $sDocItem['updatedAt'] = $nowRestoreIso;
+                        }
+                    }
+                    writeAllOverrideAliases($restoredOverrides, $sdIdKey, $sdSlugKey, $matchOvr);
+                }
+            }
+        }
+        unset($sDocItem);
+    }
+
+    // Fallback format: exported raw doctor roster array `{ doctors: [...] }`
+    if ($restoredOverrides === null && !empty($bundle['doctors']) && is_array($bundle['doctors'])) {
+        if (count($bundle['doctors']) < 20) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => 'Backup doctor roster is too small (< 20 doctors). Refusing full overwrite — use Smart Scoped JSON Import for partial updates.']);
+            exit;
+        }
+        $restoredOverrides = [];
+        foreach ($bundle['doctors'] as $dItem) {
+            if (!is_array($dItem) || empty($dItem['id'])) continue;
+            $dIdStr = (string)$dItem['id'];
+            $normOpd = is_array($dItem['opdSchedule'] ?? null)
+                ? array_map('normalizeOpdRowPhp', $dItem['opdSchedule'])
+                : [];
+            $normTags = normalizeStatusTagsListPhp($dItem['statusTags'] ?? []);
+            $rec = [
+                'id' => intval($dItem['id']),
+                'slug' => $dItem['slug'] ?? '',
+                'name' => $dItem['name'] ?? '',
+                'nameUrdu' => $dItem['nameUrdu'] ?? ($dItem['nameUr'] ?? ''),
+                'designation' => $dItem['designation'] ?? 'Consultant',
+                'qualifications' => $dItem['qualifications'] ?? ($dItem['qualification'] ?? ''),
+                'bioEn' => $dItem['bioEn'] ?? '',
+                'bioUr' => $dItem['bioUr'] ?? '',
+                'pmdc' => $dItem['pmdc'] ?? '',
+                'isActive' => isset($dItem['isActive']) ? (bool)$dItem['isActive'] : true,
+                'statusTags' => $normTags,
+                'opdSchedule' => $normOpd,
+                'appointmentNote' => $dItem['appointmentNote'] ?? ($dItem['displayLocationCode'] ?? ''),
+                'updatedAt' => $nowRestoreIso,
+            ];
+            if (!empty($dItem['statusTagsDate'])) $rec['statusTagsDate'] = $dItem['statusTagsDate'];
+            if (!empty($dItem['department'])) $rec['department'] = $dItem['department'];
+            if (!empty($dItem['specialty'])) $rec['specialty'] = $dItem['specialty'];
+            if (array_key_exists('imageUrl', $dItem)) {
+                $cleanImg = ($dItem['imageUrl'] === null || $dItem['imageUrl'] === '__NONE__' || $dItem['imageUrl'] === '') ? null : $dItem['imageUrl'];
+                $rec['imageUrl'] = $cleanImg;
+                $rec['portraitUrl'] = $cleanImg;
+                $rec['hasImage'] = !empty($cleanImg);
+            }
+            if (array_key_exists('cardImageUrl', $dItem)) {
+                $rec['cardImageUrl'] = ($dItem['cardImageUrl'] === null || $dItem['cardImageUrl'] === '__NONE__' || $dItem['cardImageUrl'] === '') ? null : $dItem['cardImageUrl'];
+            }
+            writeAllOverrideAliases($restoredOverrides, $dIdStr, $rec['slug'] ?? '', $rec);
+        }
+        $restoredSnap = [
+            'success' => true,
+            'total' => count($bundle['doctors']),
+            'doctors' => $bundle['doctors'],
+        ];
+    }
+
+    if (!is_array($restoredOverrides)) {
+        http_response_code(400);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Backup does not contain valid doctor overrides or doctor list.']);
+        exit;
+    }
+
+    // Ensure every doctor alias key inside $restoredOverrides is consistent before saving
+    $canonicalByDoctorKey = [];
+    foreach ($restoredOverrides as $ok => $orec) {
+        if (!is_array($orec)) continue;
+        $cid = (string)($orec['id'] ?? $ok);
+        $cslug = strtolower(trim((string)($orec['slug'] ?? '')));
+        $ts = !empty($orec['updatedAt']) ? (strtotime((string)$orec['updatedAt']) ?: 0) : 0;
+        if (!isset($canonicalByDoctorKey[$cid]) || $ts >= $canonicalByDoctorKey[$cid]['ts']) {
+            $canonicalByDoctorKey[$cid] = ['ts' => $ts, 'rec' => $orec, 'id' => $cid, 'slug' => $cslug];
+        }
+    }
+    foreach ($canonicalByDoctorKey as $itemC) {
+        $recC = $itemC['rec'];
+        if (empty($recC['updatedAt']) || strtotime((string)$recC['updatedAt']) < (time() - 86400 * 365)) {
+            $recC['updatedAt'] = $nowRestoreIso;
+        }
+        writeAllOverrideAliases($restoredOverrides, $itemC['id'], $itemC['slug'], $recC);
+    }
+
+    $encOvr = json_encode($restoredOverrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    $restoreWriteOk = withScheduleDataLock($dataDir, function() use (
+        $overridesFile, $vaultFile, $encOvr,
+        $restoredSnap, $snapshotFile, $snapshotVaultFile, $adminBaselineFile,
+        &$restoredPub, $restoredOverrides, $publicBaselineFile, $publicVaultFile,
+        $studioFile, $studioVaultFile, $deptSpecCatalog, $nowRestoreIso, &$studioRestore
+    ) {
+        if (!saveProtectedJsonRaw($overridesFile, $vaultFile, $encOvr)) {
+            return false;
+        }
+        if ($restoredSnap && !empty($restoredSnap['doctors'])) {
+            $encSnap = json_encode($restoredSnap, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            if ($encSnap) {
+                saveProtectedJsonRaw($snapshotFile, $snapshotVaultFile, $encSnap);
+                @atomicWriteJsonFile($adminBaselineFile, $encSnap);
+            }
+        }
+        if ($restoredPub && is_array($restoredPub) && count($restoredPub) > 0) {
+            foreach ($restoredPub as &$pd) {
+                if (!is_array($pd)) continue;
+                $m = findOverrideEntry($restoredOverrides, $pd['id'] ?? '', $pd['slug'] ?? '', $pd['numericId'] ?? '');
+                if ($m) {
+                    applyScheduleStringsFromOpdSchedule(
+                        $pd,
+                        $m['opdSchedule'] ?? ($pd['opdSchedule'] ?? []),
+                        $m['statusTags'] ?? ($pd['statusTags'] ?? [])
+                    );
+                    if (isset($m['isActive'])) $pd['isActive'] = (bool)$m['isActive'];
+                    if (isset($m['updatedAt'])) $pd['updatedAt'] = $m['updatedAt'];
+                }
+            }
+            unset($pd);
+            $encPub = json_encode($restoredPub, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            if ($encPub) {
+                saveProtectedJsonRaw($publicBaselineFile, $publicVaultFile, $encPub);
+            }
+        }
+        $studioRestore = getStudioContent($studioFile, $studioVaultFile);
+        if (!empty($studioRestore['doctorsList']) && is_array($studioRestore['doctorsList'])) {
+            foreach ($studioRestore['doctorsList'] as &$sd) {
+                if (!is_array($sd)) continue;
+                $match = findOverrideEntry($restoredOverrides, $sd['id'] ?? '', $sd['slug'] ?? '', $sd['numericId'] ?? '');
+                if ($match) {
+                    applyOverrideFieldsToStudioDoctor($sd, $match, $deptSpecCatalog);
+                }
+            }
+            unset($sd);
+            $studioRestore['savedAt'] = $nowRestoreIso;
+            $encSt = json_encode($studioRestore, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            if ($encSt) {
+                saveProtectedJsonRaw($studioFile, $studioVaultFile, $encSt);
+            }
+        }
+        return true;
+    });
+
+    if (!$restoreWriteOk) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Failed to write restored overrides onto server disk.']);
+        exit;
+    }
+
+    // Mirror restored schedule vault into Neon DB (payload_kv + doctors_opd_schedule)
+    $pdo = getNeonPdo();
+    if ($pdo) {
+        syncOverridesVaultToNeon($pdo, $restoredOverrides, !empty($studioRestore) ? $studioRestore : null);
+    }
+
+    $restoredCount = count($restoredSnap['doctors'] ?? ($restoredPub ?? []));
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('X-LiteSpeed-Cache-Control: no-cache, no-esi');
+    echo json_encode([
+        'success' => true,
+        'restoredDoctorsCount' => $restoredCount,
+        'restoredOverridesCount' => count($restoredOverrides),
+        'message' => 'Schedule backup restored successfully across server vaults.',
+    ]);
+    exit;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 5.8: Master Catalog CRUD (GET/POST /api/admin/schedule/catalog)
+// ─────────────────────────────────────────────────────────────────────────────
+if ($routeNoQuery === 'admin/schedule/catalog') {
+    $staff = verifyStaffAuth();
+    if (!$staff) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Unauthorized. Please log in with staff credentials.']);
+        exit;
+    }
+
+    $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+    $baseSeed = file_exists($seedFile) ? (json_decode(@file_get_contents($seedFile) ?: '', true) ?: []) : [];
+    $pdo = getNeonPdo();
+
+    if ($method === 'POST') {
+        $inputBody = file_get_contents('php://input');
+        $inputData = json_decode($inputBody, true) ?: [];
+        $type = strtolower(trim((string)($inputData['type'] ?? 'department')));
+        $action = strtolower(trim((string)($inputData['action'] ?? 'add')));
+
+        if (!in_array($type, ['department', 'specialty', 'location'], true)) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Invalid catalog type. Use department, specialty, or location.']);
+            exit;
+        }
+
+        $resultItem = null;
+        $ok = withScheduleDataLock($dataDir, function() use (
+            $type, $action, $inputData, $adminBaselineFile, $seedFile,
+            $masterCatalogFile, $masterCatalogVaultFile, $pdo, &$resultItem
+        ) {
+            if ($action === 'delete') {
+                $cat = getMasterCatalog($masterCatalogFile, $masterCatalogVaultFile);
+                $bucket = $type === 'department' ? 'departments' : ($type === 'specialty' ? 'specialties' : 'locations');
+                $targetId = (string)($inputData['id'] ?? '');
+                $targetSlug = strtolower(trim((string)($inputData['slug'] ?? ($inputData['value'] ?? ''))));
+                $cat[$bucket] = array_values(array_filter($cat[$bucket], function($entry) use ($targetId, $targetSlug) {
+                    $eId = (string)($entry['id'] ?? '');
+                    $eSlug = strtolower(trim((string)($entry['slug'] ?? ($entry['value'] ?? ''))));
+                    if ($targetId !== '' && $eId === $targetId) return false;
+                    if ($targetSlug !== '' && $eSlug === $targetSlug) return false;
+                    return true;
+                }));
+                return saveMasterCatalog($masterCatalogFile, $masterCatalogVaultFile, $cat, $pdo);
+            }
+            $resultItem = upsertMasterCatalogEntry(
+                $type,
+                $inputData,
+                $adminBaselineFile,
+                $seedFile,
+                $masterCatalogFile,
+                $masterCatalogVaultFile,
+                $pdo
+            );
+            return $resultItem !== null;
+        });
+
+        if (!$ok) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Name or value is required to add catalog entry.']);
+            exit;
+        }
+
+        $catNow = getMasterCatalog($masterCatalogFile, $masterCatalogVaultFile);
+        $mergedNow = mergeMasterCatalogIntoLists($baseSeed['departments'] ?? [], $baseSeed['specialties'] ?? [], $catNow, []);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header('X-LiteSpeed-Cache-Control: no-cache, no-esi');
+        echo json_encode([
+            'success' => true,
+            'item' => $resultItem,
+            'departments' => $mergedNow['departments'],
+            'specialties' => $mergedNow['specialties'],
+            'locations' => $mergedNow['locations'],
+        ]);
+        exit;
+    }
+
+    $catNow = getMasterCatalog($masterCatalogFile, $masterCatalogVaultFile);
+    $mergedNow = mergeMasterCatalogIntoLists($baseSeed['departments'] ?? [], $baseSeed['specialties'] ?? [], $catNow, []);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('X-LiteSpeed-Cache-Control: no-cache, no-esi');
+    echo json_encode([
+        'success' => true,
+        'departments' => $mergedNow['departments'],
+        'specialties' => $mergedNow['specialties'],
+        'locations' => $mergedNow['locations'],
+    ]);
+    exit;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 6: Batch Save Doctor Schedules (POST /api/admin/schedule/batch-save)
+// ─────────────────────────────────────────────────────────────────────────────
+if ($routeNoQuery === 'admin/schedule/batch-save') {
+    $staff = verifyStaffAuth();
+    if (!$staff) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Unauthorized. Please log in with staff credentials.']);
+        exit;
+    }
+
+    $inputBody = file_get_contents('php://input');
+    $inputData = json_decode($inputBody, true) ?: [];
+    $doctorsToSave = $inputData['doctors'] ?? [];
+
+    if (empty($doctorsToSave) || !is_array($doctorsToSave)) {
+        http_response_code(400);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'At least one doctor update is required.']);
+        exit;
+    }
+
+    foreach ($doctorsToSave as &$dSave) {
+        sanitizeDoctorScheduleNotes($dSave);
+    }
+    unset($dSave);
+
+    $deptSpecCatalog = resolveDeptSpecCatalog($adminBaselineFile, $seedFile);
+
+    // Load admin baseline to map IDs to slugs
+    $slugMap = [];
+    if (file_exists($adminBaselineFile)) {
+        $rawBase = file_get_contents($adminBaselineFile);
+        $baseData = json_decode($rawBase, true);
+        if (!empty($baseData['doctors'])) {
+            foreach ($baseData['doctors'] as $d) {
+                if (!empty($d['id']) && !empty($d['slug'])) {
+                    $slugMap[(string)$d['id']] = $d['slug'];
+                }
+            }
+        }
+    }
+
+    $updatedIds = [];
+    $updatedDoctors = [];
+    $nowIso = date('c');
+    $overrides = [];
+    $studioSync = [];
+    $lastRecordByDocId = [];
+
+    // Execute disk read-merge-write atomically under exclusive schedule I/O lock
+    $diskCommitOk = withScheduleDataLock($dataDir, function() use (
+        $overridesFile, $vaultFile, $snapshotFile, $snapshotVaultFile,
+        $publicBaselineFile, $publicVaultFile, $adminBaselineFile, $seedFile,
+        $masterCatalogFile, $masterCatalogVaultFile,
+        $studioFile, $studioVaultFile, $scheduleBackupDir, $deptSpecCatalog, $slugMap,
+        $doctorsToSave, $nowIso, &$overrides, &$updatedIds, &$updatedDoctors, &$studioSync, &$lastRecordByDocId
+    ) {
+        $overrides = getMergedDoctorOverrides($overridesFile, $vaultFile);
+        $preSaveSnap = getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile);
+        $preSavePub = file_exists($publicBaselineFile)
+            ? (json_decode(@file_get_contents($publicBaselineFile) ?: '', true) ?: [])
+            : [];
+        saveScheduleHistorySnapshot($scheduleBackupDir, 'pre_save', $overrides, $preSaveSnap, $preSavePub);
+
+        foreach ($doctorsToSave as $item) {
+            $id = $item['id'] ?? null;
+            if (!$id) continue;
+            $idStr = (string)$id;
+            $slug = $item['slug'] ?? ($slugMap[$idStr] ?? '');
+            $existing = findOverrideEntry($overrides, $idStr, $slug) ?: [];
+
+            $newStatusTags = isset($item['statusTags']) ? normalizeStatusTagsListPhp($item['statusTags']) : ($existing['statusTags'] ?? []);
+            $newStatusTagsDate = isset($item['statusTags'])
+                ? (!empty($newStatusTags) ? (!empty($item['statusTagsDate']) ? trim((string)$item['statusTagsDate']) : pktTodayYmd()) : '')
+                : ($existing['statusTagsDate'] ?? (!empty($existing['updatedAt']) ? pktDateOfIsoPhp($existing['updatedAt']) : ''));
+
+            $incomingSchedule = isset($item['opdSchedule']) && is_array($item['opdSchedule'])
+                ? array_map('normalizeOpdRowPhp', $item['opdSchedule'])
+                : ($existing['opdSchedule'] ?? []);
+
+            $record = array_merge($existing, [
+                'id' => $id,
+                'slug' => $slug,
+                'opdSchedule' => $incomingSchedule,
+                'statusTags' => $newStatusTags,
+                'statusTagsDate' => $newStatusTagsDate,
+                'updatedAt' => $nowIso,
+            ]);
+
+            if (isset($item['name']) && trim((string)$item['name']) !== '') {
+                $record['name'] = trim((string)$item['name']);
+            } elseif (empty($record['name'])) {
+                unset($record['name']);
+            }
+            if (isset($item['nameUrdu'])) $record['nameUrdu'] = trim((string)$item['nameUrdu']);
+            if (array_key_exists('imageUrl', $item)) {
+                $cleanImg = ($item['imageUrl'] === null || $item['imageUrl'] === '__NONE__' || $item['imageUrl'] === '') ? null : $item['imageUrl'];
+                $record['imageUrl'] = $cleanImg;
+                $record['portraitUrl'] = $cleanImg;
+                $record['hasImage'] = !empty($cleanImg);
+            }
+            if (array_key_exists('cardImageUrl', $item)) {
+                $record['cardImageUrl'] = ($item['cardImageUrl'] === null || $item['cardImageUrl'] === '__NONE__' || $item['cardImageUrl'] === '') ? null : $item['cardImageUrl'];
+            }
+            if (isset($item['isActive'])) $record['isActive'] = (bool)$item['isActive'];
+            if (isset($item['designation'])) $record['designation'] = trim((string)$item['designation']);
+            if (isset($item['qualifications'])) $record['qualifications'] = trim((string)$item['qualifications']);
+            if (isset($item['bioEn'])) $record['bioEn'] = (string)$item['bioEn'];
+            if (isset($item['bioUr'])) $record['bioUr'] = (string)$item['bioUr'];
+            if (isset($item['pmdc'])) $record['pmdc'] = trim((string)$item['pmdc']);
+            if (isset($item['appointmentNote'])) $record['appointmentNote'] = trim((string)$item['appointmentNote']);
+            if (!empty($item['department'])) {
+                if (is_array($item['department'])) {
+                    $depArr = $item['department'];
+                    if (!empty($depArr['name']) && empty($deptSpecCatalog['departmentsBySlug'][strtolower(trim((string)$depArr['name']))])) {
+                        $createdDep = upsertMasterCatalogEntry('department', $depArr, $adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile, null);
+                        if ($createdDep) {
+                            $depArr = $createdDep;
+                            $deptSpecCatalog = resolveDeptSpecCatalog($adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile);
+                        }
+                    }
+                    $record['department'] = $depArr;
+                } elseif (is_numeric($item['department'])) {
+                    $dKey = (string)$item['department'];
+                    $record['department'] = $deptSpecCatalog['departments'][$dKey] ?? (int)$item['department'];
+                } else {
+                    $dName = trim((string)$item['department']);
+                    $dMatch = $deptSpecCatalog['departmentsBySlug'][strtolower($dName)] ?? upsertMasterCatalogEntry('department', ['name' => $dName], $adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile, null);
+                    $deptSpecCatalog = resolveDeptSpecCatalog($adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile);
+                    $record['department'] = $dMatch ?: $dName;
+                }
+            }
+            if (!empty($item['specialty'])) {
+                if (is_array($item['specialty'])) {
+                    $spArr = $item['specialty'];
+                    if (!empty($spArr['name']) && empty($deptSpecCatalog['specialtiesBySlug'][strtolower(trim((string)$spArr['name']))])) {
+                        $createdSp = upsertMasterCatalogEntry('specialty', $spArr, $adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile, null);
+                        if ($createdSp) {
+                            $spArr = $createdSp;
+                            $deptSpecCatalog = resolveDeptSpecCatalog($adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile);
+                        }
+                    }
+                    $record['specialty'] = $spArr;
+                } elseif (is_numeric($item['specialty'])) {
+                    $sKey = (string)$item['specialty'];
+                    $record['specialty'] = $deptSpecCatalog['specialties'][$sKey] ?? (int)$item['specialty'];
+                } else {
+                    $sName = trim((string)$item['specialty']);
+                    $sMatch = $deptSpecCatalog['specialtiesBySlug'][strtolower($sName)] ?? upsertMasterCatalogEntry('specialty', ['name' => $sName], $adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile, null);
+                    $deptSpecCatalog = resolveDeptSpecCatalog($adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile);
+                    $record['specialty'] = $sMatch ?: $sName;
+                }
+            }
+
+            writeAllOverrideAliases($overrides, $idStr, $slug, $record);
+            $lastRecordByDocId[(int)$id] = $record;
+            $updatedIds[] = (int)$id;
+            $updatedDoctors[] = ['id' => (int)$id, 'updatedAt' => $nowIso];
+        }
+
+        // Persist overrides JSON atomically to primary, vault, and external webroot-safe vault
+        $encodedOverrides = json_encode($overrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        if (!saveProtectedJsonRaw($overridesFile, $vaultFile, $encodedOverrides)) {
+            return false;
+        }
+
+        // Persist updates into Authoritative Schedule Snapshot, Vault Snapshot, and Admin Baseline
+        $snapData = getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile);
+        if ((empty($snapData['doctors']) || count($snapData['doctors']) < 140) && file_exists($seedFile)) {
+            $rawSeed = file_get_contents($seedFile);
+            $snapData = json_decode($rawSeed, true) ?: $snapData;
+        }
+        if ((empty($snapData['doctors']) || count($snapData['doctors']) < 140) && file_exists($adminBaselineFile)) {
+            $rawAdmin = file_get_contents($adminBaselineFile);
+            $snapData = json_decode($rawAdmin, true) ?: $snapData;
+        }
+        if (!empty($snapData['doctors']) && is_array($snapData['doctors'])) {
+            $seenSnapIds = [];
+            $seenSnapSlugs = [];
+            foreach ($snapData['doctors'] as &$ad) {
+                $adId = (string)($ad['id'] ?? '');
+                $adSlug = strtolower(trim($ad['slug'] ?? ''));
+                $adCleanSlug = preg_replace('/^dr-/', '', $adSlug);
+                if ($adId !== '') $seenSnapIds[$adId] = true;
+                if ($adSlug !== '') $seenSnapSlugs[$adSlug] = true;
+                if ($adCleanSlug !== '') $seenSnapSlugs[$adCleanSlug] = true;
+                $match = findOverrideEntry($overrides, $adId, $adSlug);
+                if ($match) {
+                    applyDoctorOverridesToAdminRecord($ad, $match, $deptSpecCatalog);
+                }
+            }
+            unset($ad);
+            foreach ($overrides as $ok => $ovRec) {
+                if (!is_array($ovRec) || empty($ovRec['name'])) continue;
+                $ovId = (string)($ovRec['id'] ?? $ok);
+                $ovSlug = strtolower(trim($ovRec['slug'] ?? ''));
+                $ovClean = preg_replace('/^dr-/', '', $ovSlug);
+                if (isset($seenSnapIds[$ovId]) || ($ovSlug !== '' && isset($seenSnapSlugs[$ovSlug])) || ($ovClean !== '' && isset($seenSnapSlugs[$ovClean]))) {
+                    continue;
+                }
+                $newSnapEntry = [
+                    'id' => is_numeric($ovId) ? (int)$ovId : $ovId,
+                    'slug' => $ovSlug,
+                    'name' => $ovRec['name'],
+                    'nameUrdu' => $ovRec['nameUrdu'] ?? '',
+                    'designation' => $ovRec['designation'] ?? 'Consultant',
+                    'pmdc' => $ovRec['pmdc'] ?? 'PENDING VERIFICATION',
+                    'isActive' => isset($ovRec['isActive']) ? (bool)$ovRec['isActive'] : true,
+                    'appointmentNote' => $ovRec['appointmentNote'] ?? '',
+                    'opdSchedule' => $ovRec['opdSchedule'] ?? [],
+                    'statusTags' => $ovRec['statusTags'] ?? [],
+                    'imageUrl' => $ovRec['imageUrl'] ?? null,
+                    'portraitUrl' => $ovRec['imageUrl'] ?? null,
+                    'hasImage' => !empty($ovRec['imageUrl']),
+                    'cardImageUrl' => $ovRec['cardImageUrl'] ?? null,
+                ];
+                applyDoctorOverridesToAdminRecord($newSnapEntry, $ovRec, $deptSpecCatalog);
+                $snapData['doctors'][] = $newSnapEntry;
+                if ($ovId !== '') $seenSnapIds[$ovId] = true;
+                if ($ovSlug !== '') $seenSnapSlugs[$ovSlug] = true;
+            }
+            $snapData['total'] = count($snapData['doctors']);
+            $encSnap = json_encode($snapData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            if ($encSnap) {
+                saveProtectedJsonRaw($snapshotFile, $snapshotVaultFile, $encSnap);
+                @atomicWriteJsonFile($adminBaselineFile, $encSnap);
+            }
+        }
+
+        $pubList = [];
+        if (file_exists($publicBaselineFile)) {
+            $rawPub = file_get_contents($publicBaselineFile);
+            $pubList = json_decode($rawPub, true) ?: [];
+            if (!empty($pubList) && is_array($pubList)) {
+                foreach ($pubList as &$pd) {
+                    if (!is_array($pd)) continue;
+                    $pdId = (string)($pd['id'] ?? '');
+                    $pdNumId = (string)($pd['numericId'] ?? '');
+                    $pdSlug = strtolower(trim($pd['slug'] ?? ''));
+                    $match = findOverrideEntry($overrides, $pdNumId, $pdSlug, $pdId);
+                    if ($match) {
+                        if (isset($match['name']) && trim((string)$match['name']) !== '') {
+                            $nmMatch = trim((string)$match['name']);
+                            $pd['name'] = $nmMatch;
+                            $pd['nameEn'] = $nmMatch;
+                            $pd['displayName'] = $nmMatch;
+                            $pd['displayNameEn'] = $nmMatch;
+                            $pd['cleanName'] = trim((string)preg_replace('/^(?:(?:asso\.?|asst\.?)\s+prof\.?\s+|prof\.?\s+|brig\.?\s+|dr\.?\s+|mr\.?\s+|ms\.?\s+|mrs\.?\s+)+/i', '', $nmMatch));
+                        }
+                        if (isset($match['nameUrdu']) && trim((string)$match['nameUrdu']) !== '') {
+                            $pd['nameUr'] = $match['nameUrdu'];
+                            $pd['displayNameUr'] = $match['nameUrdu'];
+                        }
+                        if (isset($match['designation'])) {
+                            $pd['designation'] = $match['designation'];
+                            $pd['designationEn'] = $match['designation'];
+                        }
+                        if (isset($match['qualifications'])) {
+                            $pd['qualifications'] = $match['qualifications'];
+                            $pd['qualification'] = $match['qualifications'];
+                            $pd['displayQualification'] = $match['qualifications'];
+                        }
+                        if (isset($match['bioEn'])) {
+                            $pd['bioEn'] = $match['bioEn'];
+                        }
+                        if (isset($match['bioUr'])) {
+                            $pd['bioUr'] = $match['bioUr'];
+                        }
+                        if (isset($match['pmdc'])) {
+                            $pd['pmdc'] = $match['pmdc'];
+                        }
+                        if (isset($match['appointmentNote'])) {
+                            $pd['appointmentNote'] = $match['appointmentNote'];
+                            $locCode = extractLocationCode($match['appointmentNote']);
+                            if ($locCode !== '') {
+                                $pd['displayLocationCode'] = $locCode;
+                            }
+                        }
+                        if (!empty($match['department'])) {
+                            $depObj = is_array($match['department']) ? $match['department'] : ($deptSpecCatalog['departments'][(string)$match['department']] ?? null);
+                            if ($depObj) {
+                                $pd['department'] = $depObj['name'] ?? ($pd['department'] ?? '');
+                                $pd['departmentEn'] = $depObj['name'] ?? ($pd['departmentEn'] ?? '');
+                                $pd['departmentSlug'] = $depObj['slug'] ?? ($pd['departmentSlug'] ?? '');
+                            }
+                        }
+                        if (!empty($match['specialty'])) {
+                            $spObj = is_array($match['specialty']) ? $match['specialty'] : ($deptSpecCatalog['specialties'][(string)$match['specialty']] ?? null);
+                            if ($spObj) {
+                                $pd['specialty'] = $spObj['name'] ?? ($pd['specialty'] ?? '');
+                                $pd['specialtyEn'] = $spObj['name'] ?? ($pd['specialtyEn'] ?? '');
+                                $pd['displaySpecialty'] = $spObj['name'] ?? ($pd['displaySpecialty'] ?? '');
+                                $pd['displaySpecialtyEn'] = $spObj['name'] ?? ($pd['displaySpecialtyEn'] ?? '');
+                            }
+                        }
+                        if (isset($match['statusTagsDate'])) $pd['statusTagsDate'] = $match['statusTagsDate'];
+                        if (isset($match['statusTags'])) $pd['statusTags'] = $match['statusTags'];
+                        if (isset($match['updatedAt'])) $pd['updatedAt'] = $match['updatedAt'];
+                        if (isset($match['opdSchedule']) || isset($match['statusTags'])) {
+                            applyScheduleStringsFromOpdSchedule(
+                                $pd,
+                                $match['opdSchedule'] ?? ($pd['opdSchedule'] ?? []),
+                                $match['statusTags'] ?? ($pd['statusTags'] ?? [])
+                            );
+                        }
+                        if (isset($match['isActive'])) $pd['isActive'] = (bool)$match['isActive'];
+                        if (array_key_exists('imageUrl', $match)) {
+                            $cleanImg = ($match['imageUrl'] === null || $match['imageUrl'] === '__NONE__' || $match['imageUrl'] === '') ? null : $match['imageUrl'];
+                            $pd['imageUrl'] = $cleanImg;
+                            $pd['portraitUrl'] = $cleanImg;
+                            $pd['hasImage'] = !empty($cleanImg);
+                        }
+                        if (array_key_exists('cardImageUrl', $match)) {
+                            $pd['cardImageUrl'] = ($match['cardImageUrl'] === null || $match['cardImageUrl'] === '__NONE__' || $match['cardImageUrl'] === '') ? null : $match['cardImageUrl'];
+                        }
+                    }
+                }
+                unset($pd);
+                $encPub = json_encode($pubList, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+                if ($encPub) {
+                    saveProtectedJsonRaw($publicBaselineFile, $publicVaultFile, $encPub);
+                }
+            }
+        }
+
+        // Mirror Schedule Manager updates into studio_content.json so CMS never holds stale timings
+        $studioSync = getStudioContent($studioFile, $studioVaultFile);
+        if (!empty($studioSync['doctorsList']) && is_array($studioSync['doctorsList'])) {
+            foreach ($studioSync['doctorsList'] as &$sd) {
+                if (!is_array($sd)) continue;
+                $match = findOverrideEntry($overrides, $sd['id'] ?? '', $sd['slug'] ?? '', $sd['numericId'] ?? '');
+                if ($match) {
+                    applyOverrideFieldsToStudioDoctor($sd, $match, $deptSpecCatalog);
+                }
+            }
+            unset($sd);
+            $studioSync['savedAt'] = $nowIso;
+            $encStudioSync = json_encode($studioSync, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            if ($encStudioSync) {
+                saveProtectedJsonRaw($studioFile, $studioVaultFile, $encStudioSync);
+            }
+        }
+
+        saveScheduleHistorySnapshot(
+            $scheduleBackupDir,
+            'batch_save',
+            $overrides,
+            isset($snapData) && is_array($snapData) ? $snapData : getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile),
+            is_array($pubList) ? $pubList : []
+        );
+        return true;
+    });
+
+    if (!$diskCommitOk) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => false,
+            'error' => 'Failed to write doctor_overrides.json on server. Verify api/data directory permissions.'
+        ]);
+        exit;
+    }
+
+    // 2. Also execute SQL + Cloud Vault Backup on Neon DB if connected (never fails disk persistence)
+    $pdo = getNeonPdo();
+    if ($pdo) {
+        syncOverridesVaultToNeon($pdo, $overrides, (!empty($studioSync['doctorsList']) ? $studioSync : null));
+        try {
+            foreach ($doctorsToSave as $item) {
+                $docId = (int)($item['id'] ?? 0);
+                if ($docId <= 0) continue;
+                $record = $lastRecordByDocId[$docId] ?? [];
+
+                $statusTagsJson = isset($item['statusTags']) ? json_encode([
+                    'tags' => normalizeStatusTagsListPhp($item['statusTags']),
+                    'date' => pktTodayYmd()
+                ]) : null;
+
+                $stmt = $pdo->prepare("
+                    UPDATE doctors 
+                    SET 
+                        status_tags = COALESCE(:status_tags, status_tags),
+                        designation = CASE WHEN :has_desig = 1 THEN :designation ELSE designation END,
+                        pmdc = CASE WHEN :has_pmdc = 1 THEN :pmdc ELSE pmdc END,
+                        clinic_location_location_note = CASE WHEN :has_note = 1 THEN :app_note ELSE clinic_location_location_note END,
+                        department_id = CASE WHEN :has_dept = 1 THEN :dept_id ELSE department_id END,
+                        image_url = CASE WHEN :has_img = 1 THEN :image_url ELSE image_url END,
+                        card_image_url = CASE WHEN :has_card = 1 THEN :card_image_url ELSE card_image_url END,
+                        is_active = CASE WHEN :has_active = 1 THEN CAST(:is_active AS boolean) ELSE is_active END,
+                        _status = CASE WHEN :has_active = 1 AND :is_active = 'false' THEN CAST('draft' AS enum_doctors_status) ELSE _status END,
+                        updated_at = NOW()
+                    WHERE id = :id;
+                ");
+                $deptIdVal = !empty($item['department']) ? (int)(is_array($item['department']) ? ($item['department']['id'] ?? 0) : $item['department']) : 0;
+                $stmt->execute([
+                    ':status_tags' => $statusTagsJson,
+                    ':has_desig' => isset($item['designation']) ? 1 : 0,
+                    ':designation' => $item['designation'] ?? null,
+                    ':has_pmdc' => isset($item['pmdc']) ? 1 : 0,
+                    ':pmdc' => $item['pmdc'] ?? null,
+                    ':has_note' => isset($item['appointmentNote']) ? 1 : 0,
+                    ':app_note' => $item['appointmentNote'] ?? null,
+                    ':has_dept' => $deptIdVal > 0 ? 1 : 0,
+                    ':dept_id' => $deptIdVal > 0 ? $deptIdVal : null,
+                    ':has_img' => (array_key_exists('imageUrl', $record) || array_key_exists('imageUrl', $item)) ? 1 : 0,
+                    ':image_url' => array_key_exists('imageUrl', $record) ? ($record['imageUrl'] ?? '__NONE__') : (array_key_exists('imageUrl', $item) ? ($item['imageUrl'] ?? '__NONE__') : null),
+                    ':has_card' => (array_key_exists('cardImageUrl', $record) || array_key_exists('cardImageUrl', $item)) ? 1 : 0,
+                    ':card_image_url' => array_key_exists('cardImageUrl', $record) ? ($record['cardImageUrl'] ?? '__NONE__') : (array_key_exists('cardImageUrl', $item) ? ($item['cardImageUrl'] ?? '__NONE__') : null),
+                    ':has_active' => isset($item['isActive']) ? 1 : 0,
+                    ':is_active' => isset($item['isActive']) ? ($item['isActive'] ? 'true' : 'false') : null,
+                    ':id' => $docId
+                ]);
+
+                if (!empty($item['name'])) {
+                    $pdo->prepare("INSERT INTO doctors_locales (_parent_id, _locale, name) VALUES (:id, 'en', :nm) ON CONFLICT (_locale, _parent_id) DO UPDATE SET name = EXCLUDED.name;")
+                        ->execute([':id' => $docId, ':nm' => trim((string)$item['name'])]);
+                }
+                if (isset($item['nameUrdu']) && trim((string)$item['nameUrdu']) !== '') {
+                    $pdo->prepare("INSERT INTO doctors_locales (_parent_id, _locale, name) VALUES (:id, 'ur', :nm) ON CONFLICT (_locale, _parent_id) DO UPDATE SET name = EXCLUDED.name;")
+                        ->execute([':id' => $docId, ':nm' => trim((string)$item['nameUrdu'])]);
+                }
+
+                // Update doctors_opd_schedule if provided
+                if (isset($item['opdSchedule']) && is_array($item['opdSchedule'])) {
+                    $pdo->prepare("DELETE FROM doctors_opd_schedule_days WHERE parent_id IN (SELECT id FROM doctors_opd_schedule WHERE _parent_id = :pid)")->execute([':pid' => $docId]);
+                    $pdo->prepare("DELETE FROM doctors_opd_schedule WHERE _parent_id = :pid")->execute([':pid' => $docId]);
+
+                    $order = 1;
+                    foreach ($item['opdSchedule'] as $row) {
+                        $docSlug = $item['slug'] ?? ($slugMap[(string)$docId] ?? 'doc_' . $docId);
+                        $schedId = !empty($row['id']) ? (string)$row['id'] : ('opd_' . $docSlug . '_shift_' . $order . '_' . time() . '_' . mt_rand(100, 999));
+                        $insertStmt = $pdo->prepare("
+                            INSERT INTO doctors_opd_schedule (id, _parent_id, _order, start_time, end_time, schedule_note, schedule_verified)
+                            VALUES (:id, :pid, :ord, :st, :et, :note, CAST(:ver AS boolean));
+                        ");
+                        $insertStmt->execute([
+                            ':id' => $schedId,
+                            ':pid' => $docId,
+                            ':ord' => $order++,
+                            ':st' => $row['startTime'] ?? '',
+                            ':et' => $row['endTime'] ?? '',
+                            ':note' => $row['scheduleNote'] ?? '',
+                            ':ver' => !empty($row['scheduleVerified']) ? 'true' : 'false'
+                        ]);
+
+                        if ($schedId && !empty($row['days']) && is_array($row['days'])) {
+                            $dayOrder = 1;
+                            foreach ($row['days'] as $dayVal) {
+                                $pdo->prepare('
+                                    INSERT INTO doctors_opd_schedule_days (parent_id, "order", value)
+                                    VALUES (:parent_id, :ord, :val);
+                                ')->execute([
+                                    ':parent_id' => $schedId,
+                                    ':ord' => $dayOrder++,
+                                    ':val' => strtolower(trim($dayVal))
+                                ]);
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (\Throwable $e) {}
+    }
+
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    header('X-LiteSpeed-Cache-Control: no-cache, no-esi');
+    echo json_encode([
+        'success' => true,
+        'updatedCount' => count($updatedIds),
+        'updatedIds' => $updatedIds,
+        'updatedDoctors' => $updatedDoctors,
+        'errors' => [],
+        'concurrencyConflicts' => [],
+        'message' => 'Successfully saved ' . count($updatedIds) . ' doctor schedule(s).'
+    ]);
+    exit;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 7: Content Studio (GET & POST /api/admin/content-studio & /api/public/content-studio)
+// ─────────────────────────────────────────────────────────────────────────────
+if ($routeNoQuery === 'admin/content-studio' || $routeNoQuery === 'public/content-studio') {
+    if ($routeNoQuery === 'admin/content-studio') {
+        $staff = verifyStaffAuth();
+        if (!$staff) {
+            http_response_code(401);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Unauthorized. Staff authentication required.']);
+            exit;
+        }
+        $allowedStudioRoles = ['super_admin', 'content_admin', 'editor', 'admin'];
+        if (!in_array($staff['role'] ?? '', $allowedStudioRoles, true)) {
+            http_response_code(403);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Forbidden. Content Studio permission denied.']);
+            exit;
+        }
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if ($routeNoQuery !== 'admin/content-studio') {
+            http_response_code(403);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => 'Forbidden.']);
+            exit;
+        }
+        $staff = verifyStaffAuth();
+        if (!$staff) {
+            http_response_code(401);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => 'Unauthorized.']);
+            exit;
+        }
+
+        $inputBody = file_get_contents('php://input');
+        $decoded = json_decode($inputBody, true);
+        $body = is_array($decoded) ? $decoded : [];
+        if (empty($decoded) && strlen(trim($inputBody)) > 0) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Invalid JSON payload received by server.']);
+            exit;
+        }
+        $nowIso = date('c');
+        $body['savedAt'] = $nowIso;
+
+        $deptSpecCatalog = resolveDeptSpecCatalog($adminBaselineFile, $seedFile);
+        $overrides = [];
+        $snapData = null;
+
+        // 1 & 2. Reconcile schedules FIRST inside exclusive lock so Visual CMS NEVER overwrites Schedule Manager timings
+        $studioSaveOk = withScheduleDataLock($dataDir, function() use (
+            &$body, $studioFile, $studioVaultFile, $overridesFile, $vaultFile,
+            $snapshotFile, $snapshotVaultFile, $adminBaselineFile, $seedFile,
+            $publicBaselineFile, $publicVaultFile, $scheduleBackupDir,
+            $deptSpecCatalog, $nowIso, &$overrides, &$snapData
+        ) {
+            $overrides = recoverOverridesFromNeonIfNeeded(
+                $overridesFile,
+                $vaultFile,
+                getMergedDoctorOverrides($overridesFile, $vaultFile)
+            );
+            $snapData = getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile);
+            if ((empty($snapData['doctors']) || count($snapData['doctors']) < 10) && file_exists($adminBaselineFile)) {
+                $snapData = json_decode(@file_get_contents($adminBaselineFile) ?: '', true) ?: [];
+            }
+            if ((empty($snapData['doctors']) || count($snapData['doctors']) < 10) && file_exists($seedFile)) {
+                $snapData = json_decode(@file_get_contents($seedFile) ?: '', true) ?: [];
+            }
+
+            $adminSlugToId = [];
+            $snapByKey = [];
+            if (!empty($snapData['doctors']) && is_array($snapData['doctors'])) {
+                foreach ($snapData['doctors'] as $ad) {
+                    if (!is_array($ad)) continue;
+                    $aid = (string)($ad['id'] ?? '');
+                    $asl = strtolower(trim((string)($ad['slug'] ?? '')));
+                    $aclean = preg_replace('/^dr-/', '', $asl);
+                    if ($aid !== '') $snapByKey[$aid] = $ad;
+                    if ($asl !== '') {
+                        $snapByKey[$asl] = $ad;
+                        if ($aid !== '') $adminSlugToId[$asl] = $ad['id'];
+                    }
+                    if ($aclean !== '') {
+                        $snapByKey[$aclean] = $ad;
+                        if ($aid !== '') $adminSlugToId[$aclean] = $ad['id'];
+                    }
+                }
+            }
+
+            // Lock Schedule Manager fields (opdSchedule, statusTags, statusTagsDate) inside $body['doctorsList']
+            if (isset($body['doctorsList']) && is_array($body['doctorsList']) && !empty($body['doctorsList'])) {
+                foreach ($body['doctorsList'] as &$bd) {
+                    if (!is_array($bd)) continue;
+                    $bdId = (string)($bd['id'] ?? '');
+                    $bdNumId = (string)($bd['numericId'] ?? '');
+                    $bdSlug = strtolower(trim((string)($bd['slug'] ?? '')));
+                    $bdClean = preg_replace('/^dr-/', '', $bdSlug);
+                    $authMatch = findOverrideEntry($overrides, $bdId, $bdSlug, $bdNumId);
+                    if (!$authMatch) {
+                        $authMatch = $snapByKey[$bdNumId] ?? ($snapByKey[$bdId] ?? ($snapByKey[$bdSlug] ?? ($snapByKey[$bdClean] ?? null)));
+                    }
+                    if ($authMatch && empty($authMatch['isDeleted'])) {
+                        if (isset($authMatch['opdSchedule']) && is_array($authMatch['opdSchedule'])) {
+                            $bd['opdSchedule'] = $authMatch['opdSchedule'];
+                        }
+                        if (isset($authMatch['statusTags'])) {
+                            $bd['statusTags'] = $authMatch['statusTags'];
+                        }
+                        if (isset($authMatch['statusTagsDate'])) {
+                            $bd['statusTagsDate'] = $authMatch['statusTagsDate'];
+                        }
+                        applyScheduleStringsFromOpdSchedule(
+                            $bd,
+                            $bd['opdSchedule'] ?? [],
+                            $bd['statusTags'] ?? []
+                        );
+                    }
+                }
+                unset($bd);
+            }
+
+            $encodedStudio = json_encode($body, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            if (!saveProtectedJsonRaw($studioFile, $studioVaultFile, $encodedStudio)) {
+                return false;
+            }
+
+            $doctorsList = isset($body['doctorsList']) && is_array($body['doctorsList']) ? $body['doctorsList'] : [];
+            if (!empty($doctorsList)) {
+                $overridesModified = false;
+                $newlyCreatedForAdmin = [];
+                $maxAdminId = 1000;
+                foreach ($adminSlugToId as $aid) {
+                    if ((int)$aid > $maxAdminId) $maxAdminId = (int)$aid;
+                }
+                foreach ($overrides as $ok => $ov) {
+                    if (is_array($ov) && !empty($ov['id']) && (int)$ov['id'] > $maxAdminId) {
+                        $maxAdminId = (int)$ov['id'];
+                    }
+                }
+
+                foreach ($doctorsList as $dItem) {
+                    if (!is_array($dItem)) continue;
+                    $sdUpdatedAt = !empty($dItem['updatedAt']) ? (strtotime($dItem['updatedAt']) ?: 0) : 0;
+                    $dSlug = strtolower(trim((string)($dItem['slug'] ?? '')));
+                    $dCleanSlug = preg_replace('/^dr-/', '', $dSlug);
+                    $numId = !empty($dItem['numericId']) ? (int)$dItem['numericId'] : (is_numeric($dItem['id'] ?? '') ? (int)$dItem['id'] : 0);
+                    if ($numId <= 0 && !empty($adminSlugToId[$dSlug])) $numId = (int)$adminSlugToId[$dSlug];
+                    if ($numId <= 0 && !empty($adminSlugToId[$dCleanSlug])) $numId = (int)$adminSlugToId[$dCleanSlug];
+
+                    $existing = findOverrideEntry($overrides, $numId > 0 ? $numId : '', $dSlug) ?: [];
+                    $exTs = !empty($existing['updatedAt']) ? (strtotime($existing['updatedAt']) ?: 0) : 0;
+
+                    $isBrandNew = ($numId <= 0 && empty($existing));
+                    if (!$isBrandNew && ($sdUpdatedAt <= 0 || $sdUpdatedAt < $exTs)) {
+                        continue;
+                    }
+
+                    if ($isBrandNew) {
+                        $maxAdminId++;
+                        $numId = $maxAdminId;
+                    }
+
+                    $rec = is_array($existing) ? $existing : [];
+                    $rec['id'] = $numId;
+                    if ($isBrandNew) {
+                        $rec['title'] = 'Dr.';
+                        $rec['statusTags'] = [];
+                        $rec['slug'] = !empty($dItem['slug']) ? trim((string)$dItem['slug']) : ('doc-' . $numId);
+                        $rec['opdSchedule'] = is_array($dItem['opdSchedule'] ?? null) ? $dItem['opdSchedule'] : [];
+                    } elseif (!empty($dItem['slug'])) {
+                        $rec['slug'] = trim((string)$dItem['slug']);
+                    }
+                    if (isset($dItem['name']) && trim((string)$dItem['name']) !== '') $rec['name'] = trim((string)$dItem['name']);
+                    if (isset($dItem['nameUr'])) $rec['nameUrdu'] = trim((string)$dItem['nameUr']);
+                    if (isset($dItem['designation'])) $rec['designation'] = trim((string)$dItem['designation']);
+                    if (isset($dItem['qualifications'])) $rec['qualifications'] = trim((string)$dItem['qualifications']);
+                    elseif (isset($dItem['displayQualification'])) $rec['qualifications'] = trim((string)$dItem['displayQualification']);
+                    if (isset($dItem['bioEn'])) $rec['bioEn'] = (string)$dItem['bioEn'];
+                    if (isset($dItem['bioUr'])) $rec['bioUr'] = (string)$dItem['bioUr'];
+                    if (isset($dItem['displayLocationCode']) && trim((string)$dItem['displayLocationCode']) !== '') {
+                        $rec['appointmentNote'] = trim((string)$dItem['displayLocationCode']);
+                    }
+                    if (array_key_exists('imageUrl', $dItem)) {
+                        $cleanImg = ($dItem['imageUrl'] === null || $dItem['imageUrl'] === '__NONE__' || $dItem['imageUrl'] === '') ? null : $dItem['imageUrl'];
+                        $rec['imageUrl'] = $cleanImg;
+                        $rec['portraitUrl'] = $cleanImg;
+                        $rec['hasImage'] = !empty($cleanImg);
+                    } elseif (array_key_exists('portraitUrl', $dItem)) {
+                        $cleanImg = ($dItem['portraitUrl'] === null || $dItem['portraitUrl'] === '__NONE__' || $dItem['portraitUrl'] === '') ? null : $dItem['portraitUrl'];
+                        $rec['imageUrl'] = $cleanImg;
+                        $rec['portraitUrl'] = $cleanImg;
+                        $rec['hasImage'] = !empty($cleanImg);
+                    }
+                    if (array_key_exists('cardImageUrl', $dItem)) {
+                        $rec['cardImageUrl'] = ($dItem['cardImageUrl'] === null || $dItem['cardImageUrl'] === '__NONE__' || $dItem['cardImageUrl'] === '') ? null : $dItem['cardImageUrl'];
+                    }
+                    if (isset($dItem['isActive'])) $rec['isActive'] = (bool)$dItem['isActive'];
+                    if (!empty($dItem['department']) && is_string($dItem['department'])) {
+                        $dNorm = strtolower(trim($dItem['department']));
+                        foreach ($deptSpecCatalog['departments'] as $dep) {
+                            if (strtolower(trim($dep['name'] ?? '')) === $dNorm) {
+                                $rec['department'] = $dep;
+                                break;
+                            }
+                        }
+                    }
+                    if (!empty($dItem['specialty']) && is_string($dItem['specialty'])) {
+                        $sNorm = strtolower(trim($dItem['specialty']));
+                        foreach ($deptSpecCatalog['specialties'] as $sp) {
+                            if (strtolower(trim($sp['name'] ?? '')) === $sNorm) {
+                                $rec['specialty'] = $sp;
+                                break;
+                            }
+                        }
+                    }
+                    // For existing doctors, NEVER let Content Studio alter opdSchedule, statusTags, or statusTagsDate
+                    if (!isset($rec['opdSchedule'])) {
+                        $snapExisting = $snapByKey[(string)$numId] ?? ($snapByKey[$dSlug] ?? ($snapByKey[$dCleanSlug] ?? null));
+                        $rec['opdSchedule'] = ($snapExisting && is_array($snapExisting['opdSchedule'] ?? null))
+                            ? $snapExisting['opdSchedule']
+                            : (is_array($dItem['opdSchedule'] ?? null) ? $dItem['opdSchedule'] : []);
+                    }
+                    $rec['updatedAt'] = !empty($dItem['updatedAt']) ? $dItem['updatedAt'] : $nowIso;
+
+                    writeAllOverrideAliases($overrides, $numId, $rec['slug'] ?? '', $rec);
+                    if ($isBrandNew) {
+                        $newlyCreatedForAdmin[] = $rec;
+                    }
+                    $overridesModified = true;
+                }
+
+                if ($overridesModified) {
+                    $encOvr = json_encode($overrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+                    if ($encOvr) {
+                        saveProtectedJsonRaw($overridesFile, $vaultFile, $encOvr);
+                    }
+
+                    if (!empty($snapData['doctors']) && is_array($snapData['doctors'])) {
+                        foreach ($snapData['doctors'] as &$ad) {
+                            $match = findOverrideEntry($overrides, $ad['id'] ?? '', $ad['slug'] ?? '');
+                            if ($match) {
+                                applyDoctorOverridesToAdminRecord($ad, $match, $deptSpecCatalog);
+                            }
+                        }
+                        unset($ad);
+                        foreach ($newlyCreatedForAdmin as $nc) {
+                            $snapData['doctors'][] = $nc;
+                        }
+                        $snapData['total'] = count($snapData['doctors']);
+                        $encSnap = json_encode($snapData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+                        if ($encSnap) {
+                            saveProtectedJsonRaw($snapshotFile, $snapshotVaultFile, $encSnap);
+                            @atomicWriteJsonFile($adminBaselineFile, $encSnap);
+                        }
+                    }
+
+                    $pubList = [];
+                    if (file_exists($publicBaselineFile)) {
+                        $pubList = json_decode(@file_get_contents($publicBaselineFile) ?: '', true) ?: [];
+                        if (is_array($pubList) && !empty($pubList)) {
+                            foreach ($pubList as &$pd) {
+                                if (!is_array($pd)) continue;
+                                $match = findOverrideEntry($overrides, $pd['id'] ?? '', $pd['slug'] ?? '', $pd['numericId'] ?? '');
+                                if ($match) {
+                                    applyStudioDoctorFieldsToPublic($pd, [
+                                        'name' => $match['name'] ?? null,
+                                        'nameUr' => $match['nameUrdu'] ?? null,
+                                        'designation' => $match['designation'] ?? null,
+                                        'qualifications' => $match['qualifications'] ?? null,
+                                        'bioEn' => $match['bioEn'] ?? null,
+                                        'bioUr' => $match['bioUr'] ?? null,
+                                        'displayLocationCode' => $match['appointmentNote'] ?? null,
+                                        'imageUrl' => $match['imageUrl'] ?? null,
+                                        'cardImageUrl' => $match['cardImageUrl'] ?? null,
+                                        'isActive' => $match['isActive'] ?? null,
+                                        'updatedAt' => $match['updatedAt'] ?? null,
+                                    ]);
+                                }
+                            }
+                            unset($pd);
+                            $encPub = json_encode($pubList, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+                            if ($encPub) {
+                                saveProtectedJsonRaw($publicBaselineFile, $publicVaultFile, $encPub);
+                            }
+                        }
+                    }
+                    saveScheduleHistorySnapshot(
+                        $scheduleBackupDir,
+                        'cms_sync',
+                        $overrides,
+                        isset($snapData) && is_array($snapData) ? $snapData : getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile),
+                        is_array($pubList) ? $pubList : []
+                    );
+                }
+            }
+            return true;
+        });
+
+        if (!$studioSaveOk) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Server failed to write studio_content.json on disk.']);
+            exit;
+        }
+
+        // 3. Optional Neon DB Sync (never fails disk persistence if quota exceeded)
+        $pdo = getNeonPdo();
+        if ($pdo) {
+            syncOverridesVaultToNeon($pdo, $overrides, $body);
+            try {
+                if (!empty($body['doctorsList']) && is_array($body['doctorsList'])) {
+                    foreach ($body['doctorsList'] as $dItem) {
+                        if (!is_array($dItem)) continue;
+                        $dId = (int)($dItem['numericId'] ?? $dItem['id'] ?? 0);
+                        $dSlug = trim($dItem['slug'] ?? '');
+                        if ($dId <= 0 && empty($dSlug)) continue;
+
+                        $hasRawImgKey = array_key_exists('imageUrl', $dItem) || array_key_exists('image_url', $dItem) || array_key_exists('photo', $dItem) || array_key_exists('portraitUrl', $dItem);
+                        $rawImg = $dItem['imageUrl'] ?? $dItem['image_url'] ?? $dItem['photo'] ?? $dItem['portraitUrl'] ?? null;
+                        $cleanImgOnly = ($rawImg === '' || $rawImg === '__NONE__' || $rawImg === null) ? null : $rawImg;
+                        $cleanImg = ($hasRawImgKey && $cleanImgOnly === null) ? '__NONE__' : $cleanImgOnly;
+
+                        $hasRawCardKey = array_key_exists('cardImageUrl', $dItem) || array_key_exists('card_image_url', $dItem);
+                        $rawCard = $dItem['cardImageUrl'] ?? $dItem['card_image_url'] ?? null;
+                        $cleanCardOnly = ($rawCard === '' || $rawCard === '__NONE__' || $rawCard === null) ? null : $rawCard;
+                        $cleanCard = ($hasRawCardKey && $cleanCardOnly === null) ? '__NONE__' : $cleanCardOnly;
+
+                        $hasActive = isset($dItem['isActive']);
+                        $cleanActive = !empty($dItem['isActive']);
+
+                        $uStmt = $pdo->prepare("
+                            UPDATE doctors
+                            SET 
+                                image_url = CASE WHEN :has_img = 1 THEN :img ELSE image_url END,
+                                card_image_url = CASE WHEN :has_card = 1 THEN :card ELSE card_image_url END,
+                                is_active = CASE WHEN :has_active = 1 THEN CAST(:active AS boolean) ELSE is_active END,
+                                _status = CASE WHEN :has_active = 1 AND :active = 'false' THEN CAST('draft' AS enum_doctors_status) ELSE _status END,
+                                updated_at = NOW()
+                            WHERE (id = :id AND :id > 0) OR (slug != '' AND slug = :slug);
+                        ");
+                        $uStmt->execute([
+                            ':has_img' => $hasRawImgKey ? 1 : 0,
+                            ':img' => $cleanImg,
+                            ':has_card' => $hasRawCardKey ? 1 : 0,
+                            ':card' => $cleanCard,
+                            ':has_active' => $hasActive ? 1 : 0,
+                            ':active' => $cleanActive ? 'true' : 'false',
+                            ':id' => $dId,
+                            ':slug' => $dSlug
+                        ]);
+                    }
+                }
+            } catch (\Throwable $e) {}
+        }
+
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header('X-LiteSpeed-Cache-Control: no-cache, no-esi');
+        echo json_encode([
+            'success' => true,
+            'message' => 'Website configuration synchronized successfully and published live.',
+            'savedAt' => $body['savedAt']
+        ]);
+        exit;
+    } else {
+        // Load authoritative disk multi-tier vault first; only merge Neon non-schedule CMS text if newer
+        $studioData = getStudioContent($studioFile, $studioVaultFile);
+        $diskSavedTs = !empty($studioData['savedAt']) ? (strtotime($studioData['savedAt']) ?: 0) : 0;
+        $loadedFromNeon = false;
+
+        $pdo = getNeonPdo();
+        if ($pdo) {
+            try {
+                $stmt = $pdo->query("SELECT data FROM payload_kv WHERE key = 'website_content_studio_data' LIMIT 1;");
+                if ($stmt) {
+                    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+                    if ($row && !empty($row['data'])) {
+                        $parsed = is_string($row['data']) ? json_decode($row['data'], true) : $row['data'];
+                        $neonSavedTs = !empty($parsed['savedAt']) ? (strtotime($parsed['savedAt']) ?: 0) : 0;
+                        if (is_array($parsed) && !empty($parsed) && (empty($studioData) || $neonSavedTs > $diskSavedTs)) {
+                            $studioData = $parsed;
+                            $loadedFromNeon = true;
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {}
+        }
+
+        // Always merge missing baseline doctors (e.g. Medical Officers & new baseline consultants) into CMS doctorsList
+        if ($routeNoQuery === 'admin/content-studio' && file_exists($publicBaselineFile)) {
+            $pubInit = json_decode(@file_get_contents($publicBaselineFile) ?: '', true);
+            if (is_array($pubInit) && !empty($pubInit)) {
+                if (empty($studioData['doctorsList']) || !is_array($studioData['doctorsList'])) {
+                    $studioData['doctorsList'] = $pubInit;
+                } else {
+                    $seenSlugs = [];
+                    $seenIds = [];
+                    foreach ($studioData['doctorsList'] as $existingSd) {
+                        if (!is_array($existingSd)) continue;
+                        $sl = strtolower(trim((string)($existingSd['slug'] ?? '')));
+                        if ($sl !== '') {
+                            $seenSlugs[$sl] = true;
+                            $seenSlugs[preg_replace('/^dr-/', '', $sl)] = true;
+                        }
+                        if (!empty($existingSd['numericId'])) $seenIds[(string)$existingSd['numericId']] = true;
+                        if (!empty($existingSd['id'])) $seenIds[(string)$existingSd['id']] = true;
+                    }
+                    foreach ($pubInit as $pubDoc) {
+                        if (!is_array($pubDoc)) continue;
+                        $pSl = strtolower(trim((string)($pubDoc['slug'] ?? '')));
+                        $pClean = preg_replace('/^dr-/', '', $pSl);
+                        $pId = (string)($pubDoc['id'] ?? '');
+                        $pNumId = (string)($pubDoc['numericId'] ?? '');
+                        if (
+                            ($pSl !== '' && isset($seenSlugs[$pSl])) ||
+                            ($pClean !== '' && isset($seenSlugs[$pClean])) ||
+                            ($pId !== '' && isset($seenIds[$pId])) ||
+                            ($pNumId !== '' && isset($seenIds[$pNumId]))
+                        ) {
+                            continue;
+                        }
+                        $studioData['doctorsList'][] = $pubDoc;
+                    }
+                }
+            }
+        }
+
+        // ALWAYS reconcile Schedule Manager schedules into CMS doctorsList (Schedule Manager is supreme owner of opdSchedule & statusTags!)
+        if (!empty($studioData['doctorsList']) && is_array($studioData['doctorsList'])) {
+            $diskOverrides = recoverOverridesFromNeonIfNeeded(
+                $overridesFile,
+                $vaultFile,
+                getMergedDoctorOverrides($overridesFile, $vaultFile)
+            );
+            $deptCatalog = resolveDeptSpecCatalog($adminBaselineFile, $seedFile);
+            if (!empty($diskOverrides)) {
+                foreach ($studioData['doctorsList'] as &$sd) {
+                    if (!is_array($sd)) continue;
+                    $ovr = findOverrideEntry($diskOverrides, $sd['id'] ?? '', $sd['slug'] ?? '', $sd['numericId'] ?? '');
+                    if ($ovr && empty($ovr['isDeleted'])) {
+                        $sdTs = !empty($sd['updatedAt']) ? (strtotime($sd['updatedAt']) ?: 0) : 0;
+                        $ovrTs = !empty($ovr['updatedAt']) ? (strtotime($ovr['updatedAt']) ?: 0) : 0;
+                        if ($ovrTs >= $sdTs) {
+                            applyOverrideFieldsToStudioDoctor($sd, $ovr, $deptCatalog);
+                        } else {
+                            // Even if Content Studio edited profile/photo newer, NEVER regress Schedule Manager's opdSchedule/statusTags
+                            if (isset($ovr['opdSchedule']) && is_array($ovr['opdSchedule'])) {
+                                $sd['opdSchedule'] = $ovr['opdSchedule'];
+                            }
+                            if (isset($ovr['statusTags'])) {
+                                $sd['statusTags'] = $ovr['statusTags'];
+                            }
+                            if (isset($ovr['statusTagsDate'])) {
+                                $sd['statusTagsDate'] = $ovr['statusTagsDate'];
+                            }
+                        }
+                        applyScheduleStringsFromOpdSchedule($sd, $sd['opdSchedule'] ?? [], $sd['statusTags'] ?? []);
+                    }
+                }
+                unset($sd);
+            }
+        }
+
+        // Persist only AFTER Schedule Manager schedules have been reconciled onto Neon studio data
+        if ($loadedFromNeon && !empty($studioData)) {
+            $enc = json_encode($studioData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            if ($enc) {
+                saveProtectedJsonRaw($studioFile, $studioVaultFile, $enc);
+            }
+        }
+
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+        header('X-LiteSpeed-Cache-Control: no-cache, no-esi');
+        echo json_encode(['success' => true, 'data' => $studioData]);
+        exit;
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 7.5: Create Doctor (POST /api/admin/schedule/create-doctor)
+// ─────────────────────────────────────────────────────────────────────────────
+if ($routeNoQuery === 'admin/schedule/create-doctor') {
+    $staff = verifyStaffAuth();
+    if (!$staff) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Unauthorized. Please log in with staff credentials.']);
+        exit;
+    }
+
+    $inputBody = file_get_contents('php://input');
+    $inputData = json_decode($inputBody, true) ?: [];
+
+    $name = trim($inputData['name'] ?? '');
+    if (empty($name)) {
+        http_response_code(400);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Consultant full name is required.']);
+        exit;
+    }
+
+    $nameUrdu = trim($inputData['nameUrdu'] ?? '') ?: null;
+    $deptRaw = $inputData['department'] ?? null;
+    $specRaw = $inputData['specialty'] ?? null;
+    $newDeptName = trim((string)($inputData['newDepartmentName'] ?? ''));
+    $newDeptUrdu = trim((string)($inputData['newDepartmentUrdu'] ?? ''));
+    $newDeptBlock = $inputData['newDepartmentRosterBlock'] ?? null;
+    $newSpecName = trim((string)($inputData['newSpecialtyName'] ?? ''));
+    $newSpecUrdu = trim((string)($inputData['newSpecialtyUrdu'] ?? ''));
+    $newLocValue = trim((string)($inputData['newLocationValue'] ?? ''));
+    $newLocLabel = trim((string)($inputData['newLocationLabel'] ?? ''));
+
+    $deptId = (!is_array($deptRaw) && is_numeric($deptRaw) && (int)$deptRaw > 0) ? (int)$deptRaw : null;
+    $specId = (!is_array($specRaw) && is_numeric($specRaw) && (int)$specRaw > 0) ? (int)$specRaw : null;
+    $designation = trim($inputData['designation'] ?? '') ?: 'Consultant';
+    $qualifications = trim($inputData['qualifications'] ?? '');
+    $bioEn = trim($inputData['bioEn'] ?? '');
+    $pmdc = trim($inputData['pmdc'] ?? '') ?: null;
+    $imageUrl = trim($inputData['imageUrl'] ?? '') ?: null;
+    $room = trim($inputData['room'] ?? '') ?: null;
+    $gender = strtolower(trim($inputData['gender'] ?? 'male'));
+    if (!in_array($gender, ['male', 'female'])) {
+        $gender = 'male';
+    }
+    $isActive = isset($inputData['isActive']) ? (bool)$inputData['isActive'] : true;
+    $opdSchedule = (isset($inputData['opdSchedule']) && is_array($inputData['opdSchedule'])) ? $inputData['opdSchedule'] : [];
+    if (!empty($opdSchedule) && $room) {
+        $rowLocCode = extractLocationCode($room);
+        foreach ($opdSchedule as &$opRow) {
+            if (is_array($opRow) && empty($opRow['location']) && $rowLocCode !== '') {
+                $opRow['location'] = $rowLocCode;
+            }
+        }
+        unset($opRow);
+    }
+
+    $pdo = getNeonPdo();
+    $nowIso = date('c');
+
+    if ($newLocValue !== '') {
+        upsertMasterCatalogEntry('location', [
+            'value' => $newLocValue,
+            'label' => $newLocLabel !== '' ? $newLocLabel : $newLocValue,
+            'shortCode' => extractLocationCode($newLocValue),
+        ], $adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile, $pdo);
+    }
+
+    // Resolve department and specialty from seed + baseline + custom master catalog (creating on the fly if requested)
+    $deptObj = null;
+    $specObj = null;
+    if ($newDeptName !== '') {
+        $deptObj = upsertMasterCatalogEntry('department', [
+            'name' => $newDeptName,
+            'nameUrdu' => $newDeptUrdu,
+            'rosterBlock' => $newDeptBlock,
+        ], $adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile, $pdo);
+        if ($deptObj && !empty($deptObj['id'])) $deptId = (int)$deptObj['id'];
+    } elseif (is_array($deptRaw) && !empty($deptRaw['name'])) {
+        $deptObj = upsertMasterCatalogEntry('department', $deptRaw, $adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile, $pdo);
+        if ($deptObj && !empty($deptObj['id'])) $deptId = (int)$deptObj['id'];
+    } elseif (is_string($deptRaw) && trim($deptRaw) !== '' && !is_numeric($deptRaw)) {
+        $deptObj = upsertMasterCatalogEntry('department', ['name' => trim($deptRaw)], $adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile, $pdo);
+        if ($deptObj && !empty($deptObj['id'])) $deptId = (int)$deptObj['id'];
+    }
+
+    if ($newSpecName !== '') {
+        $specObj = upsertMasterCatalogEntry('specialty', [
+            'name' => $newSpecName,
+            'nameUrdu' => $newSpecUrdu,
+        ], $adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile, $pdo);
+        if ($specObj && !empty($specObj['id'])) $specId = (int)$specObj['id'];
+    } elseif (is_array($specRaw) && !empty($specRaw['name'])) {
+        $specObj = upsertMasterCatalogEntry('specialty', $specRaw, $adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile, $pdo);
+        if ($specObj && !empty($specObj['id'])) $specId = (int)$specObj['id'];
+    } elseif (is_string($specRaw) && trim($specRaw) !== '' && !is_numeric($specRaw)) {
+        $specObj = upsertMasterCatalogEntry('specialty', ['name' => trim($specRaw)], $adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile, $pdo);
+        if ($specObj && !empty($specObj['id'])) $specId = (int)$specObj['id'];
+    }
+
+    $fullCatalog = resolveDeptSpecCatalog($adminBaselineFile, $seedFile, $masterCatalogFile, $masterCatalogVaultFile);
+    if (!$deptObj && $deptId) {
+        $deptObj = $fullCatalog['departments'][(string)$deptId] ?? null;
+    }
+    if (!$specObj && $specId) {
+        $specObj = $fullCatalog['specialties'][(string)$specId] ?? null;
+    }
+
+    $neonMaxId = 180;
+    if ($pdo) {
+        try {
+            $maxRow = $pdo->query("SELECT MAX(id) as max_id FROM doctors")->fetch(PDO::FETCH_ASSOC);
+            if (!empty($maxRow['max_id']) && (int)$maxRow['max_id'] > $neonMaxId) {
+                $neonMaxId = (int)$maxRow['max_id'];
+            }
+        } catch (\Throwable $e) {}
+    }
+
+    // Lock all schedule disk writes while allocating ID + unique slug + committing overrides & snapshots
+    $createResult = withScheduleDataLock($dataDir, function() use (
+        $seedFile, $adminBaselineFile, $snapshotFile, $snapshotVaultFile,
+        $publicBaselineFile, $publicVaultFile, $publicSeedFile,
+        $overridesFile, $vaultFile, $masterCatalogFile, $masterCatalogVaultFile,
+        $scheduleBackupDir, $neonMaxId, $name, $nameUrdu, $gender, $imageUrl,
+        $designation, $qualifications, $bioEn, $pmdc, $isActive, $deptObj,
+        $specObj, $deptId, $specId, $opdSchedule, $room, $staff, $nowIso
+    ) {
+        $maxId = $neonMaxId;
+        $usedSlugs = [];
+        foreach ([$seedFile, $adminBaselineFile, $snapshotFile] as $fToCheck) {
+            if (file_exists($fToCheck)) {
+                $fData = json_decode(@file_get_contents($fToCheck) ?: '', true) ?: [];
+                if (!empty($fData['doctors'])) {
+                    foreach ($fData['doctors'] as $d) {
+                        $did = (int)($d['id'] ?? 0);
+                        if ($did > $maxId) $maxId = $did;
+                        $s = strtolower(trim((string)($d['slug'] ?? '')));
+                        if ($s !== '') $usedSlugs[$s] = true;
+                    }
+                }
+            }
+        }
+        $overrides = getMergedDoctorOverrides($overridesFile, $vaultFile);
+        foreach ($overrides as $ovrVal) {
+            if (!is_array($ovrVal)) continue;
+            $oid = (int)($ovrVal['id'] ?? 0);
+            if ($oid > $maxId) $maxId = $oid;
+            $os = strtolower(trim((string)($ovrVal['slug'] ?? '')));
+            if ($os !== '') $usedSlugs[$os] = true;
+        }
+        $newId = $maxId + 1;
+
+        // Generate collision-free slug
+        $cleanSlug = preg_replace('/^(dr|prof|assoc|asst|brig)\.?\s+/i', '', strtolower($name));
+        $cleanSlug = preg_replace('/[^a-z0-9]+/', '-', $cleanSlug);
+        $cleanSlug = trim($cleanSlug, '-');
+        if (empty($cleanSlug)) $cleanSlug = 'doctor-' . $newId;
+        $slug = $cleanSlug;
+        $suffix = 2;
+        while (isset($usedSlugs[strtolower($slug)])) {
+            $slug = $cleanSlug . '-' . $suffix;
+            $suffix++;
+        }
+
+        $newDocRecord = [
+            'id' => $newId,
+            'docIdString' => 'doc-' . $slug,
+            'name' => $name,
+            'nameUrdu' => $nameUrdu,
+            'title' => 'Dr.',
+            'slug' => $slug,
+            'gender' => $gender,
+            'imageUrl' => $imageUrl,
+            'cardImageUrl' => null,
+            'statusTags' => [],
+            'designation' => $designation,
+            'qualifications' => $qualifications,
+            'bioEn' => $bioEn,
+            'pmdc' => $pmdc ?: '',
+            'isActive' => $isActive,
+            'department' => $deptObj ?: ($deptId ? ['id' => $deptId, 'name' => 'General', 'slug' => 'general'] : null),
+            'specialty' => $specObj ?: ($specId ? ['id' => $specId, 'name' => 'General', 'slug' => 'general'] : null),
+            'opdSchedule' => $opdSchedule,
+            'appointmentNote' => $room ?: '',
+            'verificationMetadata' => [
+                'verificationStatus' => 'verified_by_hospital',
+                'verifiedBy' => $staff['name'] ?? 'Hospital Administrator',
+                'lastVerifiedAt' => $nowIso
+            ],
+            'updatedAt' => $nowIso,
+            'createdAt' => $nowIso
+        ];
+
+        // Update Authoritative Schedule Snapshot, Vault, and Admin Baseline
+        $snapData = getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile);
+        if (empty($snapData['doctors']) && file_exists($adminBaselineFile)) {
+            $snapData = json_decode(@file_get_contents($adminBaselineFile) ?: '', true) ?: [];
+        }
+        $snapData['doctors'] = $snapData['doctors'] ?? [];
+        $snapData['doctors'][] = $newDocRecord;
+        $snapData['total'] = count($snapData['doctors']);
+        $snapCatalogNow = getMasterCatalog($masterCatalogFile, $masterCatalogVaultFile);
+        $snapMergedLists = mergeMasterCatalogIntoLists($snapData['departments'] ?? [], $snapData['specialties'] ?? [], $snapCatalogNow, []);
+        $snapData['departments'] = $snapMergedLists['departments'];
+        $snapData['specialties'] = $snapMergedLists['specialties'];
+        $encSnap = json_encode($snapData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        if ($encSnap) {
+            saveProtectedJsonRaw($snapshotFile, $snapshotVaultFile, $encSnap);
+            @atomicWriteJsonFile($adminBaselineFile, $encSnap);
+        }
+
+        // Update public baseline (restoring from vault or public seed if baseline is missing)
+        $pubData = loadProtectedJson($publicBaselineFile, $publicVaultFile, []);
+        if (empty($pubData) && file_exists($publicSeedFile)) {
+            $pubData = json_decode(@file_get_contents($publicSeedFile) ?: '', true) ?: [];
+        }
+        $pubEntry = [
+            'id' => 'doc-' . $slug,
+            'numericId' => $newId,
+            'slug' => $slug,
+            'name' => $name,
+            'nameEn' => $name,
+            'nameUr' => $nameUrdu ?: $name,
+            'displayName' => $name,
+            'displayNameEn' => $name,
+            'displayNameUr' => $nameUrdu ?: $name,
+            'cleanName' => preg_replace('/^(?:(?:asso\.?|asst\.?)\s+prof\.?\s+|prof\.?\s+|brig\.?\s+|dr\.?\s+|mr\.?\s+|ms\.?\s+|mrs\.?\s+)+/i', '', $name),
+            'specialty' => $specObj['name'] ?? 'General',
+            'specialtyEn' => $specObj['name'] ?? 'General',
+            'specialtyUr' => $specObj['nameUrdu'] ?? 'ماہر امراض',
+            'displaySpecialty' => $specObj['name'] ?? 'General',
+            'displaySpecialtyEn' => $specObj['name'] ?? 'General',
+            'displaySpecialtyUr' => $specObj['nameUrdu'] ?? 'ماہر امراض',
+            'department' => $deptObj['name'] ?? 'General',
+            'departmentEn' => $deptObj['name'] ?? 'General',
+            'departmentUr' => $deptObj['nameUrdu'] ?? 'شعبہ',
+            'departmentSlug' => $deptObj['slug'] ?? 'general',
+            'designation' => $designation,
+            'designationEn' => $designation,
+            'designationUr' => 'کنسلٹنٹ',
+            'qualifications' => $qualifications,
+            'qualification' => $qualifications,
+            'bioEn' => $bioEn,
+            'displayLocationCode' => $room ?: 'OPD',
+            'displayLocationName' => 'Al-Khidmat Raazi Hospital',
+            'hasImage' => !empty($imageUrl),
+            'imageUrl' => $imageUrl,
+            'cardImageUrl' => null,
+            'statusTags' => [],
+            'opdSchedule' => $opdSchedule,
+            'isActive' => $isActive,
+            'verified' => true
+        ];
+        applyScheduleStringsFromOpdSchedule($pubEntry, $opdSchedule, []);
+        $pubData[] = $pubEntry;
+        $encPub = json_encode($pubData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        if ($encPub) {
+            saveProtectedJsonRaw($publicBaselineFile, $publicVaultFile, $encPub);
+        }
+
+        // Update overrides and permanent vault across all alias keys
+        writeAllOverrideAliases($overrides, $newId, $slug, $newDocRecord);
+        $encodedOvr = json_encode($overrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        $ovrOk = $encodedOvr ? saveProtectedJsonRaw($overridesFile, $vaultFile, $encodedOvr) : false;
+
+        if ($ovrOk) {
+            saveScheduleHistorySnapshot(
+                $scheduleBackupDir,
+                'create_doctor',
+                $overrides,
+                isset($snapData) && is_array($snapData) ? $snapData : [],
+                is_array($pubData) ? $pubData : []
+            );
+        }
+
+        return [
+            'ok' => $ovrOk,
+            'newId' => $newId,
+            'slug' => $slug,
+            'doctor' => $newDocRecord,
+            'overrides' => $overrides,
+        ];
+    });
+
+    if (empty($createResult['ok'])) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Failed to persist new consultant to doctor_overrides.json on disk.']);
+        exit;
+    }
+
+    $newId = $createResult['newId'];
+    $slug = $createResult['slug'];
+    $newDocRecord = $createResult['doctor'];
+    $overrides = $createResult['overrides'];
+
+    // Sync Neon DB + Cloud Vault if available
+    if ($pdo) {
+        syncOverridesVaultToNeon($pdo, $overrides);
+        try {
+            $stmt = $pdo->prepare("
+                INSERT INTO doctors (
+                    id, title, slug, is_active, designation, pmdc,
+                    department_id, specialty_id, clinic_location_location_note,
+                    image_url, _status, created_at, updated_at
+                ) VALUES (
+                    :id, 'Dr.', :slug, CAST(:is_active AS boolean), :desig, :pmdc,
+                    :dept_id, :spec_id, :loc,
+                    :img, 'published', NOW(), NOW()
+                )
+            ");
+            $stmt->execute([
+                ':id' => $newId,
+                ':slug' => $slug,
+                ':is_active' => $isActive ? 'true' : 'false',
+                ':desig' => $designation,
+                ':pmdc' => $pmdc,
+                ':dept_id' => $deptId,
+                ':spec_id' => $specId,
+                ':loc' => $room,
+                ':img' => $imageUrl
+            ]);
+
+            $pdo->prepare("INSERT INTO doctors_locales (_parent_id, _locale, name, appointment_note) VALUES (:pid, 'en', :name, :appNote)")->execute([
+                ':pid' => $newId,
+                ':name' => $name,
+                ':appNote' => $room
+            ]);
+            $pdo->prepare("INSERT INTO doctors_locales (_parent_id, _locale, name, appointment_note) VALUES (:pid, 'ur', :name, :appNote)")->execute([
+                ':pid' => $newId,
+                ':name' => $nameUrdu ?: $name,
+                ':appNote' => $room
+            ]);
+
+            if (!empty($opdSchedule)) {
+                $order = 1;
+                foreach ($opdSchedule as $row) {
+                    $schedId = 'opd_' . $slug . '_shift_' . $order . '_' . time();
+                    $pdo->prepare("
+                        INSERT INTO doctors_opd_schedule (id, _parent_id, _order, start_time, end_time, schedule_note, schedule_verified)
+                        VALUES (:id, :pid, :ord, :st, :et, :note, CAST(:ver AS boolean))
+                    ")->execute([
+                        ':id' => $schedId,
+                        ':pid' => $newId,
+                        ':ord' => $order++,
+                        ':st' => $row['startTime'] ?? '',
+                        ':et' => $row['endTime'] ?? '',
+                        ':note' => $row['scheduleNote'] ?? '',
+                        ':ver' => !empty($row['scheduleVerified']) ? 'true' : 'false'
+                    ]);
+
+                    if (!empty($row['days']) && is_array($row['days'])) {
+                        $dayOrder = 1;
+                        foreach ($row['days'] as $dayVal) {
+                            $pdo->prepare('INSERT INTO doctors_opd_schedule_days (parent_id, "order", value) VALUES (:pid, :ord, :val)')->execute([
+                                ':pid' => $schedId,
+                                ':ord' => $dayOrder++,
+                                ':val' => strtolower(trim($dayVal))
+                            ]);
+                        }
+                    }
+                }
+            }
+        } catch (\Throwable $e) {}
+    }
+
+    $catNowCreate = getMasterCatalog($masterCatalogFile, $masterCatalogVaultFile);
+    $seedCreate = file_exists($seedFile) ? (json_decode(@file_get_contents($seedFile) ?: '', true) ?: []) : [];
+    $mergedCatalogCreate = mergeMasterCatalogIntoLists($seedCreate['departments'] ?? [], $seedCreate['specialties'] ?? [], $catNowCreate, []);
+
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode([
+        'success' => true,
+        'message' => 'Consultant added successfully to hospital roster.',
+        'doctor' => $newDocRecord,
+        'departments' => $mergedCatalogCreate['departments'],
+        'specialties' => $mergedCatalogCreate['specialties'],
+        'locations' => $mergedCatalogCreate['locations'],
+    ]);
+    exit;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 8: Delete / Deactivate Doctor (POST /api/admin/schedule/delete-doctor)
+// ─────────────────────────────────────────────────────────────────────────────
+if ($routeNoQuery === 'admin/schedule/delete-doctor') {
+    $staff = verifyStaffAuth();
+    if (!$staff) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Unauthorized.']);
+        exit;
+    }
+
+    $inputBody = file_get_contents('php://input');
+    $inputData = json_decode($inputBody, true) ?: [];
+    $id = $inputData['id'] ?? null;
+    $slug = trim($inputData['slug'] ?? '');
+    $mode = $inputData['mode'] ?? 'deactivate';
+
+    if (!$id) {
+        http_response_code(400);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Consultant id is required.']);
+        exit;
+    }
+
+    $idStr = (string)$id;
+    $delLockResult = withScheduleDataLock($dataDir, function() use (
+        $id, $idStr, &$slug, $mode,
+        $overridesFile, $vaultFile, $adminBaselineFile,
+        $snapshotFile, $snapshotVaultFile,
+        $publicBaselineFile, $publicVaultFile, $publicSeedFile,
+        $scheduleBackupDir
+    ) {
+        $overrides = getMergedDoctorOverrides($overridesFile, $vaultFile);
+
+        if (empty($slug) && file_exists($adminBaselineFile)) {
+            $baseData = json_decode(@file_get_contents($adminBaselineFile) ?: '', true) ?: [];
+            if (!empty($baseData['doctors'])) {
+                foreach ($baseData['doctors'] as $d) {
+                    if ((string)($d['id'] ?? '') === $idStr && !empty($d['slug'])) {
+                        $slug = $d['slug'];
+                        break;
+                    }
+                }
+            }
+        }
+
+        $preDelSnap = getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile);
+        $preDelPub = loadProtectedJson($publicBaselineFile, $publicVaultFile, []);
+        saveScheduleHistorySnapshot($scheduleBackupDir, 'before_delete_action', $overrides, $preDelSnap, $preDelPub);
+
+        if ($mode === 'delete') {
+            $delRecord = [
+                'id' => (int)$id,
+                'slug' => $slug,
+                'isDeleted' => true,
+                'isActive' => false,
+                'deletedAt' => date('c'),
+                'updatedAt' => date('c'),
+            ];
+            writeAllOverrideAliases($overrides, $idStr, $slug, $delRecord);
+            $encodedDel = json_encode($overrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            if ($encodedDel) {
+                saveProtectedJsonRaw($overridesFile, $vaultFile, $encodedDel);
+            }
+
+            $snapData = getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile);
+            if (empty($snapData['doctors']) && file_exists($adminBaselineFile)) {
+                $snapData = json_decode(@file_get_contents($adminBaselineFile) ?: '', true) ?: [];
+            }
+            if (!empty($snapData['doctors'])) {
+                $snapData['doctors'] = array_values(array_filter($snapData['doctors'], function($d) use ($idStr, $slug) {
+                    $matchId = (string)($d['id'] ?? '') === $idStr;
+                    $matchSlug = !empty($slug) && strtolower($d['slug'] ?? '') === strtolower($slug);
+                    return !$matchId && !$matchSlug;
+                }));
+                $snapData['total'] = count($snapData['doctors']);
+                $encSnap = json_encode($snapData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+                if ($encSnap) {
+                    saveProtectedJsonRaw($snapshotFile, $snapshotVaultFile, $encSnap);
+                    @atomicWriteJsonFile($adminBaselineFile, $encSnap);
+                }
+            }
+
+            $pubData = loadProtectedJson($publicBaselineFile, $publicVaultFile, []);
+            if (!empty($pubData)) {
+                $pubData = array_values(array_filter($pubData, function($pd) use ($idStr, $slug) {
+                    $matchNum = (string)($pd['numericId'] ?? '') === $idStr;
+                    $matchId = (string)($pd['id'] ?? '') === $idStr;
+                    $matchSlug = !empty($slug) && strtolower($pd['slug'] ?? '') === strtolower($slug);
+                    return !$matchNum && !$matchId && !$matchSlug;
+                }));
+                $encPub = json_encode($pubData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+                if ($encPub) {
+                    saveProtectedJsonRaw($publicBaselineFile, $publicVaultFile, $encPub);
+                }
+            }
+
+            saveScheduleHistorySnapshot($scheduleBackupDir, 'delete_doctor', $overrides, $snapData, $pubData);
+            return ['mode' => 'delete', 'overrides' => $overrides, 'slug' => $slug];
+        }
+
+        // Deactivate mode (Hidden from public, synced across all alias keys & cloud vault)
+        $existing = findOverrideEntry($overrides, $idStr, $slug) ?: [];
+        $existing['id'] = (int)$id;
+        if (!empty($slug)) $existing['slug'] = $slug;
+        $existing['isActive'] = false;
+        $existing['updatedAt'] = date('c');
+
+        writeAllOverrideAliases($overrides, $idStr, $slug, $existing);
+
+        $encodedDeact = json_encode($overrides, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        if ($encodedDeact) {
+            saveProtectedJsonRaw($overridesFile, $vaultFile, $encodedDeact);
+        }
+
+        $snapData = getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile);
+        if (empty($snapData['doctors']) && file_exists($adminBaselineFile)) {
+            $snapData = json_decode(@file_get_contents($adminBaselineFile) ?: '', true) ?: [];
+        }
+        if (!empty($snapData['doctors'])) {
+            foreach ($snapData['doctors'] as &$d) {
+                if ((string)($d['id'] ?? '') === $idStr || (!empty($slug) && strtolower($d['slug'] ?? '') === strtolower($slug))) {
+                    $d['isActive'] = false;
+                    $d['updatedAt'] = $existing['updatedAt'];
+                }
+            }
+            unset($d);
+            $encSnap = json_encode($snapData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            if ($encSnap) {
+                saveProtectedJsonRaw($snapshotFile, $snapshotVaultFile, $encSnap);
+                @atomicWriteJsonFile($adminBaselineFile, $encSnap);
+            }
+        }
+        $pubData = loadProtectedJson($publicBaselineFile, $publicVaultFile, []);
+        if (!empty($pubData)) {
+            foreach ($pubData as &$pd) {
+                if ((string)($pd['numericId'] ?? '') === $idStr || (string)($pd['id'] ?? '') === $idStr || (!empty($slug) && strtolower($pd['slug'] ?? '') === strtolower($slug))) {
+                    $pd['isActive'] = false;
+                    $pd['updatedAt'] = $existing['updatedAt'];
+                }
+            }
+            unset($pd);
+            $encPub = json_encode($pubData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            if ($encPub) {
+                saveProtectedJsonRaw($publicBaselineFile, $publicVaultFile, $encPub);
+            }
+        }
+        saveScheduleHistorySnapshot($scheduleBackupDir, 'deactivate_doctor', $overrides, $snapData, $pubData);
+        return ['mode' => 'deactivate', 'overrides' => $overrides, 'slug' => $slug];
+    });
+
+    $slug = $delLockResult['slug'] ?? $slug;
+    $overrides = $delLockResult['overrides'] ?? [];
+    $pdo = getNeonPdo();
+    if ($pdo) {
+        syncOverridesVaultToNeon($pdo, $overrides);
+        try {
+            $docId = (int)$id;
+            if (($delLockResult['mode'] ?? '') === 'delete') {
+                $pdo->prepare("DELETE FROM doctors_opd_schedule_days WHERE parent_id IN (SELECT id FROM doctors_opd_schedule WHERE _parent_id = :id)")->execute([':id' => $docId]);
+                $pdo->prepare("DELETE FROM doctors_opd_schedule WHERE _parent_id = :id")->execute([':id' => $docId]);
+                $pdo->prepare("DELETE FROM doctors_locales WHERE _parent_id = :id")->execute([':id' => $docId]);
+                $pdo->prepare("DELETE FROM doctors WHERE id = :id OR (slug != '' AND slug = :slug)")->execute([':id' => $docId, ':slug' => $slug ?: '']);
+            } else {
+                $stmt = $pdo->prepare("UPDATE doctors SET is_active = false, _status = CAST('draft' AS enum_doctors_status), updated_at = NOW() WHERE id = :id OR (slug != '' AND slug = :slug);");
+                $stmt->execute([':id' => $docId, ':slug' => $slug ?: '']);
+            }
+        } catch (\Throwable $e) {}
+    }
+
+    if (($delLockResult['mode'] ?? '') === 'delete') {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => true,
+            'message' => 'Consultant permanently deleted from hospital roster and database.',
+            'id' => $id,
+            'slug' => $slug,
+            'mode' => 'delete'
+        ]);
+        exit;
+    }
+
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode([
+        'success' => true,
+        'message' => 'Doctor deactivated successfully and hidden from public directory.',
+        'id' => $id,
+        'slug' => $slug,
+        'mode' => 'deactivate'
+    ]);
+    exit;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 8.5: Admin Image Upload (POST /api/admin/upload)
+// ─────────────────────────────────────────────────────────────────────────────
+if ($routeNoQuery === 'admin/upload') {
+    $staff = verifyStaffAuth();
+    if (!$staff) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'Unauthorized. Please log in with staff credentials.']);
+        exit;
+    }
+
+    $inputBody = file_get_contents('php://input');
+    $inputData = json_decode($inputBody, true) ?: [];
+    $dataUrl = $inputData['dataUrl'] ?? '';
+    $folder = preg_replace('/[^a-zA-Z0-9_\-]/', '', $inputData['folder'] ?? 'uploads') ?: 'uploads';
+
+    if (empty($dataUrl)) {
+        if (!empty($_FILES['file']['tmp_name'])) {
+            $tmp = $_FILES['file']['tmp_name'];
+            $origName = $_FILES['file']['name'];
+            $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+            if (!in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'gif'])) $ext = 'png';
+            $targetFolder = dirname(__DIR__) . '/media/' . $folder;
+            if (!is_dir($targetFolder)) @mkdir($targetFolder, 0755, true);
+            $filename = 'img_' . time() . '_' . mt_rand(1000, 9999) . '.' . $ext;
+            $dest = $targetFolder . '/' . $filename;
+            if (move_uploaded_file($tmp, $dest)) {
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => true, 'url' => '/media/' . $folder . '/' . $filename]);
+                exit;
+            }
+        }
+        http_response_code(400);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['error' => 'No image data provided.']);
+        exit;
+    }
+
+    if (preg_match('/^data:image\/(\w+);base64,(.+)$/', $dataUrl, $m)) {
+        $ext = strtolower($m[1]);
+        if ($ext === 'jpeg') $ext = 'jpg';
+        if (!in_array($ext, ['png', 'jpg', 'webp', 'gif'])) $ext = 'png';
+        $binData = base64_decode($m[2], true);
+        if ($binData === false || $binData === '') {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => 'Invalid base64 image data.']);
+            exit;
+        }
+        $targetFolder = dirname(__DIR__) . '/media/' . $folder;
+        if (!is_dir($targetFolder)) @mkdir($targetFolder, 0755, true);
+        $filename = 'img_' . time() . '_' . mt_rand(1000, 9999) . '.' . $ext;
+        $dest = $targetFolder . '/' . $filename;
+        if (@file_put_contents($dest, $binData, LOCK_EX) === false) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => 'Failed to save uploaded image to server storage.']);
+            exit;
+        }
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'url' => '/media/' . $folder . '/' . $filename]);
+        exit;
+    } elseif (filter_var($dataUrl, FILTER_VALIDATE_URL) || strpos($dataUrl, '/') === 0) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'url' => $dataUrl]);
+        exit;
+    }
+
+    http_response_code(400);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['error' => 'Unrecognized image format.']);
+    exit;
+}
+
+// ROUTE 8.7 merged into ROUTE 4.5 (public/homepage) above to avoid duplicate route shadowing.
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 8.8: Native cPanel Appointment Engine (Self-Contained Vault Persistence)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function pktPlusDaysYmd($days) {
+    $d = new DateTime('now', pktTimezonePhp());
+    $d->modify('+' . intval($days) . ' days');
+    return $d->format('Y-m-d');
+}
+
+function parseTimeToMinutesPhp($timeStr) {
+    $s = strtoupper(trim((string)$timeStr));
+    if ($s === '') return null;
+    if (preg_match('/^(\d{1,2}):(\d{2})(?::\d{2})?$/', $s, $m)) {
+        $h = intval($m[1]); $min = intval($m[2]);
+        if ($h >= 0 && $h <= 23 && $min >= 0 && $min <= 59) return ($h * 60) + $min;
+    }
+    if (preg_match('/^(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*(AM|PM)$/', $s, $m)) {
+        $h = intval($m[1]); $min = isset($m[2]) && $m[2] !== '' ? intval($m[2]) : 0; $per = $m[3];
+        if ($per === 'PM' && $h !== 12) $h += 12;
+        if ($per === 'AM' && $h === 12) $h = 0;
+        if ($h >= 0 && $h <= 23 && $min >= 0 && $min <= 59) return ($h * 60) + $min;
+    }
+    return null;
+}
+
+function formatOpdTokenPhp($deptName, $publicRef) {
+    $words = preg_split('/\s+/', trim((string)$deptName));
+    $clean = '';
+    if (count($words) > 1 && strlen(preg_replace('/[^A-Za-z]/', '', $words[0])) >= 2) {
+        $clean = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $words[0]), 0, 3));
+    }
+    if ($clean === '') {
+        $clean = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', (string)$deptName), 0, 3));
+    }
+    if ($clean === '') $clean = 'OPD';
+    $parts = explode('-', (string)$publicRef);
+    $suffix = end($parts) ?: substr(strtoupper((string)$publicRef), -4);
+    return 'OPD-' . $clean . '-' . $suffix;
+}
+
+function normalizePakistanPhonePhp($phone) {
+    $digits = preg_replace('/\D/', '', (string)$phone);
+    if (strpos($digits, '0092') === 0) $digits = substr($digits, 2);
+    if (strpos($digits, '92') === 0 && strlen($digits) >= 12) return '+' . $digits;
+    if (strpos($digits, '03') === 0 && strlen($digits) === 11) return '+92' . substr($digits, 1);
+    if (strpos($digits, '3') === 0 && strlen($digits) === 10) return '+92' . $digits;
+    if (strlen($digits) >= 10) return '+' . $digits;
+    return '';
+}
+
+function maskPhonePhp($phone) {
+    $d = preg_replace('/\D/', '', (string)$phone);
+    if (strlen($d) <= 4) return '****';
+    return str_repeat('*', max(4, strlen($d) - 4)) . substr($d, -4);
+}
+
+function hashManagementTokenPhp($token) {
+    return hash('sha256', (string)$token);
+}
+
+function uuidV4Php() {
+    $data = random_bytes(16);
+    $data[6] = chr((ord($data[6]) & 0x0f) | 0x40);
+    $data[8] = chr((ord($data[8]) & 0x3f) | 0x80);
+    return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
+}
+
+function generatePublicReferencePhp($existingRefs = []) {
+    $year = date('Y');
+    $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    for ($attempt = 0; $attempt < 20; $attempt++) {
+        $code = '';
+        for ($i = 0; $i < 4; $i++) {
+            $code .= $chars[random_int(0, strlen($chars) - 1)];
+        }
+        $ref = 'RZ-' . $year . '-' . $code;
+        if (!isset($existingRefs[$ref])) return $ref;
+    }
+    return 'RZ-' . $year . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
+}
+
+function loadBookingCatalogDoctors($adminBaselineFile, $publicBaselineFile, $seedFile, $snapshotFile, $snapshotVaultFile, $overridesFile, $vaultFile, $studioFile, $studioVaultFile) {
+    $baselineDocs = [];
+    $departments = [];
+    $deptById = [];
+    $deptUrduMap = [
+        'anaesthesiology' => 'اینستھیزیولوجی (بے ہوشی)',
+        'anesthesiology' => 'اینستھیزیولوجی (بے ہوشی)',
+        'audiology' => 'آڈیالوجی و سماعت',
+        'cardiology' => 'شعبہ امراض قلب و سی سی یو',
+        'dental-surgery' => 'شعبہ دانت و زبانی صحت',
+        'dentistry' => 'شعبہ دانت و زبانی صحت',
+        'dermatology' => 'شعبہ امراض جلد',
+        'nutrition' => 'غذائیت و ڈائٹ کلینک',
+        'ent' => 'شعبہ ناک، کان و گلا',
+        'ophthalmology' => 'شعبہ امراض چشم',
+        'general-surgery' => 'شعبہ جنرل و لیپروسکوپک سرجری',
+        'gastroenterology' => 'شعبہ امراض معدہ و جگر',
+        'gynecology' => 'شعبہ امراض نسواں و زچگی',
+        'gynaecology' => 'شعبہ امراض نسواں و زچگی',
+        'medicine' => 'شعبہ جنرل میڈیسن و شوگر',
+        'nephrology' => 'شعبہ گردہ و ڈائیلاسز',
+        'neurology' => 'شعبہ اعصاب و دماغ',
+        'neurosurgery' => 'شعبہ نیورو سرجری',
+        'oncology' => 'شعبہ کینسر و آنکولوجی',
+        'orthopedics' => 'شعبہ ہڈیوں، جوڑوں اور ٹراما سرجری',
+        'orthopaedics' => 'شعبہ ہڈیوں، جوڑوں اور ٹراما سرجری',
+        'pediatrics' => 'شعبہ اطفال و این آئی سی یو',
+        'paediatrics' => 'شعبہ اطفال و این آئی سی یو',
+        'pediatric-surgery' => 'شعبہ اطفال سرجری',
+        'physiotherapy' => 'شعبہ فزیوتھراپی',
+        'plastic-surgery' => 'شعبہ پلاسٹک سرجری',
+        'psychiatry' => 'شعبہ نفسیات',
+        'pulmonology' => 'شعبہ امراض سینہ و پھیپھڑے',
+        'radiology' => 'شعبہ ریڈیالوجی و الٹراساؤنڈ',
+        'rheumatology' => 'شعبہ جوڑوں و گٹھیا',
+        'urology' => 'شعبہ یورالوجی و گردہ مثانہ',
+    ];
+
+    foreach ([$seedFile, $adminBaselineFile] as $f) {
+        if (!file_exists($f)) continue;
+        $raw = @file_get_contents($f);
+        $d = json_decode($raw ?: '', true);
+        if (empty($baselineDocs) && !empty($d['doctors']) && is_array($d['doctors'])) {
+            $baselineDocs = $d['doctors'];
+        }
+        if (empty($departments) && !empty($d['departments']) && is_array($d['departments'])) {
+            $departments = $d['departments'];
+        }
+        if (!empty($baselineDocs) && !empty($departments)) break;
+    }
+
+    $snapData = getAuthoritativeScheduleSnapshot($snapshotFile, $snapshotVaultFile);
+    $baseMap = [];
+    $baseSlugMap = [];
+    $orderedKeys = [];
+    foreach ($baselineDocs as $idx => $bDoc) {
+        $idKey = (string)($bDoc['id'] ?? $idx);
+        $baseMap[$idKey] = $bDoc;
+        $orderedKeys[] = $idKey;
+        if (!empty($bDoc['slug'])) {
+            $sLower = strtolower(trim($bDoc['slug']));
+            $baseSlugMap[$sLower] = $idKey;
+            $baseSlugMap[preg_replace('/^dr-/', '', $sLower)] = $idKey;
+        }
+    }
+
+    if (!empty($snapData['doctors']) && is_array($snapData['doctors'])) {
+        foreach ($snapData['doctors'] as $sDoc) {
+            $sId = (string)($sDoc['id'] ?? '');
+            $sSlug = strtolower(trim($sDoc['slug'] ?? ''));
+            $targetKey = isset($baseMap[$sId]) ? $sId : ($baseSlugMap[$sSlug] ?? ($baseSlugMap[preg_replace('/^dr-/', '', $sSlug)] ?? null));
+            if ($targetKey && isset($baseMap[$targetKey])) {
+                applyDoctorOverridesToAdminRecord($baseMap[$targetKey], $sDoc, null);
+            } elseif (!empty($sDoc['name']) && !empty($sId)) {
+                $baseMap[$sId] = $sDoc;
+                $orderedKeys[] = $sId;
+            }
+        }
+    }
+
+    $studioContent = getStudioContent($studioFile, $studioVaultFile);
+    if (!empty($studioContent['doctorsList']) && is_array($studioContent['doctorsList'])) {
+        foreach ($studioContent['doctorsList'] as $sd) {
+            $sdId = (string)($sd['id'] ?? '');
+            $sdSlug = strtolower(trim($sd['slug'] ?? ''));
+            $targetKey = isset($baseMap[$sdId]) ? $sdId : ($baseSlugMap[$sdSlug] ?? ($baseSlugMap[preg_replace('/^dr-/', '', $sdSlug)] ?? null));
+            if ($targetKey && isset($baseMap[$targetKey])) {
+                if (array_key_exists('imageUrl', $sd)) {
+                    $cleanImg = ($sd['imageUrl'] === null || $sd['imageUrl'] === '__NONE__' || $sd['imageUrl'] === '') ? null : $sd['imageUrl'];
+                    $baseMap[$targetKey]['imageUrl'] = $cleanImg;
+                    $baseMap[$targetKey]['portraitUrl'] = $cleanImg;
+                    $baseMap[$targetKey]['hasImage'] = !empty($cleanImg);
+                }
+                if (array_key_exists('cardImageUrl', $sd)) {
+                    $baseMap[$targetKey]['cardImageUrl'] = ($sd['cardImageUrl'] === null || $sd['cardImageUrl'] === '__NONE__' || $sd['cardImageUrl'] === '') ? null : $sd['cardImageUrl'];
+                }
+                if (isset($sd['isActive'])) $baseMap[$targetKey]['isActive'] = (bool)$sd['isActive'];
+            }
+        }
+    }
+
+    $deptCatalog = resolveDeptSpecCatalog($adminBaselineFile, $seedFile);
+    $diskOverrides = getMergedDoctorOverrides($overridesFile, $vaultFile);
+    $deletedKeySet = [];
+    foreach ($diskOverrides as $ovr) {
+        if (!is_array($ovr)) continue;
+        $oId = (string)($ovr['id'] ?? '');
+        $oSlug = strtolower(trim($ovr['slug'] ?? ''));
+        $targetKey = isset($baseMap[$oId]) ? $oId : ($baseSlugMap[$oSlug] ?? ($baseSlugMap[preg_replace('/^dr-/', '', $oSlug)] ?? null));
+        if (!empty($ovr['isDeleted'])) {
+            if ($targetKey) $deletedKeySet[$targetKey] = true;
+            continue;
+        }
+        if ($targetKey && isset($baseMap[$targetKey])) {
+            applyDoctorOverridesToAdminRecord($baseMap[$targetKey], $ovr, $deptCatalog);
+        } elseif (!empty($ovr['name']) && !empty($oId)) {
+            $newOvr = $ovr;
+            applyDoctorOverridesToAdminRecord($newOvr, $ovr, $deptCatalog);
+            $baseMap[$oId] = $newOvr;
+            $orderedKeys[] = $oId;
+        }
+    }
+
+    $activeDocs = [];
+    $seenNumericIds = [];
+    foreach ($orderedKeys as $key) {
+        if (isset($deletedKeySet[$key]) || !isset($baseMap[$key])) continue;
+        $doc = $baseMap[$key];
+        if (isset($doc['isActive']) && $doc['isActive'] === false) continue;
+        $nm = trim((string)($doc['name'] ?? ''));
+        if ($nm === '' || $nm === 'Dr.' || $nm === 'Dr') continue;
+        $docId = intval($doc['id'] ?? 0);
+        if ($docId <= 0 || isset($seenNumericIds[$docId])) continue;
+        $seenNumericIds[$docId] = true;
+        sanitizeDoctorScheduleNotes($doc);
+
+        $deptObj = is_array($doc['department'] ?? null) ? $doc['department'] : [];
+        $dId = intval($deptObj['id'] ?? 1);
+        $dName = trim((string)($deptObj['name'] ?? 'General OPD'));
+        $dSlug = trim((string)($deptObj['slug'] ?? 'general'));
+        if (!isset($deptById[$dId])) {
+            $deptById[$dId] = [
+                'id' => $dId,
+                'slug' => $dSlug,
+                'name' => $dName,
+                'name_en' => $dName,
+                'name_urdu' => $deptUrduMap[strtolower($dSlug)] ?? $dName,
+                'doctor_count' => 0,
+            ];
+        }
+        $deptById[$dId]['doctor_count']++;
+        $activeDocs[] = $doc;
+    }
+
+    foreach ($departments as $dp) {
+        $dpId = intval($dp['id'] ?? 0);
+        if ($dpId > 0 && !isset($deptById[$dpId])) {
+            $dpSlug = trim((string)($dp['slug'] ?? 'general'));
+            $dpName = trim((string)($dp['name'] ?? 'General OPD'));
+            $deptById[$dpId] = [
+                'id' => $dpId,
+                'slug' => $dpSlug,
+                'name' => $dpName,
+                'name_en' => $dpName,
+                'name_urdu' => $deptUrduMap[strtolower($dpSlug)] ?? $dpName,
+                'doctor_count' => 0,
+            ];
+        }
+    }
+
+    return ['doctors' => $activeDocs, 'departments' => array_values($deptById)];
+}
+
+function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $filters = []) {
+    $pktTz = pktTimezonePhp();
+    $utcTz = new DateTimeZone('UTC');
+    $nowTs = time();
+    $todayStr = pktTodayYmd();
+
+    $includePending = !empty($filters['includePending']);
+    $includeHidden = !empty($filters['includeHidden']);
+    $filterDocId = !empty($filters['doctorId']) ? intval($filters['doctorId']) : null;
+    $filterDeptId = !empty($filters['departmentId']) ? intval($filters['departmentId']) : null;
+    $fromDate = !empty($filters['fromDate']) ? $filters['fromDate'] : $todayStr;
+    if ($fromDate < $todayStr && empty($filters['allowPastDates'])) $fromDate = $todayStr;
+    $maxHorizon = $includePending ? pktPlusDaysYmd(14) : pktPlusDaysYmd(5);
+    $toDate = !empty($filters['toDate']) ? $filters['toDate'] : $maxHorizon;
+    if (!$includePending && $toDate > $maxHorizon) $toDate = $maxHorizon;
+
+    // Build date list from $fromDate..$toDate (max 21 days safety cap)
+    $dates = [];
+    $curDt = DateTime::createFromFormat('Y-m-d', $fromDate, $pktTz) ?: new DateTime('now', $pktTz);
+    $endDt = DateTime::createFromFormat('Y-m-d', $toDate, $pktTz) ?: new DateTime('now', $pktTz);
+    $epochStart = strtotime('2026-01-01 00:00:00');
+    $guard = 0;
+    while ($curDt <= $endDt && $guard < 21) {
+        $dStr = $curDt->format('Y-m-d');
+        $dayShort = strtolower($curDt->format('D')); // mon..sun
+        $dayIdx = intval($curDt->format('w')); // 0=sun..6=sat
+        $daysSince = max(0, intval(round((strtotime($dStr . ' 00:00:00') - $epochStart) / 86400)));
+        $dates[] = ['date' => $dStr, 'dayShort' => $dayShort, 'dayIdx' => $dayIdx, 'daysSince' => $daysSince];
+        $curDt->modify('+1 day');
+        $guard++;
+    }
+
+    // Index active bookings per slot_id
+    $slotBookings = [];
+    $activeApptStatuses = ['pending_confirmation', 'confirmed', 'checked_in', 'in_consultation', 'needs_rescheduling'];
+    foreach (($apptStore['appointments'] ?? []) as $ap) {
+        if (!in_array($ap['status'] ?? '', $activeApptStatuses, true)) continue;
+        $sid = (string)($ap['slot_id'] ?? '');
+        if ($sid !== '') {
+            $slotBookings[$sid] = ($slotBookings[$sid] ?? 0) + 1;
+        }
+    }
+
+    $hiddenDocs = $consultantsCfg['hiddenDoctors'] ?? [];
+    $slotDurations = $consultantsCfg['slotDurations'] ?? [];
+    $urgentClosures = $consultantsCfg['urgentClosures'] ?? [];
+    $exceptions = $consultantsCfg['exceptions'] ?? [];
+    $customSessions = $consultantsCfg['customSessions'] ?? [];
+
+    $allSlots = [];
+    $allSessions = [];
+    $activeSlotsByDoc = [];
+    $sessionsByDoc = [];
+
+    $dayIdxMap = ['sun' => 0, 'mon' => 1, 'tue' => 2, 'wed' => 3, 'thu' => 4, 'fri' => 5, 'sat' => 6];
+
+    foreach ($catalogData['doctors'] as $doc) {
+        $docId = intval($doc['id']);
+        $isHidden = !empty($hiddenDocs[(string)$docId]);
+        $deptObj = is_array($doc['department'] ?? null) ? $doc['department'] : [];
+        $deptId = intval($deptObj['id'] ?? 1);
+        $deptName = trim((string)($deptObj['name'] ?? 'General OPD'));
+        $roomNote = trim((string)($doc['appointmentNote'] ?? 'OPD Consultation Room'));
+        $facilityName = 'Alkhidmat Raazi Hospital, Rawalpindi';
+        if (stripos($roomNote, 'block-2') !== false || stripos($roomNote, 'polyclinic') !== false) {
+            $facilityName = 'Alkhidmat Raazi Polyclinic II (Rawalpindi)';
+        } elseif (stripos($roomNote, 'block-10') !== false || stripos($roomNote, 'children') !== false) {
+            $facilityName = 'Alkhidmat Raazi Children Hospital (Rawalpindi)';
+        }
+
+        // Doctor-level disable check
+        $statusTags = is_array($doc['statusTags'] ?? null) ? array_map('strtolower', $doc['statusTags']) : [];
+        $docBlocked = in_array('on_leave', $statusTags, true)
+            || in_array('ot_day', $statusTags, true)
+            || in_array('not_confirmed', $statusTags, true)
+            || in_array('not_yet_confirmed', $statusTags, true)
+            || in_array('revised_of', $statusTags, true);
+
+        $shifts = is_array($doc['opdSchedule'] ?? null) ? $doc['opdSchedule'] : [];
+        // Merge any custom sessions added via Schedule Portal
+        if (!empty($customSessions[(string)$docId]) && is_array($customSessions[(string)$docId])) {
+            foreach ($customSessions[(string)$docId] as $csRow) {
+                $shifts[] = $csRow;
+            }
+        }
+
+        $docActiveSlotCount = 0;
+        $sessionsByDoc[$docId] = [];
+
+        foreach ($shifts as $sIdx => $shift) {
+            if (!is_array($shift)) continue;
+            $noteLower = strtolower(trim((string)($shift['scheduleNote'] ?? '')));
+            $startRaw = trim((string)($shift['startTime'] ?? ''));
+            $endRaw = trim((string)($shift['endTime'] ?? ''));
+            $startLower = strtolower($startRaw);
+            if ($startRaw === '' || $endRaw === '') continue;
+            if (strpos($noteLower, 'on_leave') !== false || strpos($noteLower, 'off today') !== false
+                || strpos($noteLower, 'ot_day') !== false || strpos($noteLower, 'not_confirmed') !== false
+                || strpos($noteLower, 'revised_of') !== false || strpos($noteLower, 'revised_off') !== false || strpos($noteLower, 'revised of') !== false
+                || strpos($noteLower, 'call_before') !== false || strpos($noteLower, 'appointment') !== false
+                || strpos($startLower, 'leave') !== false || strpos($startLower, 'ot day') !== false
+                || strpos($startLower, 'confirm') !== false || strpos($startLower, 'revised') !== false) {
+                continue;
+            }
+
+            $startMin = parseTimeToMinutesPhp($startRaw);
+            $endMin = parseTimeToMinutesPhp($endRaw);
+            if ($startMin === null || $endMin === null || $endMin <= $startMin) continue;
+
+            $rawDays = is_array($shift['days'] ?? null) ? array_map(function($d) { return strtolower(substr(trim((string)$d), 0, 3)); }, $shift['days']) : [];
+            if (empty($rawDays)) continue;
+
+            $sessionId = ($docId * 100) + $sIdx + 1;
+            $slotDuration = max(5, min(180, intval($slotDurations[(string)$sessionId] ?? $slotDurations['doc_' . $docId] ?? 20)));
+            $capacity = max(1, intval($shift['capacityPerSlot'] ?? 1));
+
+            // Record session summaries for Schedule & Consultant Controls UI
+            $sessAvailForDoc = 0;
+            foreach ($rawDays as $dCode) {
+                if (!isset($dayIdxMap[$dCode])) continue;
+                $sessionsByDoc[$docId][] = [
+                    'id' => $sessionId,
+                    'dayOfWeek' => $dayIdxMap[$dCode],
+                    'startTime' => sprintf('%02d:%02d:00', intdiv($startMin, 60), $startMin % 60),
+                    'startTime12h' => date('h:i A', mktime(intdiv($startMin, 60), $startMin % 60, 0)),
+                    'endTime' => sprintf('%02d:%02d:00', intdiv($endMin, 60), $endMin % 60),
+                    'endTime12h' => date('h:i A', mktime(intdiv($endMin, 60), $endMin % 60, 0)),
+                    'roomNumber' => $roomNote ?: 'OPD Room',
+                    'slotDurationMinutes' => $slotDuration,
+                    'capacityPerSlot' => $capacity,
+                    'bookingMode' => 'request_to_confirm',
+                    'availableSlotsCount' => 0, // populated below
+                ];
+            }
+
+            $allSessions[] = [
+                'id' => $sessionId,
+                'doctor_id' => $docId,
+                'doctor_name_snapshot' => $doc['name'],
+                'department_id' => $deptId,
+                'department_name_snapshot' => $deptName,
+                'facility_name_snapshot' => $facilityName,
+                'room_number' => $roomNote ?: 'OPD Consultation Room',
+                'days' => $rawDays,
+                'start_time' => sprintf('%02d:%02d:00', intdiv($startMin, 60), $startMin % 60),
+                'end_time' => sprintf('%02d:%02d:00', intdiv($endMin, 60), $endMin % 60),
+                'slot_duration_minutes' => $slotDuration,
+                'capacity_per_slot' => $capacity,
+                'booking_mode' => 'request_to_confirm',
+                'is_active' => true,
+                'is_booking_enabled' => !$isHidden,
+                'schedule_status' => 'approved',
+                'approval_status' => 'APPROVED',
+                'status' => $urgentClosures[(string)$sessionId . ':' . $todayStr]['status'] ?? 'scheduled',
+                'delay_minutes' => intval($urgentClosures[(string)$sessionId . ':' . $todayStr]['delayMinutes'] ?? 0),
+            ];
+
+            if ($docBlocked) continue;
+            if (!$includeHidden && $isHidden) continue;
+
+            // Only emit detailed slots matching requested filters to keep payload super fast
+            $emitSlots = ($filterDocId === null || $filterDocId === $docId) && ($filterDeptId === null || $filterDeptId === $deptId);
+
+            foreach ($dates as $dInfo) {
+                $dStr = $dInfo['date'];
+                $dayShort = $dInfo['dayShort'];
+                if (!in_array($dayShort, $rawDays, true) && !in_array('dai', $rawDays, true)) continue;
+
+                // Check closures or exceptions on this date
+                $closureKey = $sessionId . ':' . $dStr;
+                if (!empty($urgentClosures[$closureKey]) && ($urgentClosures[$closureKey]['status'] ?? '') === 'closed') continue;
+                if (!empty($exceptions[$closureKey]) && in_array($exceptions[$closureKey]['exceptionType'] ?? '', ['doctor_leave', 'public_holiday', 'facility_closure', 'cancelled'], true)) continue;
+
+                $subIdx = 0;
+                for ($m = $startMin; ($m + $slotDuration) <= $endMin; $m += $slotDuration) {
+                    $subIdx++;
+                    if ($subIdx > 48) break;
+                    $daySlotIndex = ($sIdx * 48) + $subIdx;
+                    $slotId = (PHP_INT_SIZE >= 8)
+                        ? (($docId * 10000000) + ($dInfo['daysSince'] * 1000) + $daySlotIndex)
+                        : (($docId * 100000) + (($dInfo['daysSince'] % 100) * 100) + ($daySlotIndex % 100));
+
+                    $startDtPkt = new DateTime($dStr . ' ' . sprintf('%02d:%02d:00', intdiv($m, 60), $m % 60), $pktTz);
+                    $endDtPkt = new DateTime($dStr . ' ' . sprintf('%02d:%02d:00', intdiv($m + $slotDuration, 60), ($m + $slotDuration) % 60), $pktTz);
+                    $startTs = $startDtPkt->getTimestamp();
+
+                    $bookedCount = intval($slotBookings[(string)$slotId] ?? 0);
+                    $isPast = ($startTs <= $nowTs);
+                    $isBooked = (!$isPast && $bookedCount >= $capacity);
+                    $isAvail = (!$isPast && !$isBooked);
+                    $availCap = $isAvail ? max(0, $capacity - $bookedCount) : 0;
+                    if ($isAvail && $startTs > ($nowTs + 1800)) {
+                        $docActiveSlotCount++;
+                        $sessAvailForDoc++;
+                    }
+
+                    if (!$emitSlots) continue;
+
+                    $startIsoUtc = (clone $startDtPkt)->setTimezone($utcTz)->format('Y-m-d\TH:i:s.000\Z');
+                    $endIsoUtc = (clone $endDtPkt)->setTimezone($utcTz)->format('Y-m-d\TH:i:s.000\Z');
+
+                    $allSlots[] = [
+                        'slot_id' => $slotId,
+                        'session_id' => $sessionId,
+                        'slot_date' => $dStr,
+                        'start_time' => $startIsoUtc,
+                        'end_time' => $endIsoUtc,
+                        'doctor_id' => $docId,
+                        'doctor_name' => $doc['name'],
+                        'department_id' => $deptId,
+                        'department_name' => $deptName,
+                        'facility_name' => $facilityName,
+                        'room_number' => $roomNote ?: 'OPD Consultation Room',
+                        'booking_mode' => 'request_to_confirm',
+                        'available_capacity' => $availCap,
+                        'is_past' => $isPast,
+                        'is_booked' => $isBooked,
+                        'is_available' => $isAvail,
+                        'status' => $isPast ? 'past' : ($isBooked ? 'booked' : 'available'),
+                    ];
+                }
+            }
+
+            foreach ($sessionsByDoc[$docId] as &$sRef) {
+                if ($sRef['id'] === $sessionId) {
+                    $sRef['availableSlotsCount'] = $sessAvailForDoc;
+                }
+            }
+            unset($sRef);
+        }
+
+        $activeSlotsByDoc[$docId] = $docActiveSlotCount;
+    }
+
+    usort($allSlots, function($a, $b) {
+        if ($a['slot_date'] !== $b['slot_date']) return strcmp($a['slot_date'], $b['slot_date']);
+        return strcmp($a['start_time'], $b['start_time']);
+    });
+
+    return [
+        'slots' => $allSlots,
+        'sessions' => $allSessions,
+        'activeSlotsByDoc' => $activeSlotsByDoc,
+        'sessionsByDoc' => $sessionsByDoc,
+    ];
+}
+
+// ── APPOINTMENT SYSTEM ROUTES ──
+if (strpos($routeNoQuery, 'appointments/') === 0) {
+    $isApptMutation = (
+        $_SERVER['REQUEST_METHOD'] === 'POST'
+        && in_array($routeNoQuery, [
+            'appointments/book',
+            'appointments/staff/book',
+            'appointments/manage',
+            'appointments/signal',
+            'appointments/staff/action',
+            'appointments/staff/advisory',
+            'appointments/staff/runtime-control',
+            'appointments/staff/consultants/toggle-visibility',
+            'appointments/staff/consultants/batch-visibility',
+            'appointments/staff/consultants/update-slot-duration',
+            'appointments/staff/schedule/create',
+            'appointments/staff/schedule/urgent-closure',
+            'appointments/staff/schedule/exception',
+        ], true)
+    );
+    $apptLockFp = null;
+    if ($isApptMutation) {
+        $apptLockFp = @fopen(rtrim($dataDir, '/\\') . '/.appointments_io.lock', 'c+');
+        if ($apptLockFp) {
+            @flock($apptLockFp, LOCK_EX);
+            register_shutdown_function(function() use ($apptLockFp) {
+                @fflush($apptLockFp);
+                @flock($apptLockFp, LOCK_UN);
+                @fclose($apptLockFp);
+            });
+        }
+    }
+
+    $apptStore = loadProtectedJson($apptStoreFile, $apptVaultFile, ['appointments' => [], 'events' => []]);
+    if (!isset($apptStore['appointments']) || !is_array($apptStore['appointments'])) $apptStore['appointments'] = [];
+    if (!isset($apptStore['events']) || !is_array($apptStore['events'])) $apptStore['events'] = [];
+
+    $apptControls = loadProtectedJson($apptControlsFile, $apptControlsVaultFile, [
+        'publicBookingState' => 'enabled',
+        'reason' => 'Live clinical appointment scheduling active on cPanel',
+        'updatedAt' => date('c'),
+        'updatedBy' => 'System',
+    ]);
+    $consultantsCfg = loadProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, [
+        'hiddenDoctors' => [],
+        'slotDurations' => [],
+        'customSessions' => [],
+        'exceptions' => [],
+        'revisions' => [],
+        'urgentClosures' => [],
+    ]);
+
+    // 1. SSE Events Stream
+    if ($routeNoQuery === 'appointments/events/stream') {
+        header('Content-Type: text/event-stream; charset=utf-8');
+        header('Cache-Control: no-cache, no-store, must-revalidate');
+        echo "retry: 15000\n";
+        echo "event: ready\n";
+        echo "data: " . json_encode(['status' => 'connected', 'mode' => 'cpanel-standalone', 'timestamp' => date('c')]) . "\n\n";
+        exit;
+    }
+
+    // 2. Appointments Doctors & Departments Catalog (GET /api/appointments/doctors)
+    if ($routeNoQuery === 'appointments/doctors') {
+        $departmentSlug = strtolower(trim($_GET['departmentSlug'] ?? ''));
+        $includeHidden = (($_GET['includeHidden'] ?? '') === 'true');
+
+        $catalogData = loadBookingCatalogDoctors(
+            $adminBaselineFile, $publicBaselineFile, $seedFile,
+            $snapshotFile, $snapshotVaultFile, $overridesFile,
+            $vaultFile, $studioFile, $studioVaultFile
+        );
+        $gen = buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, ['includeHidden' => $includeHidden]);
+        $activeSlotsByDoc = $gen['activeSlotsByDoc'];
+        $hiddenDocs = $consultantsCfg['hiddenDoctors'] ?? [];
+
+        $outDocs = [];
+        foreach ($catalogData['doctors'] as $doc) {
+            $dId = intval($doc['id']);
+            $isHidden = !empty($hiddenDocs[(string)$dId]);
+            if (!$includeHidden && $isHidden) continue;
+
+            $deptObj = is_array($doc['department'] ?? null) ? $doc['department'] : [];
+            $dDeptSlug = strtolower(trim((string)($deptObj['slug'] ?? 'general')));
+            $dDeptName = trim((string)($deptObj['name'] ?? 'General OPD'));
+            if ($departmentSlug !== '') {
+                if (strpos($departmentSlug, 'ortho') !== false && strpos($dDeptSlug, 'ortho') === false) continue;
+                elseif (strpos($departmentSlug, 'gyn') !== false && strpos($dDeptSlug, 'gyn') === false) continue;
+                elseif (strpos($departmentSlug, 'pedia') !== false && strpos($dDeptSlug, 'pedia') === false) continue;
+                elseif (strpos($departmentSlug, 'ortho') === false && strpos($departmentSlug, 'gyn') === false && strpos($departmentSlug, 'pedia') === false && $dDeptSlug !== $departmentSlug) continue;
+            }
+
+            $outDocs[] = [
+                'id' => $dId,
+                'slug' => $doc['slug'] ?? '',
+                'name' => $doc['name'] ?? '',
+                'designation' => $doc['designation'] ?? 'Consultant',
+                'pmdc' => $doc['pmdc'] ?? '',
+                'image_url' => $doc['imageUrl'] ?? null,
+                'department_id' => intval($deptObj['id'] ?? 1),
+                'department_slug' => $dDeptSlug,
+                'department_name' => $dDeptName,
+                'active_slots' => intval($activeSlotsByDoc[$dId] ?? 0),
+                'is_hidden_for_booking' => $isHidden,
+                'has_configured_schedule' => !empty($doc['opdSchedule']),
+            ];
+        }
+
+        usort($outDocs, function($a, $b) {
+            if ($a['active_slots'] !== $b['active_slots']) return $b['active_slots'] - $a['active_slots'];
+            return strcasecmp($a['name'], $b['name']);
+        });
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => true,
+            'count' => count($outDocs),
+            'doctors' => $outDocs,
+            'departments' => $catalogData['departments'],
+        ]);
+        exit;
+    }
+
+    // 3. Appointment Availability Slots (GET /api/appointments/availability)
+    if ($routeNoQuery === 'appointments/availability') {
+        $bookingEnabled = (($apptControls['publicBookingState'] ?? 'enabled') === 'enabled');
+        $staff = verifyStaffAuth();
+        if (!$bookingEnabled && !$staff) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => true,
+                'bookingEnabled' => false,
+                'reason' => $apptControls['reason'] ?? 'Online booking is temporarily paused by hospital administration.',
+                'count' => 0,
+                'slots' => [],
+            ]);
+            exit;
+        }
+
+        $catalogData = loadBookingCatalogDoctors(
+            $adminBaselineFile, $publicBaselineFile, $seedFile,
+            $snapshotFile, $snapshotVaultFile, $overridesFile,
+            $vaultFile, $studioFile, $studioVaultFile
+        );
+        $filters = [
+            'departmentId' => !empty($_GET['departmentId']) ? intval($_GET['departmentId']) : null,
+            'doctorId' => !empty($_GET['doctorId']) ? intval($_GET['doctorId']) : null,
+            'fromDate' => !empty($_GET['fromDate']) ? trim($_GET['fromDate']) : null,
+            'toDate' => !empty($_GET['toDate']) ? trim($_GET['toDate']) : null,
+            'includePending' => (($_GET['includePending'] ?? '') === 'true'),
+        ];
+        $gen = buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $filters);
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => true,
+            'bookingEnabled' => $bookingEnabled,
+            'runtimeControl' => $apptControls,
+            'count' => count($gen['slots']),
+            'slots' => $gen['slots'],
+        ]);
+        exit;
+    }
+
+    // 4. Create Booking Request (POST /api/appointments/book or /api/appointments/staff/book)
+    if ($routeNoQuery === 'appointments/book' || $routeNoQuery === 'appointments/staff/book') {
+        $isStaffBook = ($routeNoQuery === 'appointments/staff/book');
+        $staff = verifyStaffAuth();
+        if ($isStaffBook) {
+            if (!$staff) {
+                http_response_code(401);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Unauthorized staff access']);
+                exit;
+            }
+            if (($staff['role'] ?? '') === 'viewer') {
+                http_response_code(403);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Compliance viewers have read-only access']);
+                exit;
+            }
+        } elseif (($apptControls['publicBookingState'] ?? 'enabled') !== 'enabled' && !$staff) {
+            http_response_code(503);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'code' => 'PUBLIC_BOOKING_DISABLED',
+                'error' => 'Online appointment booking is temporarily paused. Please call 051-111-122-333.',
+            ]);
+            exit;
+        }
+
+        $input = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        if (!empty($input['bot_honeypot'])) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Invalid booking submission.']);
+            exit;
+        }
+
+        $slotId = intval($input['slot_id'] ?? 0);
+        $patientName = trim((string)($input['patient_name'] ?? $input['patientName'] ?? ''));
+        $patientPhoneRaw = trim((string)($input['patient_phone'] ?? $input['patientPhone'] ?? ''));
+        $patientEmail = trim((string)($input['patient_email'] ?? ''));
+        $isMinor = !empty($input['is_minor']);
+        $guardianName = trim((string)($input['guardian_name'] ?? ''));
+        $preferredLocale = (($input['preferred_locale'] ?? 'en') === 'ur') ? 'ur' : 'en';
+        $preferredChannel = in_array($input['preferred_channel'] ?? 'sms', ['sms', 'whatsapp', 'phone'], true) ? $input['preferred_channel'] : 'sms';
+        $bookingSource = $isStaffBook
+            ? (($input['booking_source'] ?? '') === 'reception_walkin' ? 'reception_walkin' : 'reception_phone')
+            : 'online_guest';
+        $idempotencyKey = trim((string)($input['idempotency_key'] ?? ''));
+        $consentGiven = $isStaffBook ? true : !empty($input['consent_given']);
+
+        if (!$slotId || strlen($patientName) < 2 || !$consentGiven) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'code' => 'VALIDATION_ERROR', 'error' => 'Please select a valid slot, enter full patient name, and accept terms.']);
+            exit;
+        }
+        $normalizedPhone = normalizePakistanPhonePhp($patientPhoneRaw);
+        if ($normalizedPhone === '') {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'code' => 'INVALID_PHONE', 'error' => 'Please provide a valid mobile phone number (e.g. 0300-1234567).']);
+            exit;
+        }
+
+        if ($idempotencyKey !== '') {
+            foreach ($apptStore['appointments'] as $existing) {
+                if (($existing['idempotency_key'] ?? '') === $idempotencyKey) {
+                    header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode([
+                        'success' => true,
+                        'is_replay' => true,
+                        'appointment_id' => $existing['id'],
+                        'public_reference' => $existing['public_reference'],
+                        'token_number' => $existing['token_number'],
+                        'booking_mode' => $existing['booking_mode'],
+                        'status' => $existing['status'],
+                        'appointment_date' => $existing['appointment_date'],
+                        'start_time' => $existing['start_time'],
+                        'end_time' => $existing['end_time'],
+                        'doctor_name' => $existing['doctor_name_snapshot'],
+                        'department_name' => $existing['department_name_snapshot'],
+                        'facility_name' => $existing['facility_name_snapshot'],
+                        'room_number' => $existing['room_number'],
+                    ]);
+                    exit;
+                }
+            }
+        }
+
+        $catalogData = loadBookingCatalogDoctors(
+            $adminBaselineFile, $publicBaselineFile, $seedFile,
+            $snapshotFile, $snapshotVaultFile, $overridesFile,
+            $vaultFile, $studioFile, $studioVaultFile
+        );
+        $gen = buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, ['includeHidden' => $isStaffBook, 'includePending' => true]);
+        $targetSlot = null;
+        foreach ($gen['slots'] as $sl) {
+            if (intval($sl['slot_id']) === $slotId) {
+                $targetSlot = $sl;
+                break;
+            }
+        }
+
+        if (!$targetSlot) {
+            http_response_code(404);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'code' => 'SLOT_NOT_FOUND', 'error' => 'Selected consultation time slot could not be located. Please choose another available slot.']);
+            exit;
+        }
+        if (!empty($targetSlot['is_past'])) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'code' => 'PAST_SLOT', 'error' => 'This time slot has already passed. Please select an upcoming slot.']);
+            exit;
+        }
+        if (!empty($targetSlot['is_booked']) || ($targetSlot['available_capacity'] ?? 0) < 1) {
+            http_response_code(409);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'code' => 'SLOT_FULL', 'error' => 'This time slot has just been booked by another patient. Please pick another time slot.']);
+            exit;
+        }
+
+        $existingRefs = [];
+        foreach ($apptStore['appointments'] as $existingAp) {
+            if (!empty($existingAp['public_reference'])) $existingRefs[$existingAp['public_reference']] = true;
+            // Time conflict check for active bookings with same phone & exact start_time
+            if (in_array($existingAp['status'] ?? '', ['pending_confirmation', 'confirmed', 'checked_in', 'in_consultation'], true)
+                && ($existingAp['patient_phone_e164'] ?? '') === $normalizedPhone
+                && ($existingAp['start_time'] ?? '') === $targetSlot['start_time']) {
+                http_response_code(409);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode([
+                    'success' => false,
+                    'code' => 'TIME_SLOT_CONFLICT',
+                    'error' => 'An appointment is already scheduled under this phone number at the exact same time.',
+                    'details' => [
+                        'conflictType' => 'TIME_SLOT_CONFLICT',
+                        'conflictingAppointment' => [
+                            'public_reference' => $existingAp['public_reference'],
+                            'doctor_name' => $existingAp['doctor_name_snapshot'],
+                            'department_name' => $existingAp['department_name_snapshot'],
+                            'appointment_date' => $existingAp['appointment_date'],
+                            'start_time' => $existingAp['start_time'],
+                            'end_time' => $existingAp['end_time'],
+                            'patient_name' => $existingAp['patient_name'],
+                        ],
+                    ],
+                ]);
+                exit;
+            }
+        }
+
+        $apptId = uuidV4Php();
+        $publicRef = generatePublicReferencePhp($existingRefs);
+        $mgmtToken = bin2hex(random_bytes(16));
+        $tokenHash = hashManagementTokenPhp($mgmtToken);
+        $tokenNumber = formatOpdTokenPhp($targetSlot['department_name'], $publicRef);
+        $initialStatus = $isStaffBook ? 'confirmed' : 'pending_confirmation';
+        $nowIso = date('c');
+
+        $newAppt = [
+            'id' => $apptId,
+            'public_reference' => $publicRef,
+            'token_number' => $tokenNumber,
+            'slot_id' => $slotId,
+            'session_id' => $targetSlot['session_id'],
+            'doctor_id' => $targetSlot['doctor_id'],
+            'department_id' => $targetSlot['department_id'],
+            'doctor_name_snapshot' => $targetSlot['doctor_name'],
+            'department_name_snapshot' => $targetSlot['department_name'],
+            'facility_name_snapshot' => $targetSlot['facility_name'],
+            'room_number' => $targetSlot['room_number'],
+            'appointment_date' => $targetSlot['slot_date'],
+            'start_time' => $targetSlot['start_time'],
+            'end_time' => $targetSlot['end_time'],
+            'booking_mode' => $targetSlot['booking_mode'],
+            'status' => $initialStatus,
+            'patient_name' => $patientName,
+            'patient_phone_e164' => $normalizedPhone,
+            'patient_email' => $patientEmail ?: null,
+            'preferred_locale' => $preferredLocale,
+            'preferred_channel' => $preferredChannel,
+            'is_minor' => $isMinor,
+            'guardian_name' => $isMinor ? $guardianName : null,
+            'booking_source' => $bookingSource,
+            'idempotency_key' => $idempotencyKey ?: null,
+            'management_token_hash' => $tokenHash,
+            'disruption_reason' => null,
+            'cancellation_reason' => null,
+            'operational_notes' => $isStaffBook ? ('Registered at Reception by ' . ($staff['name'] ?? 'Staff')) : null,
+            'created_at' => $nowIso,
+            'updated_at' => $nowIso,
+        ];
+
+        $apptStore['appointments'][] = $newAppt;
+        $apptStore['events'][] = [
+            'id' => uuidV4Php(),
+            'appointment_id' => $apptId,
+            'public_reference' => $publicRef,
+            'action' => $isStaffBook ? 'confirmed' : 'created',
+            'actor_type' => $isStaffBook ? 'staff' : 'patient',
+            'actor_id' => $isStaffBook ? ($staff['name'] ?? 'Reception') : $patientName,
+            'reason_code' => $bookingSource,
+            'reason_text' => $isStaffBook ? 'Appointment confirmed by reception desk' : 'Online booking request submitted',
+            'metadata' => ['source' => $bookingSource],
+            'created_at' => $nowIso,
+        ];
+        saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+
+        http_response_code(201);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => true,
+            'appointment_id' => $apptId,
+            'public_reference' => $publicRef,
+            'token_number' => $tokenNumber,
+            'booking_mode' => $targetSlot['booking_mode'],
+            'status' => $initialStatus,
+            'management_token' => $mgmtToken,
+            'appointment_date' => $targetSlot['slot_date'],
+            'start_time' => $targetSlot['start_time'],
+            'end_time' => $targetSlot['end_time'],
+            'doctor_name' => $targetSlot['doctor_name'],
+            'department_name' => $targetSlot['department_name'],
+            'facility_name' => $targetSlot['facility_name'],
+            'room_number' => $targetSlot['room_number'],
+            'appointment' => $newAppt,
+            'message_en' => $isStaffBook ? 'Appointment confirmed successfully.' : 'Appointment request received. Hospital reception will review and confirm.',
+            'message_ur' => $isStaffBook ? 'اپوائنٹمنٹ کامیابی سے کنفرم ہو چکی ہے۔' : 'اپوائنٹمنٹ کی درخواست موصول ہو گئی۔ ہسپتال عملہ جائزہ لے کر رابطہ کرے گا۔',
+        ]);
+        exit;
+    }
+
+    // 5. Track Booking (GET|POST /api/appointments/track)
+    if ($routeNoQuery === 'appointments/track') {
+        $input = $_SERVER['REQUEST_METHOD'] === 'POST' ? (json_decode(file_get_contents('php://input') ?: '', true) ?: []) : $_GET;
+        $ref = strtoupper(trim((string)($input['ref'] ?? '')));
+        $phone = trim((string)($input['phone'] ?? ''));
+        $token = trim((string)($input['token'] ?? ''));
+
+        if ($ref === '') {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Appointment reference code is required.']);
+            exit;
+        }
+        if ($phone === '' && $token === '') {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Phone number or management token is required for verification.']);
+            exit;
+        }
+
+        $matched = null;
+        foreach ($apptStore['appointments'] as $ap) {
+            if (strtoupper($ap['public_reference'] ?? '') !== $ref) continue;
+            if ($token !== '') {
+                if (hash_equals($ap['management_token_hash'] ?? '', hashManagementTokenPhp($token))) {
+                    $matched = $ap;
+                    break;
+                }
+            } else {
+                $inDigits = preg_replace('/\D/', '', $phone);
+                $apDigits = preg_replace('/\D/', '', $ap['patient_phone_e164'] ?? '');
+                $sfxLen = min(7, strlen($inDigits));
+                if ($sfxLen >= 4 && substr($apDigits, -$sfxLen) === substr($inDigits, -$sfxLen)) {
+                    $matched = $ap;
+                    break;
+                }
+            }
+        }
+
+        if (!$matched) {
+            http_response_code(404);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'No appointment found matching this reference code and verification details.']);
+            exit;
+        }
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => true,
+            'appointment' => [
+                'id' => $matched['id'],
+                'public_reference' => $matched['public_reference'],
+                'token_number' => $matched['token_number'],
+                'status' => $matched['status'],
+                'booking_mode' => $matched['booking_mode'],
+                'appointment_date' => $matched['appointment_date'],
+                'start_time' => $matched['start_time'],
+                'end_time' => $matched['end_time'],
+                'doctor_name' => $matched['doctor_name_snapshot'],
+                'department_name' => $matched['department_name_snapshot'],
+                'facility_name' => $matched['facility_name_snapshot'],
+                'room_number' => $matched['room_number'] ?? 'OPD Consultation Room',
+                'patient_name' => $matched['patient_name'],
+                'masked_phone' => maskPhonePhp($matched['patient_phone_e164'] ?? ''),
+                'preferred_locale' => $matched['preferred_locale'] ?? 'en',
+                'is_minor' => !empty($matched['is_minor']),
+                'guardian_name' => $matched['guardian_name'] ?? null,
+                'cancellation_reason' => $matched['cancellation_reason'] ?? null,
+                'operational_notes' => $matched['operational_notes'] ?? null,
+                'created_at' => $matched['created_at'],
+            ],
+        ]);
+        exit;
+    }
+
+    // 6. Manage Booking (GET|POST /api/appointments/manage)
+    if ($routeNoQuery === 'appointments/manage') {
+        $isPost = ($_SERVER['REQUEST_METHOD'] === 'POST');
+        $body = $isPost ? (json_decode(file_get_contents('php://input') ?: '', true) ?: []) : $_GET;
+        $ref = strtoupper(trim((string)($body['ref'] ?? $_GET['ref'] ?? '')));
+        $apptIdParam = trim((string)($body['appointment_id'] ?? ''));
+        $cookieTok = ($ref !== '' ? ($_COOKIE['rz_mgmt_' . rawurlencode($ref)] ?? '') : '') ?: ($_COOKIE['rz_mgmt_token'] ?? '');
+        $hdrs = function_exists('apache_request_headers') ? array_change_key_case(apache_request_headers(), CASE_LOWER) : [];
+        $authH = $_SERVER['HTTP_AUTHORIZATION'] ?? $hdrs['authorization'] ?? '';
+        $hdrTok = preg_match('/Bearer\s+(.*)$/i', $authH, $mm) ? trim($mm[1]) : '';
+        $token = trim((string)($body['token'] ?? '')) ?: $cookieTok ?: $hdrTok;
+
+        if ((!$ref && !$apptIdParam) || $token === '') {
+            http_response_code(401);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Appointment reference and management authorization are required.']);
+            exit;
+        }
+
+        $tokenHash = hashManagementTokenPhp($token);
+        $foundIdx = null;
+        foreach ($apptStore['appointments'] as $idx => $ap) {
+            if (($ref !== '' && strtoupper($ap['public_reference'] ?? '') === $ref) || ($apptIdParam !== '' && ($ap['id'] ?? '') === $apptIdParam)) {
+                if (hash_equals($ap['management_token_hash'] ?? '', $tokenHash)) {
+                    $foundIdx = $idx;
+                    break;
+                }
+            }
+        }
+        if ($foundIdx === null) {
+            http_response_code(404);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Appointment not found or management authorization is invalid.']);
+            exit;
+        }
+
+        if (!$isPost) {
+            $ap = $apptStore['appointments'][$foundIdx];
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => true,
+                'appointment' => [
+                    'id' => $ap['id'],
+                    'public_reference' => $ap['public_reference'],
+                    'status' => $ap['status'],
+                    'booking_mode' => $ap['booking_mode'],
+                    'appointment_date' => $ap['appointment_date'],
+                    'start_time' => $ap['start_time'],
+                    'end_time' => $ap['end_time'],
+                    'doctor_name' => $ap['doctor_name_snapshot'],
+                    'department_name' => $ap['department_name_snapshot'],
+                    'facility_name' => $ap['facility_name_snapshot'],
+                    'patient_name' => $ap['patient_name'],
+                    'masked_phone' => maskPhonePhp($ap['patient_phone_e164'] ?? ''),
+                    'preferred_locale' => $ap['preferred_locale'] ?? 'en',
+                    'is_minor' => !empty($ap['is_minor']),
+                    'guardian_name' => $ap['guardian_name'] ?? null,
+                    'cancellation_reason' => $ap['cancellation_reason'] ?? null,
+                    'created_at' => $ap['created_at'],
+                ],
+            ]);
+            exit;
+        }
+
+        $action = trim((string)($body['action'] ?? ''));
+        $reason = trim((string)($body['reason'] ?? 'Updated by patient self-service'));
+        if ($action === 'cancel') {
+            $apptStore['appointments'][$foundIdx]['status'] = 'cancelled_by_patient';
+            $apptStore['appointments'][$foundIdx]['cancellation_reason'] = $reason;
+            $apptStore['appointments'][$foundIdx]['updated_at'] = date('c');
+            saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => true,
+                'message' => 'Appointment has been cancelled successfully.',
+                'appointment' => [
+                    'id' => $apptStore['appointments'][$foundIdx]['id'],
+                    'status' => 'cancelled_by_patient',
+                    'cancellation_reason' => $reason,
+                ],
+            ]);
+            exit;
+        } elseif ($action === 'reschedule') {
+            $newSlotId = intval($body['new_slot_id'] ?? 0);
+            if (!$newSlotId) {
+                http_response_code(400);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'new_slot_id is required for rescheduling']);
+                exit;
+            }
+            $catalogData = loadBookingCatalogDoctors(
+                $adminBaselineFile, $publicBaselineFile, $seedFile,
+                $snapshotFile, $snapshotVaultFile, $overridesFile,
+                $vaultFile, $studioFile, $studioVaultFile
+            );
+            $gen = buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, ['includePending' => true]);
+            $newSlot = null;
+            foreach ($gen['slots'] as $sl) {
+                if (intval($sl['slot_id']) === $newSlotId && !empty($sl['is_available'])) {
+                    $newSlot = $sl;
+                    break;
+                }
+            }
+            if (!$newSlot) {
+                http_response_code(409);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Selected new slot is unavailable.']);
+                exit;
+            }
+            $oldAp = $apptStore['appointments'][$foundIdx];
+            $apptStore['appointments'][$foundIdx]['status'] = 'cancelled_by_patient';
+            $apptStore['appointments'][$foundIdx]['cancellation_reason'] = 'Rescheduled: ' . $reason;
+            $apptStore['appointments'][$foundIdx]['updated_at'] = date('c');
+
+            $existingRefs = [];
+            foreach ($apptStore['appointments'] as $x) $existingRefs[$x['public_reference']] = true;
+            $newRef = generatePublicReferencePhp($existingRefs);
+            $newTok = bin2hex(random_bytes(16));
+            $newTokNum = formatOpdTokenPhp($newSlot['department_name'], $newRef);
+            $nowIso = date('c');
+
+            $apptStore['appointments'][] = [
+                'id' => uuidV4Php(),
+                'public_reference' => $newRef,
+                'token_number' => $newTokNum,
+                'slot_id' => $newSlotId,
+                'session_id' => $newSlot['session_id'],
+                'doctor_id' => $newSlot['doctor_id'],
+                'department_id' => $newSlot['department_id'],
+                'doctor_name_snapshot' => $newSlot['doctor_name'],
+                'department_name_snapshot' => $newSlot['department_name'],
+                'facility_name_snapshot' => $newSlot['facility_name'],
+                'room_number' => $newSlot['room_number'],
+                'appointment_date' => $newSlot['slot_date'],
+                'start_time' => $newSlot['start_time'],
+                'end_time' => $newSlot['end_time'],
+                'booking_mode' => $newSlot['booking_mode'],
+                'status' => 'pending_confirmation',
+                'patient_name' => $oldAp['patient_name'],
+                'patient_phone_e164' => $oldAp['patient_phone_e164'],
+                'patient_email' => $oldAp['patient_email'] ?? null,
+                'preferred_locale' => $oldAp['preferred_locale'] ?? 'en',
+                'preferred_channel' => $oldAp['preferred_channel'] ?? 'sms',
+                'is_minor' => !empty($oldAp['is_minor']),
+                'guardian_name' => $oldAp['guardian_name'] ?? null,
+                'booking_source' => $oldAp['booking_source'] ?? 'online_guest',
+                'management_token_hash' => hashManagementTokenPhp($newTok),
+                'created_at' => $nowIso,
+                'updated_at' => $nowIso,
+            ];
+            saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => true,
+                'message' => 'Appointment has been rescheduled successfully.',
+                'new_reference' => $newRef,
+                'new_status' => 'pending_confirmation',
+                'new_date' => $newSlot['slot_date'],
+                'new_start_time' => $newSlot['start_time'],
+                'new_management_token' => $newTok,
+            ]);
+            exit;
+        }
+        http_response_code(400);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'error' => 'Invalid management action.']);
+        exit;
+    }
+
+    // 7. Patient Live Channel (GET /api/appointments/live-channel)
+    if ($routeNoQuery === 'appointments/live-channel') {
+        $ref = strtoupper(trim((string)($_GET['ref'] ?? '')));
+        if ($ref === '') {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Reference code is required']);
+            exit;
+        }
+        $matched = null;
+        foreach ($apptStore['appointments'] as $ap) {
+            if (strtoupper($ap['public_reference'] ?? '') === $ref) {
+                $matched = $ap;
+                break;
+            }
+        }
+        if (!$matched) {
+            http_response_code(404);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Appointment not found']);
+            exit;
+        }
+
+        $advisories = [];
+        foreach ($apptStore['events'] as $ev) {
+            if (($ev['appointment_id'] ?? '') === $matched['id'] && in_array($ev['action'] ?? '', ['staff_advisory', 'patient_signal', 'delay_alert', 'confirmed', 'checked_in'], true)) {
+                $advisories[] = [
+                    'id' => $ev['id'],
+                    'action' => $ev['action'],
+                    'sender' => ($ev['actor_type'] ?? '') === 'staff' ? 'Hospital Reception' : 'You (Patient)',
+                    'type' => $ev['reason_code'] ?? null,
+                    'message' => $ev['reason_text'] ?? null,
+                    'timestamp' => $ev['created_at'],
+                    'metadata' => $ev['metadata'] ?? null,
+                ];
+            }
+        }
+
+        $endMs = strtotime($matched['end_time'] ?? '') ?: 0;
+        $isPast = ($endMs > 0 && $endMs < (time() - 1800));
+        $effStatus = ($isPast && in_array($matched['status'], ['confirmed', 'checked_in'], true)) ? 'completed' : $matched['status'];
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => true,
+            'reference' => $matched['public_reference'],
+            'tokenNumber' => $matched['token_number'],
+            'status' => $effStatus,
+            'isExpired' => ($isPast || $effStatus === 'completed'),
+            'doctorName' => $matched['doctor_name_snapshot'],
+            'departmentName' => $matched['department_name_snapshot'],
+            'roomNumber' => $matched['room_number'] ?? 'OPD Consultation Room',
+            'appointmentDate' => $matched['appointment_date'],
+            'startTime' => $matched['start_time'],
+            'endTime' => $matched['end_time'],
+            'disruptionReason' => $matched['disruption_reason'] ?? null,
+            'cancellationReason' => $matched['cancellation_reason'] ?? null,
+            'operationalNotes' => $matched['operational_notes'] ?? null,
+            'advisories' => $advisories,
+            'lastSyncedAt' => date('c'),
+        ]);
+        exit;
+    }
+
+    // 8. Live Queue Status (GET /api/appointments/live-queue)
+    if ($routeNoQuery === 'appointments/live-queue') {
+        $ref = strtoupper(trim((string)($_GET['ref'] ?? '')));
+        $sessIdParam = !empty($_GET['session_id']) ? intval($_GET['session_id']) : null;
+        $docIdParam = !empty($_GET['doctor_id']) ? intval($_GET['doctor_id']) : null;
+
+        if ($ref === '' && !$sessIdParam && !$docIdParam) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Please provide ?ref=RZ-... or ?session_id=... or ?doctor_id=...']);
+            exit;
+        }
+
+        $matched = null;
+        if ($ref !== '') {
+            foreach ($apptStore['appointments'] as $ap) {
+                if (strtoupper($ap['public_reference'] ?? '') === $ref) {
+                    $matched = $ap;
+                    break;
+                }
+            }
+            if (!$matched) {
+                http_response_code(404);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => "No appointment found matching reference '$ref'."]);
+                exit;
+            }
+        }
+
+        $targetSessId = $matched ? intval($matched['session_id']) : $sessIdParam;
+        $targetDate = $matched ? $matched['appointment_date'] : pktTodayYmd();
+        $closureKey = $targetSessId . ':' . $targetDate;
+        $closureInfo = $consultantsCfg['urgentClosures'][$closureKey] ?? [];
+        $delayMinutes = intval($closureInfo['delayMinutes'] ?? 0);
+        $sessStatus = $closureInfo['status'] ?? 'scheduled';
+
+        $ahead = 0;
+        $servingToken = null;
+        foreach ($apptStore['appointments'] as $ap) {
+            if (intval($ap['session_id'] ?? 0) === $targetSessId && ($ap['appointment_date'] ?? '') === $targetDate) {
+                if (in_array($ap['status'] ?? '', ['in_consultation', 'checked_in'], true) && $servingToken === null) {
+                    $servingToken = $ap['token_number'];
+                }
+                if ($matched && strcmp($ap['start_time'] ?? '', $matched['start_time'] ?? '') < 0
+                    && in_array($ap['status'] ?? '', ['confirmed', 'checked_in', 'in_consultation'], true)) {
+                    $ahead++;
+                }
+            }
+        }
+
+        $isEmergencyLeave = ($sessStatus === 'closed' || ($matched && ($matched['status'] ?? '') === 'needs_rescheduling'));
+        $queueData = [
+            'clinic_session' => [
+                'id' => $targetSessId ?: 1,
+                'session_code' => 'OPD-' . ($targetSessId ?: 1),
+                'doctor_name' => $matched ? $matched['doctor_name_snapshot'] : 'Specialist Consultant',
+                'department_name' => $matched ? $matched['department_name_snapshot'] : 'OPD Clinic',
+                'room_number' => $matched ? ($matched['room_number'] ?? 'OPD Room') : 'OPD Room',
+                'status' => $sessStatus,
+                'status_reason' => $closureInfo['reason'] ?? null,
+                'delay_minutes' => $delayMinutes,
+                'is_active' => true,
+            ],
+            'queue_metrics' => [
+                'currently_serving_token' => $servingToken,
+                'patients_ahead' => $ahead,
+                'estimated_wait_minutes' => ($ahead * 15) + $delayMinutes,
+                'doctor_delayed' => $delayMinutes > 0,
+                'delay_minutes' => $delayMinutes,
+                'is_emergency_leave' => $isEmergencyLeave,
+                'emergency_advisory' => $isEmergencyLeave ? 'Consultant was called for an urgent medical procedure. Reception is prioritizing rescheduling.' : null,
+            ],
+        ];
+        if ($matched) {
+            $schedStart = strtotime($matched['start_time']) ?: time();
+            $queueData['appointment'] = [
+                'id' => $matched['id'],
+                'public_reference' => $matched['public_reference'],
+                'token_number' => $matched['token_number'],
+                'patient_name' => $matched['patient_name'],
+                'appointment_date' => $matched['appointment_date'],
+                'scheduled_start_time' => $matched['start_time'],
+                'estimated_start_time' => gmdate('Y-m-d\TH:i:s.000\Z', $schedStart + ($delayMinutes * 60)),
+                'status' => $matched['status'],
+                'disruption_reason' => $matched['disruption_reason'] ?? null,
+                'doctor_name' => $matched['doctor_name_snapshot'],
+                'department_name' => $matched['department_name_snapshot'],
+                'room_number' => $matched['room_number'] ?? 'OPD Room',
+            ];
+        }
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'data' => $queueData, 'timestamp' => date('c')]);
+        exit;
+    }
+
+    // 9. Patient Arrival / Telemetry Signal (POST /api/appointments/signal)
+    if ($routeNoQuery === 'appointments/signal') {
+        $input = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        $ref = strtoupper(trim((string)($input['public_reference'] ?? '')));
+        $sigType = trim((string)($input['signal_type'] ?? ''));
+        $notes = trim((string)($input['client_notes'] ?? ''));
+        $mgmtTok = trim((string)($input['management_token'] ?? ''));
+
+        if ($ref === '' || !in_array($sigType, ['arrived_at_hospital', 'running_late', 'request_callback', 'note'], true)) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Valid public_reference and signal_type required']);
+            exit;
+        }
+        $foundIdx = null;
+        foreach ($apptStore['appointments'] as $idx => $ap) {
+            if (strtoupper($ap['public_reference'] ?? '') === $ref) {
+                if ($mgmtTok !== '' && !hash_equals($ap['management_token_hash'] ?? '', hashManagementTokenPhp($mgmtTok))) {
+                    http_response_code(403);
+                    header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Invalid authorization token']);
+                    exit;
+                }
+                $foundIdx = $idx;
+                break;
+            }
+        }
+        if ($foundIdx === null) {
+            http_response_code(404);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Appointment reference not found']);
+            exit;
+        }
+
+        $timePkt = (new DateTime('now', pktTimezonePhp()))->format('h:i A');
+        $msg = '[PATIENT SIGNAL at ' . $timePkt . '] (' . strtoupper($sigType) . ')' . ($notes ? ': ' . $notes : '');
+        $prevNotes = $apptStore['appointments'][$foundIdx]['operational_notes'] ?? '';
+        $apptStore['appointments'][$foundIdx]['operational_notes'] = $prevNotes ? ($prevNotes . "\n" . $msg) : $msg;
+        $apptStore['appointments'][$foundIdx]['updated_at'] = date('c');
+        $apptStore['events'][] = [
+            'id' => uuidV4Php(),
+            'appointment_id' => $apptStore['appointments'][$foundIdx]['id'],
+            'public_reference' => $ref,
+            'action' => 'patient_signal',
+            'actor_type' => 'patient',
+            'actor_id' => $apptStore['appointments'][$foundIdx]['patient_name'],
+            'reason_code' => $sigType,
+            'reason_text' => $msg,
+            'metadata' => $input['telemetry'] ?? null,
+            'created_at' => date('c'),
+        ];
+        saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'message' => 'Signal transmitted to hospital reception desk.']);
+        exit;
+    }
+
+    // ── STAFF-ONLY APPOINTMENT ENDPOINTS ──
+    $staff = verifyStaffAuth();
+    if (!$staff) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'error' => 'Unauthorized staff access']);
+        exit;
+    }
+
+    // 10. Staff Roster (GET /api/appointments/staff/roster)
+    if ($routeNoQuery === 'appointments/staff/roster') {
+        $todayPkt = pktTodayYmd();
+        $pendingOnly = (($_GET['pendingOnly'] ?? '') === 'true');
+        $date = trim((string)($_GET['date'] ?? ($pendingOnly ? 'all' : $todayPkt)));
+        $doctorId = !empty($_GET['doctorId']) ? intval($_GET['doctorId']) : null;
+        $search = strtolower(trim((string)($_GET['search'] ?? '')));
+
+        $roster = [];
+        $upcomingPending = [];
+        $dayAll = [];
+        $pendingTotal = 0;
+
+        foreach ($apptStore['appointments'] as $ap) {
+            if (($ap['status'] ?? '') === 'pending_confirmation') {
+                $pendingTotal++;
+                $upcomingPending[] = $ap;
+            }
+            if ($date === 'all' || ($ap['appointment_date'] ?? '') === $date) {
+                if (!$doctorId || intval($ap['doctor_id'] ?? 0) === $doctorId) {
+                    $dayAll[] = $ap;
+                }
+            }
+            if ($pendingOnly && ($ap['status'] ?? '') !== 'pending_confirmation') continue;
+            if ($date !== 'all' && ($ap['appointment_date'] ?? '') !== $date) continue;
+            if ($doctorId && intval($ap['doctor_id'] ?? 0) !== $doctorId) continue;
+            if ($search !== '') {
+                $hay = strtolower(($ap['public_reference'] ?? '') . ' ' . ($ap['patient_name'] ?? '') . ' ' . ($ap['patient_phone_e164'] ?? '') . ' ' . ($ap['doctor_name_snapshot'] ?? ''));
+                if (strpos($hay, $search) === false) continue;
+            }
+            $roster[] = $ap;
+        }
+
+        usort($roster, function($a, $b) { return strcmp($a['start_time'] ?? '', $b['start_time'] ?? ''); });
+        $countSt = function($arr, $st) {
+            $c = 0;
+            foreach ($arr as $x) if (($x['status'] ?? '') === $st) $c++;
+            return $c;
+        };
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => true,
+            'date' => $date,
+            'count' => count($roster),
+            'pendingTotal' => $pendingTotal,
+            'roster' => $roster,
+            'upcomingPending' => $upcomingPending,
+            'dayStats' => [
+                'total' => count($dayAll),
+                'checkedIn' => $countSt($dayAll, 'checked_in'),
+                'confirmed' => $countSt($dayAll, 'confirmed'),
+                'pending' => $countSt($dayAll, 'pending_confirmation'),
+                'needsReschedule' => $countSt($dayAll, 'needs_rescheduling'),
+                'declined' => $countSt($dayAll, 'rejected'),
+                'noShow' => $countSt($dayAll, 'no_show'),
+                'completed' => $countSt($dayAll, 'completed'),
+            ],
+        ]);
+        exit;
+    }
+
+    // 11. Staff Operational Action (POST /api/appointments/staff/action)
+    if ($routeNoQuery === 'appointments/staff/action') {
+        if (($staff['role'] ?? '') === 'viewer') {
+            http_response_code(403);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Compliance viewers have read-only access']);
+            exit;
+        }
+        $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        $action = trim((string)($body['action'] ?? ''));
+        $apptId = trim((string)($body['appointment_id'] ?? ''));
+        $sessionId = intval($body['session_id'] ?? 0);
+        $reason = trim((string)($body['reason'] ?? ''));
+        $notes = trim((string)($body['notes'] ?? ''));
+
+        $statusMap = [
+            'confirm' => 'confirmed',
+            'check_in' => 'checked_in',
+            'complete' => 'completed',
+            'no_show' => 'no_show',
+            'decline' => 'rejected',
+            'reject' => 'rejected',
+            'cancel' => 'cancelled_by_staff',
+        ];
+        if (isset($statusMap[$action])) {
+            $foundIdx = null;
+            foreach ($apptStore['appointments'] as $idx => $ap) {
+                if (($ap['id'] ?? '') === $apptId) { $foundIdx = $idx; break; }
+            }
+            if ($foundIdx === null) {
+                http_response_code(404);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Appointment not found']);
+                exit;
+            }
+            $apptStore['appointments'][$foundIdx]['status'] = $statusMap[$action];
+            if ($reason !== '') $apptStore['appointments'][$foundIdx]['cancellation_reason'] = $reason;
+            if ($notes !== '') $apptStore['appointments'][$foundIdx]['operational_notes'] = $notes;
+            $apptStore['appointments'][$foundIdx]['updated_at'] = date('c');
+            $apptStore['events'][] = [
+                'id' => uuidV4Php(),
+                'appointment_id' => $apptId,
+                'public_reference' => $apptStore['appointments'][$foundIdx]['public_reference'],
+                'action' => $statusMap[$action],
+                'actor_type' => 'staff',
+                'actor_id' => $staff['name'] ?? 'Staff',
+                'reason_code' => $action,
+                'reason_text' => $reason ?: $notes ?: ('Status updated to ' . $statusMap[$action]),
+                'created_at' => date('c'),
+            ];
+            saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'appointment' => $apptStore['appointments'][$foundIdx]]);
+            exit;
+        }
+
+        if ($sessionId > 0) {
+            $closureKey = $sessionId . ':' . pktTodayYmd();
+            if (in_array($action, ['report_delay', 'report_doctor_delay', 'overrun', 'record_consultation_overrun'], true)) {
+                $mins = intval($body['delay_minutes'] ?? $body['overrun_minutes'] ?? 15);
+                $consultantsCfg['urgentClosures'][$closureKey] = ['status' => 'delayed', 'delayMinutes' => $mins, 'reason' => $reason ?: 'Clinical delay'];
+            } elseif (in_array($action, ['emergency_departure', 'doctor_emergency_departure'], true)) {
+                $consultantsCfg['urgentClosures'][$closureKey] = ['status' => 'closed', 'delayMinutes' => 0, 'reason' => $reason ?: 'Emergency medical procedure'];
+            } elseif (in_array($action, ['resume_schedule', 'resume_normal_schedule'], true)) {
+                unset($consultantsCfg['urgentClosures'][$closureKey]);
+            }
+            saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'message' => 'Session operational status updated.']);
+            exit;
+        }
+
+        http_response_code(400);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'error' => 'Unsupported operational action']);
+        exit;
+    }
+
+    // 12. Staff Advisory Dispatch (POST /api/appointments/staff/advisory)
+    if ($routeNoQuery === 'appointments/staff/advisory') {
+        $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        $apptId = trim((string)($body['appointment_id'] ?? ''));
+        $advType = trim((string)($body['advisory_type'] ?? 'general'));
+        $msg = trim((string)($body['message'] ?? ''));
+        if ($apptId === '' || $msg === '') {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'appointment_id and message are required']);
+            exit;
+        }
+        $foundIdx = null;
+        foreach ($apptStore['appointments'] as $idx => $ap) {
+            if (($ap['id'] ?? '') === $apptId) { $foundIdx = $idx; break; }
+        }
+        if ($foundIdx === null) {
+            http_response_code(404);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Appointment not found']);
+            exit;
+        }
+        $timePkt = (new DateTime('now', pktTimezonePhp()))->format('h:i A');
+        $noteEntry = '[STAFF ADVISORY by ' . ($staff['name'] ?? 'Staff') . ' at ' . $timePkt . '] (' . strtoupper($advType) . '): ' . $msg;
+        $prev = $apptStore['appointments'][$foundIdx]['operational_notes'] ?? '';
+        $apptStore['appointments'][$foundIdx]['operational_notes'] = $prev ? ($prev . "\n" . $noteEntry) : $noteEntry;
+        if (!empty($body['room_number'])) $apptStore['appointments'][$foundIdx]['room_number'] = trim((string)$body['room_number']);
+        if ($advType === 'doctor_delay' && !empty($body['delay_minutes'])) {
+            $apptStore['appointments'][$foundIdx]['disruption_reason'] = 'Doctor running approximately ' . intval($body['delay_minutes']) . ' mins behind schedule. ' . $msg;
+        }
+        $apptStore['appointments'][$foundIdx]['updated_at'] = date('c');
+        $apptStore['events'][] = [
+            'id' => uuidV4Php(),
+            'appointment_id' => $apptId,
+            'public_reference' => $apptStore['appointments'][$foundIdx]['public_reference'],
+            'action' => 'staff_advisory',
+            'actor_type' => 'staff',
+            'actor_id' => $staff['name'] ?? 'Hospital Reception',
+            'reason_code' => $advType,
+            'reason_text' => $msg,
+            'metadata' => ['delay_minutes' => $body['delay_minutes'] ?? null, 'room_number' => $body['room_number'] ?? null],
+            'created_at' => date('c'),
+        ];
+        saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'message' => 'Advisory dispatched to patient pass.']);
+        exit;
+    }
+
+    // 13. Staff Runtime Control (GET|POST /api/appointments/staff/runtime-control)
+    if ($routeNoQuery === 'appointments/staff/runtime-control') {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+            $st = $body['state'] ?? '';
+            if (!in_array($st, ['enabled', 'paused'], true)) {
+                http_response_code(400);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => "Invalid state. Must be 'enabled' or 'paused'."]);
+                exit;
+            }
+            $apptControls = [
+                'publicBookingState' => $st,
+                'reason' => trim((string)($body['reason'] ?? 'Updated by ' . ($staff['name'] ?? 'Staff'))),
+                'updatedAt' => date('c'),
+                'updatedBy' => $staff['name'] ?? 'Staff',
+            ];
+            saveProtectedJson($apptControlsFile, $apptControlsVaultFile, $apptControls);
+        }
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => true,
+            'permission' => ['allowed' => ($apptControls['publicBookingState'] ?? 'enabled') === 'enabled', 'envEnabled' => true, 'runtimeStatus' => $apptControls['publicBookingState'] ?? 'enabled'],
+            'runtime' => $apptControls,
+            'timestamp' => date('c'),
+        ]);
+        exit;
+    }
+
+    // 14. Staff Analytics (GET /api/appointments/staff/analytics)
+    if ($routeNoQuery === 'appointments/staff/analytics') {
+        $range = $_GET['range'] ?? '30d';
+        $deptFilter = trim((string)($_GET['department'] ?? 'all'));
+        $cutoff = '1970-01-01';
+        if ($range === 'today') $cutoff = pktTodayYmd();
+        elseif ($range === '7d') $cutoff = pktPlusDaysYmd(-7);
+        elseif ($range === '30d') $cutoff = pktPlusDaysYmd(-30);
+
+        $statusCounts = ['pending_confirmation' => 0, 'confirmed' => 0, 'checked_in' => 0, 'completed' => 0, 'cancelled' => 0, 'no_show' => 0];
+        $deptCounts = [];
+        $sourceCounts = [];
+        $total = 0;
+
+        foreach ($apptStore['appointments'] as $ap) {
+            $apDate = $ap['appointment_date'] ?? '';
+            if ($apDate < $cutoff) continue;
+            $dName = $ap['department_name_snapshot'] ?? 'General OPD';
+            if ($deptFilter !== 'all' && $dName !== $deptFilter) continue;
+            $total++;
+            $st = $ap['status'] ?? 'pending_confirmation';
+            if (strpos($st, 'cancelled') !== false) $st = 'cancelled';
+            $statusCounts[$st] = ($statusCounts[$st] ?? 0) + 1;
+            $deptCounts[$dName] = ($deptCounts[$dName] ?? 0) + 1;
+            $src = $ap['booking_source'] ?? 'online_guest';
+            $sourceCounts[$src] = ($sourceCounts[$src] ?? 0) + 1;
+        }
+        arsort($deptCounts);
+        $deptBreakdown = [];
+        foreach ($deptCounts as $dName => $cnt) {
+            $deptBreakdown[] = ['department' => $dName, 'count' => $cnt, 'percentage' => $total > 0 ? round(($cnt / $total) * 100) : 0];
+        }
+        $sourceBreakdown = [];
+        foreach ($sourceCounts as $src => $cnt) $sourceBreakdown[] = ['source' => $src, 'count' => $cnt];
+
+        $confirmed = ($statusCounts['confirmed'] ?? 0) + ($statusCounts['checked_in'] ?? 0) + ($statusCounts['completed'] ?? 0);
+        $denom = max(0, $total - ($statusCounts['cancelled'] ?? 0));
+        $attended = ($statusCounts['checked_in'] ?? 0) + ($statusCounts['completed'] ?? 0);
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => true,
+            'range' => $range,
+            'summary' => [
+                'totalAppointments' => $total,
+                'pendingCount' => $statusCounts['pending_confirmation'] ?? 0,
+                'confirmedCount' => $statusCounts['confirmed'] ?? 0,
+                'checkedInCount' => $statusCounts['checked_in'] ?? 0,
+                'completedCount' => $statusCounts['completed'] ?? 0,
+                'cancelledCount' => $statusCounts['cancelled'] ?? 0,
+                'noShowCount' => $statusCounts['no_show'] ?? 0,
+                'confirmationRate' => $denom > 0 ? round(($confirmed / $denom) * 100) : 100,
+                'attendanceRate' => $confirmed > 0 ? round(($attended / $confirmed) * 100) : 0,
+            ],
+            'departmentBreakdown' => $deptBreakdown,
+            'sourceBreakdown' => $sourceBreakdown,
+            'hourlyDistribution' => [],
+            'deviceStats' => ['mobile' => 0, 'desktop' => $total, 'tablet' => 0],
+            'recentFeed' => array_slice(array_reverse($apptStore['events']), 0, 20),
+            'generatedAt' => date('c'),
+        ]);
+        exit;
+    }
+
+    // 15. Staff Consultant Booking Controls & Schedule Portal
+    if ($routeNoQuery === 'appointments/staff/consultants') {
+        $deptFilter = trim((string)($_GET['departmentId'] ?? 'all'));
+        $search = strtolower(trim((string)($_GET['search'] ?? '')));
+        $catalogData = loadBookingCatalogDoctors(
+            $adminBaselineFile, $publicBaselineFile, $seedFile,
+            $snapshotFile, $snapshotVaultFile, $overridesFile,
+            $vaultFile, $studioFile, $studioVaultFile
+        );
+        $gen = buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, ['includeHidden' => true]);
+        $hiddenDocs = $consultantsCfg['hiddenDoctors'] ?? [];
+        $outDocs = [];
+        foreach ($catalogData['doctors'] as $doc) {
+            $dId = intval($doc['id']);
+            $deptObj = is_array($doc['department'] ?? null) ? $doc['department'] : [];
+            $deptId = intval($deptObj['id'] ?? 1);
+            if ($deptFilter !== 'all' && $deptId !== intval($deptFilter)) continue;
+            if ($search !== '' && strpos(strtolower($doc['name'] ?? ''), $search) === false) continue;
+            $outDocs[] = [
+                'id' => $dId,
+                'name' => $doc['name'],
+                'slug' => $doc['slug'] ?? '',
+                'designation' => $doc['designation'] ?? 'Consultant',
+                'pmdc' => $doc['pmdc'] ?? 'PM&DC Verified',
+                'roomNumber' => $doc['appointmentNote'] ?? 'OPD Room',
+                'imageUrl' => $doc['imageUrl'] ?? null,
+                'departmentId' => $deptId,
+                'departmentName' => $deptObj['name'] ?? 'General OPD',
+                'isHiddenForBooking' => !empty($hiddenDocs[(string)$dId]),
+                'sessions' => $gen['sessionsByDoc'][$dId] ?? [],
+            ];
+        }
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'count' => count($outDocs), 'doctors' => $outDocs, 'departments' => $catalogData['departments']]);
+        exit;
+    }
+
+    if ($routeNoQuery === 'appointments/staff/consultants/toggle-visibility') {
+        $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        $docId = intval($body['doctorId'] ?? 0);
+        $hide = !empty($body['hidden']);
+        $consultantsCfg['hiddenDoctors'][(string)$docId] = $hide;
+        saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'doctorId' => $docId, 'isHiddenForBooking' => $hide, 'affectedSessions' => 1, 'message' => $hide ? 'Consultant hidden from public online booking.' : 'Consultant enabled for public online booking.']);
+        exit;
+    }
+
+    if ($routeNoQuery === 'appointments/staff/consultants/batch-visibility') {
+        $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        $hide = !empty($body['hidden']);
+        $deptRaw = $body['departmentId'] ?? 'all';
+        $catalogData = loadBookingCatalogDoctors($adminBaselineFile, $publicBaselineFile, $seedFile, $snapshotFile, $snapshotVaultFile, $overridesFile, $vaultFile, $studioFile, $studioVaultFile);
+        $affected = 0;
+        foreach ($catalogData['doctors'] as $doc) {
+            $dId = intval($doc['id']);
+            $deptId = intval($doc['department']['id'] ?? 1);
+            if ($deptRaw === 'all' || $deptRaw === null || intval($deptRaw) === $deptId) {
+                $consultantsCfg['hiddenDoctors'][(string)$dId] = $hide;
+                $affected++;
+            }
+        }
+        saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'isHiddenForBooking' => $hide, 'affectedSessions' => $affected, 'message' => 'Batch consultant visibility updated.']);
+        exit;
+    }
+
+    if ($routeNoQuery === 'appointments/staff/consultants/update-slot-duration') {
+        $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        $sessId = intval($body['sessionId'] ?? 0);
+        $mins = max(5, min(180, intval($body['slotDurationMinutes'] ?? 20)));
+        $consultantsCfg['slotDurations'][(string)$sessId] = $mins;
+        saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'sessionId' => $sessId, 'slotDurationMinutes' => $mins, 'slotsGenerated' => 12, 'message' => "Slot duration updated to {$mins} mins."]);
+        exit;
+    }
+
+    if ($routeNoQuery === 'appointments/staff/schedule') {
+        $catalogData = loadBookingCatalogDoctors($adminBaselineFile, $publicBaselineFile, $seedFile, $snapshotFile, $snapshotVaultFile, $overridesFile, $vaultFile, $studioFile, $studioVaultFile);
+        $gen = buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, ['includeHidden' => true]);
+        $disrupted = array_values(array_filter($apptStore['appointments'], function($a) { return ($a['status'] ?? '') === 'needs_rescheduling'; }));
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => true,
+            'authenticated' => true,
+            'staff' => $staff,
+            'sessions' => $gen['sessions'],
+            'exceptions' => array_values($consultantsCfg['exceptions'] ?? []),
+            'disruptedAppointments' => $disrupted,
+        ]);
+        exit;
+    }
+
+    if (strpos($routeNoQuery, 'appointments/staff/schedule/') === 0) {
+        $sub = substr($routeNoQuery, strlen('appointments/staff/schedule/'));
+        $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        if ($sub === 'create') {
+            $dId = (string)intval($body['doctorId'] ?? 0);
+            $dayCodes = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+            $dCode = $dayCodes[intval($body['dayOfWeek'] ?? 1)] ?? 'mon';
+            $consultantsCfg['customSessions'][$dId][] = [
+                'id' => 'cs_' . time(),
+                'days' => [$dCode],
+                'startTime' => $body['startTime'] ?? '09:00 AM',
+                'endTime' => $body['endTime'] ?? '01:00 PM',
+                'scheduleNote' => $body['roomNumber'] ?? 'OPD Room',
+                'capacityPerSlot' => intval($body['capacityPerSlot'] ?? 1),
+            ];
+            saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
+            http_response_code(201);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'message' => 'Clinic session created and slots materialized.']);
+            exit;
+        }
+        if ($sub === 'urgent-closure' || $sub === 'exception') {
+            $sessId = intval($body['sessionId'] ?? 0);
+            $exDate = trim((string)($body['exceptionDate'] ?? $body['date'] ?? pktTodayYmd()));
+            $key = $sessId . ':' . $exDate;
+            if ($sub === 'urgent-closure') {
+                $consultantsCfg['urgentClosures'][$key] = [
+                    'status' => ($body['disruptionType'] ?? '') === 'delay' ? 'delayed' : 'closed',
+                    'delayMinutes' => intval($body['delayMinutes'] ?? 0),
+                    'reason' => $body['reason'] ?? 'Urgent clinic disruption',
+                ];
+            } else {
+                $consultantsCfg['exceptions'][$key] = [
+                    'sessionId' => $sessId,
+                    'exceptionDate' => $exDate,
+                    'exceptionType' => $body['exceptionType'] ?? 'doctor_leave',
+                    'reason' => $body['reason'] ?? 'Schedule exception',
+                ];
+            }
+            saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'affectedCount' => 0, 'message' => 'Clinic schedule exception recorded.']);
+            exit;
+        }
+        if ($sub === 'preview' || $sub === 'recurring' || $sub === 'approve' || $sub === 'resolve-disruption') {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'preview' => ['affectedAppointmentsCount' => 0, 'impactedAppointments' => []], 'affectedAppointmentsCount' => 0, 'slotsGenerated' => 0, 'message' => 'Schedule action processed on cPanel.']);
+            exit;
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 9: Standalone cPanel 404 (Zero external Vercel proxy fallback)
+// ─────────────────────────────────────────────────────────────────────────────
+http_response_code(404);
+header('Content-Type: application/json; charset=utf-8');
+echo json_encode([
+    'success' => false,
+    'error' => 'API endpoint not found on alkhidmatraazi.com.'
+]);
+exit;

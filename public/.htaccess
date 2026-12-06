@@ -1,0 +1,231 @@
+# ==============================================================================
+# ALKHIDMAT RAAZI HOSPITAL — CPANEL & APACHE / LITESPEED PRODUCTION ENGINE
+# High-Performance Static Host Configuration with Zero-Latency Caching & Compression
+# ==============================================================================
+
+DirectoryIndex index.html
+
+<IfModule mod_negotiation.c>
+  Options -MultiViews
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Normalize /en/ prefix (default English locale lives at root /)
+  RewriteRule ^en/(.*)$ /$1 [R=301,L]
+  RewriteRule ^en/?$ / [R=301,L]
+
+  # ==============================================================================
+  # OPERATIONAL & ADMINISTRATIVE PORTAL MAPPINGS & ACCESS SHIELD
+  # ==============================================================================
+  # Enforce Server-Level Authentication Gate: Unauthenticated requests directly redirect to Login screen
+  RewriteCond %{HTTP_COOKIE} !raazi_admin_gate_session=authorized [NC]
+  RewriteCond %{HTTP_COOKIE} !raazi-staff-token [NC]
+  RewriteCond %{HTTP_COOKIE} !raazi-token [NC]
+  RewriteRule ^(admin/content-studio|admin/schedule-manager|raazi-operations/content-studio|raazi-operations/schedule-manager)/?$ /raazi-operations/login?redirect=$1 [R=302,L]
+
+  # Secret Staff / Admin Login
+  RewriteRule ^raazi-operations/admin/content-studio/?$ /raazi-operations/content-studio [R=301,L]
+  RewriteRule ^raazi-operations/admin/schedule-manager/?$ /raazi-operations/schedule-manager [R=301,L]
+  RewriteRule ^raazi-operations/admin/?$ /raazi-operations/schedule-manager [R=301,L]
+  RewriteRule ^raazi-operations/login/?$ /raazi-operations/login/index.html [L]
+  RewriteRule ^admin/schedule-login/?$ /raazi-operations/login [R=301,L]
+  RewriteRule ^raazi-operations/?$ /raazi-operations/login [R=301,L]
+  RewriteRule ^admin/?$ /raazi-operations/login [R=301,L]
+
+  # Secret Content Studio & CMS Editor
+  RewriteRule ^raazi-operations/content-studio/?$ /raazi-operations/content-studio/index.html [L]
+  RewriteRule ^admin/content-studio/?$ /raazi-operations/content-studio [R=301,L]
+
+  # Secret Doctor Schedule Manager
+  RewriteRule ^raazi-operations/schedule-manager/?$ /raazi-operations/schedule-manager/index.html [L]
+  RewriteRule ^admin/schedule-manager/?$ /raazi-operations/schedule-manager [R=301,L]
+
+  # Direct Static Page Maps (Guarantee instant 200 OK with or without trailing slash)
+  RewriteRule ^doctors/?$ /doctors.html [L]
+  RewriteRule ^ur/doctors/?$ /ur/doctors.html [L]
+  RewriteRule ^services/?$ /services.html [L]
+  RewriteRule ^ur/services/?$ /ur/services.html [L]
+  RewriteRule ^departments/?$ /departments.html [L]
+  RewriteRule ^ur/departments/?$ /ur/departments.html [L]
+  RewriteRule ^management/?$ /management.html [L]
+  RewriteRule ^ur/management/?$ /ur/management.html [L]
+  RewriteRule ^about/?$ /about.html [L]
+  RewriteRule ^ur/about/?$ /ur/about.html [L]
+  RewriteRule ^contact/?$ /contact.html [L]
+  RewriteRule ^ur/contact/?$ /ur/contact.html [L]
+  RewriteRule ^career/?$ /career.html [L]
+  RewriteRule ^ur/career/?$ /ur/career.html [L]
+  RewriteRule ^news/?$ /news.html [L]
+  RewriteRule ^ur/news/?$ /ur/news.html [L]
+  RewriteRule ^emergency/?$ /emergency.html [L]
+  RewriteRule ^ur/emergency/?$ /ur/emergency.html [L]
+  RewriteRule ^locations/?$ /locations.html [L]
+  RewriteRule ^ur/locations/?$ /ur/locations.html [L]
+  RewriteRule ^donate/?$ /donate.html [L]
+  RewriteRule ^ur/donate/?$ /ur/donate.html [L]
+  RewriteRule ^gallery/?$ /gallery.html [L]
+  RewriteRule ^ur/gallery/?$ /ur/gallery.html [L]
+  RewriteRule ^patient-guide/?$ /patient-guide.html [L]
+  RewriteRule ^ur/patient-guide/?$ /ur/patient-guide.html [L]
+  RewriteRule ^impact/?$ /impact.html [L]
+  RewriteRule ^ur/impact/?$ /ur/impact.html [L]
+
+  # Secret Clinical Reception & OPD Desk
+  RewriteRule ^clinical-reception-portal/?$ clinical-reception-portal/index.html [L]
+  RewriteRule ^ur/clinical-reception-portal/?$ ur/clinical-reception-portal/index.html [L]
+  RewriteRule ^portal/appointments/schedule/?$ portal/appointments/schedule/index.html [L]
+  RewriteRule ^portal/appointments/?$ clinical-reception-portal/index.html [L]
+  RewriteRule ^ur/portal/appointments/?$ ur/clinical-reception-portal/index.html [L]
+
+  # Patient Feedback & Grievance Cell
+    RewriteRule ^feedback/?$ /feedback.html [L]
+    RewriteRule ^ur/feedback/?$ /ur/feedback.html [L]
+    RewriteRule ^legal/complaints/?$ /legal/complaints.html [L]
+    RewriteRule ^ur/legal/complaints/?$ /ur/legal/complaints.html [L]
+
+  # Production PHP API Gateway & Reverse Proxy
+  SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+  # Bypass LiteSpeed / proxy caches for all dynamic API routes
+  RewriteRule ^api/ - [E=Cache-Control:no-cache,E=no-cache:1]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^api/(.*)$ api/proxy.php?__route=$1 [QSA,L]
+
+  # 1. Rewrite Next.js image optimizer requests directly to the static image file
+  RewriteCond %{QUERY_STRING} (?:^|&)url=(https?%3A%2F%2F[^&]+)
+  RewriteRule ^_next/image$ %1? [R=301,L]
+
+  RewriteCond %{QUERY_STRING} (?:^|&)url=(?:%2F|/)?([^&]+)
+  RewriteRule ^_next/image$ /%1? [R=301,L]
+
+  # 2. Support both encoded and unencoded [locale] chunk requests
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^_next/static/chunks/app/[locale]/(.*)$ _next/static/chunks/app/%5Blocale%5D/$1 [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^_next/static/chunks/app/%5Blocale%5D/(.*)$ _next/static/chunks/app/%5Blocale%5D/$1 [L]
+
+  # 3. Clean routing: If request is not a file, check for .html or /index.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^(.*)/$ /$1.html [L]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^(.*)$ /$1.html [L]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+  RewriteRule ^(.*)$ /$1/index.html [L]
+</IfModule>
+
+# 4. Error 404 Fallback to custom branded page
+ErrorDocument 404 /404.html
+
+# 5. Gzip & Brotli Compression for Blazing Fast Load Times
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/plain
+  AddOutputFilterByType DEFLATE text/html
+  AddOutputFilterByType DEFLATE text/xml
+  AddOutputFilterByType DEFLATE text/css
+  AddOutputFilterByType DEFLATE application/xml
+  AddOutputFilterByType DEFLATE application/xhtml+xml
+  AddOutputFilterByType DEFLATE application/rss+xml
+  AddOutputFilterByType DEFLATE application/javascript
+  AddOutputFilterByType DEFLATE application/x-javascript
+  AddOutputFilterByType DEFLATE application/json
+  AddOutputFilterByType DEFLATE application/manifest+json
+  AddOutputFilterByType DEFLATE image/svg+xml
+  AddOutputFilterByType DEFLATE font/opentype
+  AddOutputFilterByType DEFLATE font/otf
+  AddOutputFilterByType DEFLATE font/ttf
+  AddOutputFilterByType DEFLATE font/woff
+  AddOutputFilterByType DEFLATE font/woff2
+</IfModule>
+
+# 6. Aggressive Browser Caching for Instant Page Navigation
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 month"
+
+  # Static Next.js Chunks and Builds (Immutable)
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+
+  # Images and Media
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/x-icon "access plus 1 year"
+
+  # Fonts
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType font/woff "access plus 1 year"
+
+  # HTML Files (Always fresh)
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+# 7. MIME Type Mappings
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType image/avif .avif
+  AddType font/woff2 .woff2
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
+# 8. Security & Performance Headers
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+  # 9. Cache Control: Instant update reflection for JS, CSS, and HTML
+  <FilesMatch "\.(woff2|woff|ttf|svg|webp|avif|png|jpg|jpeg|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+
+  <FilesMatch "\.(html|htm)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+
+  # LiteSpeed Web Server Cache Control for API & Dynamic JSON
+  <FilesMatch "\.(php|json)$">
+    <IfModule mod_expires.c>
+      ExpiresActive Off
+    </IfModule>
+    Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+    Header set X-LiteSpeed-Cache-Control "no-cache, no-esi"
+  </FilesMatch>
+
+  <Files "proxy.php">
+    Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+    Header set X-LiteSpeed-Cache-Control "no-cache, no-esi"
+  </Files>
+
+  # LiteSpeed Web Server Instant Cache Invalidation
+  Header set X-LiteSpeed-Purge "*"
+</IfModule>
+
+<IfModule LiteSpeed>
+  CacheLookup off
+</IfModule>

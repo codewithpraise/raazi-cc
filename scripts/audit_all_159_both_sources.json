@@ -1,0 +1,3769 @@
+[
+  {
+    "docId": 1,
+    "slug": "haroon-rashid",
+    "name": "Dr Haroon Rashid",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "opd_haroon-rashid_shift_1_1793709884634",
+        "_parent_id": 1,
+        "start_time": "09:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "Data Sheet 1.1 Verified (Mon to Fri 9am to 1pm)",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Haroon Rashid",
+      "spec": "Orthopedic",
+      "days": "Mon to Fri",
+      "timing": "9am to 1pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 2,
+    "slug": "muhammad-saqib-butt",
+    "name": "Dr Muhammad Saqib Butt",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c5b8180c3736c0111fbf",
+        "_parent_id": 2,
+        "start_time": "09:00 AM",
+        "end_time": "02:00 PM",
+        "schedule_note": "",
+        "days": "{thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "H.O.D Dr Muhammad Saqib Butt",
+      "spec": "Anesthesiology",
+      "days": "Thur, Friday Only",
+      "timing": "9am to 2pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 3,
+    "slug": "riaz-anwar-bashir",
+    "name": "Dr Brig Riaz Anwar Bashir",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "opd_riaz-anwar-bashir_shift_1_1793709883405",
+        "_parent_id": 3,
+        "start_time": "11:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "Data Sheet 1.1 Verified (Only Sat 11am to 1pm)",
+        "days": "{sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "H.O.D Dr Brig Riaz Anwar Bashir",
+      "spec": "General Surgery",
+      "days": "Only Sat",
+      "timing": "11am to 1pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 4,
+    "slug": "raffia-shahid",
+    "name": "Dr Raffia Shahid",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4ed180c3736c0111f8f",
+        "_parent_id": 4,
+        "start_time": "11:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "H.O.D Dr Raffia Shahid",
+      "spec": "Obs & Gyane",
+      "days": "Mon To Fri",
+      "timing": "11am to 1pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 5,
+    "slug": "hassaan-zia",
+    "name": "Dr Hassaan Zia",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3ce180c3736c0111f51",
+        "_parent_id": 5,
+        "start_time": "04:00 PM",
+        "end_time": "06:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "H.O.D Dr Hassaan Zia",
+      "spec": "Orthopedic",
+      "days": "Mon to sat",
+      "timing": "4PM-6PM",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 6,
+    "slug": "naveed-butt",
+    "name": "Dr Naveed Butt",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c46f180c3736c0111f74",
+        "_parent_id": 6,
+        "start_time": "09:00 AM",
+        "end_time": "01:30 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "H.O.D Dr Naveed Butt",
+      "spec": "Peads",
+      "days": "Mon to Fri",
+      "timing": "9am to 1:30Pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 7,
+    "slug": "madiha-maryum-azam",
+    "name": "Dr Madiha Maryum Azam",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c531180c3736c0111f9e",
+        "_parent_id": 7,
+        "start_time": "09:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "H.O.D Dr Madiha Maryum Azam",
+      "spec": "Radiology",
+      "days": "Mon to Sat",
+      "timing": "9am to 1pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 8,
+    "slug": "amir-nasir-khan",
+    "name": "Dr Amir Nasir Khan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c5ab180c3736c0111fbc",
+        "_parent_id": 8,
+        "start_time": "07:00 AM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{mon}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Amir Nasir Khan",
+      "spec": "Anesthesiology",
+      "days": "Mon",
+      "timing": "7AM-7PM",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 9,
+    "slug": "m-javed-khan-niazi",
+    "name": "Dr M Javed Khan Niazi",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c594180c3736c0111fb6",
+        "_parent_id": 9,
+        "start_time": "08:00 AM",
+        "end_time": "02:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr M Javed Khan Niazi",
+      "spec": "Anesthesiology",
+      "days": "Mon to Sat",
+      "timing": "8am to 2pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 10,
+    "slug": "m-khawar-baloch",
+    "name": "Dr M. Khawar Baloch",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c5a6180c3736c0111fbb",
+        "_parent_id": 10,
+        "start_time": "07:00 AM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{tue,wed}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr M. Khawar Baloch",
+      "spec": "Anesthesiology",
+      "days": "Tue & Wed",
+      "timing": "7AM-7PM",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 11,
+    "slug": "misbah-asghar",
+    "name": "Dr Misbah Asghar",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c5b4180c3736c0111fbe",
+        "_parent_id": 11,
+        "start_time": "08:00 AM",
+        "end_time": "02:00 PM",
+        "schedule_note": "",
+        "days": "{fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Misbah Asghar",
+      "spec": "Anesthesiology",
+      "days": "fri & Sat",
+      "timing": "8am to 2pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 12,
+    "slug": "muhammad-yousaf-dar",
+    "name": "Dr Muhammad Yousaf Dar",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c599180c3736c0111fb7",
+        "_parent_id": 12,
+        "start_time": "02:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "Alternate Days",
+        "days": "{mon,wed,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Muhammad Yousaf Dar",
+      "spec": "Anesthesiology",
+      "days": "Mon,Wed,Fri",
+      "timing": "alternate Days 2pm to 8pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 13,
+    "slug": "saima-naqib",
+    "name": "Dr Saima Naqib",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "opd_saima-naqib_shift_1_1793709893162",
+        "_parent_id": 13,
+        "start_time": "07:00 AM",
+        "end_time": "07:00 PM",
+        "schedule_note": "Data Sheet 1.1 Verified (Mon, Tue & Fri 7am to 7pm)",
+        "days": "{mon,tue,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Saima Naqib",
+      "spec": "Anesthesiology",
+      "days": "Mon, tue & Fri",
+      "timing": "7AM-7PM",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 14,
+    "slug": "shams-ud-din-tahir",
+    "name": "Dr Shams Ud Din Tahir",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c59d180c3736c0111fb8",
+        "_parent_id": 14,
+        "start_time": "08:00 AM",
+        "end_time": "08:00 PM",
+        "schedule_note": "Alternate Days",
+        "days": "{tue,thu,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Shams UD Din Tahir",
+      "spec": "Anesthesiology",
+      "days": "Tue,Thu Sat",
+      "timing": "alternate days 8am to 8pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 15,
+    "slug": "zahoor-muhammad-khan",
+    "name": "Dr Zahoor Muhammad Khan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c5a2180c3736c0111fba",
+        "_parent_id": 15,
+        "start_time": "07:00 AM",
+        "end_time": "07:00 AM",
+        "schedule_note": "",
+        "days": "{thu,fri,sun,mon}"
+      },
+      {
+        "id": "6ae8c5a2180c3736c0111fb9",
+        "_parent_id": 15,
+        "start_time": "07:00 AM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{thu,fri,sun,mon}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Zahoor Muhammad Khan",
+      "spec": "Anesthesiology",
+      "days": "Thur-fri & sund to Mon",
+      "timing": "7AM-7PM &7Am to 7Am",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 16,
+    "slug": "asif-rasheed-rana",
+    "name": "Asif Rasheed Rana",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c5ea180c3736c0111fc8",
+        "_parent_id": 16,
+        "start_time": "07:00 PM",
+        "end_time": "09:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Mr. Asif Rasheed Rana",
+      "spec": "Audiology",
+      "days": "mon to fri",
+      "timing": "7pm to 9pm",
+      "location": "R-11"
+    }
+  },
+  {
+    "docId": 17,
+    "slug": "ghulam-abbas",
+    "name": "Dr Ghulam Abbas",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3ef180c3736c0111f59",
+        "_parent_id": 17,
+        "start_time": "05:00 PM",
+        "end_time": "09:00 PM",
+        "schedule_note": "",
+        "days": "{mon,wed,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Ghulam Abbas",
+      "spec": "Cardiology",
+      "days": "Mon ,Wed ,Fri",
+      "timing": "5pm to 9pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 18,
+    "slug": "muhammad-abdul-wahab",
+    "name": "Asso Prof Dr Muhammad Abdul Wahab",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3f4180c3736c0111f5a",
+        "_parent_id": 18,
+        "start_time": "02:00 PM",
+        "end_time": "04:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Muhammad Abdul Wahab",
+      "spec": "Cardiology",
+      "days": "Mon to Sat",
+      "timing": "2pm to 4pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 19,
+    "slug": "muhammad-afzal-abbasi",
+    "name": "Dr Muhammad Afzal Abbasi",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3fd180c3736c0111f5c",
+        "_parent_id": 19,
+        "start_time": "09:00 AM",
+        "end_time": "12:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "datasheet11_Cons. Sheet",
+      "name": "Dr Muhammad Afzal Abbasi",
+      "spec": "Cardiology",
+      "days": "Mon to fri",
+      "timing": "9am to 12 pm",
+      "location": ""
+    }
+  },
+  {
+    "docId": 20,
+    "slug": "muhammad-waleed-hassan",
+    "name": "Dr Muhammad Waleed Hassan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c402180c3736c0111f5d",
+        "_parent_id": 20,
+        "start_time": "10:30 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{sat,sun}"
+      }
+    ],
+    "bestMatch": {
+      "source": "datasheet11_Cons. Sheet",
+      "name": "Dr Muhammad Waleed Hassan",
+      "spec": "Interventional Cardiology",
+      "days": "sat & Sun",
+      "timing": "10:30am to 1:00pm",
+      "location": ""
+    }
+  },
+  {
+    "docId": 21,
+    "slug": "naima-shehzadi-qazi",
+    "name": "Dr Naima Shehzadi Qazi",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3f9180c3736c0111f5b",
+        "_parent_id": 21,
+        "start_time": "11:00 AM",
+        "end_time": "02:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Naima Shehzadi Qazi",
+      "spec": "Cardiology",
+      "days": "Mon to fri",
+      "timing": "11am to 2pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 22,
+    "slug": "rizwan-ahmed",
+    "name": "Dr Rizwan Ahmed",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c406180c3736c0111f5e",
+        "_parent_id": 22,
+        "start_time": "03:00 PM",
+        "end_time": "06:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Rizwan Ahmed",
+      "spec": "Cardiology",
+      "days": "Mon to sat",
+      "timing": "3PM-6PM",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 23,
+    "slug": "kiran-javed",
+    "name": "Dr Kiran Javed",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c575180c3736c0111faf",
+        "_parent_id": 23,
+        "start_time": "03:30 PM",
+        "end_time": "05:30 PM",
+        "schedule_note": "",
+        "days": "{fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Kiran Javed",
+      "spec": "Dentistry",
+      "days": "Fri & Sat",
+      "timing": "3:30pm to 5:30pm",
+      "location": "R-2"
+    }
+  },
+  {
+    "docId": 24,
+    "slug": "saima-zaman",
+    "name": "Dr Saima Zaman",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c570180c3736c0111fae",
+        "_parent_id": 24,
+        "start_time": "04:30 PM",
+        "end_time": "06:30 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      },
+      {
+        "id": "6ae8c570180c3736c0111fad",
+        "_parent_id": 24,
+        "start_time": "11:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Saima Zaman",
+      "spec": "Dentistry",
+      "days": "Mon To Sat",
+      "timing": "11am to 1pm & 4:30pm to 6:30pm",
+      "location": "R-2"
+    }
+  },
+  {
+    "docId": 25,
+    "slug": "syed-ahmed-hussain-shah-shirazi",
+    "name": "Dr Syed Ahmed Hussain Shah Shirazi",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c56c180c3736c0111fab",
+        "_parent_id": 25,
+        "start_time": "10:00 AM",
+        "end_time": "03:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      },
+      {
+        "id": "6ae8c56c180c3736c0111fac",
+        "_parent_id": 25,
+        "start_time": "10:00 AM",
+        "end_time": "06:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Syed Ahmed Hussain Shah Shirazi",
+      "spec": "Dentistry",
+      "days": "Mon To Sat",
+      "timing": "10AM-3PM & 10AM-6PM",
+      "location": "R-2"
+    }
+  },
+  {
+    "docId": 26,
+    "slug": "talha-bin-aslam",
+    "name": "Dr Talha Bin Aslam",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c579180c3736c0111fb0",
+        "_parent_id": 26,
+        "start_time": "08:00 AM",
+        "end_time": "10:00 AM",
+        "schedule_note": "",
+        "days": "{thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Talha bin Aslam",
+      "spec": "Dentistry",
+      "days": "Thur to Sat",
+      "timing": "8:00am to 10:00am",
+      "location": "R-2"
+    }
+  },
+  {
+    "docId": 27,
+    "slug": "nida-yaqoob",
+    "name": "Dr Nida Yaqoob",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c57e180c3736c0111fb1",
+        "_parent_id": 27,
+        "start_time": "11:00 AM",
+        "end_time": "02:00 PM",
+        "schedule_note": "",
+        "days": "{tue,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Nida Yaqoob",
+      "spec": "Dermatology",
+      "days": "Tue & Fri",
+      "timing": "11am to 2pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 28,
+    "slug": "rabeea-naveed",
+    "name": "Dr Rabeea Naveed",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c58b180c3736c0111fb4",
+        "_parent_id": 28,
+        "start_time": "04:30 PM",
+        "end_time": "06:30 PM",
+        "schedule_note": "",
+        "days": "{tue,wed}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Naveed",
+      "spec": "Urology",
+      "days": "Mon to Sat",
+      "timing": "5am to 8pm",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 29,
+    "slug": "samina-arshad",
+    "name": "Dr Samina Arshad",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c590180c3736c0111fb5",
+        "_parent_id": 29,
+        "start_time": "04:00 PM",
+        "end_time": "06:00 PM",
+        "schedule_note": "",
+        "days": "{fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Samina Arshad",
+      "spec": "Dermatology",
+      "days": "Fri & Sat",
+      "timing": "4pm to 6pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 30,
+    "slug": "sara-ahmed",
+    "name": "Dr Sara Ahmed",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c587180c3736c0111fb3",
+        "_parent_id": 30,
+        "start_time": "05:00 PM",
+        "end_time": "06:30 PM",
+        "schedule_note": "",
+        "days": "{thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Sara Ahmed",
+      "spec": "Dermatology",
+      "days": "Thurs, fri, Saturday",
+      "timing": "5pm to 6:30 pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 31,
+    "slug": "tanveer-hussain",
+    "name": "Dr Tanveer Hussain",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c582180c3736c0111fb2",
+        "_parent_id": 31,
+        "start_time": "09:30 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{mon,thu,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Tanveer Hussain",
+      "spec": "Dermatology",
+      "days": "Mon, Thu, sat",
+      "timing": "9.30AM-1PM",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 32,
+    "slug": "asad-ullah",
+    "name": "Dr Asad Ullah",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4b8180c3736c0111f84",
+        "_parent_id": 32,
+        "start_time": "04:00 PM",
+        "end_time": "06:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Asad Ullah",
+      "spec": "ENT",
+      "days": "Mon to Thu",
+      "timing": "4PM-6PM",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 33,
+    "slug": "danyal-rashid",
+    "name": "Dr Brig Danyal Rashid",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4a5180c3736c0111f80",
+        "_parent_id": 33,
+        "start_time": "11:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{wed,thu,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Brig Danyal Rashid",
+      "spec": "ENT",
+      "days": "Wed, Thu, Sat",
+      "timing": "11am to 1pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 34,
+    "slug": "haitham-akaash",
+    "name": "Dr Haitham Akaash",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4ae180c3736c0111f82",
+        "_parent_id": 34,
+        "start_time": "04:00 PM",
+        "end_time": "05:00 PM",
+        "schedule_note": "",
+        "days": "{tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Haitham Akaash",
+      "spec": "ENT",
+      "days": "Tue to Fri",
+      "timing": "4pm to 5pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 35,
+    "slug": "shaiza-kiran",
+    "name": "Dr Shaiza Kiran",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4b3180c3736c0111f83",
+        "_parent_id": 35,
+        "start_time": "10:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Shaiza Kiran",
+      "spec": "ENT",
+      "days": "Mon to Sat",
+      "timing": "10am to 1pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 36,
+    "slug": "waseem-sajjad",
+    "name": "Dr Waseem Sajjad",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4aa180c3736c0111f81",
+        "_parent_id": 36,
+        "start_time": "06:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Waseem Sajjad",
+      "spec": "ENT",
+      "days": "Mon to Sat",
+      "timing": "6pm to 8pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 37,
+    "slug": "adnan-qadir",
+    "name": "Dr Adnan Qadir",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c385180c3736c0111f42",
+        "_parent_id": 37,
+        "start_time": "05:00 PM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{tue,wed,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Adnan Qadir",
+      "spec": "Gastroenterology",
+      "days": "Tue,Wed,Sat",
+      "timing": "5pm to 7pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 38,
+    "slug": "aftab-raheem",
+    "name": "Dr Aftab Raheem",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c38e180c3736c0111f44",
+        "_parent_id": 38,
+        "start_time": "10:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Aftab Raheem",
+      "spec": "Gastroenterology",
+      "days": "Mon to Sat",
+      "timing": "10am to 1pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 39,
+    "slug": "asim-hassan",
+    "name": "Dr Asim Hassan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c380180c3736c0111f41",
+        "_parent_id": 39,
+        "start_time": "03:00 PM",
+        "end_time": "05:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "datasheet11_Cons. Sheet",
+      "name": "Dr Asim Hassan",
+      "spec": "Gastroenterology",
+      "days": "Mon To fri",
+      "timing": "3PM-5PM",
+      "location": ""
+    }
+  },
+  {
+    "docId": 40,
+    "slug": "muhammad-mansoor",
+    "name": "Dr Muhammad Mansoor",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c393180c3736c0111f45",
+        "_parent_id": 40,
+        "start_time": "10:00 AM",
+        "end_time": "12:00 PM",
+        "schedule_note": "",
+        "days": "{mon,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Muhammad Mansoor",
+      "spec": "Gastroenterology",
+      "days": "Mon , Fri",
+      "timing": "10am to 12pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 41,
+    "slug": "muhammad-tariq",
+    "name": "Dr Muhammad Tariq",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c37c180c3736c0111f40",
+        "_parent_id": 41,
+        "start_time": "07:00 PM",
+        "end_time": "10:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Muhammad Tariq",
+      "spec": "Gastroenterology",
+      "days": "Mon To fri",
+      "timing": "7pm to 10pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 42,
+    "slug": "sadia-ahmed",
+    "name": "Dr Sadia Ahmed",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c389180c3736c0111f43",
+        "_parent_id": 42,
+        "start_time": "02:00 PM",
+        "end_time": "05:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Sadia Ahmed",
+      "spec": "Gastroenterology",
+      "days": "Mon to Thu & Sat",
+      "timing": "2pm to 5pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 43,
+    "slug": "afia-ayub",
+    "name": "Dr Afia Ayub",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c41d180c3736c0111f62",
+        "_parent_id": 43,
+        "start_time": "08:00 AM",
+        "end_time": "02:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Afia Ayub",
+      "spec": "Plastic Surgery",
+      "days": "Mon to Sat",
+      "timing": "8am to 2pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 44,
+    "slug": "ahmed-abdul-rehman-butt",
+    "name": "Dr Ahmed Abdul Rehman Butt",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c44f180c3736c0111f6d",
+        "_parent_id": 44,
+        "start_time": "03:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{sun}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Ahmed Abdul Rehman Butt",
+      "spec": "General Surgery",
+      "days": "only Sunday",
+      "timing": "3pm to 8pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 45,
+    "slug": "farukh-gulzar-khawaja",
+    "name": "Dr Farukh Gulzar Khawaja",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c46a180c3736c0111f73",
+        "_parent_id": 45,
+        "start_time": "05:00 PM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Farukh Gulzar Khawaja",
+      "spec": "General Surgery",
+      "days": "Mon to Sat",
+      "timing": "5pm to 7pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 46,
+    "slug": "ikram-ullah-khan",
+    "name": "Dr Ikram Ullah Khan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae975325dfc9d0007b0794e",
+        "_parent_id": 46,
+        "start_time": "04:00 PM",
+        "end_time": "06:00 PM",
+        "schedule_note": null,
+        "days": "{mon,wed,thu,fri,sat}"
+      },
+      {
+        "id": "6ae975325dfc9d0007b0794f",
+        "_parent_id": 46,
+        "start_time": "OT Day",
+        "end_time": null,
+        "schedule_note": "ot_day",
+        "days": "{tue}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Ikram Ullah Khan",
+      "spec": "General Surgery",
+      "days": "Mon to Sat",
+      "timing": "4pm to 6pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 47,
+    "slug": "mohsin-raza-minhas",
+    "name": "Dr Mohsin Raza Minhas",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c453180c3736c0111f6e",
+        "_parent_id": 47,
+        "start_time": "08:00 AM",
+        "end_time": "12:00 PM",
+        "schedule_note": "",
+        "days": "{wed}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Mohsin Raza Minhas",
+      "spec": "General Surgery",
+      "days": "Wed Only",
+      "timing": "8am to 12pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 48,
+    "slug": "muhammad-farooq",
+    "name": "Dr Muhammad Farooq",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c446180c3736c0111f6b",
+        "_parent_id": 48,
+        "start_time": "08:00 PM",
+        "end_time": "10:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Muhammad Farooq",
+      "spec": "General Surgery",
+      "days": "Mon , Tuesday & Wed",
+      "timing": "8pm to 10pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 49,
+    "slug": "muhammad-iqbal",
+    "name": "Prof Dr Muhammad Iqbal",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c426180c3736c0111f64",
+        "_parent_id": 49,
+        "start_time": "02:00 PM",
+        "end_time": "04:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Prof Dr Muhammad Iqbal",
+      "spec": "General Surgery",
+      "days": "Mon to Sat",
+      "timing": "2pm to 4pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 50,
+    "slug": "muhammad-shahbaz-bakht-kayani",
+    "name": "Prof Dr Muhammad Shahbaz Bakht Kayani",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c458180c3736c0111f6f",
+        "_parent_id": 50,
+        "start_time": "06:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{wed,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Prof Dr Muhammad Shahbaz Bakht Kayani",
+      "spec": "General Surgery",
+      "days": "wed & Fri only",
+      "timing": "6pm to 8pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 51,
+    "slug": "muhammad-suleman-mushtaq",
+    "name": "Dr Muhammad Suleman Mushtaq",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c44a180c3736c0111f6c",
+        "_parent_id": 51,
+        "start_time": "09:00 AM",
+        "end_time": "02:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Muhammad Suleman Mushtaq",
+      "spec": "General Surgery",
+      "days": "Mon to sat",
+      "timing": "9AM-2PM",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 52,
+    "slug": "muhammad-talha-saeed",
+    "name": "Dr Muhammad Talha Saeed",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c42f180c3736c0111f66",
+        "_parent_id": 52,
+        "start_time": "07:00 PM",
+        "end_time": "09:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "datasheet11_Cons. Sheet",
+      "name": "Dr Muhammad Talha Saeed",
+      "spec": "General Surgery",
+      "days": "Mon to Sat",
+      "timing": "7pm to 9pm",
+      "location": ""
+    }
+  },
+  {
+    "docId": 53,
+    "slug": "noshaba-akram",
+    "name": "Dr Noshaba Akram",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae975455dfc9d0007b07952",
+        "_parent_id": 53,
+        "start_time": "OT Day",
+        "end_time": null,
+        "schedule_note": "ot_day",
+        "days": "{tue}"
+      },
+      {
+        "id": "6ae975455dfc9d0007b07951",
+        "_parent_id": 53,
+        "start_time": "09:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": null,
+        "days": "{wed,thu,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Noshaba Akram",
+      "spec": "General Surgery",
+      "days": "tue,wed,thur, sat",
+      "timing": "9AM-1PM",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 54,
+    "slug": "ramlah-ghaznzfor",
+    "name": "Dr Ramlah Ghaznzfor",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c461180c3736c0111f71",
+        "_parent_id": 54,
+        "start_time": "06:00 PM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "datasheet11_Cons. Sheet",
+      "name": "Dr Ramlah Ghaznzfor",
+      "spec": "General Surgery",
+      "days": "Mon ,Tue Wed,Fri,Sat",
+      "timing": "6pm to 7pm",
+      "location": ""
+    }
+  },
+  {
+    "docId": 55,
+    "slug": "sajid-rashid",
+    "name": "Dr Sajid Rashid",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c43d180c3736c0111f69",
+        "_parent_id": 55,
+        "start_time": "12:30 PM",
+        "end_time": "01:30 PM",
+        "schedule_note": "",
+        "days": "{mon,wed}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Sajid Rashid",
+      "spec": "General Surgery",
+      "days": "Mon & Wed",
+      "timing": "12.30PM-1.30PM",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 56,
+    "slug": "saleha-anjum-khan",
+    "name": "Dr Saleha Anjum Khan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c45c180c3736c0111f70",
+        "_parent_id": 56,
+        "start_time": "12:00 PM",
+        "end_time": "02:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Saleha Anjum khan",
+      "spec": "General Surgery",
+      "days": "Mon to Fri",
+      "timing": "12pm to 2pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 57,
+    "slug": "saqib-qayyum",
+    "name": "Dr Saqib Qayyum",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c434180c3736c0111f67",
+        "_parent_id": 57,
+        "start_time": "06:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Saqib Qayyum",
+      "spec": "General Surgery",
+      "days": "Mon to Sat",
+      "timing": "6pm to 8pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 58,
+    "slug": "sarmad-arslan",
+    "name": "Dr Sarmad Arslan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c441180c3736c0111f6a",
+        "_parent_id": 58,
+        "start_time": "08:00 PM",
+        "end_time": "10:00 PM",
+        "schedule_note": "",
+        "days": "{thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Sarmad Arslan",
+      "spec": "General Surgery",
+      "days": "Thursday to Saturday",
+      "timing": "8pm to 10pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 59,
+    "slug": "zohra-jabeen-akram",
+    "name": "Dr Zohra Jabeen Akram",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "opd_zohra-jabeen-akram_shift_1_1793709894903",
+        "_parent_id": 59,
+        "start_time": "09:00 AM",
+        "end_time": "02:00 PM",
+        "schedule_note": "Data Sheet 1.1 Verified (Mon to Sat 9am to 2pm)",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Zohra Jabeen Akram",
+      "spec": "Breast Surgeon",
+      "days": "Mon to Sat",
+      "timing": "9am to 2pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 60,
+    "slug": "aisha-hassan",
+    "name": "Dr Aisha Hassan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4f1180c3736c0111f90",
+        "_parent_id": 60,
+        "start_time": "09:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Aisha Hassan",
+      "spec": "Obs & Gyane",
+      "days": "Mon to Thu & Sat",
+      "timing": "9am to 1pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 61,
+    "slug": "amara-arooj",
+    "name": "Dr Amara Arooj",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c52d180c3736c0111f9d",
+        "_parent_id": 61,
+        "start_time": "06:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Amara Arooj",
+      "spec": "Obs & Gyane",
+      "days": "Mon to Sat",
+      "timing": "6PM-8PM",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 62,
+    "slug": "farah-deeba",
+    "name": "Dr Farah Deeba",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c509180c3736c0111f95",
+        "_parent_id": 62,
+        "start_time": "06:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,thu,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Farah Deeba",
+      "spec": "Obs & Gyane",
+      "days": "Mon , Tue, Thu, Sat",
+      "timing": "6pm to 8pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 63,
+    "slug": "hina-gul",
+    "name": "Dr Hina Gul",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c51b180c3736c0111f99",
+        "_parent_id": 63,
+        "start_time": "05:00 PM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{tue,thu,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Hina Gul",
+      "spec": "Obs & Gyane",
+      "days": "Tue, thu, sat",
+      "timing": "5PM-7PM",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 64,
+    "slug": "javaria-gulzar",
+    "name": "Dr Javaria Gulzar",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c528180c3736c0111f9c",
+        "_parent_id": 64,
+        "start_time": "06:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Javaria Gulzar",
+      "spec": "Obs & Gyane",
+      "days": "Wed,Thu,Fri",
+      "timing": "6pm to 8pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 65,
+    "slug": "naila-haseeb",
+    "name": "Dr Naila Haseeb",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae972f7cdc4ac0008afeb43",
+        "_parent_id": 65,
+        "start_time": "09:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": null,
+        "days": "{mon,wed,sat,thu}"
+      },
+      {
+        "id": "6ae972f7cdc4ac0008afeb44",
+        "_parent_id": 65,
+        "start_time": "OT Day",
+        "end_time": null,
+        "schedule_note": "ot_day",
+        "days": "{tue}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Naila Haseeb",
+      "spec": "Obs & Gyane",
+      "days": "Mon,Wed,Thu,Sat",
+      "timing": "9am to 1pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 66,
+    "slug": "nighat-naheed",
+    "name": "Dr Nighat Naheed",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae9753b5dfc9d0007b07950",
+        "_parent_id": 66,
+        "start_time": "05:00 PM",
+        "end_time": "07:00 PM",
+        "schedule_note": null,
+        "days": "{mon,wed,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Nighat Naheed",
+      "spec": "Obs & Gyane",
+      "days": "Mon , wed, Fri",
+      "timing": "5PM-7PM",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 67,
+    "slug": "saba-ahtesham",
+    "name": "Dr Saba Ahtesham",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4fb180c3736c0111f92",
+        "_parent_id": 67,
+        "start_time": "09:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": null
+  },
+  {
+    "docId": 68,
+    "slug": "saira-lateef-mufti",
+    "name": "Dr Saira Lateef Mufti",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c50d180c3736c0111f96",
+        "_parent_id": 68,
+        "start_time": "04:00 PM",
+        "end_time": "06:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Saira lateef Mufti",
+      "spec": "Obs & Gyane",
+      "days": "Mon To sat",
+      "timing": "4PM-6PM",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 69,
+    "slug": "shahida-farrakh",
+    "name": "Dr Shahida Farrakh",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c524180c3736c0111f9b",
+        "_parent_id": 69,
+        "start_time": "03:00 PM",
+        "end_time": "05:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Shahida Farrakh",
+      "spec": "Obs & Gyane",
+      "days": "Mon to Sat",
+      "timing": "3pm to 5pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 70,
+    "slug": "shazia-tabassum",
+    "name": "Dr Shazia Tabassum",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c504180c3736c0111f94",
+        "_parent_id": 70,
+        "start_time": "09:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Shazia Tabassum",
+      "spec": "Obs & Gyane",
+      "days": "Mon ,Tue, Thu,Fri",
+      "timing": "9am to 1pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 71,
+    "slug": "shifa-ghazanfar",
+    "name": "Dr Shifa Ghazanfar",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4f6180c3736c0111f91",
+        "_parent_id": 71,
+        "start_time": "04:00 PM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Shifa Ghazanfar",
+      "spec": "Obs & Gyane",
+      "days": "Mon To Sat",
+      "timing": "4pm to 7pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 72,
+    "slug": "sobia-luqman",
+    "name": "Dr Sobia Luqman",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c51f180c3736c0111f9a",
+        "_parent_id": 72,
+        "start_time": "02:00 PM",
+        "end_time": "05:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Sobia Luqman",
+      "spec": "Obs & Gyane",
+      "days": "Mon to sat",
+      "timing": "2-5PM",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 73,
+    "slug": "tahira-khalid",
+    "name": "Dr Tahira Khalid",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c512180c3736c0111f97",
+        "_parent_id": 73,
+        "start_time": "06:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Tahira Khalid",
+      "spec": "Obs & Gyane",
+      "days": "Mon , Tue,Wed, Fri,Sat",
+      "timing": "6pm to 8pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 74,
+    "slug": "abdul-manan-medicine",
+    "name": "Dr Abdul Manan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "opd_abdul-manan-medicine_shift_1_1793709887044",
+        "_parent_id": 74,
+        "start_time": "05:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "Data Sheet 1.1 Verified (Mon to Sat 5pm to 8pm)",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Abdul Manan",
+      "spec": "Medicine",
+      "days": "Mon to Sat",
+      "timing": "5:00pm to 8pm",
+      "location": "R-2"
+    }
+  },
+  {
+    "docId": 75,
+    "slug": "ahmed-rasheed-ghani",
+    "name": "Dr Ahmed Rasheed Ghani",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c364180c3736c0111f3b",
+        "_parent_id": 75,
+        "start_time": "05:00 PM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{mon,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Ahmed Rasheed Ghani",
+      "spec": "Medicine",
+      "days": "Mon ,Fri",
+      "timing": "5pm to 7pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 76,
+    "slug": "fauzia-saeed-qureshi",
+    "name": "Dr Fauzia Saeed Qureshi",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c36e180c3736c0111f3d",
+        "_parent_id": 76,
+        "start_time": "09:30 AM",
+        "end_time": "01:30 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Fauzia Saeed Qureshi",
+      "spec": "Medicine",
+      "days": "DAILY EXCEPT SUNDAY",
+      "timing": "10pm-2pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 77,
+    "slug": "lubna-meraj-chaudhary",
+    "name": "Dr Lubna Meraj Chaudhary",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c369180c3736c0111f3c",
+        "_parent_id": 77,
+        "start_time": "02:00 PM",
+        "end_time": "04:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Lubna Meraj Chaudhary",
+      "spec": "Medicine",
+      "days": "Mon to Fri",
+      "timing": "2pm to 4pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 78,
+    "slug": "m-imran-saeed",
+    "name": "Dr M Imran Saeed",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c356180c3736c0111f38",
+        "_parent_id": 78,
+        "start_time": "07:30 PM",
+        "end_time": "10:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr M Imran Saeed",
+      "spec": "Medicine",
+      "days": "Mon to Sat",
+      "timing": "7:30 to 10:00pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 79,
+    "slug": "mohammad-tariq-baqai",
+    "name": "Prof Dr Mohammad Tariq Baqai",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c35b180c3736c0111f39",
+        "_parent_id": 79,
+        "start_time": "11:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{wed,thu,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Prof Dr Mohammad Tariq Baqai",
+      "spec": "Medicine",
+      "days": "Wed, Thu, Sat",
+      "timing": "11am to 1pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 80,
+    "slug": "usman-zafar",
+    "name": "Asso Prof Dr Usman Zafar",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c351180c3736c0111f37",
+        "_parent_id": 80,
+        "start_time": "04:00 PM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "ASSO PROF Dr Usman Zafar (MS)",
+      "spec": "Diabetology",
+      "days": "Mon to Sat",
+      "timing": "4pm to 7pm",
+      "location": "R-1"
+    }
+  },
+  {
+    "docId": 81,
+    "slug": "wasiq-hassan",
+    "name": "Dr Wasiq Hassan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c372180c3736c0111f3e",
+        "_parent_id": 81,
+        "start_time": "08:00 PM",
+        "end_time": "09:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Wasiq Hassan",
+      "spec": "Medicine",
+      "days": "Mon to Fri",
+      "timing": "8pm to 9pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 82,
+    "slug": "ghulam-mustafa",
+    "name": "Dr Ghulam Mustafa",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4d2180c3736c0111f89",
+        "_parent_id": 82,
+        "start_time": "01:00 PM",
+        "end_time": "04:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Ghulam Mustafa",
+      "spec": "Nephrologist",
+      "days": "Mon to Thurs",
+      "timing": "1pm To 4pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 83,
+    "slug": "jais-kumar",
+    "name": "Dr Jais Kumar",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4db180c3736c0111f8c",
+        "_parent_id": 83,
+        "start_time": "09:00 PM",
+        "end_time": "10:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Jais Kumar",
+      "spec": "Nephrology",
+      "days": "Mon to sat",
+      "timing": "9pm to 10pm",
+      "location": ""
+    }
+  },
+  {
+    "docId": 84,
+    "slug": "malik-abdul-rehman",
+    "name": "Dr Malik Abdul Rehman",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4d7180c3736c0111f8b",
+        "_parent_id": 84,
+        "start_time": "10:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{thu,fri,sat}"
+      },
+      {
+        "id": "6ae8c4d7180c3736c0111f8a",
+        "_parent_id": 84,
+        "start_time": "02:00 PM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Malik Abdul Rehman",
+      "spec": "Nephrology",
+      "days": "Thur to Sat",
+      "timing": "2pm to 7pm & 10am to 1pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 85,
+    "slug": "mudassar-murtaza-cheema",
+    "name": "Dr Mudassar Murtaza Cheema",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4e8180c3736c0111f8e",
+        "_parent_id": 85,
+        "start_time": "07:00 PM",
+        "end_time": "10:00 PM",
+        "schedule_note": "",
+        "days": "{thu,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Mudassar Murtaza Cheema",
+      "spec": "Nephrology",
+      "days": "Thur & Sat",
+      "timing": "7pm to 10pm",
+      "location": ""
+    }
+  },
+  {
+    "docId": 86,
+    "slug": "muhamad-irfan",
+    "name": "Dr Muhamad Irfan",
+    "hasDbSched": false,
+    "currentSched": [],
+    "bestMatch": {
+      "source": "datasheet11_Cons. Sheet",
+      "name": "Dr Muhamad Irfan",
+      "spec": "Nephrologist",
+      "days": "",
+      "timing": "",
+      "location": ""
+    }
+  },
+  {
+    "docId": 87,
+    "slug": "naveed-sarwar",
+    "name": "Dr Naveed Sarwar",
+    "hasDbSched": false,
+    "currentSched": [],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Naveed",
+      "spec": "Urology",
+      "days": "Mon to Sat",
+      "timing": "5am to 8pm",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 88,
+    "slug": "zahid-nabi",
+    "name": "Dr Zahid Nabi",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4e4180c3736c0111f8d",
+        "_parent_id": 88,
+        "start_time": "04:00 PM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Zahid Nabi",
+      "spec": "Nephrology",
+      "days": "Tue to Fri",
+      "timing": "4pm to 7pm",
+      "location": "R-11"
+    }
+  },
+  {
+    "docId": 89,
+    "slug": "rashid-usman",
+    "name": "Dr Rashid Usman",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c418180c3736c0111f61",
+        "_parent_id": 89,
+        "start_time": "06:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "datasheet11_Cons. Sheet",
+      "name": "Dr Rashid Usman",
+      "spec": "Neurophysician",
+      "days": "Mon to fri",
+      "timing": "6PM-8PM",
+      "location": ""
+    }
+  },
+  {
+    "docId": 90,
+    "slug": "bushra-tariq-ali",
+    "name": "Dr Bushra Tariq Ali",
+    "hasDbSched": false,
+    "currentSched": [],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Bushra Tariq Ali",
+      "spec": "Neurology",
+      "days": "DAILY",
+      "timing": "6pm-8pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 91,
+    "slug": "fraz-mehmood",
+    "name": "Dr Fraz Mehmood",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c40b180c3736c0111f5f",
+        "_parent_id": 91,
+        "start_time": "07:00 PM",
+        "end_time": "09:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Fraz Mehmood",
+      "spec": "Neurology",
+      "days": "Mon to sat",
+      "timing": "7PM-9PM",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 92,
+    "slug": "umer-farooq-raina",
+    "name": "Dr Umer Farooq Raina",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c40f180c3736c0111f60",
+        "_parent_id": 92,
+        "start_time": "11:00 AM",
+        "end_time": "02:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Umer Farooq Raina",
+      "spec": "Neurology",
+      "days": "Mon to sat",
+      "timing": "11am-2pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 93,
+    "slug": "umaira-asim",
+    "name": "Umaira Asim",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c5ee180c3736c0111fc9",
+        "_parent_id": 93,
+        "start_time": "04:00 PM",
+        "end_time": "06:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Umaira Asim",
+      "spec": "Nutritionist",
+      "days": "Daliy Conf",
+      "timing": "4pm-6pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 94,
+    "slug": "fakhra-nain-qureshi",
+    "name": "Dr Fakhra Nain Qureshi",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c421180c3736c0111f63",
+        "_parent_id": 94,
+        "start_time": "08:00 AM",
+        "end_time": "02:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Fakhra nain Qureshi",
+      "spec": "Oncology",
+      "days": "Mon to Fri",
+      "timing": "8am to 2pm",
+      "location": "R-11"
+    }
+  },
+  {
+    "docId": 95,
+    "slug": "ahmad-mafaz-nasir",
+    "name": "Dr Ahmad Mafaz Nasir",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3aa180c3736c0111f4a",
+        "_parent_id": 95,
+        "start_time": "04:00 PM",
+        "end_time": "06:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "datasheet11_Cons. Sheet",
+      "name": "Dr Ahmad Mafaz Nasir",
+      "spec": "Ophthalmologist",
+      "days": "Mon to sat",
+      "timing": "4pm to 6pm",
+      "location": ""
+    }
+  },
+  {
+    "docId": 96,
+    "slug": "ayesha-parvaiz",
+    "name": "Dr Ayesha Parvaiz",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3bc180c3736c0111f4d",
+        "_parent_id": 96,
+        "start_time": "02:00 PM",
+        "end_time": "04:00 PM",
+        "schedule_note": "",
+        "days": "{fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Ayesha Parvaiz",
+      "spec": "Ophthalmology",
+      "days": "Friday",
+      "timing": "2pm to 4pm",
+      "location": "R-3"
+    }
+  },
+  {
+    "docId": 97,
+    "slug": "furqan-ahmad-khan",
+    "name": "Dr Furqan Ahmad Khan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3b3180c3736c0111f4b",
+        "_parent_id": 97,
+        "start_time": "09:00 AM",
+        "end_time": "10:30 AM",
+        "schedule_note": "",
+        "days": "{mon}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Furqan Ahmad Khan",
+      "spec": "Ophthalmology",
+      "days": "Only Mon",
+      "timing": "9AM-10.30AM",
+      "location": "R-3"
+    }
+  },
+  {
+    "docId": 98,
+    "slug": "imran-azam-butt",
+    "name": "Dr Imran Azam Butt",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3b8180c3736c0111f4c",
+        "_parent_id": 98,
+        "start_time": "11:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{mon,wed,thu,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Imran Azam Butt",
+      "spec": "Ophthalmology",
+      "days": "Mon, wed,Thu,Sat",
+      "timing": "11am to 1pm",
+      "location": "R-3"
+    }
+  },
+  {
+    "docId": 99,
+    "slug": "maryam-nasrullah",
+    "name": "Dr Maryam Nasrullah",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3c1180c3736c0111f4e",
+        "_parent_id": 99,
+        "start_time": "08:30 AM",
+        "end_time": "10:00 AM",
+        "schedule_note": "",
+        "days": "{tue,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Maryam Nasrullah",
+      "spec": "Ophthalmology",
+      "days": "tue, fri, sat",
+      "timing": "8:30am to 10:00Am",
+      "location": "R-3"
+    }
+  },
+  {
+    "docId": 100,
+    "slug": "moiz-azam",
+    "name": "Dr Moiz Azam",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3c5180c3736c0111f4f",
+        "_parent_id": 100,
+        "start_time": "02:30 PM",
+        "end_time": "05:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Moiz Azam",
+      "spec": "Ophthalmology",
+      "days": "Mon to Thur",
+      "timing": "2:30pm to 5:00pm",
+      "location": "R-3"
+    }
+  },
+  {
+    "docId": 101,
+    "slug": "nahid-ghani",
+    "name": "Dr Nahid Ghani",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3a5180c3736c0111f49",
+        "_parent_id": 101,
+        "start_time": "06:30 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Nahid Ghani",
+      "spec": "Ophthalmology",
+      "days": "Mon to Fri",
+      "timing": "6:30pm to 8pm",
+      "location": "R-3"
+    }
+  },
+  {
+    "docId": 102,
+    "slug": "tahir-farooq",
+    "name": "Dr Tahir Farooq",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3a1180c3736c0111f48",
+        "_parent_id": 102,
+        "start_time": "09:00 AM",
+        "end_time": "10:00 AM",
+        "schedule_note": "",
+        "days": "{wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Tahir Farooq",
+      "spec": "Ophthalmology",
+      "days": "Wed to Fri",
+      "timing": "9am to 10am",
+      "location": "R-3"
+    }
+  },
+  {
+    "docId": 103,
+    "slug": "waqar-ahmad",
+    "name": "Dr Waqar Ahmad",
+    "hasDbSched": false,
+    "currentSched": [],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Waqar Ahmad",
+      "spec": "Ophthalmology",
+      "days": "OT only",
+      "timing": "",
+      "location": "R-3"
+    }
+  },
+  {
+    "docId": 104,
+    "slug": "aamir-nawaz-khan",
+    "name": "Dr Aamir Nawaz Khan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3d8180c3736c0111f53",
+        "_parent_id": 104,
+        "start_time": "07:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Aamir Nawaz khan",
+      "spec": "Orthopedic",
+      "days": "Mon to Sat",
+      "timing": "7pm to 8pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 105,
+    "slug": "suliman-khan",
+    "name": "Dr Suliman Khan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3ca180c3736c0111f50",
+        "_parent_id": 105,
+        "start_time": "09:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": null
+  },
+  {
+    "docId": 106,
+    "slug": "hassan-u-din-hassan",
+    "name": "Dr Hassan U Din Hassan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3d4180c3736c0111f52",
+        "_parent_id": 106,
+        "start_time": "04:00 PM",
+        "end_time": "05:30 PM",
+        "schedule_note": "",
+        "days": "{sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Hassan U Din Hassan",
+      "spec": "Orthopedic",
+      "days": "Only sat",
+      "timing": "4PM-5.30PM",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 107,
+    "slug": "hidayat-ullah",
+    "name": "Dr Hidayat Ullah",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3e6180c3736c0111f57",
+        "_parent_id": 107,
+        "start_time": "08:00 PM",
+        "end_time": "10:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      },
+      {
+        "id": "6ae8c3e6180c3736c0111f56",
+        "_parent_id": 107,
+        "start_time": "08:00 AM",
+        "end_time": "10:00 AM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Hidayat Ullah",
+      "spec": "Orthopedic",
+      "days": "Mon to Sat",
+      "timing": "8am to 10am & 8pm to 10pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 108,
+    "slug": "khalil-ahmad",
+    "name": "Dr Khalil Ahmad",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3e1180c3736c0111f55",
+        "_parent_id": 108,
+        "start_time": "02:00 PM",
+        "end_time": "04:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Khalil Ahmad",
+      "spec": "Orthopedic",
+      "days": "Mon to fri",
+      "timing": "2PM-4PM",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 109,
+    "slug": "muhammad-nasir-nawaz",
+    "name": "Dr Muhammad Nasir Nawaz",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3dd180c3736c0111f54",
+        "_parent_id": 109,
+        "start_time": "05:30 PM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,thu}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Muhammad Nasir Nawaz",
+      "spec": "Orthopedic",
+      "days": "Mon,Tues, Thur",
+      "timing": "5.30PM-7PM",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 110,
+    "slug": "sehar-bano",
+    "name": "Dr Sehar Bano",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c3eb180c3736c0111f58",
+        "_parent_id": 110,
+        "start_time": "02:00 PM",
+        "end_time": "05:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Sehar Bano",
+      "spec": "Orthotist & Prosthetics",
+      "days": "thur",
+      "timing": "2pm to 5Pm",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 111,
+    "slug": "arooba-idris",
+    "name": "Dr Arooba Idris",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c481180c3736c0111f78",
+        "_parent_id": 111,
+        "start_time": "05:00 PM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Arooba Idris",
+      "spec": "Peads",
+      "days": "Mon to Sat",
+      "timing": "5PM-7PM",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 112,
+    "slug": "beenish-jabeen",
+    "name": "Dr Beenish Jabeen",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c485180c3736c0111f79",
+        "_parent_id": 112,
+        "start_time": "03:00 PM",
+        "end_time": "05:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Beenish Jabeen",
+      "spec": "Peads",
+      "days": "Mon to Sat",
+      "timing": "3pm-5pm",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 113,
+    "slug": "bilal-ahmed",
+    "name": "Dr Bilal Ahmed",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c473180c3736c0111f75",
+        "_parent_id": 113,
+        "start_time": "05:00 PM",
+        "end_time": "08:30 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Bilal Ahmed",
+      "spec": "Peads",
+      "days": "Mon to Sat",
+      "timing": "5pm to 8:30pm",
+      "location": "R-2"
+    }
+  },
+  {
+    "docId": 114,
+    "slug": "kamran",
+    "name": "Dr Kamran",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c493180c3736c0111f7c",
+        "_parent_id": 114,
+        "start_time": "05:00 PM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Kamran",
+      "spec": "Peads Surgeon",
+      "days": "Mon to Sat",
+      "timing": "5PM-7PM",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 115,
+    "slug": "madeeha-saleem",
+    "name": "Dr Madeeha Saleem",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "opd_madeeha-saleem_shift_1_1793709897873",
+        "_parent_id": 115,
+        "start_time": "09:30 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "Data Sheet 1.1 Verified (Mon to Sat 9:30am to 1pm)",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Madeeha Saleem",
+      "spec": "Peads",
+      "days": "Mon to Sat",
+      "timing": "9.30AM-1PM",
+      "location": "R-2"
+    }
+  },
+  {
+    "docId": 116,
+    "slug": "mubarak-khan",
+    "name": "Dr Mubarak Khan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c48a180c3736c0111f7a",
+        "_parent_id": 116,
+        "start_time": "01:30 PM",
+        "end_time": "06:30 PM",
+        "schedule_note": "",
+        "days": "{sun}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Mubarak Khan",
+      "spec": "Peads",
+      "days": "only Sunday",
+      "timing": "1:30pm to 6:30pm",
+      "location": "R-2"
+    }
+  },
+  {
+    "docId": 117,
+    "slug": "muhammad-amir-ali-khan",
+    "name": "Dr Muhammad Amir Ali Khan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c48f180c3736c0111f7b",
+        "_parent_id": 117,
+        "start_time": "09:30 AM",
+        "end_time": "12:45 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Muhammad Amir Ali khan",
+      "spec": "Peads",
+      "days": "Mon to Sat",
+      "timing": "9.30AM-12.45PM",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 118,
+    "slug": "muhammad-umer-qureshi",
+    "name": "Dr Muhammad Umer Qureshi",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c498180c3736c0111f7d",
+        "_parent_id": 118,
+        "start_time": "11:00 AM",
+        "end_time": "02:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Muhammad Umer Qureshi",
+      "spec": "Peads Surgeon",
+      "days": "Mon to wed",
+      "timing": "11am-2pm",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 119,
+    "slug": "mumtaz-hussain-shah",
+    "name": "Prof Dr Mumtaz Hussain Shah",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4a1180c3736c0111f7f",
+        "_parent_id": 119,
+        "start_time": "02:00 PM",
+        "end_time": "04:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Prof Dr Mumtaz Hussain Shah",
+      "spec": "Peads Surgeon",
+      "days": "Mon to fri",
+      "timing": "2PM-4PM",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 120,
+    "slug": "omair-arshad-dar",
+    "name": "Dr Omair Arshad Dar",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c49c180c3736c0111f7e",
+        "_parent_id": 120,
+        "start_time": "08:00 PM",
+        "end_time": "10:30 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat,sun}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Omair Arshad Dar",
+      "spec": "Peads Surgeon",
+      "days": "Mon to sun",
+      "timing": "8pm to 10:30pm",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 121,
+    "slug": "qurat-ul-ain-peads",
+    "name": "Dr Qurat Ul Ain",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c47c180c3736c0111f77",
+        "_parent_id": 121,
+        "start_time": "01:30 PM",
+        "end_time": "04:30 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Qurat Ul Ain",
+      "spec": "Peads",
+      "days": "Mon to Sat",
+      "timing": "1.30PM-4.30PM",
+      "location": "R-2"
+    }
+  },
+  {
+    "docId": 122,
+    "slug": "said-ali-shah",
+    "name": "Dr Said Ali Shah",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c478180c3736c0111f76",
+        "_parent_id": 122,
+        "start_time": "07:00 PM",
+        "end_time": "10:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Said Ali Shah",
+      "spec": "Peads",
+      "days": "Mon to Sat",
+      "timing": "7PM-10PM",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 123,
+    "slug": "farha-hanif",
+    "name": "Dr Farha Hanif",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c5ca180c3736c0111fc3",
+        "_parent_id": 123,
+        "start_time": "02:00 PM",
+        "end_time": "04:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Farha Hanif",
+      "spec": "Pathology",
+      "days": "Mon to sat",
+      "timing": "2pm to 4pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 124,
+    "slug": "mudassira-zahid",
+    "name": "Dr Mudassira Zahid",
+    "hasDbSched": false,
+    "currentSched": [],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Mudassira Zahid",
+      "spec": "Histopathology",
+      "days": "",
+      "timing": "",
+      "location": ""
+    }
+  },
+  {
+    "docId": 125,
+    "slug": "maryam-basharat",
+    "name": "Dr Maryam Basharat PT",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c5c6180c3736c0111fc2",
+        "_parent_id": 125,
+        "start_time": "08:00 AM",
+        "end_time": "04:00 PM",
+        "schedule_note": "",
+        "days": "{sat,mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Maryam Basharat PT",
+      "spec": "Physiotherapy",
+      "days": "Mon to Sat",
+      "timing": "8am to 4pm",
+      "location": "A-10"
+    }
+  },
+  {
+    "docId": 126,
+    "slug": "mirza-obaid-baig",
+    "name": "Mirza Obaid Baig PT",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c5bd180c3736c0111fc0",
+        "_parent_id": 126,
+        "start_time": "06:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Mirza Obaid Baig PT",
+      "spec": "Physiotherapy",
+      "days": "Mon to Fri",
+      "timing": "6pm to 8pm",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 127,
+    "slug": "owais-qayyum",
+    "name": "Owais Qayyum PT",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c5c1180c3736c0111fc1",
+        "_parent_id": 127,
+        "start_time": "08:00 AM",
+        "end_time": "02:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Owais Qayyum PT",
+      "spec": "Physiotherapy",
+      "days": "Mon to Fri",
+      "timing": "8am to 2pm",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 128,
+    "slug": "muhammad-saifullah-qureshi",
+    "name": "Asst. Prof Dr Muhammad Saifullah Qureshi",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae9ad88dfd84d000781ced9",
+        "_parent_id": 128,
+        "start_time": "07:00 PM",
+        "end_time": "10:00 PM",
+        "schedule_note": null,
+        "days": "{fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Asst. Prof Dr Muhammad Saifullah Qureshi",
+      "spec": "Psychiatry",
+      "days": "Tur to Fri",
+      "timing": "7PM-10PM",
+      "location": ""
+    }
+  },
+  {
+    "docId": 129,
+    "slug": "azmat-shaheen",
+    "name": "Dr Azmat Shaheen",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c5e1180c3736c0111fc6",
+        "_parent_id": 129,
+        "start_time": "03:00 PM",
+        "end_time": "05:00 PM",
+        "schedule_note": "",
+        "days": "{thu}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Azmat Shaheen",
+      "spec": "Psychiatry",
+      "days": "Thursday",
+      "timing": "3PM-5PM",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 130,
+    "slug": "muhammad-azfar-maqsood",
+    "name": "Dr Muhammad Azfar Maqsood",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c5e5180c3736c0111fc7",
+        "_parent_id": 130,
+        "start_time": "05:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Muhammad Azfar Maqsood",
+      "spec": "Psychiatry",
+      "days": "Mon to Sat",
+      "timing": "5:00pm-8:00pm",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 131,
+    "slug": "muhammad-nasir",
+    "name": "Dr Muhammad Nasir",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c5d3180c3736c0111fc4",
+        "_parent_id": 131,
+        "start_time": "04:30 PM",
+        "end_time": "07:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Muhammad Nasir Nawaz",
+      "spec": "Orthopedic",
+      "days": "Mon,Tues, Thur",
+      "timing": "5.30PM-7PM",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 132,
+    "slug": "nazish-shabbir",
+    "name": "Dr Nazish Shabbir",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "opd_nazish-shabbir_shift_1_1793709904399",
+        "_parent_id": 132,
+        "start_time": "Call Before Visit",
+        "end_time": "Call Before Visit",
+        "schedule_note": "call_before_visit",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Nazish Shabbir",
+      "spec": "Psychiatry",
+      "days": "On call",
+      "timing": "",
+      "location": ""
+    }
+  },
+  {
+    "docId": 133,
+    "slug": "nabila-zaheer",
+    "name": "Dr Nabila Zaheer",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c377180c3736c0111f3f",
+        "_parent_id": 133,
+        "start_time": "06:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Nabila Zaheer",
+      "spec": "Pulmonology",
+      "days": "Mon to Sat",
+      "timing": "6pm to 8pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 134,
+    "slug": "amna-mubashar",
+    "name": "Dr Amna Mubashar",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c555180c3736c0111fa6",
+        "_parent_id": 134,
+        "start_time": "09:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{mon,wed,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Amna Mubashar",
+      "spec": "Radiology",
+      "days": "Mon, wed, Fri",
+      "timing": "9am to 1pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 135,
+    "slug": "ashfaq-ahmed-khan",
+    "name": "Dr Ashfaq Ahmed Khan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c53a180c3736c0111fa0",
+        "_parent_id": 135,
+        "start_time": "03:00 PM",
+        "end_time": "05:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Ashfaq Ahmed Khan",
+      "spec": "Radiology",
+      "days": "Mon to Sat",
+      "timing": "3pm to 5pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 136,
+    "slug": "bushra-shaheen",
+    "name": "Dr Bushra Shaheen",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c54c180c3736c0111fa4",
+        "_parent_id": 136,
+        "start_time": "02:00 PM",
+        "end_time": "05:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Bushra Shaheen",
+      "spec": "Radiology",
+      "days": "Mon to sat Except Fri",
+      "timing": "2pm to 5pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 137,
+    "slug": "humaira-riaz",
+    "name": "Dr Humaira Riaz",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c548180c3736c0111fa3",
+        "_parent_id": 137,
+        "start_time": "08:00 AM",
+        "end_time": "02:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Humaira Riaz",
+      "spec": "Radiology",
+      "days": "Mon to Sat",
+      "timing": "8am to 2pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 138,
+    "slug": "imran-ullah-javed",
+    "name": "Dr Imran Ullah Javed",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c563180c3736c0111fa9",
+        "_parent_id": 138,
+        "start_time": "07:00 PM",
+        "end_time": "10:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Imran Ullah Javed",
+      "spec": "Radiology",
+      "days": "Mon to Sat",
+      "timing": "7pm to 10pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 139,
+    "slug": "mashroof-abdullah",
+    "name": "Dr Mashroof Abdullah",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c55e180c3736c0111fa8",
+        "_parent_id": 139,
+        "start_time": "09:00 AM",
+        "end_time": "01:30 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Mashroof Abdullah",
+      "spec": "Radiology",
+      "days": "Mon to Sat",
+      "timing": "9Am to 1.30pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 140,
+    "slug": "muhammad-abubakar",
+    "name": "Dr Muhammad Abubakar",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c567180c3736c0111faa",
+        "_parent_id": 140,
+        "start_time": "02:30 PM",
+        "end_time": "06:00 PM",
+        "schedule_note": "",
+        "days": "{tue,wed,thu,mon}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Muhammad Abubakar",
+      "spec": "Radiology",
+      "days": "Mon to Thur",
+      "timing": "2:30pm to 6pm",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 141,
+    "slug": "qurat-ul-ain-radiology",
+    "name": "Dr Qurat Ul Ain",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "opd_qurat-ul-ain_shift_1_1793709889887",
+        "_parent_id": 141,
+        "start_time": "01:30 PM",
+        "end_time": "04:30 PM",
+        "schedule_note": "Data Sheet 1.1 Verified (Mon to Sat 1:30pm to 4:30pm)",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Qurat Ul Ain",
+      "spec": "Peads",
+      "days": "Mon to Sat",
+      "timing": "1.30PM-4.30PM",
+      "location": "R-2"
+    }
+  },
+  {
+    "docId": 142,
+    "slug": "sajida-nasreen",
+    "name": "Dr Sajida Nasreen",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c55a180c3736c0111fa7",
+        "_parent_id": 142,
+        "start_time": "05:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Sajida Nasreen",
+      "spec": "Radiology",
+      "days": "Mon to Saturday",
+      "timing": "5pm to 8pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 143,
+    "slug": "sidra-mahmood-minhas",
+    "name": "Dr Sidra Mahmood Minhas",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c543180c3736c0111fa2",
+        "_parent_id": 143,
+        "start_time": "08:00 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Sidra Mahmood Minhas",
+      "spec": "Radiology",
+      "days": "Mon to Sat",
+      "timing": "8am to 1pm",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 144,
+    "slug": "tayaba-kanwal-aamir",
+    "name": "Dr Tayaba Kanwal Aamir",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c53f180c3736c0111fa1",
+        "_parent_id": 144,
+        "start_time": "05:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Tayaba Kanwal Aamir",
+      "spec": "Radiology",
+      "days": "Mon to Sat",
+      "timing": "5PM-8PM",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 145,
+    "slug": "dr-rahman-ali-khan",
+    "name": "Dr.rahman Ali Khan",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c551180c3736c0111fa5",
+        "_parent_id": 145,
+        "start_time": "07:00 PM",
+        "end_time": "10:30 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr.Rahman Ali Khan",
+      "spec": "Radiology",
+      "days": "Mon to Sat",
+      "timing": "7pm to 10; 30 pm",
+      "location": "R-6"
+    }
+  },
+  {
+    "docId": 146,
+    "slug": "aisha-rehman",
+    "name": "Dr Aisha Rehman",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c39c180c3736c0111f47",
+        "_parent_id": 146,
+        "start_time": "09:30 AM",
+        "end_time": "01:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "datasheet11_Cons. Sheet",
+      "name": "Dr Aisha Rehman",
+      "spec": "RHEUMATOLOGY",
+      "days": "Mon to fri",
+      "timing": "9:30am to 1pm",
+      "location": ""
+    }
+  },
+  {
+    "docId": 147,
+    "slug": "maimoona-firdus",
+    "name": "Dr Maimoona Firdus",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c397180c3736c0111f46",
+        "_parent_id": 147,
+        "start_time": "06:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Maimoona Firdus",
+      "spec": "Rheumatology",
+      "days": "Mon to Sat",
+      "timing": "6pm to 8pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 148,
+    "slug": "monib-ahmed",
+    "name": "Dr Monib Ahmed",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "opd_monib-ahmed_shift_1_1793709900230",
+        "_parent_id": 148,
+        "start_time": "03:00 PM",
+        "end_time": "06:00 PM",
+        "schedule_note": "Data Sheet 1.1 Verified (Mon to Sat 3pm to 6pm)",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Monib Ahmed",
+      "spec": "Urology",
+      "days": "Mon to sat",
+      "timing": "3PM-6PM",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 149,
+    "slug": "muhammad-zaheer-ud-din-ayub",
+    "name": "Dr Muhammad Zaheer Ud Din Ayub",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4ca180c3736c0111f88",
+        "_parent_id": 149,
+        "start_time": "12:00 PM",
+        "end_time": "04:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Muhammad Zaheer ud Din Ayub",
+      "spec": "Urology",
+      "days": "Mon to Sat",
+      "timing": "12 pm to 4pm",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 150,
+    "slug": "naveed-ahmad",
+    "name": "Dr Naveed Ahmad",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4c5180c3736c0111f87",
+        "_parent_id": 150,
+        "start_time": "05:00 AM",
+        "end_time": "08:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Naveed",
+      "spec": "Urology",
+      "days": "Mon to Sat",
+      "timing": "5am to 8pm",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 151,
+    "slug": "syed-hamzah-shirazi",
+    "name": "Dr Syed Hamzah Shirazi",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4c1180c3736c0111f86",
+        "_parent_id": 151,
+        "start_time": "11:00 AM",
+        "end_time": "02:00 PM",
+        "schedule_note": "",
+        "days": "{mon,tue,wed,thu,fri,sat}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Syed Hamzah Shirazi",
+      "spec": "Urology",
+      "days": "Mon to sat",
+      "timing": "11AM-2PM",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 152,
+    "slug": "zeeshan-qadeer",
+    "name": "Dr Zeeshan Qadeer",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "6ae8c4bc180c3736c0111f85",
+        "_parent_id": 152,
+        "start_time": "08:00 PM",
+        "end_time": "09:00 PM",
+        "schedule_note": "",
+        "days": "{tue,fri}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Zeeshan Qadeer",
+      "spec": "Urology",
+      "days": "Tue, Fri",
+      "timing": "8pm to 9pm",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 153,
+    "slug": "dr-rukhsana-afridi",
+    "name": "Dr Rukhsana Afridi",
+    "hasDbSched": false,
+    "currentSched": [],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Rukhsana Afridi",
+      "spec": "Obs & Gyane",
+      "days": "",
+      "timing": "",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 154,
+    "slug": "dr-rehan-ullah",
+    "name": "Dr Rehan Ullah",
+    "hasDbSched": false,
+    "currentSched": [],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Rehan Ullah",
+      "spec": "Nephrologist",
+      "days": "Mon,tue,fri,sat",
+      "timing": "9am-12pm",
+      "location": "R-9"
+    }
+  },
+  {
+    "docId": 155,
+    "slug": "dr-zarqa-riaz",
+    "name": "Dr Zarqa Riaz",
+    "hasDbSched": false,
+    "currentSched": [],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Zarqa Riaz",
+      "spec": "Obs & Gyane",
+      "days": "Mon to Fri",
+      "timing": "8AM-2PM",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 156,
+    "slug": "ms-ruwaida-noor",
+    "name": "Ms Ruwaida Noor",
+    "hasDbSched": false,
+    "currentSched": [],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Ms Ruwaida Noor",
+      "spec": "Psychiatry",
+      "days": "mon to fri",
+      "timing": "8AM-2PM",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 157,
+    "slug": "ms-amna-naeem",
+    "name": "Ms Amna Naeem",
+    "hasDbSched": false,
+    "currentSched": [],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Ms Amna Naeem Sheihk",
+      "spec": "Psychiatry",
+      "days": "Mon to Sat",
+      "timing": "8AM-2PM",
+      "location": "R-5"
+    }
+  },
+  {
+    "docId": 158,
+    "slug": "abdul-mateen-pt",
+    "name": "Dr Abdul Mateen PT",
+    "hasDbSched": false,
+    "currentSched": [],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Abdul Mateen PT",
+      "spec": "Physiotherapy",
+      "days": "Mon to sat",
+      "timing": "4pm to 6pm",
+      "location": "R-10"
+    }
+  },
+  {
+    "docId": 159,
+    "slug": "abdul-rehman-pt",
+    "name": "Dr Abdul Rehman PT",
+    "hasDbSched": true,
+    "currentSched": [
+      {
+        "id": "opd_abdul-rehman-pt_shift_1_1793709903375",
+        "_parent_id": 159,
+        "start_time": "03:00 PM",
+        "end_time": "08:00 PM",
+        "schedule_note": "Data Sheet 1.1 Verified (Only Sunday 3pm to 8pm)",
+        "days": "{sun}"
+      }
+    ],
+    "bestMatch": {
+      "source": "cons_sheet_raw",
+      "name": "Dr Ahmed Abdul Rehman Butt",
+      "spec": "General Surgery",
+      "days": "only Sunday",
+      "timing": "3pm to 8pm",
+      "location": "R-6"
+    }
+  }
+]

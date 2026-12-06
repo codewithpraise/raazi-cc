@@ -1,0 +1,1178 @@
+{
+  "doc-asso-prof-dr-usman-zafar-ms": {
+    "id": "doc-asso-prof-dr-usman-zafar-ms",
+    "slug": "usman-zafar",
+    "sourceRow": 3,
+    "sourceSerial": 1,
+    "rawName": "Dr Usman Zafar"
+  },
+  "doc-dr-mohammad-tariq-baqai": {
+    "id": "doc-dr-mohammad-tariq-baqai",
+    "slug": "mohammad-tariq-baqai",
+    "sourceRow": 5,
+    "sourceSerial": 3,
+    "rawName": "Dr Mohammad Tariq Baqai"
+  },
+  "doc-abdul-manan-medicine": {
+    "id": "doc-abdul-manan-medicine",
+    "slug": "abdul-manan-medicine",
+    "sourceRow": 6,
+    "sourceSerial": 4,
+    "rawName": "Dr Abdul Manan"
+  },
+  "doc-ahmed-rasheed-ghani": {
+    "id": "doc-ahmed-rasheed-ghani",
+    "slug": "ahmed-rasheed-ghani",
+    "sourceRow": 7,
+    "sourceSerial": 5,
+    "rawName": "Dr Ahmed Rasheed Ghani"
+  },
+  "doc-lubna-meraj-chaudhary": {
+    "id": "doc-lubna-meraj-chaudhary",
+    "slug": "lubna-meraj-chaudhary",
+    "sourceRow": 8,
+    "sourceSerial": 6,
+    "rawName": "Dr Lubna Meraj Chaudhary"
+  },
+  "doc-fauzia-saeed-qureshi": {
+    "id": "doc-fauzia-saeed-qureshi",
+    "slug": "fauzia-saeed-qureshi",
+    "sourceRow": 9,
+    "sourceSerial": 7,
+    "rawName": "Dr Fauzia Saeed Qureshi"
+  },
+  "doc-m-imran-saeed": {
+    "id": "doc-m-imran-saeed",
+    "slug": "m-imran-saeed",
+    "sourceRow": 4,
+    "sourceSerial": 2,
+    "rawName": "Dr M Imran Saeed"
+  },
+  "doc-wasiq-hassan": {
+    "id": "doc-wasiq-hassan",
+    "slug": "wasiq-hassan",
+    "sourceRow": 10,
+    "sourceSerial": 8,
+    "rawName": "Dr Wasiq Hassan"
+  },
+  "doc-nabila-zaheer": {
+    "id": "doc-nabila-zaheer",
+    "slug": "nabila-zaheer",
+    "sourceRow": 12,
+    "sourceSerial": 9,
+    "rawName": "Dr Nabila Zaheer"
+  },
+  "doc-muhammad-tariq": {
+    "id": "doc-muhammad-tariq",
+    "slug": "muhammad-tariq",
+    "sourceRow": 14,
+    "sourceSerial": 10,
+    "rawName": "Dr Muhammad Tariq"
+  },
+  "doc-adnan-qadir": {
+    "id": "doc-adnan-qadir",
+    "slug": "adnan-qadir",
+    "sourceRow": 16,
+    "sourceSerial": 11,
+    "rawName": "Dr Adnan Qadir"
+  },
+  "doc-sadia-ahmed": {
+    "id": "doc-sadia-ahmed",
+    "slug": "sadia-ahmed",
+    "sourceRow": 17,
+    "sourceSerial": 12,
+    "rawName": "Dr Sadia Ahmed"
+  },
+  "doc-aftab-raheem": {
+    "id": "doc-aftab-raheem",
+    "slug": "aftab-raheem",
+    "sourceRow": 18,
+    "sourceSerial": 12,
+    "rawName": "Dr Aftab Raheem"
+  },
+  "doc-muhammad-mansoor": {
+    "id": "doc-muhammad-mansoor",
+    "slug": "muhammad-mansoor",
+    "sourceRow": 19,
+    "sourceSerial": 13,
+    "rawName": "Dr Muhammad Mansoor"
+  },
+  "doc-maimoona-firdus": {
+    "id": "doc-maimoona-firdus",
+    "slug": "maimoona-firdus",
+    "sourceRow": 21,
+    "sourceSerial": 14,
+    "rawName": "Dr Maimoona Firdus"
+  },
+  "doc-tahir-farooq": {
+    "id": "doc-tahir-farooq",
+    "slug": "tahir-farooq",
+    "sourceRow": 24,
+    "sourceSerial": 16,
+    "rawName": "Dr Tahir Farooq"
+  },
+  "doc-nahid-ghani": {
+    "id": "doc-nahid-ghani",
+    "slug": "nahid-ghani",
+    "sourceRow": 25,
+    "sourceSerial": 17,
+    "rawName": "Dr Nahid Ghani"
+  },
+  "doc-waqar-ahmad": {
+    "id": "doc-waqar-ahmad",
+    "slug": "waqar-ahmad",
+    "sourceRow": 27,
+    "sourceSerial": 18,
+    "rawName": "Dr Waqar Ahmad"
+  },
+  "doc-furqan-ahmad-khan": {
+    "id": "doc-furqan-ahmad-khan",
+    "slug": "furqan-ahmad-khan",
+    "sourceRow": 28,
+    "sourceSerial": 18,
+    "rawName": "Dr Furqan Ahmad Khan"
+  },
+  "doc-imran-azam-butt": {
+    "id": "doc-imran-azam-butt",
+    "slug": "imran-azam-butt",
+    "sourceRow": 29,
+    "sourceSerial": 19,
+    "rawName": "Dr Imran Azam Butt"
+  },
+  "doc-ayesha-parvaiz": {
+    "id": "doc-ayesha-parvaiz",
+    "slug": "ayesha-parvaiz",
+    "sourceRow": 30,
+    "sourceSerial": 19,
+    "rawName": "Dr Ayesha Parvaiz"
+  },
+  "doc-maryam-nasrullah": {
+    "id": "doc-maryam-nasrullah",
+    "slug": "maryam-nasrullah",
+    "sourceRow": 31,
+    "sourceSerial": 20,
+    "rawName": "Dr Maryam Nasrullah"
+  },
+  "doc-moiz-azam": {
+    "id": "doc-moiz-azam",
+    "slug": "moiz-azam",
+    "sourceRow": 32,
+    "sourceSerial": 21,
+    "rawName": "Dr Moiz Azam"
+  },
+  "doc-haroon-rashid": {
+    "id": "doc-suliman-khan",
+    "slug": "suliman-khan",
+    "sourceRow": 34,
+    "sourceSerial": 22,
+    "rawName": "Suliman Khan (formerly recorded as Dr Haroon Rashid)"
+  },
+  "doc-suliman-khan": {
+    "id": "doc-suliman-khan",
+    "slug": "suliman-khan",
+    "sourceRow": 34,
+    "sourceSerial": 22,
+    "rawName": "Dr Suliman Khan"
+  },
+  "doc-dr-hassaan-zia": {
+    "id": "doc-dr-hassaan-zia",
+    "slug": "hassaan-zia",
+    "sourceRow": 35,
+    "sourceSerial": 23,
+    "rawName": "Dr Hassaan Zia"
+  },
+  "doc-hassan-u-din-hassan": {
+    "id": "doc-hassan-u-din-hassan",
+    "slug": "hassan-u-din-hassan",
+    "sourceRow": 36,
+    "sourceSerial": 24,
+    "rawName": "Dr Hassan U Din Hassan"
+  },
+  "doc-aamir-nawaz-khan": {
+    "id": "doc-aamir-nawaz-khan",
+    "slug": "aamir-nawaz-khan",
+    "sourceRow": 37,
+    "sourceSerial": 25,
+    "rawName": "Dr Aamir Nawaz khan"
+  },
+  "doc-muhammad-nasir-nawaz": {
+    "id": "doc-muhammad-nasir-nawaz",
+    "slug": "muhammad-nasir-nawaz",
+    "sourceRow": 38,
+    "sourceSerial": 26,
+    "rawName": "Dr Muhammad Nasir Nawaz"
+  },
+  "doc-khalil-ahmad": {
+    "id": "doc-khalil-ahmad",
+    "slug": "khalil-ahmad",
+    "sourceRow": 39,
+    "sourceSerial": 27,
+    "rawName": "Dr Khalil Ahmad"
+  },
+  "doc-hidayat-ullah": {
+    "id": "doc-hidayat-ullah",
+    "slug": "hidayat-ullah",
+    "sourceRow": 40,
+    "sourceSerial": 28,
+    "rawName": "Dr Hidayat Ullah"
+  },
+  "doc-sehar-bano": {
+    "id": "doc-sehar-bano",
+    "slug": "sehar-bano",
+    "sourceRow": 42,
+    "sourceSerial": 29,
+    "rawName": "Sehar Bano"
+  },
+  "doc-ghulam-abbas": {
+    "id": "doc-ghulam-abbas",
+    "slug": "ghulam-abbas",
+    "sourceRow": 44,
+    "sourceSerial": 30,
+    "rawName": "Dr Ghulam Abbas"
+  },
+  "doc-muhammad-abdul-wahab": {
+    "id": "doc-muhammad-abdul-wahab",
+    "slug": "muhammad-abdul-wahab",
+    "sourceRow": 45,
+    "sourceSerial": 31,
+    "rawName": "Dr Muhammad Abdul Wahab"
+  },
+  "doc-naima-shehzadi-qazi": {
+    "id": "doc-naima-shehzadi-qazi",
+    "slug": "naima-shehzadi-qazi",
+    "sourceRow": 46,
+    "sourceSerial": 32,
+    "rawName": "Dr Naima Shehzadi Qazi"
+  },
+  "doc-rizwan-ahmed": {
+    "id": "doc-rizwan-ahmed",
+    "slug": "rizwan-ahmed",
+    "sourceRow": 49,
+    "sourceSerial": 35,
+    "rawName": "Dr Rizwan Ahmed"
+  },
+  "doc-m-waleed-hassan": {
+    "id": "doc-m-waleed-hassan",
+    "slug": "muhammad-waleed-hassan",
+    "sourceRow": 48,
+    "sourceSerial": 34,
+    "rawName": "Dr Muhammad Waleed Hassan"
+  },
+  "doc-m-afzal-abbasi": {
+    "id": "doc-m-afzal-abbasi",
+    "slug": "muhammad-afzal-abbasi",
+    "sourceRow": 47,
+    "sourceSerial": 33,
+    "rawName": "Dr Muhammad Afzal Abbasi"
+  },
+  "doc-fraz-mehmood": {
+    "id": "doc-fraz-mehmood",
+    "slug": "fraz-mehmood",
+    "sourceRow": 51,
+    "sourceSerial": 36,
+    "rawName": "Dr Fraz Mehmood"
+  },
+  "doc-umer-farooq-raina": {
+    "id": "doc-umer-farooq-raina",
+    "slug": "umer-farooq-raina",
+    "sourceRow": 52,
+    "sourceSerial": 37,
+    "rawName": "Dr Umer Farooq Raina"
+  },
+  "doc-bushra-tariq-ali": {
+    "id": "doc-bushra-tariq-ali",
+    "slug": "bushra-tariq-ali",
+    "sourceRow": 53,
+    "sourceSerial": 37,
+    "rawName": "Dr Bushra Tariq Ali"
+  },
+  "doc-rashid-usman": {
+    "id": "doc-rashid-usman",
+    "slug": "rashid-usman",
+    "sourceRow": 54,
+    "sourceSerial": 38,
+    "rawName": "Dr Rashid Usman"
+  },
+  "doc-afia-ayub": {
+    "id": "doc-afia-ayub",
+    "slug": "afia-ayub",
+    "sourceRow": 56,
+    "sourceSerial": 40,
+    "rawName": "Dr Afia Ayub"
+  },
+  "doc-fakhra-nain-qureshi": {
+    "id": "doc-fakhra-nain-qureshi",
+    "slug": "fakhra-nain-qureshi",
+    "sourceRow": 58,
+    "sourceSerial": 41,
+    "rawName": "Dr Fakhra nain Qureshi"
+  },
+  "doc-dr-muhammad-iqbal": {
+    "id": "doc-dr-muhammad-iqbal",
+    "slug": "muhammad-iqbal",
+    "sourceRow": 60,
+    "sourceSerial": 42,
+    "rawName": "Dr Muhammad Iqbal"
+  },
+  "doc-ikram-ullah-khan": {
+    "id": "doc-ikram-ullah-khan",
+    "slug": "ikram-ullah-khan",
+    "sourceRow": 61,
+    "sourceSerial": 43,
+    "rawName": "Dr Ikram Ullah Khan"
+  },
+  "doc-saqib-qayyum": {
+    "id": "doc-saqib-qayyum",
+    "slug": "saqib-qayyum",
+    "sourceRow": 63,
+    "sourceSerial": 45,
+    "rawName": "Dr Saqib Qayyum"
+  },
+  "doc-dr-brig-riaz-anwar-bashir": {
+    "id": "doc-dr-brig-riaz-anwar-bashir",
+    "slug": "dr-brig-riaz-anwar-bashir",
+    "sourceRow": 62,
+    "sourceSerial": 48,
+    "rawName": "H.O.D Dr Brig Riaz Anwar Bashir"
+  },
+  "doc-sajid-rashid": {
+    "id": "doc-sajid-rashid",
+    "slug": "sajid-rashid",
+    "sourceRow": 65,
+    "sourceSerial": 47,
+    "rawName": "Dr Sajid Rashid"
+  },
+  "doc-sarmad-arslan": {
+    "id": "doc-sarmad-arslan",
+    "slug": "sarmad-arslan",
+    "sourceRow": 66,
+    "sourceSerial": 48,
+    "rawName": "Dr Sarmad Arslan"
+  },
+  "doc-muhammad-farooq": {
+    "id": "doc-muhammad-farooq",
+    "slug": "muhammad-farooq",
+    "sourceRow": 67,
+    "sourceSerial": 49,
+    "rawName": "Dr Muhammad Farooq"
+  },
+  "doc-muhammad-suleman-mushtaq": {
+    "id": "doc-muhammad-suleman-mushtaq",
+    "slug": "muhammad-suleman-mushtaq",
+    "sourceRow": 68,
+    "sourceSerial": 50,
+    "rawName": "Dr Muhammad Suleman Mushtaq"
+  },
+  "doc-ahmed-abdul-rehman-butt": {
+    "id": "doc-ahmed-abdul-rehman-butt",
+    "slug": "ahmed-abdul-rehman-butt",
+    "sourceRow": 69,
+    "sourceSerial": 51,
+    "rawName": "Dr Ahmed Abdul Rehman Butt"
+  },
+  "doc-mohsin-raza-minhas": {
+    "id": "doc-mohsin-raza-minhas",
+    "slug": "mohsin-raza-minhas",
+    "sourceRow": 70,
+    "sourceSerial": 52,
+    "rawName": "Dr Mohsin Raza Minhas"
+  },
+  "doc-dr-muhammad-shahbaz-bakht-kayani": {
+    "id": "doc-dr-muhammad-shahbaz-bakht-kayani",
+    "slug": "muhammad-shahbaz-bakht-kayani",
+    "sourceRow": 71,
+    "sourceSerial": 53,
+    "rawName": "Dr Muhammad Shahbaz Bakht Kayani"
+  },
+  "doc-saleha-anjum-khan": {
+    "id": "doc-saleha-anjum-khan",
+    "slug": "saleha-anjum-khan",
+    "sourceRow": 73,
+    "sourceSerial": 54,
+    "rawName": "Dr Saleha Anjum khan"
+  },
+  "doc-ramlah-ghazanfor": {
+    "id": "doc-ramlah-ghazanfor",
+    "slug": "ramlah-ghazanfor",
+    "sourceRow": 72,
+    "sourceSerial": 57,
+    "rawName": "Dr Ramlah Ghazanfor"
+  },
+  "doc-noshaba-akram": {
+    "id": "doc-noshaba-akram",
+    "slug": "noshaba-akram",
+    "sourceRow": 75,
+    "sourceSerial": 56,
+    "rawName": "Dr Noshaba Akram"
+  },
+  "doc-farukh-gulzar-khawaja": {
+    "id": "doc-farukh-gulzar-khawaja",
+    "slug": "farukh-gulzar-khawaja",
+    "sourceRow": 76,
+    "sourceSerial": 57,
+    "rawName": "Dr Farukh Gulzar Khawaja"
+  },
+  "doc-dr-naveed-butt": {
+    "id": "doc-dr-naveed-butt",
+    "slug": "naveed-butt",
+    "sourceRow": 78,
+    "sourceSerial": 58,
+    "rawName": "Dr Naveed Butt"
+  },
+  "doc-bilal-ahmed": {
+    "id": "doc-bilal-ahmed",
+    "slug": "bilal-ahmed",
+    "sourceRow": 79,
+    "sourceSerial": 59,
+    "rawName": "Dr Bilal Ahmed"
+  },
+  "doc-madeeha-saleem": {
+    "id": "doc-madeeha-saleem",
+    "slug": "madeeha-saleem",
+    "sourceRow": 80,
+    "sourceSerial": 59,
+    "rawName": "Dr Madeeha Saleem"
+  },
+  "doc-said-ali-shah": {
+    "id": "doc-said-ali-shah",
+    "slug": "said-ali-shah",
+    "sourceRow": 81,
+    "sourceSerial": 60,
+    "rawName": "Dr Said Ali Shah"
+  },
+  "doc-qurat-ul-ain": {
+    "id": "doc-qurat-ul-ain",
+    "slug": "qurat-ul-ain",
+    "sourceRow": 80,
+    "sourceSerial": 64,
+    "rawName": "Dr Qurat Ul Ain"
+  },
+  "doc-arooba-idris": {
+    "id": "doc-arooba-idris",
+    "slug": "arooba-idris",
+    "sourceRow": 83,
+    "sourceSerial": 61,
+    "rawName": "Dr Arooba Idris"
+  },
+  "doc-beenish-jabeen": {
+    "id": "doc-beenish-jabeen",
+    "slug": "beenish-jabeen",
+    "sourceRow": 84,
+    "sourceSerial": 61,
+    "rawName": "Dr Beenish Jabeen"
+  },
+  "doc-mubarak-khan": {
+    "id": "doc-mubarak-khan",
+    "slug": "mubarak-khan",
+    "sourceRow": 85,
+    "sourceSerial": 62,
+    "rawName": "Dr Mubarak Khan"
+  },
+  "doc-muhammad-amir-ali-khan": {
+    "id": "doc-muhammad-amir-ali-khan",
+    "slug": "muhammad-amir-ali-khan",
+    "sourceRow": 86,
+    "sourceSerial": 62,
+    "rawName": "Dr Muhammad Amir Ali khan"
+  },
+  "doc-kamran": {
+    "id": "doc-kamran",
+    "slug": "kamran",
+    "sourceRow": 88,
+    "sourceSerial": 63,
+    "rawName": "Dr Kamran"
+  },
+  "doc-omair-arshad-dar": {
+    "id": "doc-omair-arshad-dar",
+    "slug": "omair-arshad-dar",
+    "sourceRow": 90,
+    "sourceSerial": 64,
+    "rawName": "Dr Omair Arshad Dar"
+  },
+  "doc-muhammad-umer-qureshi": {
+    "id": "doc-muhammad-umer-qureshi",
+    "slug": "muhammad-umer-qureshi",
+    "sourceRow": 89,
+    "sourceSerial": 64,
+    "rawName": "Dr Muhammad Umer Qureshi"
+  },
+  "doc-dr-mumtaz-hussain-shah": {
+    "id": "doc-dr-mumtaz-hussain-shah",
+    "slug": "mumtaz-hussain-shah",
+    "sourceRow": 91,
+    "sourceSerial": 65,
+    "rawName": "Dr Mumtaz Hussain Shah"
+  },
+  "doc-zohra-jabeen-akram": {
+    "id": "doc-zohra-jabeen-akram",
+    "slug": "zohra-jabeen-akram",
+    "sourceRow": 93,
+    "sourceSerial": 66,
+    "rawName": "Dr Zohra Jabeen Akram"
+  },
+  "doc-brig-danyal-rashid": {
+    "id": "doc-brig-danyal-rashid",
+    "slug": "brig-danyal-rashid",
+    "sourceRow": 93,
+    "sourceSerial": 74,
+    "rawName": "Dr Brig Danyal Rashid"
+  },
+  "doc-waseem-sajjad": {
+    "id": "doc-waseem-sajjad",
+    "slug": "waseem-sajjad",
+    "sourceRow": 96,
+    "sourceSerial": 68,
+    "rawName": "Dr Waseem Sajjad"
+  },
+  "doc-haitham-akaash": {
+    "id": "doc-haitham-akaash",
+    "slug": "haitham-akaash",
+    "sourceRow": 97,
+    "sourceSerial": 69,
+    "rawName": "Dr Haitham Akaash"
+  },
+  "doc-shaiza-kiran": {
+    "id": "doc-shaiza-kiran",
+    "slug": "shaiza-kiran",
+    "sourceRow": 98,
+    "sourceSerial": 70,
+    "rawName": "Dr Shaiza Kiran"
+  },
+  "doc-asad-ullah": {
+    "id": "doc-asad-ullah",
+    "slug": "asad-ullah",
+    "sourceRow": 100,
+    "sourceSerial": 72,
+    "rawName": "Dr Asad Ullah"
+  },
+  "doc-zeeshan-qadeer": {
+    "id": "doc-zeeshan-qadeer",
+    "slug": "zeeshan-qadeer",
+    "sourceRow": 102,
+    "sourceSerial": 73,
+    "rawName": "Dr Zeeshan Qadeer"
+  },
+  "doc-syed-hamzah-shirazi": {
+    "id": "doc-syed-hamzah-shirazi",
+    "slug": "syed-hamzah-shirazi",
+    "sourceRow": 103,
+    "sourceSerial": 74,
+    "rawName": "Dr Syed Hamzah Shirazi"
+  },
+  "doc-naveed": {
+    "id": "doc-naveed",
+    "slug": "naveed",
+    "sourceRow": 101,
+    "sourceSerial": 81,
+    "rawName": "Dr Naveed"
+  },
+  "doc-muhammad-zaheer-ud-din-ayub": {
+    "id": "doc-muhammad-zaheer-ud-din-ayub",
+    "slug": "muhammad-zaheer-ud-din-ayub",
+    "sourceRow": 105,
+    "sourceSerial": 75,
+    "rawName": "Dr Muhammad Zaheer ud Din Ayub"
+  },
+  "doc-monib-ahmed": {
+    "id": "doc-monib-ahmed",
+    "slug": "monib-ahmed",
+    "sourceRow": 106,
+    "sourceSerial": 75,
+    "rawName": "Dr Monib Ahmed"
+  },
+  "doc-ghulam-mustafa": {
+    "id": "doc-ghulam-mustafa",
+    "slug": "ghulam-mustafa",
+    "sourceRow": 109,
+    "sourceSerial": 77,
+    "rawName": "Dr Ghulam Mustafa"
+  },
+  "doc-rehan-ullah": {
+    "id": "doc-rehan-ullah",
+    "slug": "rehan-ullah",
+    "sourceRow": 106,
+    "sourceSerial": 85,
+    "rawName": "Dr Rehan Ullah"
+  },
+  "doc-malik-abdul-rehman": {
+    "id": "doc-malik-abdul-rehman",
+    "slug": "malik-abdul-rehman",
+    "sourceRow": 110,
+    "sourceSerial": 78,
+    "rawName": "Dr Malik Abdul Rehman"
+  },
+  "doc-jais-kumar": {
+    "id": "doc-jais-kumar",
+    "slug": "jais-kumar",
+    "sourceRow": 111,
+    "sourceSerial": 79,
+    "rawName": "Dr Jais Kumar"
+  },
+  "doc-mudassar-murtaza-cheema": {
+    "id": "doc-mudassar-murtaza-cheema",
+    "slug": "mudassar-murtaza-cheema",
+    "sourceRow": 114,
+    "sourceSerial": 82,
+    "rawName": "Dr Mudassar Murtaza Cheema"
+  },
+  "doc-naveed-sarwar": {
+    "id": "doc-naveed-sarwar",
+    "slug": "naveed-sarwar",
+    "sourceRow": 112,
+    "sourceSerial": 80,
+    "rawName": "Dr Naveed Sarwar"
+  },
+  "doc-zahid-nabi": {
+    "id": "doc-zahid-nabi",
+    "slug": "zahid-nabi",
+    "sourceRow": 113,
+    "sourceSerial": 81,
+    "rawName": "Dr Zahid Nabi"
+  },
+  "doc-dr-raffia-shahid": {
+    "id": "doc-dr-raffia-shahid",
+    "slug": "raffia-shahid",
+    "sourceRow": 116,
+    "sourceSerial": 83,
+    "rawName": "Dr Raffia Shahid"
+  },
+  "doc-aisha-hassan": {
+    "id": "doc-aisha-hassan",
+    "slug": "aisha-hassan",
+    "sourceRow": 117,
+    "sourceSerial": 84,
+    "rawName": "Dr Aisha Hassan"
+  },
+  "doc-shifa-ghazanfar": {
+    "id": "doc-shifa-ghazanfar",
+    "slug": "shifa-ghazanfar",
+    "sourceRow": 118,
+    "sourceSerial": 85,
+    "rawName": "Dr Shifa Ghazanfar"
+  },
+  "doc-saba-maqsood": {
+    "id": "doc-saba-ahtesham",
+    "slug": "saba-ahtesham",
+    "sourceRow": 119,
+    "sourceSerial": 86,
+    "rawName": "Dr Saba Ahtesham (formerly recorded as Dr Saba Maqsood)"
+  },
+  "doc-saba-ahtesham": {
+    "id": "doc-saba-ahtesham",
+    "slug": "saba-ahtesham",
+    "sourceRow": 119,
+    "sourceSerial": 86,
+    "rawName": "Dr Saba Ahtesham"
+  },
+  "doc-naila-haseeb": {
+    "id": "doc-naila-haseeb",
+    "slug": "naila-haseeb",
+    "sourceRow": 120,
+    "sourceSerial": 87,
+    "rawName": "Dr Naila Haseeb"
+  },
+  "doc-shazia-tabassum": {
+    "id": "doc-shazia-tabassum",
+    "slug": "shazia-tabassum",
+    "sourceRow": 121,
+    "sourceSerial": 88,
+    "rawName": "Dr Shazia Tabassum"
+  },
+  "doc-farah-deeba": {
+    "id": "doc-farah-deeba",
+    "slug": "farah-deeba",
+    "sourceRow": 122,
+    "sourceSerial": 89,
+    "rawName": "Dr Farah Deeba"
+  },
+  "doc-saira-lateef-mufti": {
+    "id": "doc-saira-lateef-mufti",
+    "slug": "saira-lateef-mufti",
+    "sourceRow": 123,
+    "sourceSerial": 90,
+    "rawName": "Dr Saira lateef Mufti"
+  },
+  "doc-tahira-khalid": {
+    "id": "doc-tahira-khalid",
+    "slug": "tahira-khalid",
+    "sourceRow": 124,
+    "sourceSerial": 91,
+    "rawName": "Dr Tahira Khalid"
+  },
+  "doc-nighat-naheed": {
+    "id": "doc-nighat-naheed",
+    "slug": "nighat-naheed",
+    "sourceRow": 125,
+    "sourceSerial": 92,
+    "rawName": "Dr Nighat Naheed"
+  },
+  "doc-hina-gul": {
+    "id": "doc-hina-gul",
+    "slug": "hina-gul",
+    "sourceRow": 126,
+    "sourceSerial": 93,
+    "rawName": "Dr Hina Gul"
+  },
+  "doc-sobia-luqman": {
+    "id": "doc-sobia-luqman",
+    "slug": "sobia-luqman",
+    "sourceRow": 127,
+    "sourceSerial": 94,
+    "rawName": "Dr Sobia Luqman"
+  },
+  "doc-shahida-farrakh": {
+    "id": "doc-shahida-farrakh",
+    "slug": "shahida-farrakh",
+    "sourceRow": 128,
+    "sourceSerial": 95,
+    "rawName": "Dr Shahida Farrakh"
+  },
+  "doc-javaria-gulzar": {
+    "id": "doc-javaria-gulzar",
+    "slug": "javaria-gulzar",
+    "sourceRow": 129,
+    "sourceSerial": 96,
+    "rawName": "Dr Javaria Gulzar"
+  },
+  "doc-rukhsana-afridi": {
+    "id": "doc-rukhsana-afridi",
+    "slug": "rukhsana-afridi",
+    "sourceRow": 130,
+    "sourceSerial": 97,
+    "rawName": "Dr Rukhsana Afridi"
+  },
+  "doc-amara-arooj": {
+    "id": "doc-amara-arooj",
+    "slug": "amara-arooj",
+    "sourceRow": 131,
+    "sourceSerial": 98,
+    "rawName": "Dr Amara Arooj"
+  },
+  "doc-zarqa-riaz": {
+    "id": "doc-zarqa-riaz",
+    "slug": "zarqa-riaz",
+    "sourceRow": 130,
+    "sourceSerial": 107,
+    "rawName": "Dr Zarqa Riaz"
+  },
+  "doc-dr-madiha-maryum-azam": {
+    "id": "doc-dr-madiha-maryum-azam",
+    "slug": "madiha-maryum-azam",
+    "sourceRow": 133,
+    "sourceSerial": 99,
+    "rawName": "Dr Madiha Maryum Azam"
+  },
+  "doc-qurat-ul-ain-radiology": {
+    "id": "doc-qurat-ul-ain-radiology",
+    "slug": "qurat-ul-ain-radiology",
+    "sourceRow": 134,
+    "sourceSerial": 100,
+    "rawName": "Dr Qurat Ul Ain"
+  },
+  "doc-ashfaq-ahmed-khan": {
+    "id": "doc-ashfaq-ahmed-khan",
+    "slug": "ashfaq-ahmed-khan",
+    "sourceRow": 135,
+    "sourceSerial": 100,
+    "rawName": "Dr Ashfaq Ahmed Khan"
+  },
+  "doc-tayaba-kanwal-aamir": {
+    "id": "doc-tayaba-kanwal-aamir",
+    "slug": "tayaba-kanwal-aamir",
+    "sourceRow": 136,
+    "sourceSerial": 101,
+    "rawName": "Dr Tayaba Kanwal Aamir"
+  },
+  "doc-sidra-mahmood-minhas": {
+    "id": "doc-sidra-mahmood-minhas",
+    "slug": "sidra-mahmood-minhas",
+    "sourceRow": 137,
+    "sourceSerial": 101,
+    "rawName": "Dr Sidra Mahmood Minhas"
+  },
+  "doc-humaira-riaz": {
+    "id": "doc-humaira-riaz",
+    "slug": "humaira-riaz",
+    "sourceRow": 138,
+    "sourceSerial": 102,
+    "rawName": "Dr Humaira Riaz"
+  },
+  "doc-dr-rahman-ali-khan": {
+    "id": "doc-dr-rahman-ali-khan",
+    "slug": "dr-rahman-ali-khan",
+    "sourceRow": 140,
+    "sourceSerial": 103,
+    "rawName": "Dr.Rahman Ali Khan"
+  },
+  "doc-amna-mubashar": {
+    "id": "doc-amna-mubashar",
+    "slug": "amna-mubashar",
+    "sourceRow": 141,
+    "sourceSerial": 104,
+    "rawName": "Dr Amna Mubashar"
+  },
+  "doc-sajida-nasreen": {
+    "id": "doc-sajida-nasreen",
+    "slug": "sajida-nasreen",
+    "sourceRow": 142,
+    "sourceSerial": 104,
+    "rawName": "Dr Sajida Nasreen"
+  },
+  "doc-bushra-shaheen": {
+    "id": "doc-bushra-shaheen",
+    "slug": "bushra-shaheen",
+    "sourceRow": 139,
+    "sourceSerial": 102,
+    "rawName": "Dr Bushra Shaheen"
+  },
+  "doc-mashroof-abdullah": {
+    "id": "doc-mashroof-abdullah",
+    "slug": "mashroof-abdullah",
+    "sourceRow": 143,
+    "sourceSerial": 105,
+    "rawName": "Dr Mashroof Abdullah"
+  },
+  "doc-muhammad-abubakar": {
+    "id": "doc-muhammad-abubakar",
+    "slug": "muhammad-abubakar",
+    "sourceRow": 145,
+    "sourceSerial": 106,
+    "rawName": "Dr Muhammad Abubakar"
+  },
+  "doc-imran-ullah-javed": {
+    "id": "doc-imran-ullah-javed",
+    "slug": "imran-ullah-javed",
+    "sourceRow": 144,
+    "sourceSerial": 105,
+    "rawName": "Dr Imran Ullah Javed"
+  },
+  "doc-syed-ahmed-hussain-shah-shirazi": {
+    "id": "doc-syed-ahmed-hussain-shah-shirazi",
+    "slug": "syed-ahmed-hussain-shah-shirazi",
+    "sourceRow": 147,
+    "sourceSerial": 107,
+    "rawName": "Dr Syed Ahmed Hussain Shah Shirazi"
+  },
+  "doc-saima-zaman": {
+    "id": "doc-saima-zaman",
+    "slug": "saima-zaman",
+    "sourceRow": 148,
+    "sourceSerial": 108,
+    "rawName": "Dr Saima Zaman"
+  },
+  "doc-talha-bin-aslam": {
+    "id": "doc-talha-bin-aslam",
+    "slug": "talha-bin-aslam",
+    "sourceRow": 150,
+    "sourceSerial": 109,
+    "rawName": "Dr Talha bin Aslam"
+  },
+  "doc-kiran-javed": {
+    "id": "doc-kiran-javed",
+    "slug": "kiran-javed",
+    "sourceRow": 149,
+    "sourceSerial": 108,
+    "rawName": "Dr Kiran Javed"
+  },
+  "doc-nida-yaqoob": {
+    "id": "doc-nida-yaqoob",
+    "slug": "nida-yaqoob",
+    "sourceRow": 152,
+    "sourceSerial": 110,
+    "rawName": "Dr Nida Yaqoob"
+  },
+  "doc-tanveer-hussain": {
+    "id": "doc-tanveer-hussain",
+    "slug": "tanveer-hussain",
+    "sourceRow": 153,
+    "sourceSerial": 111,
+    "rawName": "Dr Tanveer Hussain"
+  },
+  "doc-sara-ahmed": {
+    "id": "doc-sara-ahmed",
+    "slug": "sara-ahmed",
+    "sourceRow": 154,
+    "sourceSerial": 111,
+    "rawName": "Dr Sara Ahmed"
+  },
+  "doc-rabeea-naveed": {
+    "id": "doc-rabeea-naveed",
+    "slug": "rabeea-naveed",
+    "sourceRow": 155,
+    "sourceSerial": 112,
+    "rawName": "Dr Rabeea Naveed"
+  },
+  "doc-samina-arshad": {
+    "id": "doc-samina-arshad",
+    "slug": "samina-arshad",
+    "sourceRow": 156,
+    "sourceSerial": 112,
+    "rawName": "Dr Samina Arshad"
+  },
+  "doc-m-javed-khan-niazi": {
+    "id": "doc-m-javed-khan-niazi",
+    "slug": "m-javed-khan-niazi",
+    "sourceRow": 158,
+    "sourceSerial": 113,
+    "rawName": "Dr M Javed Khan Niazi"
+  },
+  "doc-muhammad-yousaf-dar": {
+    "id": "doc-muhammad-yousaf-dar",
+    "slug": "muhammad-yousaf-dar",
+    "sourceRow": 159,
+    "sourceSerial": 114,
+    "rawName": "Dr Muhammad Yousaf Dar"
+  },
+  "doc-shams-ud-din-tahir": {
+    "id": "doc-shams-ud-din-tahir",
+    "slug": "shams-ud-din-tahir",
+    "sourceRow": 160,
+    "sourceSerial": 115,
+    "rawName": "Dr Shams UD Din Tahir"
+  },
+  "doc-zahoor-muhammad-khan": {
+    "id": "doc-zahoor-muhammad-khan",
+    "slug": "zahoor-muhammad-khan",
+    "sourceRow": 161,
+    "sourceSerial": 116,
+    "rawName": "Dr Zahoor Muhammad Khan"
+  },
+  "doc-m-khawar-baloch": {
+    "id": "doc-m-khawar-baloch",
+    "slug": "m-khawar-baloch",
+    "sourceRow": 162,
+    "sourceSerial": 117,
+    "rawName": "Dr M. Khawar Baloch"
+  },
+  "doc-amir-nasir-khan": {
+    "id": "doc-amir-nasir-khan",
+    "slug": "amir-nasir-khan",
+    "sourceRow": 163,
+    "sourceSerial": 118,
+    "rawName": "Dr Amir Nasir Khan"
+  },
+  "doc-saima-naqib": {
+    "id": "doc-saima-naqib",
+    "slug": "saima-naqib",
+    "sourceRow": 164,
+    "sourceSerial": 119,
+    "rawName": "Dr Saima Naqib"
+  },
+  "doc-abdul-manan": {
+    "id": "doc-abdul-manan",
+    "slug": "abdul-manan",
+    "sourceRow": 164,
+    "sourceSerial": 136,
+    "rawName": "Dr Abdul Manan"
+  },
+  "doc-misbah-asghar": {
+    "id": "doc-misbah-asghar",
+    "slug": "misbah-asghar",
+    "sourceRow": 166,
+    "sourceSerial": 121,
+    "rawName": "Dr Misbah Asghar"
+  },
+  "doc-dr-muhammad-saqib-butt": {
+    "id": "doc-dr-muhammad-saqib-butt",
+    "slug": "muhammad-saqib-butt",
+    "sourceRow": 167,
+    "sourceSerial": 122,
+    "rawName": "Dr Muhammad Saqib Butt"
+  },
+  "doc-mirza-obaid-baig-pt": {
+    "id": "doc-mirza-obaid-baig-pt",
+    "slug": "mirza-obaid-baig",
+    "sourceRow": 169,
+    "sourceSerial": 123,
+    "rawName": "Mirza Obaid Baig"
+  },
+  "doc-owais-qayyum-pt": {
+    "id": "doc-owais-qayyum-pt",
+    "slug": "owais-qayyum",
+    "sourceRow": 170,
+    "sourceSerial": 124,
+    "rawName": "Owais Qayyum"
+  },
+  "doc-abdul-mateen-pt": {
+    "id": "doc-abdul-mateen-pt",
+    "slug": "abdul-mateen-pt",
+    "nameEn": "Dr Abdul Mateen PT",
+    "department": "Physiotherapy & Rehabilitation",
+    "specialty": "Physiotherapy",
+    "blockCode": "R-10",
+    "hasCardGraphic": true
+  },
+  "doc-maryam-basharat-pt": {
+    "id": "doc-maryam-basharat-pt",
+    "slug": "maryam-basharat",
+    "sourceRow": 171,
+    "sourceSerial": 125,
+    "rawName": "Maryam Basharat"
+  },
+  "doc-farha-hanif": {
+    "id": "doc-farha-hanif",
+    "slug": "farha-hanif",
+    "sourceRow": 173,
+    "sourceSerial": 126,
+    "rawName": "Dr Farha Hanif"
+  },
+  "doc-mudassira-zahid": {
+    "id": "doc-mudassira-zahid",
+    "slug": "mudassira-zahid",
+    "sourceRow": 174,
+    "sourceSerial": 127,
+    "rawName": "Dr Mudassira Zahid"
+  },
+  "doc-muhammad-nasir": {
+    "id": "doc-muhammad-nasir",
+    "slug": "muhammad-nasir",
+    "sourceRow": 176,
+    "sourceSerial": 128,
+    "rawName": "Dr Muhammad Nasir"
+  },
+  "doc-asst-prof-dr-muhammad-saifullah-qureshi": {
+    "id": "doc-asst-prof-dr-muhammad-saifullah-qureshi",
+    "slug": "asst-prof-dr-muhammad-saifullah-qureshi",
+    "sourceRow": 178,
+    "sourceSerial": 146,
+    "rawName": "Asst. Prof Dr Muhammad Saifullah Qureshi"
+  },
+  "doc-nazish-shabbir": {
+    "id": "doc-nazish-shabbir",
+    "slug": "nazish-shabbir",
+    "sourceRow": 178,
+    "sourceSerial": 130,
+    "rawName": "Dr Nazish Shabbir"
+  },
+  "doc-azmat-shaheen": {
+    "id": "doc-azmat-shaheen",
+    "slug": "azmat-shaheen",
+    "sourceRow": 179,
+    "sourceSerial": 131,
+    "rawName": "Dr Azmat Shaheen"
+  },
+  "doc-ms-amna-naeem-sheihk": {
+    "id": "doc-ms-amna-naeem-sheihk",
+    "slug": "ms-amna-naeem-sheihk",
+    "sourceRow": 181,
+    "sourceSerial": 147,
+    "rawName": "Ms Amna Naeem Sheihk"
+  },
+  "doc-ms-ruwaida-noor": {
+    "id": "doc-ms-ruwaida-noor",
+    "slug": "ms-ruwaida-noor",
+    "sourceRow": 182,
+    "sourceSerial": 148,
+    "rawName": "Ms Ruwaida Noor"
+  },
+  "doc-muhammad-azfar-maqsood": {
+    "id": "doc-muhammad-azfar-maqsood",
+    "slug": "muhammad-azfar-maqsood",
+    "sourceRow": 181,
+    "sourceSerial": 132,
+    "rawName": "Dr Muhammad Azfar Maqsood"
+  },
+  "doc-umaira-asim": {
+    "id": "doc-umaira-asim",
+    "slug": "umaira-asim",
+    "sourceRow": 185,
+    "sourceSerial": 134,
+    "rawName": "Umaira Asim"
+  },
+  "doc-asif-rasheed-rana": {
+    "id": "doc-asif-rasheed-rana",
+    "slug": "asif-rasheed-rana",
+    "sourceRow": 183,
+    "sourceSerial": 133,
+    "rawName": "Asif Rashid Rana"
+  },
+  "doc-dr-asim-hassan": {
+    "id": "doc-dr-asim-hassan",
+    "slug": "asim-hassan",
+    "sourceRow": 15,
+    "sourceSerial": 11,
+    "rawName": "Dr Asim Hassan"
+  },
+  "doc-dr-muhammad-talha-saeed": {
+    "id": "doc-dr-muhammad-talha-saeed",
+    "slug": "muhammad-talha-saeed",
+    "sourceRow": 62,
+    "sourceSerial": 44,
+    "rawName": "Dr Muhammad Talha Saeed"
+  },
+  "doc-dr-aisha-rehman": {
+    "id": "doc-dr-aisha-rehman",
+    "slug": "aisha-rehman",
+    "sourceRow": 22,
+    "sourceSerial": 15,
+    "rawName": "Dr Aisha Rehman"
+  },
+  "doc-ahmad-mafaz-nasir": {
+    "id": "doc-ahmad-mafaz-nasir",
+    "slug": "ahmad-mafaz-nasir",
+    "sourceRow": 26,
+    "sourceSerial": 17,
+    "rawName": "Dr Ahmad Mafaz Nasir"
+  },
+  "doc-riaz-anwar-bashir": {
+    "id": "doc-riaz-anwar-bashir",
+    "slug": "riaz-anwar-bashir",
+    "sourceRow": 64,
+    "sourceSerial": 46,
+    "rawName": "Dr Riaz Anwar Bashir"
+  },
+  "doc-ramlah-ghaznzfor": {
+    "id": "doc-ramlah-ghaznzfor",
+    "slug": "ramlah-ghaznzfor",
+    "sourceRow": 74,
+    "sourceSerial": 55,
+    "rawName": "Dr Ramlah Ghaznzfor"
+  },
+  "doc-danyal-rashid": {
+    "id": "doc-danyal-rashid",
+    "slug": "danyal-rashid",
+    "sourceRow": 95,
+    "sourceSerial": 67,
+    "rawName": "Dr Danyal Rashid"
+  },
+  "doc-naveed-ahmad": {
+    "id": "doc-naveed-ahmad",
+    "slug": "naveed-ahmad",
+    "sourceRow": 104,
+    "sourceSerial": 74,
+    "rawName": "Dr Naveed"
+  },
+  "doc-muhamad-irfan": {
+    "id": "doc-muhamad-irfan",
+    "slug": "muhamad-irfan",
+    "sourceRow": 108,
+    "sourceSerial": 76,
+    "rawName": "Dr Muhamad Irfan"
+  },
+  "doc-muhammad-saifullah-qureshi": {
+    "id": "doc-muhammad-saifullah-qureshi",
+    "slug": "muhammad-saifullah-qureshi",
+    "sourceRow": 177,
+    "sourceSerial": 129,
+    "rawName": "Dr Muhammad Saifullah Qureshi"
+  },
+  "doc-qurat-ul-ain-peads": {
+    "id": "doc-qurat-ul-ain-peads",
+    "slug": "qurat-ul-ain-peads",
+    "sourceRow": 82,
+    "sourceSerial": 60,
+    "rawName": "Dr Qurat Ul Ain"
+  },
+  "doc-abdul-manan-anaesthesiology": {
+    "id": "doc-abdul-manan-anaesthesiology",
+    "slug": "abdul-manan-anaesthesiology",
+    "sourceRow": 164,
+    "sourceSerial": 136,
+    "rawName": "Dr Abdul Manan"
+  },
+  "doc-abdul-rehman-pt": {
+    "id": "doc-abdul-rehman-pt",
+    "slug": "abdul-rehman-pt",
+    "rawName": "Dr Abdul Rehman PT"
+  }
+}

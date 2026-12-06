@@ -1,0 +1,923 @@
+/* ==========================================================================
+   ALKHIDMAT RAAZI HOSPITAL — PAYLOAD CMS VISUAL ARCHITECTURE & HIGH-CONTRAST THEME
+   Guarantees 100% text legibility across all dashboard blocks, collections,
+   globals, tables, document forms, and the login page in all color modes.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Universal Root & Typography Reset for Admin
+   -------------------------------------------------------------------------- */
+:root {
+  --admin-accent: #0061af;
+  --admin-accent-glow: rgba(0, 97, 175, 0.35);
+  --admin-save-emerald: #10b981;
+}
+
+/* Ensure body and html text have high contrast by default */
+html[data-theme='dark'],
+[data-theme='dark'] body {
+  background-color: #0d1117 !important;
+  color: #f0f6fc !important;
+}
+
+html[data-theme='light'],
+[data-theme='light'] body {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Dashboard Collections & Globals Blocks (Cards)
+   CRITICAL FIX: Dual-mode contrast guarantee for cards & titles
+   -------------------------------------------------------------------------- */
+
+/* Base Card Shell — Dark Mode (Default for Raazi Admin) */
+.card,
+div.card,
+li .card,
+.collections__card-list .card,
+[data-theme='dark'] .card,
+[data-theme='dark'] div.card,
+[data-theme='dark'] li .card,
+html:not([data-theme='light']) .card,
+html:not([data-theme='light']) div.card,
+html:not([data-theme='light']) li .card {
+  position: relative !important;
+  background-color: #161b22 !important;
+  border: 1px solid #30363d !important;
+  border-radius: 14px !important;
+  padding: 18px 20px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 72px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  overflow: visible !important;
+}
+
+.card:hover,
+div.card:hover,
+li .card:hover,
+.collections__card-list .card:hover,
+[data-theme='dark'] .card:hover,
+[data-theme='dark'] div.card:hover,
+html:not([data-theme='light']) .card:hover {
+  background-color: #1c2128 !important;
+  border-color: #0061af !important;
+  box-shadow: 0 6px 20px rgba(0, 97, 175, 0.3) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Light Mode Card Shell */
+html[data-theme='light'] .card,
+[data-theme='light'] .card,
+[data-theme='light'] div.card,
+[data-theme='light'] li .card,
+[data-theme='light'] .collections__card-list .card {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+}
+
+html[data-theme='light'] .card:hover,
+[data-theme='light'] .card:hover,
+[data-theme='light'] div.card:hover,
+[data-theme='light'] li .card:hover {
+  background-color: #f8fafc !important;
+  border-color: #0061af !important;
+  box-shadow: 0 6px 18px rgba(0, 97, 175, 0.18) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* --- CARD TITLE (HIGH CONTRAST IN BOTH MODES) --- */
+/* Dark Mode: Pure White text with text-shadow */
+.card__title,
+h3.card__title,
+.card h3,
+.card .card__title,
+div.card__title,
+[data-theme='dark'] .card__title,
+[data-theme='dark'] h3.card__title,
+[data-theme='dark'] .card h3,
+[data-theme='dark'] .card .card__title,
+[data-theme='dark'] div.card__title,
+html:not([data-theme='light']) .card__title,
+html:not([data-theme='light']) .card h3,
+html:not([data-theme='light']) .card .card__title {
+  position: relative !important;
+  z-index: 2 !important;
+  pointer-events: none !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #ffffff !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.35 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Light Mode: Deep Slate #0f172a with 100% legibility */
+html[data-theme='light'] .card__title,
+html[data-theme='light'] .card .card__title,
+html[data-theme='light'] h3.card__title,
+html[data-theme='light'] .card h3,
+html[data-theme='light'] div.card__title,
+[data-theme='light'] .card__title,
+[data-theme='light'] .card .card__title,
+[data-theme='light'] h3.card__title,
+[data-theme='light'] .card h3,
+[data-theme='light'] div.card__title {
+  color: #0f172a !important;
+  text-shadow: none !important;
+}
+
+/* --- CARD CLICK OVERLAY --- */
+/* Must be strictly transparent so text underneath is never occluded */
+a.card__click,
+.card a.card__click,
+.card .card__click,
+.btn.card__click,
+[data-theme='dark'] a.card__click,
+[data-theme='light'] a.card__click {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  z-index: 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+}
+
+/* --- CARD ACTIONS & PLUS BUTTON --- */
+.card__actions,
+.card .card__actions {
+  position: relative !important;
+  z-index: 3 !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+}
+
+.card__actions .btn,
+.card__actions button,
+.card__actions a {
+  border-radius: 9999px !important;
+  transition: all 0.2s ease !important;
+}
+
+[data-theme='dark'] .card__actions .btn__icon,
+html:not([data-theme='light']) .card__actions .btn__icon,
+.card__actions .btn__icon {
+  background-color: #21262d !important;
+  border: 1px solid #30363d !important;
+  color: #38bdf8 !important;
+  width: 28px !important;
+  height: 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.card__actions .btn:hover .btn__icon {
+  background-color: #0061af !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.4) !important;
+}
+
+html[data-theme='light'] .card__actions .btn__icon,
+[data-theme='light'] .card__actions .btn__icon {
+  background-color: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0061af !important;
+}
+
+html[data-theme='light'] .card__actions .btn:hover .btn__icon,
+[data-theme='light'] .card__actions .btn:hover .btn__icon {
+  background-color: #0061af !important;
+  color: #ffffff !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Dashboard Section Headings & Group Labels
+   Guarantees 100% legibility in both light and dark themes
+   -------------------------------------------------------------------------- */
+/* Common typography for group labels */
+.collections__label,
+h2.collections__label,
+.dashboard__label,
+.dashboard h2,
+.collections__group h2,
+.modular-dashboard h2,
+[class*="dashboard"] h2 {
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.015em !important;
+  margin-top: 20px !important;
+  margin-bottom: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+/* Dark Mode Group Headings: Crisp White #ffffff */
+[data-theme='dark'] .collections__label,
+[data-theme='dark'] h2.collections__label,
+[data-theme='dark'] .dashboard__label,
+[data-theme='dark'] .dashboard h2,
+[data-theme='dark'] .collections__group h2,
+[data-theme='dark'] .modular-dashboard h2,
+[data-theme='dark'] [class*="dashboard"] h2,
+html:not([data-theme='light']) .collections__label,
+html:not([data-theme='light']) h2.collections__label,
+html:not([data-theme='light']) .dashboard__label,
+html:not([data-theme='light']) .dashboard h2,
+html:not([data-theme='light']) .collections__group h2,
+html:not([data-theme='light']) .modular-dashboard h2 {
+  color: #ffffff !important;
+}
+
+/* Light Mode Group Headings: Deep Obsidian #0f172a (Never White!) */
+html[data-theme='light'] .collections__label,
+html[data-theme='light'] h2.collections__label,
+html[data-theme='light'] .dashboard__label,
+html[data-theme='light'] .dashboard h2,
+html[data-theme='light'] .collections__group h2,
+html[data-theme='light'] .modular-dashboard h2,
+html[data-theme='light'] [class*="dashboard"] h2,
+[data-theme='light'] .collections__label,
+[data-theme='light'] h2.collections__label,
+[data-theme='light'] .dashboard__label,
+[data-theme='light'] .dashboard h2,
+[data-theme='light'] .collections__group h2,
+[data-theme='light'] .modular-dashboard h2,
+[data-theme='light'] [class*="dashboard"] h2 {
+  color: #0f172a !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Login Page High-Contrast Architecture
+   Ensures 100% readable text, inputs, labels, and buttons on /admin/login
+   -------------------------------------------------------------------------- */
+:root {
+  --theme-text: #ffffff;
+  --theme-input-text: #ffffff;
+  --theme-input-bg: #090d16;
+  --theme-input-placeholder: #94a3b8;
+  --theme-elevation-0: #080c14;
+  --theme-elevation-50: #101522;
+  --theme-elevation-100: #161b26;
+  --theme-elevation-150: #1e2636;
+  --theme-elevation-200: #252f44;
+}
+
+[data-theme='dark'] {
+  --theme-text: #ffffff !important;
+  --theme-input-text: #ffffff !important;
+  --theme-input-bg: #090d16 !important;
+  --theme-input-placeholder: #94a3b8 !important;
+}
+
+.template-minimal,
+[data-theme='dark'] .template-minimal {
+  background-color: #080c14 !important;
+  color: #ffffff !important;
+  min-height: 100vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px 16px !important;
+}
+
+/* Reset login brand so it doesn't take 100vh */
+.login__brand,
+[class*="login__brand"] {
+  min-height: auto !important;
+  margin-bottom: 24px !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+/* Login card container */
+.template-minimal__wrap,
+[class*="template-minimal__wrap"] {
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  background-color: #121826 !important;
+  border: 1px solid #28354d !important;
+  border-radius: 20px !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55) !important;
+  padding: 36px 32px !important;
+}
+
+.login__form,
+form.login__form {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+[data-theme='light'] .template-minimal__wrap {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Login headings & titles */
+.template-minimal h1,
+.template-minimal h2,
+.template-minimal h3,
+.login h1,
+.login h2,
+.login h3,
+.form-header h1,
+.form-header h2 {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+}
+
+.template-minimal p,
+.login p,
+.form-header p {
+  color: #cbd5e1 !important;
+  font-weight: 500 !important;
+}
+
+/* Login form labels */
+.login label,
+.login .field-label,
+label.field-label,
+.template-minimal label,
+.template-minimal .field-label,
+[class*="field-label"],
+[data-theme='dark'] .login label {
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  margin-bottom: 8px !important;
+  display: block !important;
+  opacity: 1 !important;
+}
+
+[data-theme='light'] .login label,
+[data-theme='light'] label.field-label {
+  color: #0f172a !important;
+}
+
+/* Login and form input fields */
+.login input,
+.template-minimal input,
+.login input[type='email'],
+.login input[type='password'],
+.login input[type='text'],
+.form input[type='text'],
+.form input[type='email'],
+.form input[type='password'],
+[class*="input-wrapper"] input,
+[data-theme='dark'] input[type='text'],
+[data-theme='dark'] input[type='email'],
+[data-theme='dark'] input[type='password'] {
+  background-color: #090d16 !important;
+  color: #ffffff !important;
+  border: 1px solid #38455e !important;
+  border-radius: 10px !important;
+  padding: 12px 14px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease !important;
+  width: 100% !important;
+}
+
+/* ── SEARCH BAR INPUTS: Preserve left padding for the search magnifying glass icon ── */
+.search-filter input,
+.search-filter input[type='text'],
+.search-bar input,
+.search-bar input[type='text'],
+[class*='search-filter'] input,
+[class*='search-filter'] input[type='text'],
+[class*='search-bar'] input,
+[class*='search-bar'] input[type='text'],
+input[placeholder*='Search'],
+input[placeholder*='search'] {
+  padding-left: 44px !important;
+  padding-inline-start: 44px !important;
+  width: 100% !important;
+}
+
+/* ── REACT-SELECT INTERNAL INPUTS: Reset embedded inputs so they never render as dark boxes over placeholders ── */
+.react-select input,
+.react-select input[type='text'],
+.rs__input,
+.rs__input input,
+.rs__input input[type='text'],
+[class*='select'] input,
+[class*='select'] input[type='text'],
+[class*='rs__input'] input {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  min-height: unset !important;
+  height: auto !important;
+  width: auto !important;
+  max-width: 100% !important;
+}
+
+.login input:focus,
+.template-minimal input:focus,
+[data-theme='dark'] input:focus {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35) !important;
+  background-color: #0f1523 !important;
+  color: #ffffff !important;
+  outline: none !important;
+}
+
+[data-theme='light'] .login input,
+[data-theme='light'] input[type='text'],
+[data-theme='light'] input[type='email'],
+[data-theme='light'] input[type='password'] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+[data-theme='light'] input:focus {
+  border-color: #0061af !important;
+  box-shadow: 0 0 0 3px rgba(0, 97, 175, 0.2) !important;
+}
+
+/* Placeholder visibility */
+input::placeholder,
+.template-minimal input::placeholder,
+.login input::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+}
+
+/* Login submit button */
+.login button[type='submit'],
+.login .btn--style-primary,
+.template-minimal button[type='submit'],
+.template-minimal .btn--style-primary,
+.form__submit .btn--style-primary,
+button.btn--style-primary {
+  background: linear-gradient(135deg, #0284c7 0%, #0061af 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 12px 24px !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em !important;
+  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.45) !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  width: 100% !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+}
+
+.login button[type='submit']:hover,
+.login .btn--style-primary:hover,
+.template-minimal button[type='submit']:hover,
+.template-minimal .btn--style-primary:hover {
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Login Links (e.g. Forgot Password) */
+.login a,
+.template-minimal a {
+  color: #38bdf8 !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  text-decoration: none !important;
+}
+
+.login a:hover,
+.template-minimal a:hover {
+  color: #7dd3fc !important;
+  text-decoration: underline !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Save Changes & Publish Controls (Document Edit Views)
+   Provides an ultra-prominent, unmistakable "Save / Publish" experience
+   -------------------------------------------------------------------------- */
+.doc-controls {
+  background-color: #161b22 !important;
+  border-bottom: 1px solid #30363d !important;
+  padding: 12px 20px !important;
+}
+
+/* Publish Button (Live to Public Site) */
+.publish-button,
+button#action-save,
+.btn--style-primary[type='submit'],
+.doc-controls .btn--style-primary {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  letter-spacing: 0.02em !important;
+  border: none !important;
+  border-radius: 9px !important;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35) !important;
+  padding: 8px 18px !important;
+  transition: all 0.2s ease !important;
+}
+
+.publish-button:hover,
+button#action-save:hover,
+.doc-controls .btn--style-primary:hover {
+  background: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Save Draft Button */
+.save-draft-button,
+.doc-controls .btn--style-secondary {
+  background-color: #21262d !important;
+  color: #e6edf3 !important;
+  border: 1px solid #30363d !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  border-radius: 9px !important;
+  padding: 8px 16px !important;
+  transition: all 0.2s ease !important;
+}
+
+.save-draft-button:hover,
+.doc-controls .btn--style-secondary:hover {
+  background-color: #30363d !important;
+  color: #ffffff !important;
+  border-color: #8b949e !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Sidebar Navigation Legibility
+   -------------------------------------------------------------------------- */
+.nav,
+aside.nav,
+[data-theme='dark'] .nav {
+  background-color: #0d1117 !important;
+  border-right: 1px solid #21262d !important;
+}
+
+.nav__link,
+.nav-group__label,
+.nav a {
+  color: #c9d1d9 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  transition: all 0.15s ease !important;
+}
+
+.nav__link:hover,
+.nav a:hover {
+  color: #ffffff !important;
+  background-color: #161b22 !important;
+}
+
+.nav__link--active,
+.nav a.active {
+  color: #38bdf8 !important;
+  background-color: rgba(0, 97, 175, 0.25) !important;
+  border-inline-start: 3px solid #0061af !important;
+  font-weight: 700 !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Tables & List Views
+   -------------------------------------------------------------------------- */
+.table,
+table.table {
+  background-color: #161b22 !important;
+  border: 1px solid #30363d !important;
+  border-radius: 12px !important;
+}
+
+.table th,
+table th {
+  color: #8b949e !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  background-color: #0d1117 !important;
+  border-bottom: 1px solid #30363d !important;
+}
+
+.table td,
+table td {
+  color: #e6edf3 !important;
+  font-size: 13px !important;
+  border-bottom: 1px solid #21262d !important;
+}
+
+.table tr:hover td {
+  background-color: #1f242c !important;
+}
+
+/* --------------------------------------------------------------------------
+   8. Searchbar & Filter Input Architecture (Zero Icon-Text Overlap)
+   Guarantees 46px text clearance so typed characters never occlude the icon
+   -------------------------------------------------------------------------- */
+.search-filter,
+.search-bar,
+.list-controls__search,
+.collection-list__search,
+.nav-search {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+.search-filter input,
+.search-filter__input,
+.search-bar input,
+.search-bar__input,
+.list-controls__search input,
+.collection-list__search input,
+input.search-filter__input,
+input[type="search"],
+.nav-search input {
+  padding-left: 48px !important;
+  padding-right: 16px !important;
+  text-indent: 0 !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  height: 44px !important;
+  line-height: 44px !important;
+  border-radius: 12px !important;
+  background-color: #0d1117 !important;
+  border: 1px solid #30363d !important;
+  color: #ffffff !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+[data-theme='light'] .search-filter input,
+[data-theme='light'] .search-filter__input,
+[data-theme='light'] .search-bar input,
+[data-theme='light'] .search-bar__input,
+[data-theme='light'] .list-controls__search input,
+[data-theme='light'] input.search-filter__input {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.search-filter input:focus,
+.search-filter__input:focus,
+.search-bar input:focus,
+.search-bar__input:focus,
+.list-controls__search input:focus {
+  border-color: #0061af !important;
+  box-shadow: 0 0 0 3px rgba(0, 97, 175, 0.35) !important;
+  outline: none !important;
+}
+
+.search-filter svg,
+.search-filter__icon,
+.search-bar svg,
+.search-bar__icon,
+.list-controls__search svg,
+.list-controls__search .search-icon,
+.search-filter button.search-filter__submit svg,
+.nav-search svg {
+  position: absolute !important;
+  left: 16px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 18px !important;
+  height: 18px !important;
+  z-index: 3 !important;
+  pointer-events: none !important;
+  color: #8b949e !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. Sidebar Header & Navigation Alignment Fix
+   Resolves the '<' back toggle button overlapping 'Search Results' & group titles
+   -------------------------------------------------------------------------- */
+.nav {
+  padding-top: 8px !important;
+}
+
+.nav__header,
+.nav header,
+.nav__controls {
+  padding: 18px 20px 14px !important;
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  border-bottom: 1px solid #21262d !important;
+}
+
+.nav-toggler,
+.nav__back,
+.nav button.back-button,
+.nav a.nav__back-button,
+.nav .step-nav,
+.nav__scroll > button:first-child,
+.nav [class*="back-button"],
+.nav [class*="step-nav"] {
+  margin-top: 4px !important;
+  margin-bottom: 14px !important;
+  margin-left: 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 34px !important;
+  padding: 4px 10px !important;
+  border-radius: 8px !important;
+  background-color: #161b22 !important;
+  border: 1px solid #30363d !important;
+  color: #38bdf8 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  z-index: 10 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.nav-toggler:hover,
+.nav button.back-button:hover,
+.nav [class*="back-button"]:hover {
+  background-color: #21262d !important;
+  color: #ffffff !important;
+  border-color: #38bdf8 !important;
+}
+
+/* ── DEDUPLICATE SIDEBAR TOGGLER IN CMS HEADER ── */
+.app-header__mobile-nav-toggler {
+  display: none !important;
+}
+
+@media (max-width: 1024px) {
+  .app-header__mobile-nav-toggler {
+    display: inline-flex !important;
+  }
+  .template-default__nav-toggler-wrapper,
+  .template-default__nav-toggler-container,
+  .template-default__nav-toggler {
+    display: none !important;
+  }
+}
+
+.nav-group {
+  margin-top: 14px !important;
+  margin-bottom: 8px !important;
+}
+
+.nav-group__label {
+  padding: 8px 18px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #8b949e !important;
+}
+
+/* --------------------------------------------------------------------------
+   10. Media Collection UI/UX Perfection
+   -------------------------------------------------------------------------- */
+.collection-list--media .table {
+  border-collapse: separate !important;
+}
+
+/* File Details Edit Card */
+.file-details {
+  background-color: #161b22 !important;
+  border: 1px solid #30363d !important;
+  border-radius: 18px !important;
+  padding: 24px !important;
+  position: relative !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+  margin-bottom: 24px !important;
+}
+
+.file-details header {
+  padding-right: 80px !important;
+  position: relative !important;
+  margin-bottom: 18px !important;
+}
+
+.file-details__main-detail {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  word-break: break-all !important;
+  line-height: 1.4 !important;
+}
+
+.file-details__meta {
+  font-size: 13px !important;
+  color: #8b949e !important;
+  margin-top: 6px !important;
+}
+
+.file-details__remove {
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+  z-index: 15 !important;
+  background: rgba(239, 68, 68, 0.15) !important;
+  color: #f87171 !important;
+  border: 1px solid rgba(239, 68, 68, 0.35) !important;
+  border-radius: 9px !important;
+  padding: 6px 14px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.file-details__remove:hover {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Thumbnail preview container */
+.file-details .thumbnail,
+.upload__preview {
+  max-height: 260px !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  background-color: #0d1117 !important;
+  border: 1px solid #30363d !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 12px !important;
+  margin-bottom: 18px !important;
+}
+
+.file-details .thumbnail img,
+.upload__preview img {
+  max-height: 230px !important;
+  max-width: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Drag and Drop Zone */
+.dropzone,
+.file-field__dropzone,
+.upload__dropzone {
+  border: 2px dashed #30363d !important;
+  border-radius: 18px !important;
+  background-color: #0d1117 !important;
+  padding: 40px 24px !important;
+  text-align: center !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer !important;
+}
+
+.dropzone:hover,
+.file-field__dropzone:hover,
+.upload__dropzone:hover {
+  border-color: #0061af !important;
+  background-color: #161b22 !important;
+  box-shadow: 0 6px 24px rgba(0, 97, 175, 0.25) !important;
+}
+
+.dropzone p,
+.file-field__dropzone p {
+  color: #8b949e !important;
+  font-size: 14px !important;
+  margin-top: 8px !important;
+}

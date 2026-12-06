@@ -1,0 +1,2978 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/*  OFFICIAL TYPOGRAPHY ARCHITECTURE: SINGLE FONT PER LANGUAGE                */
+/*  English: Inter (Clean, high-legibility clinical typeface)                 */
+/*  Urdu:    Noto Nastaliq Urdu (Authentic, ligature-preserved Nastaliq)      */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/*  RAAZI HOSPITAL — GLOBAL DESIGN SYSTEM                                      */
+/*  Built with patient clarity as the north star.                              */
+/*  Every style decision serves comprehension, not decoration.                 */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+@layer base {
+  /* ── CSS Custom Properties (Design Tokens) ─────────────────────────── */
+  :root {
+    /* Brand Tokens — DRD Specification */
+    --brand-blue-500:     #0061af; /* Primary Blue from DRD */
+    --brand-blue-900:     #052E5C;
+    --brand-red-500:      #d0231a; /* Accent Red from DRD */
+    --soft-blue-tint:     #f0f7ff; /* Soft Light Blue Tint from DRD */
+    --ink-rgb:            14 22 38;
+    --paper-rgb:          250 250 247;
+    --surface-rgb:        255 255 255;
+    --mist-rgb:           240 247 255;
+    --line-rgb:           228 232 238;
+
+    --ink:                #0E1626;
+    --paper:              #FAFAF7;
+    --surface:            #FFFFFF;
+    --mist:               #F0F7FF;
+    --line:               #E4E8EE;
+
+    --color-brand-red:     #d0231a;
+    --color-brand-red-dark:#9e1710;
+    --color-brand-blue:    #0061af;
+    --color-brand-blue-deep:#052E5C;
+    --color-emergency:     #d0231a;
+
+    /* Unified Typography: Exactly 1 font for English (Inter) and 1 font for Urdu (Noto Nastaliq Urdu) */
+    --font-heading:        'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body:           'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-urdu-heading:   'Noto Nastaliq Urdu', serif;
+    --font-urdu-body:      'Noto Nastaliq Urdu', serif;
+    --font-inter:          'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-playfair:       'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-noto-nastaliq:  'Noto Nastaliq Urdu', serif;
+    --font-jetbrains-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Neutral scale */
+    --color-surface:       #ffffff;
+    --color-surface-2:     #fafaf9;
+    --color-surface-3:     #f5f5f4;
+    --color-border:        #e7e5e4;
+    --color-border-subtle: #f0efee;
+    --color-text:          #1c1917;
+    --color-text-secondary:#57534e;
+    --color-text-muted:    #78716c;
+
+    /* Spacing rhythm */
+    --section-padding-x:  clamp(1rem, 5vw, 6rem);
+    --section-padding-y:  clamp(3rem, 8vw, 7rem);
+    --max-width:          90rem;
+
+    /* Motion */
+    --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-smooth:  cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-out-exp: cubic-bezier(0.19, 1, 0.22, 1);
+
+    /* Radii */
+    --radius-sm:  0.25rem;
+    --radius-md:  0.5rem;
+    --radius-lg:  0.75rem;
+    --radius-xl:  1rem;
+    --radius-2xl: 1.5rem;
+    --radius-pill: 999px;
+
+    /* Shadows */
+    --shadow-card: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.06);
+    --shadow-elevated: 0 4px 8px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.12);
+  }
+
+  .dark {
+    --ink-rgb:            250 250 250;
+    --paper-rgb:          9 9 11;
+    --surface-rgb:        18 18 21;
+    --mist-rgb:           24 24 27;
+    --line-rgb:           39 39 42;
+
+    --ink:                #FAFAFA;
+    --paper:              #09090B;
+    --surface:            #121215;
+    --mist:               #18181B;
+    --line:               #27272A;
+
+    --color-surface:       #121215;
+    --color-surface-2:     #09090B;
+    --color-surface-3:     #18181B;
+    --color-border:        #27272A;
+    --color-border-subtle: #1F1F23;
+    --color-text:          #FAFAFA;
+    --color-text-secondary:#A1A1AA;
+    --color-text-muted:    #71717A;
+  }
+
+  /* ── Reset & Defaults ──────────────────────────────────────────────── */
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+    max-width: 100%;
+  }
+
+  /* Respect reduced motion — this is non-negotiable */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  body {
+    max-width: 100%;
+    position: relative;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @keyframes heartbeat {
+    0%, 100% {
+      transform: scale(1);
+    }
+    14% {
+      transform: scale(1.24);
+    }
+    28% {
+      transform: scale(1);
+    }
+    42% {
+      transform: scale(1.16);
+    }
+    70% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes heart-wave {
+    0% {
+      transform: scale(0.8);
+      opacity: 0.85;
+    }
+    18% {
+      transform: scale(1.55);
+      opacity: 0.5;
+    }
+    32% {
+      transform: scale(2.0);
+      opacity: 0.2;
+    }
+    50%, 100% {
+      transform: scale(2.5);
+      opacity: 0;
+    }
+  }
+
+  @keyframes heart-wave-2 {
+    0%, 20% {
+      transform: scale(0.8);
+      opacity: 0;
+    }
+    38% {
+      transform: scale(1.4);
+      opacity: 0.7;
+    }
+    55% {
+      transform: scale(2.1);
+      opacity: 0.2;
+    }
+    72%, 100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+
+  .animate-heartbeat {
+    animation: heartbeat 1.6s ease-in-out infinite;
+    transform-origin: center;
+  }
+
+  .animate-heart-wave {
+    animation: heart-wave 1.6s ease-out infinite;
+    transform-origin: center;
+  }
+
+  .animate-heart-wave-2 {
+    animation: heart-wave-2 1.6s ease-out infinite;
+    transform-origin: center;
+  }
+
+  /* ── Touch Hover & Touch Scrub Architecture ──────────────────────── */
+  @media (hover: none) and (pointer: coarse) {
+    /* Eliminate default mobile tap highlight flash */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Prevent browser callout/context sheet and text selection when resting finger on interactive elements */
+    a, button, [role="button"], .group, [data-touch-hoverable],
+    .doctor-buffer-card, .stats-buffer-card, .card-premium, .card-interactive,
+    [class*="-card"], [class*="btn-"], .interactive-sheen {
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+    }
+
+    /* Images inside interactive cards must not trigger iOS save image sheet */
+    .group img, [class*="-card"] img, .doctor-buffer-card img, a img, button img {
+      -webkit-touch-callout: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+  }
+
+  /* ── Universal Bi-Directional Smooth Transition Engine (Entrance & Return to Base State) ── */
+  a,
+  button,
+  [role="button"],
+  .btn,
+  [class*="btn-"],
+  .doctor-buffer-card,
+  .doctor-buffer-card-inner,
+  .stats-buffer-card,
+  .stats-buffer-card-inner,
+  .card-premium,
+  .card-interactive,
+  .interactive-sheen,
+  [data-touch-hoverable],
+  [data-touch-hover="true"],
+  .touch-hover {
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.28s ease,
+                color 0.24s ease,
+                filter 0.28s ease,
+                opacity 0.28s ease !important;
+  }
+
+  [data-touch-hover="true"],
+  .touch-hover {
+    will-change: transform, box-shadow, border-color;
+  }
+
+  /* ── DRD Typography: English (Futura Bk BT / Arial) & Urdu (Noto Nastaliq / Noori Nastaliq) ── */
+  h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: var(--font-heading);
+  }
+
+  body, p, span, .font-body {
+    font-family: var(--font-body);
+  }
+
+  /* Urdu cursive ligature integrity: letter-spacing MUST be normal (never 0 length or negative) to allow OpenType cursive joining */
+  html[lang="ur"],
+  html[lang="ur"] *,
+  html[lang="ur"] *::before,
+  html[lang="ur"] *::after,
+  html[dir="rtl"],
+  html[dir="rtl"] *,
+  html[dir="rtl"] *::before,
+  html[dir="rtl"] *::after,
+  [dir="rtl"],
+  [dir="rtl"] *,
+  .font-urdu,
+  .font-urdu *,
+  .font-urdu-heading,
+  .font-urdu-heading * {
+    letter-spacing: normal !important;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1, "clig" 1, "mkmk" 1, "mark" 1 !important;
+  }
+
+  /* Force override any Tailwind tracking-* classes in RTL or Urdu to preserve cursive joining */
+  html[lang="ur"] [class*="tracking-"],
+  html[dir="rtl"] [class*="tracking-"],
+  [dir="rtl"] [class*="tracking-"],
+  .font-urdu[class*="tracking-"],
+  .font-urdu-heading[class*="tracking-"] {
+    letter-spacing: normal !important;
+  }
+
+  /* ─────────────────────────────────────────────────────────────────────────── */
+  /*  UNIFIED URDU TYPOGRAPHY: EXACTLY 1 IDENTICAL FONT (NOTO NASTALIQ URDU)     */
+  /*  All normal text, headings, header, navbar, buttons, links, inputs & badges */
+  /*  use the exact same authentic Noto Nastaliq Urdu font family without drift. */
+  /* ─────────────────────────────────────────────────────────────────────────── */
+  html[lang="ur"],
+  html[lang="ur"] body,
+  html[lang="ur"] header,
+  html[lang="ur"] header *,
+  html[lang="ur"] nav,
+  html[lang="ur"] nav *,
+  html[lang="ur"] main,
+  html[lang="ur"] main *,
+  html[lang="ur"] footer,
+  html[lang="ur"] footer *:not([class*="font-mono"]),
+  html[lang="ur"] aside,
+  html[lang="ur"] aside *:not([class*="font-mono"]),
+  html[lang="ur"] p,
+  html[lang="ur"] span:not(.font-mono):not([class*="font-mono"]),
+  html[lang="ur"] h1,
+  html[lang="ur"] h2,
+  html[lang="ur"] h3,
+  html[lang="ur"] h4,
+  html[lang="ur"] h5,
+  html[lang="ur"] h6,
+  html[lang="ur"] button,
+  html[lang="ur"] button *,
+  html[lang="ur"] [role="button"],
+  html[lang="ur"] a:not([class*="font-mono"]),
+  html[lang="ur"] [class*="btn-"],
+  html[lang="ur"] [class*="btn-"] *:not([class*="font-mono"]),
+  html[lang="ur"] input,
+  html[lang="ur"] select,
+  html[lang="ur"] textarea,
+  html[lang="ur"] label,
+  .font-urdu,
+  .font-urdu *,
+  .font-urdu-heading,
+  .font-urdu-heading * {
+    font-family: 'Noto Nastaliq Urdu', serif !important;
+    letter-spacing: normal !important;
+  }
+
+  html[lang="ur"] p,
+  html[lang="ur"] .font-urdu,
+  .font-urdu {
+    line-height: 1.95;
+  }
+
+  html[lang="ur"] h1,
+  html[lang="ur"] h2,
+  html[lang="ur"] h3,
+  html[lang="ur"] h4,
+  html[lang="ur"] h5,
+  html[lang="ur"] h6,
+  html[lang="ur"] .font-urdu-heading,
+  .font-urdu-heading {
+    line-height: 1.85 !important;
+  }
+
+  html[lang="ur"] button,
+  html[lang="ur"] [class*="btn-"],
+  html[lang="ur"] .btn {
+    line-height: 1.6;
+  }
+
+  /* Strict LTR isolation for phone numbers and alphanumeric identifiers */
+  .phone-number,
+  [data-phone],
+  [dir="ltr"],
+  a[href^="tel:"] {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    text-align: left;
+  }
+
+  html[dir="rtl"] a[href^="tel:"],
+  html[dir="rtl"] .phone-number,
+  html[dir="rtl"] [data-phone] {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Focus styles — accessible, on-brand */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-red);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Headings — English: Strictly single font (Inter) */
+  html[lang="en"] h1,
+  html[lang="en"] h2,
+  html[lang="en"] h3,
+  html[lang="en"] h4,
+  html[lang="en"] h5,
+  html[lang="en"] h6 {
+    font-family: var(--font-inter);
+    letter-spacing: -0.015em;
+  }
+
+  html[lang="en"] h1,
+  html[lang="en"] h2 {
+    font-weight: 700;
+  }
+
+  html[lang="en"] h3,
+  html[lang="en"] h4,
+  html[lang="en"] h5,
+  html[lang="en"] h6 {
+    font-weight: 600;
+  }
+
+  /* Links */
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Images */
+  img, video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Form elements */
+  input, button, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  /* Scrollbar styling — subtle */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-surface-3);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #d6d3d1;
+    border-radius: var(--radius-pill);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #a8a29e;
+  }
+}
+
+/* ─── Component Layer ───────────────────────────────────────────────────── */
+
+@layer components {
+  /* ── Container ──────────────────────────────────────────────────────── */
+  .container-site {
+    @apply mx-auto w-full px-4 sm:px-6 lg:px-8 max-w-[90rem];
+  }
+
+  .container-narrow {
+    @apply mx-auto w-full px-4 sm:px-6 lg:px-8 max-w-4xl;
+  }
+
+  /* ── Section spacing ─────────────────────────────────────────────────── */
+  .section {
+    @apply py-16 md:py-24 lg:py-32;
+  }
+
+  .section-sm {
+    @apply py-10 md:py-16;
+  }
+
+  /* ── Buttons ─────────────────────────────────────────────────────────── */
+
+  /* Base button — never use raw <button> without one of these */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg
+           font-medium transition-all duration-200 focus-visible:outline-none
+           focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50
+           disabled:pointer-events-none select-none;
+    font-family: inherit;
+  }
+
+  .btn-sm  { @apply btn px-3.5 py-2 text-sm; }
+  .btn-md  { @apply btn px-5 py-2.5 text-sm; }
+  .btn-lg  { @apply btn px-6 py-3 text-base; }
+  .btn-xl  { @apply btn px-8 py-4 text-lg; }
+
+  /* ── Ultra-Premium Interactive Buttons (Bright Luminous Glow & Specular Shine) ── */
+  .btn-shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-shine::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+      120deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.45) 50%,
+      transparent 100%
+    );
+    transform: skewX(-22deg);
+    transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+    z-index: 5;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .btn-shine:hover::before {
+      left: 150%;
+    }
+  }
+  .btn-shine.touch-hover::before,
+  .btn-shine[data-touch-hover="true"]::before {
+    left: 150%;
+  }
+
+  /* ── Interactive Text-Swap / Flip Button Effect (OG Hover Text Reveal) ── */
+  .btn-swap-text {
+    position: relative;
+    overflow: hidden;
+    vertical-align: middle;
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+  .btn-swap-text:not(.hidden):not([hidden]) {
+    display: inline-grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
+  }
+  .btn-swap-text.hidden {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .btn-swap-text.sm\:inline-grid,
+    .btn-swap-text.sm\:grid,
+    .sm\:inline-grid.btn-swap-text {
+      display: inline-grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      place-items: center;
+    }
+  }
+  .btn-swap-text > .btn-swap-default {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.26s ease, visibility 0.26s ease !important;
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    overflow: hidden;
+  }
+  .btn-swap-text > .btn-swap-hover {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding-inline: 0.25rem;
+    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.26s ease, visibility 0.26s ease !important;
+    transform: translateY(135%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .btn-swap-text:hover > .btn-swap-default {
+      transform: translateY(-135%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    html:not(.touch-device) .btn-swap-text:hover > .btn-swap-hover {
+      transform: translateY(0);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+  }
+  .btn-swap-text.touch-hover > .btn-swap-default,
+  .btn-swap-text[data-touch-hover="true"] > .btn-swap-default {
+    transform: translateY(-135%) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.26s ease, visibility 0.26s ease !important;
+  }
+  .btn-swap-text.touch-hover > .btn-swap-hover,
+  .btn-swap-text[data-touch-hover="true"] > .btn-swap-hover {
+    transform: translateY(0) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.26s ease, visibility 0.26s ease !important;
+  }
+
+  /* Resilient mobile bottom navigation safe-area inset padding */
+  .mobile-bottom-nav-safe {
+    padding-bottom: 0.6rem;
+    padding-bottom: max(0.6rem, env(safe-area-inset-bottom, 0.6rem));
+  }
+
+  /* Sleek custom scrollbar for modals so default Windows rectangular scrollbar is never visible */
+  .custom-modal-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
+  }
+  .dark .custom-modal-scrollbar {
+    scrollbar-color: rgba(82, 82, 91, 0.5) transparent;
+  }
+  .custom-modal-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .custom-modal-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-modal-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(148, 163, 184, 0.4);
+    border-radius: 9999px;
+  }
+  .dark .custom-modal-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(82, 82, 91, 0.5);
+  }
+
+  /* Primary — brand red (transitions to bright vivid scarlet with radiant aura) */
+  .btn-primary {
+    @apply btn-shine bg-[#C8102E] text-white shadow-md;
+    transition: background-color 220ms ease, box-shadow 220ms ease, transform 180ms ease, filter 220ms ease;
+  }
+  /* Primary — brand red (transitions to bright vivid scarlet with radiant aura) */
+  .btn-primary {
+    @apply btn-shine bg-[#C8102E] text-white shadow-md;
+    transition: background-color 220ms ease, box-shadow 220ms ease, transform 180ms ease, filter 220ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .btn-primary:hover {
+      background-color: #E01E3C !important;
+      box-shadow: 0 0 24px rgba(224, 30, 60, 0.7), 0 6px 16px rgba(200, 16, 46, 0.45) !important;
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+  }
+  .btn-primary.touch-hover,
+  .btn-primary[data-touch-hover="true"] {
+    background-color: #E01E3C !important;
+    box-shadow: 0 0 24px rgba(224, 30, 60, 0.7), 0 6px 16px rgba(200, 16, 46, 0.45) !important;
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+  }
+  .btn-primary:active {
+    transform: translateY(0) scale(0.97);
+    filter: brightness(1.15);
+  }
+
+  /* Donate Button — Ultra-luminous with radiant crimson halo */
+  .btn-donate {
+    @apply btn-shine bg-[#C8102E] text-white font-bold shadow-md;
+    transition: background-color 220ms ease, box-shadow 220ms ease, transform 180ms ease, filter 220ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .btn-donate:hover {
+      background-color: #E61E3D !important;
+      box-shadow: 0 0 28px rgba(230, 30, 61, 0.75), 0 8px 20px rgba(200, 16, 46, 0.5) !important;
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+    }
+  }
+  .btn-donate.touch-hover,
+  .btn-donate[data-touch-hover="true"] {
+    background-color: #E61E3D !important;
+    box-shadow: 0 0 28px rgba(230, 30, 61, 0.75), 0 8px 20px rgba(200, 16, 46, 0.5) !important;
+    transform: translateY(-2px);
+    filter: brightness(1.12);
+  }
+  .btn-donate:active {
+    transform: translateY(0) scale(0.97);
+  }
+
+  /* Brand Clinical Blue — transitions to bright electric sapphire with luminous aura */
+  .btn-blue {
+    @apply btn-shine bg-[#0B4F9E] text-white font-semibold shadow-md;
+    transition: background-color 220ms ease, box-shadow 220ms ease, transform 180ms ease, filter 220ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .btn-blue:hover {
+      background-color: #1A6ED8 !important;
+      box-shadow: 0 0 26px rgba(26, 110, 216, 0.75), 0 6px 18px rgba(11, 79, 158, 0.45) !important;
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+    }
+  }
+  .btn-blue.touch-hover,
+  .btn-blue[data-touch-hover="true"] {
+    background-color: #1A6ED8 !important;
+    box-shadow: 0 0 26px rgba(26, 110, 216, 0.75), 0 6px 18px rgba(11, 79, 158, 0.45) !important;
+    transform: translateY(-2px);
+    filter: brightness(1.12);
+  }
+  .btn-blue:active {
+    transform: translateY(0) scale(0.97);
+    filter: brightness(1.18);
+  }
+
+  /* Emergency — high-intensity pulse with crimson beacon */
+  .btn-emergency {
+    @apply btn-shine bg-[#C8102E] text-white font-bold shadow-lg animate-pulse-slow;
+    transition: background-color 200ms ease, box-shadow 200ms ease, transform 150ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .btn-emergency:hover {
+      animation: none;
+      background-color: #FF1744 !important;
+      box-shadow: 0 0 32px rgba(255, 23, 68, 0.85), 0 8px 24px rgba(200, 16, 46, 0.6) !important;
+      transform: translateY(-2px) scale(1.02);
+    }
+  }
+  .btn-emergency.touch-hover,
+  .btn-emergency[data-touch-hover="true"] {
+    animation: none;
+    background-color: #FF1744 !important;
+    box-shadow: 0 0 32px rgba(255, 23, 68, 0.85), 0 8px 24px rgba(200, 16, 46, 0.6) !important;
+    transform: translateY(-2px) scale(1.02);
+  }
+  .btn-emergency:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* Secondary — outlined with smooth lift */
+  .btn-secondary {
+    border: 1px solid #d1d5db;
+    background-color: #ffffff;
+    color: #1f2937;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    transition: all 200ms ease;
+  }
+  .dark .btn-secondary {
+    border-color: #3f3f46;
+    background-color: #18181b;
+    color: #e4e4e7;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .btn-secondary:hover {
+      border-color: #0B4F9E;
+      color: #0B4F9E;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    .dark html:not(.touch-device) .btn-secondary:hover {
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+  }
+  .btn-secondary.touch-hover,
+  .btn-secondary[data-touch-hover="true"] {
+    border-color: #0B4F9E;
+    color: #0B4F9E;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+  .dark .btn-secondary.touch-hover,
+  .dark .btn-secondary[data-touch-hover="true"] {
+    border-color: #38bdf8;
+    color: #7dd3fc;
+  }
+
+  /* Ghost */
+  .btn-ghost {
+    background-color: transparent;
+    color: #374151;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .dark .btn-ghost {
+    color: #d4d4d8;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .btn-ghost:hover {
+      background-color: #f5f5f5;
+    }
+    .dark html:not(.touch-device) .btn-ghost:hover {
+      background-color: rgba(39, 39, 42, 0.8);
+    }
+  }
+  .btn-ghost.touch-hover,
+  .btn-ghost[data-touch-hover="true"] {
+    background-color: #f5f5f5;
+  }
+  .dark .btn-ghost.touch-hover,
+  .dark .btn-ghost[data-touch-hover="true"] {
+    background-color: rgba(39, 39, 42, 0.8);
+  }
+
+  /* ── Universal Bright Glow Overrides for Red & Blue Buttons on Hover/Tap ── */
+  /* Red buttons must never darken to muddy dark red; they must turn bright and glow! */
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .hover\:bg-brand-red-800:hover,
+    html:not(.touch-device) .hover\:bg-brand-red-700:hover,
+    html:not(.touch-device) .hover\:bg-red-800:hover,
+    html:not(.touch-device) .hover\:bg-red-700:hover {
+      background-color: #E01E3C !important;
+      box-shadow: 0 0 24px rgba(224, 30, 60, 0.7), 0 4px 14px rgba(200, 16, 46, 0.4) !important;
+      filter: brightness(1.1) !important;
+    }
+  }
+  .hover\:bg-brand-red-800.touch-hover,
+  .hover\:bg-brand-red-800[data-touch-hover="true"],
+  .hover\:bg-brand-red-700.touch-hover,
+  .hover\:bg-brand-red-700[data-touch-hover="true"],
+  .hover\:bg-red-800.touch-hover,
+  .hover\:bg-red-800[data-touch-hover="true"],
+  .hover\:bg-red-700.touch-hover,
+  .hover\:bg-red-700[data-touch-hover="true"] {
+    background-color: #E01E3C !important;
+    box-shadow: 0 0 24px rgba(224, 30, 60, 0.7), 0 4px 14px rgba(200, 16, 46, 0.4) !important;
+    filter: brightness(1.1) !important;
+  }
+
+  /* Blue buttons must never darken to muddy dark navy; they must turn bright electric sapphire and glow! */
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .hover\:bg-brand-blue-800:hover,
+    html:not(.touch-device) .hover\:bg-brand-blue-700:hover,
+    html:not(.touch-device) .hover\:bg-blue-800:hover,
+    html:not(.touch-device) .hover\:bg-blue-700:hover {
+      background-color: #1A6ED8 !important;
+      box-shadow: 0 0 26px rgba(26, 110, 216, 0.75), 0 4px 14px rgba(11, 79, 158, 0.4) !important;
+      filter: brightness(1.1) !important;
+    }
+  }
+  .hover\:bg-brand-blue-800.touch-hover,
+  .hover\:bg-brand-blue-800[data-touch-hover="true"],
+  .hover\:bg-brand-blue-700.touch-hover,
+  .hover\:bg-brand-blue-700[data-touch-hover="true"],
+  .hover\:bg-blue-800.touch-hover,
+  .hover\:bg-blue-800[data-touch-hover="true"],
+  .hover\:bg-blue-700.touch-hover,
+  .hover\:bg-blue-700[data-touch-hover="true"] {
+    background-color: #1A6ED8 !important;
+    box-shadow: 0 0 26px rgba(26, 110, 216, 0.75), 0 4px 14px rgba(11, 79, 158, 0.4) !important;
+    filter: brightness(1.1) !important;
+  }
+
+  /* ── Doctor Profile Cards: Constant Moving Red & Blue Buffer Loader Border ── */
+  @keyframes buffer-border-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .doctor-buffer-card {
+    position: relative;
+    border-radius: 1.5rem;
+    padding: 2.5px;
+    overflow: hidden;
+    background: transparent;
+    transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .doctor-buffer-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -12px rgba(11, 79, 158, 0.35), 0 10px 25px -8px rgba(200, 16, 46, 0.3);
+    }
+  }
+  .doctor-buffer-card.touch-hover,
+  .doctor-buffer-card[data-touch-hover="true"] {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -12px rgba(11, 79, 158, 0.35), 0 10px 25px -8px rgba(200, 16, 46, 0.3);
+  }
+
+  /* The rotating dual-beam: Clinical Blue and Hospital Red strictly separated like a buffer loader */
+  .doctor-buffer-card::before {
+    content: '';
+    position: absolute;
+    inset: -100%;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      #0B4F9E 15deg,
+      #0091FF 40deg,
+      #38BDF8 50deg,
+      transparent 70deg,
+      transparent 180deg,
+      #C8102E 195deg,
+      #FF2E55 220deg,
+      #FF6B8B 230deg,
+      transparent 250deg,
+      transparent 360deg
+    );
+    animation: buffer-border-spin 4.5s linear infinite;
+    will-change: transform;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .doctor-buffer-card:hover::before {
+      animation-duration: 2.2s; /* Speeds up on hover for interactive delight */
+    }
+  }
+  .doctor-buffer-card.touch-hover::before,
+  .doctor-buffer-card[data-touch-hover="true"]::before {
+    animation-duration: 2.2s;
+  }
+
+  .doctor-buffer-card-inner {
+    position: relative;
+    z-index: 1;
+    border-radius: calc(1.5rem - 2.5px);
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+  }
+  .dark .doctor-buffer-card-inner {
+    background: #121216;
+  }
+
+  /* Quick specular light shine sweep across doctor card on hover & touch */
+  .doctor-buffer-card-inner::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -130%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+      120deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.45) 50%,
+      transparent 100%
+    );
+    transform: skewX(-20deg);
+    opacity: 0;
+    transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    pointer-events: none;
+    z-index: 25;
+  }
+  .dark .doctor-buffer-card-inner::after {
+    background: linear-gradient(
+      120deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.2) 50%,
+      transparent 100%
+    );
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .doctor-buffer-card:hover .doctor-buffer-card-inner::after {
+      left: 160%;
+      opacity: 1;
+    }
+  }
+  .doctor-buffer-card.touch-hover .doctor-buffer-card-inner::after,
+  .doctor-buffer-card[data-touch-hover="true"] .doctor-buffer-card-inner::after {
+    left: 160%;
+    opacity: 1;
+  }
+
+  /* ── DAILY CLINICAL OPERATIONS STATUS — STATS BUFFER CARDS ─────────── */
+  /* Matching doctor profile cards with dual rotating buffer border & specular shine sweep */
+  .stats-buffer-card {
+    position: relative;
+    border-radius: 1.25rem;
+    padding: 2px;
+    overflow: hidden;
+    background: transparent;
+    transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .stats-buffer-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 36px -10px rgba(0, 145, 255, 0.35), 0 10px 24px -8px rgba(200, 16, 46, 0.3);
+    }
+  }
+  .stats-buffer-card.touch-hover,
+  .stats-buffer-card[data-touch-hover="true"] {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 36px -10px rgba(0, 145, 255, 0.35), 0 10px 24px -8px rgba(200, 16, 46, 0.3);
+  }
+
+  .stats-buffer-card::before {
+    content: '';
+    position: absolute;
+    inset: -100%;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      #0B4F9E 20deg,
+      #0091FF 45deg,
+      #38BDF8 60deg,
+      transparent 80deg,
+      transparent 180deg,
+      #C8102E 200deg,
+      #FF2E55 225deg,
+      #FF6B8B 240deg,
+      transparent 260deg,
+      transparent 360deg
+    );
+    animation: buffer-border-spin 4.5s linear infinite;
+    will-change: transform;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+    transition: opacity 300ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .stats-buffer-card:hover::before {
+      opacity: 1;
+      animation-duration: 2.2s;
+    }
+  }
+  .stats-buffer-card.touch-hover::before,
+  .stats-buffer-card[data-touch-hover="true"]::before {
+    opacity: 1;
+    animation-duration: 2.2s;
+  }
+
+  .stats-buffer-card-inner {
+    position: relative;
+    z-index: 1;
+    border-radius: calc(1.25rem - 2px);
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: rgba(8, 30, 58, 0.9);
+    backdrop-filter: blur(16px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background-color 300ms ease;
+  }
+  .dark .stats-buffer-card-inner {
+    background: rgba(18, 18, 22, 0.94);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .stats-buffer-card:hover .stats-buffer-card-inner {
+      background: rgba(10, 36, 70, 0.95);
+    }
+    .dark html:not(.touch-device) .stats-buffer-card:hover .stats-buffer-card-inner,
+    html:not(.touch-device) .dark .stats-buffer-card:hover .stats-buffer-card-inner {
+      background: rgba(22, 22, 28, 0.98);
+    }
+  }
+  .stats-buffer-card.touch-hover .stats-buffer-card-inner,
+  .stats-buffer-card[data-touch-hover="true"] .stats-buffer-card-inner {
+    background: rgba(10, 36, 70, 0.95);
+  }
+  .dark .stats-buffer-card.touch-hover .stats-buffer-card-inner,
+  .dark .stats-buffer-card[data-touch-hover="true"] .stats-buffer-card-inner {
+    background: rgba(22, 22, 28, 0.98);
+  }
+
+  .stats-buffer-card-inner::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -130%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+      120deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.3) 50%,
+      transparent 100%
+    );
+    transform: skewX(-20deg);
+    opacity: 0;
+    transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    pointer-events: none;
+    z-index: 20;
+  }
+  .dark .stats-buffer-card-inner::after {
+    background: linear-gradient(
+      120deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.18) 50%,
+      transparent 100%
+    );
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.touch-device) .stats-buffer-card:hover .stats-buffer-card-inner::after {
+      left: 160%;
+      opacity: 1;
+    }
+  }
+  .stats-buffer-card.touch-hover .stats-buffer-card-inner::after,
+  .stats-buffer-card[data-touch-hover="true"] .stats-buffer-card-inner::after {
+    left: 160%;
+    opacity: 1;
+  }
+
+  /* Universal touch-action: enable simultaneous vertical scrolling and horizontal swipe on all interactive cards */
+  .doctor-buffer-card,
+  .doctor-buffer-card-inner,
+  .stats-buffer-card,
+  .stats-buffer-card-inner,
+  [data-touch-hoverable],
+  .interactive-sheen {
+    touch-action: pan-x pan-y !important;
+  }
+
+  /* Strict Mobile Touch Hover Disengagement: eliminate mobile sticky hover on cards and shine */
+  @media (hover: none), (pointer: coarse) {
+    .stats-buffer-card:hover:not(.touch-hover):not([data-touch-hover="true"]) .stats-buffer-card-inner::after,
+    .stats-buffer-card:not(.touch-hover):not([data-touch-hover="true"]) .stats-buffer-card-inner::after {
+      left: -130% !important;
+      opacity: 0 !important;
+      transition: left 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease !important;
+    }
+    .stats-buffer-card:hover:not(.touch-hover):not([data-touch-hover="true"]),
+    .stats-buffer-card:not(.touch-hover):not([data-touch-hover="true"]) {
+      transform: none !important;
+      box-shadow: none !important;
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+    .stats-buffer-card:hover:not(.touch-hover):not([data-touch-hover="true"])::before,
+    .stats-buffer-card:not(.touch-hover):not([data-touch-hover="true"])::before {
+      opacity: 0.55 !important;
+      animation-duration: 4.5s !important;
+      transition: opacity 0.32s ease !important;
+    }
+    .doctor-buffer-card:hover:not(.touch-hover):not([data-touch-hover="true"]) .doctor-buffer-card-inner::after,
+    .doctor-buffer-card:not(.touch-hover):not([data-touch-hover="true"]) .doctor-buffer-card-inner::after {
+      left: -130% !important;
+      opacity: 0 !important;
+      transition: left 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease !important;
+    }
+    .doctor-buffer-card:hover:not(.touch-hover):not([data-touch-hover="true"]),
+    .doctor-buffer-card:not(.touch-hover):not([data-touch-hover="true"]) {
+      transform: none !important;
+      box-shadow: none !important;
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+    .doctor-buffer-card:hover:not(.touch-hover):not([data-touch-hover="true"])::before,
+    .doctor-buffer-card:not(.touch-hover):not([data-touch-hover="true"])::before {
+      opacity: 0.55 !important;
+      animation-duration: 4.5s !important;
+      transition: opacity 0.32s ease !important;
+    }
+    .btn-shine:hover:not(.touch-hover):not([data-touch-hover="true"])::before,
+    .btn-shine:not(.touch-hover):not([data-touch-hover="true"])::before {
+      left: -120% !important;
+      transition: left 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+    .interactive-sheen:hover:not(.touch-hover):not([data-touch-hover="true"])::after,
+    .interactive-sheen:not(.touch-hover):not([data-touch-hover="true"])::after {
+      transform: translateX(-150%) skewX(-18deg) !important;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+    .group:hover:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover:scale-x-100"],
+    .group:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover:scale-x-100"] {
+      transform: scaleX(0) !important;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+    .group:hover:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover:scale-1"],
+    .group:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover:scale-1"] {
+      transform: scale(1) !important;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+    .group:hover:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover:translate-x-"],
+    .group:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover:translate-x-"] {
+      transform: translateX(0) !important;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+  }
+
+  /* Guaranteed class-based disengagement for touch devices (overcomes mobile browsers matching hover:hover) */
+  html.touch-device .stats-buffer-card:hover:not(.touch-hover):not([data-touch-hover="true"]) .stats-buffer-card-inner::after,
+  html.touch-device .stats-buffer-card:not(.touch-hover):not([data-touch-hover="true"]) .stats-buffer-card-inner::after {
+    left: -130% !important;
+    opacity: 0 !important;
+    transition: left 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease !important;
+  }
+  html.touch-device .stats-buffer-card:hover:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .stats-buffer-card:not(.touch-hover):not([data-touch-hover="true"]) {
+    transform: none !important;
+    box-shadow: none !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+  html.touch-device .stats-buffer-card:hover:not(.touch-hover):not([data-touch-hover="true"])::before,
+  html.touch-device .stats-buffer-card:not(.touch-hover):not([data-touch-hover="true"])::before {
+    opacity: 0.55 !important;
+    animation-duration: 4.5s !important;
+    transition: opacity 0.32s ease !important;
+  }
+
+  /* Doctor Card base resting state restoration on touch devices */
+  html.touch-device .doctor-buffer-card:hover:not(.touch-hover):not([data-touch-hover="true"]) .doctor-buffer-card-inner::after,
+  html.touch-device .doctor-buffer-card:not(.touch-hover):not([data-touch-hover="true"]) .doctor-buffer-card-inner::after {
+    left: -130% !important;
+    opacity: 0 !important;
+    transition: left 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease !important;
+  }
+  html.touch-device .doctor-buffer-card:hover:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .doctor-buffer-card:not(.touch-hover):not([data-touch-hover="true"]) {
+    transform: none !important;
+    box-shadow: none !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+  html.touch-device .doctor-buffer-card:hover:not(.touch-hover):not([data-touch-hover="true"])::before,
+  html.touch-device .doctor-buffer-card:not(.touch-hover):not([data-touch-hover="true"])::before {
+    opacity: 0.55 !important;
+    animation-duration: 4.5s !important;
+    transition: opacity 0.32s ease !important;
+  }
+  html.touch-device .doctor-buffer-card:not(.touch-hover):not([data-touch-hover="true"]) img,
+  html.touch-device .doctor-buffer-card:hover:not(.touch-hover):not([data-touch-hover="true"]) img {
+    transform: scale(1) !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+  html.touch-device .doctor-buffer-card:not(.touch-hover):not([data-touch-hover="true"]) h3,
+  html.touch-device .doctor-buffer-card:hover:not(.touch-hover):not([data-touch-hover="true"]) h3 {
+    color: inherit !important;
+    transition: color 0.28s ease !important;
+  }
+
+  /* Doctor Card active touch-hover elevation & image scale */
+  .doctor-buffer-card.touch-hover,
+  .doctor-buffer-card[data-touch-hover="true"] {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 20px 40px -12px rgba(11, 79, 158, 0.35), 0 10px 25px -8px rgba(200, 16, 46, 0.3) !important;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease !important;
+  }
+  .doctor-buffer-card.touch-hover img,
+  .doctor-buffer-card[data-touch-hover="true"] img {
+    transform: scale(1.03) !important;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+  .doctor-buffer-card.touch-hover h3,
+  .doctor-buffer-card[data-touch-hover="true"] h3 {
+    color: #0B4F9E !important;
+    transition: color 0.24s ease !important;
+  }
+  .dark .doctor-buffer-card.touch-hover h3,
+  .dark .doctor-buffer-card[data-touch-hover="true"] h3 {
+    color: #38bdf8 !important;
+  }
+
+  /* Doctor Card Action Buttons — Explicit resting and touch-active color/border restoration */
+  html.touch-device .doctor-buffer-card button:not(.btn-blue):not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .doctor-buffer-card button:not(.btn-blue):hover:not(.touch-hover):not([data-touch-hover="true"]) {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    color: #1e293b !important;
+    transform: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.28s ease,
+                border-color 0.28s ease,
+                color 0.24s ease !important;
+  }
+  .dark html.touch-device .doctor-buffer-card button:not(.btn-blue):not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .dark .doctor-buffer-card button:not(.btn-blue):not(.touch-hover):not([data-touch-hover="true"]),
+  .dark html.touch-device .doctor-buffer-card button:not(.btn-blue):hover:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .dark .doctor-buffer-card button:not(.btn-blue):hover:not(.touch-hover):not([data-touch-hover="true"]) {
+    background-color: #18181b !important;
+    border-color: #27272a !important;
+    color: #e4e4e7 !important;
+    transform: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.28s ease,
+                border-color 0.28s ease,
+                color 0.24s ease !important;
+  }
+  .doctor-buffer-card button:not(.btn-blue).touch-hover,
+  .doctor-buffer-card button:not(.btn-blue)[data-touch-hover="true"] {
+    background-color: #eff6ff !important;
+    border-color: #93c5fd !important;
+    color: #1e3a8a !important;
+    transform: scale(0.97) !important;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease !important;
+  }
+  .dark .doctor-buffer-card button:not(.btn-blue).touch-hover,
+  .dark .doctor-buffer-card button:not(.btn-blue)[data-touch-hover="true"] {
+    background-color: rgba(8, 47, 73, 0.6) !important;
+    border-color: #0369a1 !important;
+    color: #7dd3fc !important;
+  }
+
+  /* Shines & Sheen sweep resting restoration */
+  html.touch-device .btn-shine:hover:not(.touch-hover):not([data-touch-hover="true"])::before,
+  html.touch-device .btn-shine:not(.touch-hover):not([data-touch-hover="true"])::before {
+    left: -120% !important;
+    transition: left 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+  html.touch-device .interactive-sheen:hover:not(.touch-hover):not([data-touch-hover="true"])::after,
+  html.touch-device .interactive-sheen:not(.touch-hover):not([data-touch-hover="true"])::after {
+    transform: translateX(-150%) skewX(-18deg) !important;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  /* All Group child element transforms — Neutralized when not actively touched */
+  html.touch-device [class*="group"]:hover:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover:scale-x-100"],
+  html.touch-device [class*="group"]:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover:scale-x-100"] {
+    transform: scaleX(0) !important;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+  html.touch-device [class*="group"]:hover:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover:scale-1"],
+  html.touch-device [class*="group"]:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover:scale-1"],
+  html.touch-device [class*="group"]:hover:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover/btn:scale-1"],
+  html.touch-device [class*="group"]:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover/btn:scale-1"] {
+    transform: scale(1) !important;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+  html.touch-device [class*="group"]:hover:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover:translate-"],
+  html.touch-device [class*="group"]:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover:translate-"],
+  html.touch-device [class*="group"]:hover:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover/btn:translate-"],
+  html.touch-device [class*="group"]:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover/btn:translate-"],
+  html.touch-device [class*="group"]:hover:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover/card:translate-"],
+  html.touch-device [class*="group"]:not(.touch-hover):not([data-touch-hover="true"]) [class*="group-hover/card:translate-"],
+  html.touch-device [class*="group-hover/btn:translate-"]:not(.touch-hover):not([data-touch-hover="true"]) {
+    transform: translate(0, 0) !important;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+
+  /* ── Button Base State Restoration on Touch Devices (No sticky elevation, glow, or text-swap) ── */
+  html.touch-device .btn-primary:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .btn-primary:hover:not(.touch-hover):not([data-touch-hover="true"]) {
+    background-color: #C8102E !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+    transform: none !important;
+    filter: none !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.28s ease,
+                filter 0.28s ease !important;
+  }
+
+  html.touch-device .btn-donate:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .btn-donate:hover:not(.touch-hover):not([data-touch-hover="true"]) {
+    background-color: #C8102E !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+    transform: none !important;
+    filter: none !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.28s ease,
+                filter 0.28s ease !important;
+  }
+
+  html.touch-device .btn-blue:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .btn-blue:hover:not(.touch-hover):not([data-touch-hover="true"]) {
+    background-color: #0B4F9E !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+    transform: none !important;
+    filter: none !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.28s ease,
+                filter 0.28s ease !important;
+  }
+
+  html.touch-device .btn-emergency:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .btn-emergency:hover:not(.touch-hover):not([data-touch-hover="true"]) {
+    background-color: #C8102E !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+    transform: none !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.28s ease !important;
+  }
+
+  html.touch-device .btn-secondary:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .btn-secondary:hover:not(.touch-hover):not([data-touch-hover="true"]) {
+    border-color: #d1d5db !important;
+    background-color: #ffffff !important;
+    color: #1f2937 !important;
+    transform: none !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.28s ease,
+                border-color 0.28s ease,
+                color 0.24s ease !important;
+  }
+  .dark html.touch-device .btn-secondary:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .dark .btn-secondary:not(.touch-hover):not([data-touch-hover="true"]),
+  .dark html.touch-device .btn-secondary:hover:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .dark .btn-secondary:hover:not(.touch-hover):not([data-touch-hover="true"]) {
+    border-color: #3f3f46 !important;
+    background-color: #18181b !important;
+    color: #e4e4e7 !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.28s ease,
+                border-color 0.28s ease,
+                color 0.24s ease !important;
+  }
+
+  html.touch-device .btn-ghost:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .btn-ghost:hover:not(.touch-hover):not([data-touch-hover="true"]) {
+    background-color: transparent !important;
+    color: #374151 !important;
+    transition: background-color 0.28s ease, color 0.24s ease !important;
+  }
+  .dark html.touch-device .btn-ghost:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .dark .btn-ghost:not(.touch-hover):not([data-touch-hover="true"]),
+  .dark html.touch-device .btn-ghost:hover:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .dark .btn-ghost:hover:not(.touch-hover):not([data-touch-hover="true"]) {
+    color: #d4d4d8 !important;
+    transition: background-color 0.28s ease, color 0.24s ease !important;
+  }
+
+  /* Reset text-swap buttons back to default resting text on touch release */
+  html.touch-device .btn-swap-text:not(.touch-hover):not([data-touch-hover="true"]) > .btn-swap-default,
+  html.touch-device .btn-swap-text:hover:not(.touch-hover):not([data-touch-hover="true"]) > .btn-swap-default {
+    transform: translateY(0) !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.24s ease !important;
+  }
+  html.touch-device .btn-swap-text:not(.touch-hover):not([data-touch-hover="true"]) > .btn-swap-hover,
+  html.touch-device .btn-swap-text:hover:not(.touch-hover):not([data-touch-hover="true"]) > .btn-swap-hover {
+    transform: translateY(135%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.24s ease !important;
+  }
+
+  /* ── Universal Reset for All Links, Buttons, and CTAs on Touch Devices ── */
+  html.touch-device a:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device button:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device [role="button"]:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .btn:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device [class*="btn-"]:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device a:hover:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device button:hover:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device [role="button"]:hover:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device .btn:hover:not(.touch-hover):not([data-touch-hover="true"]),
+  html.touch-device [class*="btn-"]:hover:not(.touch-hover):not([data-touch-hover="true"]) {
+    transform: none !important;
+    filter: none !important;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 0.28s ease !important;
+  }
+
+  /* ── RTL-aware button icons ─────────────────────────────────────────── */
+  html[dir="rtl"] .btn-icon-end {
+    @apply flex-row-reverse;
+  }
+
+  /* ── Cards ───────────────────────────────────────────────────────────── */
+  .card {
+    @apply bg-white rounded-xl border border-neutral-200 shadow-card
+           transition-all duration-300 overflow-hidden;
+  }
+
+  .card-hover {
+    @apply card hover:shadow-card-hover hover:-translate-y-0.5 cursor-pointer;
+  }
+
+  .card-doctor {
+    @apply card-hover p-0;
+  }
+
+  .card-service {
+    @apply card-hover p-6;
+  }
+
+  /* ── Form elements ───────────────────────────────────────────────────── */
+  .input {
+    @apply w-full rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-neutral-900
+           placeholder:text-neutral-400 shadow-sm transition-colors duration-150
+           focus:outline-none focus:border-brand-red-500 focus:ring-2 focus:ring-brand-red-200
+           disabled:bg-neutral-100 disabled:cursor-not-allowed;
+    color: #1c1917;
+  }
+
+  /* Dark surface form input — absolute contrast guarantee */
+  .input-dark,
+  input.input-dark,
+  .bg-neutral-900 input,
+  .bg-neutral-950 input,
+  [data-surface="dark"] input {
+    @apply w-full rounded-xl border border-neutral-700 bg-neutral-800 px-4 py-3 text-white
+           placeholder:text-neutral-400 shadow-sm transition-colors duration-150
+           focus:outline-none focus:border-brand-red-400 focus:ring-2 focus:ring-brand-red-500/20;
+    background-color: #292524 !important;
+    color: #ffffff !important;
+    caret-color: #ffffff !important;
+  }
+
+  .input-dark::placeholder,
+  input.input-dark::placeholder,
+  .bg-neutral-900 input::placeholder,
+  .bg-neutral-950 input::placeholder {
+    color: #a8a29e !important;
+  }
+
+  /* Universal input contrast guarantee: entered text must never blend into background */
+  input, textarea, select {
+    caret-color: currentColor;
+  }
+
+  input[class*="bg-neutral-800"],
+  input[class*="bg-neutral-900"],
+  input[class*="bg-neutral-950"],
+  input[class*="bg-black"],
+  textarea[class*="bg-neutral-800"],
+  textarea[class*="bg-neutral-900"] {
+    color: #ffffff !important;
+    caret-color: #ffffff !important;
+  }
+
+  input[class*="bg-neutral-800"]::placeholder,
+  input[class*="bg-neutral-900"]::placeholder,
+  input[class*="bg-neutral-950"]::placeholder,
+  input[class*="bg-black"]::placeholder {
+    color: #a8a29e !important;
+  }
+
+  input[class*="bg-white"],
+  input[class*="bg-neutral-50"],
+  input[class*="bg-neutral-100"] {
+    color: #1c1917 !important;
+    caret-color: #1c1917 !important;
+  }
+
+  html[dir="rtl"] .input,
+  html[dir="rtl"] .input-dark {
+    text-align: right;
+  }
+
+  .input-search {
+    @apply input pl-11 pr-4;
+  }
+
+  html[dir="rtl"] .input-search {
+    @apply pr-11 pl-4;
+  }
+
+  /* ── Navigation ──────────────────────────────────────────────────────── */
+  .nav-link {
+    @apply relative text-neutral-700 font-medium text-sm transition-colors duration-200
+           hover:text-brand-red-700 focus-visible:outline-none focus-visible:text-brand-red-700;
+  }
+
+  .nav-link::after {
+    content: '';
+    @apply absolute bottom-0 left-0 h-[2px] w-0 bg-brand-red-700 rounded-full
+           transition-all duration-300;
+  }
+
+  html[dir="rtl"] .nav-link::after {
+    @apply left-auto right-0;
+  }
+
+  .nav-link:hover::after,
+  .nav-link.touch-hover::after,
+  .nav-link[data-touch-hover="true"]::after,
+  .nav-link[aria-current="page"]::after {
+    @apply w-full;
+  }
+
+  /* ── Badges ──────────────────────────────────────────────────────────── */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .badge-verified {
+    @apply badge bg-green-50 text-green-800 border border-green-200;
+  }
+
+  .badge-pending {
+    @apply badge bg-amber-50 text-amber-800 border border-amber-200;
+  }
+
+  .badge-specialty {
+    @apply badge bg-brand-red-50 text-brand-red-800 border border-brand-red-200;
+  }
+
+  /* ── Typography helpers: Strictly single font per language (Inter for EN, Noto Nastaliq Urdu for UR) ── */
+  .heading-display {
+    @apply text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight;
+    font-family: var(--font-inter);
+  }
+
+  html[dir="rtl"] .heading-display {
+    font-family: var(--font-urdu-heading);
+    @apply text-2xl sm:text-3xl lg:text-4xl leading-[1.8];
+    letter-spacing: normal !important;
+  }
+
+  .heading-section {
+    @apply text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight;
+    font-family: var(--font-inter);
+  }
+
+  html[dir="rtl"] .heading-section {
+    font-family: var(--font-urdu-heading);
+    @apply text-xl sm:text-2xl lg:text-3xl leading-[1.8];
+    letter-spacing: normal !important;
+  }
+
+  .heading-card {
+    @apply text-lg md:text-xl font-semibold tracking-tight text-neutral-900;
+    font-family: var(--font-inter);
+  }
+
+  html[dir="rtl"] .heading-card {
+    font-family: var(--font-urdu-heading);
+    @apply text-base sm:text-lg leading-[1.75];
+    font-weight: 700;
+    letter-spacing: normal !important;
+  }
+
+  .body-text {
+    @apply text-base text-neutral-600 leading-relaxed;
+  }
+
+  html[dir="rtl"] .body-text {
+    @apply text-sm sm:text-base leading-[1.9];
+  }
+
+  .label-text {
+    @apply text-xs font-semibold uppercase tracking-widest text-neutral-500;
+  }
+
+  html[dir="rtl"] .label-text {
+    @apply tracking-normal normal-case text-urdu-sm leading-[1.6];
+    font-family: var(--font-noto-nastaliq), serif;
+  }
+
+  /* ── Section headings ────────────────────────────────────────────────── */
+  .section-eyebrow {
+    @apply label-text mb-3;
+  }
+
+  /* ── Divider ─────────────────────────────────────────────────────────── */
+  .divider {
+    @apply h-px w-full bg-neutral-200;
+  }
+
+  /* ── Emergency strip ─────────────────────────────────────────────────── */
+  .emergency-strip {
+    @apply bg-emergency text-white;
+  }
+
+  /* ── Content grid ────────────────────────────────────────────────────── */
+  .grid-cards {
+    @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .grid-cards-4 {
+    @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-4;
+  }
+
+  /* ── Skeleton loading ─────────────────────────────────────────────────── */
+  .skeleton {
+    @apply animate-pulse bg-neutral-200 rounded;
+  }
+
+  /* ── Glass effect (used very sparingly) ─────────────────────────────── */
+  .glass-subtle {
+    backdrop-filter: blur(12px) saturate(180%);
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  /* ── Print styles ────────────────────────────────────────────────────── */
+  @media print {
+    .no-print { display: none !important; }
+    a { color: inherit; }
+    a[href]::after { content: " (" attr(href) ")"; font-size: 0.8em; }
+  }
+}
+
+/* ─── Utility Layer ─────────────────────────────────────────────────────── */
+
+@layer utilities {
+  /* RTL-aware margin/padding utilities */
+  .ms-auto { margin-inline-start: auto; }
+  .me-auto { margin-inline-end: auto; }
+
+  /* Text balancing */
+  .text-balance { text-wrap: balance; }
+  .text-pretty  { text-wrap: pretty; }
+
+  /* Safe area insets (for notched phones) */
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+
+  /* Gradient text — brand */
+  .gradient-brand {
+    background: linear-gradient(135deg, #0B4F9E 0%, #1570EF 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.card-premium {
+  transition: transform 0.3s cubic-bezier(0.19, 1, 0.22, 1),
+              box-shadow 0.3s cubic-bezier(0.19, 1, 0.22, 1),
+              border-color 0.2s ease;
+}
+.card-premium:hover,
+.card-premium.touch-hover,
+.card-premium[data-touch-hover="true"] {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 32px rgba(5, 46, 92, 0.12), 0 2px 8px rgba(5, 46, 92, 0.06);
+}
+
+/* Smooth border-color transitions on interactive elements */
+.border-interactive {
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+/* Focus ring — brand-consistent, non-intrusive */
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(11, 79, 158, 0.2);
+  border-color: #0B4F9E;
+}
+
+/* ── Scroll-snap rail ──────────────────────────────────────────────────── */
+.snap-rail {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+}
+.snap-rail::-webkit-scrollbar { display: none; }
+.snap-rail > * { scroll-snap-align: start; }
+
+/* ── Section fade-in (CSS-only, no JS) ─────────────────────────────────── */
+@keyframes sectionReveal {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.section-reveal {
+  animation: sectionReveal 0.6s cubic-bezier(0.19, 1, 0.22, 1) both;
+}
+
+/* ── Counters pulse (stats strip) ──────────────────────────────────────── */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-count-up {
+  animation: countUp 0.5s cubic-bezier(0.19, 1, 0.22, 1) both;
+}
+
+/* ── Clinical Telemetry ECG Wave Sweep Animation ──────────────────────── */
+@keyframes ecg-sweep {
+  0% {
+    stroke-dashoffset: 48;
+    opacity: 0.6;
+  }
+  45%, 55% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.6;
+  }
+}
+.animate-ecg-trace {
+  stroke-dasharray: 24;
+  animation: ecg-sweep 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* ── Dot ping for live status (legacy/minimal) ─────────────────────────── */
+@keyframes ping-slow {
+  0%   { transform: scale(1); opacity: 1; }
+  75%, 100% { transform: scale(2.2); opacity: 0; }
+}
+.animate-ping-slow {
+  animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* ── RTL-safe flex row reverse utility ─────────────────────────────────── */
+html[dir="rtl"] .rtl-reverse { flex-direction: row-reverse; }
+
+/* ── Subtle text shimmer for heading accents ────────────────────────────── */
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50%       { background-position: 100% 50%; }
+}
+
+.gradient-text-blue {
+  background: linear-gradient(135deg, #052E5C 0%, #0B4F9E 50%, #052E5C 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradientShift 4s ease infinite;
+}
+
+/* ── Float animation ─────────────────────────────────────────────────────── */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-8px); }
+}
+.animate-float       { animation: float 4s ease-in-out infinite; }
+.animate-float-slow  { animation: float 6s ease-in-out infinite; }
+.animate-float-delay { animation: float 5s ease-in-out 1.5s infinite; }
+
+/* ── Slide in animations ─────────────────────────────────────────────────── */
+@keyframes slideInLeft  { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes slideInRight { from { opacity: 0; transform: translateX( 24px); } to { opacity: 1; transform: translateX(0); } }
+.animate-slide-left  { animation: slideInLeft  0.5s cubic-bezier(0.19, 1, 0.22, 1) both;
+}
+.animate-slide-right { animation: slideInRight 0.5s cubic-bezier(0.19, 1, 0.22, 1) both;
+}
+
+/* Stagger helpers */
+.delay-75  { animation-delay:  75ms; }
+.delay-150 { animation-delay: 150ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+
+/* ── Underline reveal ────────────────────────────────────────────────────── */
+.underline-reveal { position: relative; display: inline-block; }
+.underline-reveal::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0;
+  width: 0; height: 1px;
+  background: currentColor;
+  transition: width 0.25s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.underline-reveal:hover::after,
+.underline-reveal.touch-hover::after,
+.underline-reveal[data-touch-hover="true"]::after { width: 100%; }
+
+/* ── Frosted glass ───────────────────────────────────────────────────────── */
+.glass {
+  background: rgba(255,255,255,0.72);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,0.3);
+}
+.glass-dark {
+  background: rgba(5,46,92,0.7);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+/* ── Shimmer loading ─────────────────────────────────────────────────────── */
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.shimmer {
+  background: linear-gradient(90deg, #f0f4f8 25%, #e4e8ee 50%, #f0f4f8 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ── Scale spring hover ──────────────────────────────────────────────────── */
+.scale-spring { transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+@media (hover: hover) and (pointer: fine) {
+  .scale-spring:hover { transform: scale(1.04); }
+}
+.scale-spring.touch-hover,
+.scale-spring[data-touch-hover="true"] { transform: scale(1.04); }
+.scale-spring:active { transform: scale(0.97); }
+
+/* ── Pulse rings ─────────────────────────────────────────────────────────── */
+@keyframes pulseRingGreen { 0% { box-shadow: 0 0 0 0 rgba(5,150,105,.4); } 70% { box-shadow: 0 0 0 8px rgba(5,150,105,0); } 100% { box-shadow: 0 0 0 0 rgba(5,150,105,0); } }
+@keyframes pulseRingBlue  { 0% { box-shadow: 0 0 0 0 rgba(11,79,158,.35); } 70% { box-shadow: 0 0 0 8px rgba(11,79,158,0); } 100% { box-shadow: 0 0 0 0 rgba(11,79,158,0); } }
+.pulse-ring      { animation: pulseRingGreen 2s ease-out infinite; }
+.pulse-ring-blue { animation: pulseRingBlue  2s ease-out infinite; }
+
+/* -- Sleek Interactive Card Systems ---------------------------------------- */
+.card-interactive {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-interactive:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.03);
+  }
+}
+.card-interactive.touch-hover,
+.card-interactive[data-touch-hover="true"] {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.glow-card-cyan {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .glow-card-cyan:hover {
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 12px 28px -6px rgba(56, 189, 248, 0.18);
+  }
+}
+.glow-card-cyan.touch-hover,
+.glow-card-cyan[data-touch-hover="true"] {
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 12px 28px -6px rgba(56, 189, 248, 0.18);
+}
+
+.glow-card-emerald {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .glow-card-emerald:hover {
+    border-color: rgba(16, 185, 129, 0.45);
+    box-shadow: 0 12px 28px -6px rgba(16, 185, 129, 0.18);
+  }
+}
+.glow-card-emerald.touch-hover,
+.glow-card-emerald[data-touch-hover="true"] {
+  border-color: rgba(16, 185, 129, 0.45);
+  box-shadow: 0 12px 28px -6px rgba(16, 185, 129, 0.18);
+}
+
+.glow-card-red {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .glow-card-red:hover {
+    border-color: rgba(239, 68, 68, 0.45);
+    box-shadow: 0 12px 28px -6px rgba(239, 68, 68, 0.2);
+  }
+}
+.glow-card-red.touch-hover,
+.glow-card-red[data-touch-hover="true"] {
+  border-color: rgba(239, 68, 68, 0.45);
+  box-shadow: 0 12px 28px -6px rgba(239, 68, 68, 0.2);
+}
+
+/* ─── True Neutral Dark Theme (Obsidian & Zinc, Zero Muddy Blue Tint) ──── */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #09090B !important; /* Zinc-950 True Deep Neutral */
+  color: #F4F4F5 !important;
+}
+
+/* ── 1. Page Foundations & Section Backdrops ────────────────────────────── */
+html.dark .bg-\[\#FAF9F5\],
+html.dark .bg-\[\#FAFAF7\],
+html.dark .bg-\[\#FAFAF8\],
+html.dark .bg-\[\#FAFAF9\],
+html.dark .bg-paper {
+  background-color: #09090B !important;
+}
+
+/* Secondary Section Backdrops & Elevated Panels */
+html.dark .bg-\[\#F0F4F8\],
+html.dark .bg-mist,
+html.dark [class*="bg-slate-50"],
+html.dark [class*="bg-neutral-50"] {
+  background-color: #0E0E11 !important;
+}
+
+/* ── 2. Card Surfaces & Elevation ───────────────────────────────────────── */
+html.dark .bg-white,
+html.dark .bg-surface {
+  background-color: #121215 !important; /* Rich Dark Charcoal */
+}
+
+html.dark .bg-white\/95 {
+  background-color: rgba(18, 18, 21, 0.95) !important;
+}
+
+html.dark .bg-white\/90 {
+  background-color: rgba(18, 18, 21, 0.90) !important;
+}
+
+html.dark .bg-white\/80 {
+  background-color: rgba(18, 18, 21, 0.80) !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/90,
+html.dark .bg-neutral-100 {
+  background-color: #1A1A1E !important;
+}
+
+html.dark .bg-slate-200,
+html.dark .bg-neutral-200 {
+  background-color: #27272A !important;
+}
+
+/* ── 3. Crisp Clean Neutral Borders ─────────────────────────────────────── */
+html.dark .border-slate-200,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/60,
+html.dark .border-\[\#E4E8EE\],
+html.dark .border-\[\#F0F4F8\],
+html.dark .border-line,
+html.dark .border-neutral-200,
+html.dark .border-neutral-200\/80,
+html.dark .border-neutral-200\/90,
+html.dark .border-neutral-200\/70 {
+  border-color: #27272A !important; /* Pure Zinc-800 */
+}
+
+html.dark .border-slate-100,
+html.dark .border-neutral-100 {
+  border-color: #27272A !important; /* Visible crisp boundary */
+}
+
+html.dark .border-slate-300,
+html.dark .border-neutral-300 {
+  border-color: #3F3F46 !important;
+}
+
+html.dark .border:not([class*="border-"]):not([class*="ring-"]) {
+  border-color: #27272A;
+}
+
+/* ── Universal Accessible Button & Interactive Hover Transitions ─ */
+button,
+a.inline-flex,
+a.flex,
+[role="button"] {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-duration: 220ms;
+}
+
+button:hover:not(:disabled),
+a[class*="rounded-"]:hover {
+  cursor: pointer;
+}
+
+html.dark button[class*="hover:bg-slate-50"]:hover,
+html.dark button[class*="hover:bg-slate-50"].touch-hover,
+html.dark button[class*="hover:bg-slate-50"][data-touch-hover="true"],
+html.dark button[class*="hover:bg-neutral-50"]:hover,
+html.dark button[class*="hover:bg-neutral-50"].touch-hover,
+html.dark button[class*="hover:bg-neutral-50"][data-touch-hover="true"],
+html.dark a[class*="hover:bg-slate-50"]:hover,
+html.dark a[class*="hover:bg-slate-50"].touch-hover,
+html.dark a[class*="hover:bg-slate-50"][data-touch-hover="true"],
+html.dark a[class*="hover:bg-neutral-50"]:hover,
+html.dark a[class*="hover:bg-neutral-50"].touch-hover,
+html.dark a[class*="hover:bg-neutral-50"][data-touch-hover="true"] {
+  background-color: #1F1F24 !important;
+  border-color: #3F3F46 !important;
+}
+
+/* ── 4. Precision Typography in Dark Mode ───────────────────────────────── */
+html.dark .text-slate-950,
+html.dark .text-neutral-950,
+html.dark .text-slate-900,
+html.dark .text-neutral-900,
+html.dark .text-\[\#0E1626\],
+html.dark .text-neutral-800,
+html.dark .text-ink {
+  color: #FAFAFA !important; /* Pure Crisp White */
+}
+
+html.dark .text-neutral-200.font-mono,
+html.dark .text-slate-200.font-mono {
+  color: #38BDF8 !important; /* Luminous sky step numbers */
+}
+
+html.dark ::selection {
+  background-color: rgba(56, 189, 248, 0.3) !important;
+  color: #FFFFFF !important;
+}
+
+html.dark .text-slate-800,
+html.dark .text-slate-700,
+html.dark .text-neutral-700 {
+  color: #E4E4E7 !important; /* Zinc-200 */
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500,
+html.dark .text-neutral-600,
+html.dark .text-neutral-500 {
+  color: #A1A1AA !important; /* Zinc-400 */
+}
+
+html.dark .text-slate-400,
+html.dark .text-neutral-400 {
+  color: #71717A !important; /* Zinc-500 */
+}
+
+/* ── 5. Status Badges, Chips & Pills (Tinted Glass + Radiant Accessible Text) ─ */
+/* Clinical Blue Badges */
+html.dark .bg-brand-blue-50,
+html.dark .bg-blue-50,
+html.dark .bg-brand-blue-50\/80 {
+  background-color: rgba(56, 189, 248, 0.12) !important;
+}
+
+html.dark .border-brand-blue-100,
+html.dark .border-blue-100,
+html.dark .border-blue-200 {
+  border-color: rgba(56, 189, 248, 0.28) !important;
+}
+
+html.dark .text-brand-blue-950,
+html.dark .text-brand-blue-900,
+html.dark .text-brand-blue-800,
+html.dark .text-brand-blue-700,
+html.dark .text-brand-blue-600,
+html.dark .text-brand-blue-500,
+html.dark .text-brand-blue,
+html.dark .text-blue-900,
+html.dark .text-blue-800,
+html.dark .text-blue-700,
+html.dark .text-\[\#0B4F9E\],
+html.dark .text-\[\#052E5C\] {
+  color: #38BDF8 !important; /* Sky-400 with AAA contrast against obsidian */
+}
+
+/* Emergency Red Badges */
+html.dark .bg-brand-red-50,
+html.dark .bg-red-50,
+html.dark .bg-\[\#FEF2F2\] {
+  background-color: rgba(251, 113, 133, 0.12) !important;
+}
+
+html.dark .border-brand-red-100,
+html.dark .border-red-100,
+html.dark .border-red-200,
+html.dark .border-red-200\/70,
+html.dark .border-red-200\/80 {
+  border-color: rgba(251, 113, 133, 0.28) !important;
+}
+
+html.dark .text-brand-red-950,
+html.dark .text-brand-red-900,
+html.dark .text-brand-red-800,
+html.dark .text-brand-red-700,
+html.dark .text-brand-red-600,
+html.dark .text-brand-red-500,
+html.dark .text-brand-red,
+html.dark .text-red-900,
+html.dark .text-red-800,
+html.dark .text-red-700,
+html.dark .text-red-600,
+html.dark .text-\[\#C8102E\],
+html.dark .text-\[\#9b0d23\] {
+  color: #FB7185 !important; /* Rose-400 */
+}
+
+/* Verified / Success / Emerald Badges */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-100 {
+  background-color: rgba(52, 211, 153, 0.12) !important;
+}
+
+html.dark .border-emerald-100,
+html.dark .border-emerald-200,
+html.dark .border-emerald-300 {
+  border-color: rgba(52, 211, 153, 0.28) !important;
+}
+
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-900,
+html.dark .text-emerald-950 {
+  color: #34D399 !important; /* Emerald-400 */
+}
+
+/* Warning / Notice / Amber Badges & Callout Panels */
+html.dark .bg-amber-50,
+html.dark .bg-amber-100 {
+  background-color: rgba(251, 191, 36, 0.12) !important;
+}
+
+html.dark .border-amber-100,
+html.dark .border-amber-200,
+html.dark .border-amber-200\/70 {
+  border-color: rgba(251, 191, 36, 0.28) !important;
+}
+
+html.dark .text-amber-950,
+html.dark .text-amber-900,
+html.dark .text-amber-800,
+html.dark .text-amber-700 {
+  color: #FBBF24 !important; /* Amber-400 */
+}
+
+/* Sky Badges & Accents */
+html.dark .bg-sky-50,
+html.dark .bg-sky-100 {
+  background-color: rgba(56, 189, 248, 0.12) !important;
+}
+
+html.dark .border-sky-100,
+html.dark .border-sky-200,
+html.dark .border-sky-300 {
+  border-color: rgba(56, 189, 248, 0.28) !important;
+}
+
+html.dark .text-sky-700,
+html.dark .text-sky-800 {
+  color: #38BDF8 !important;
+}
+
+/* ── 6. Interactive Controls & Buttons ──────────────────────────────────── */
+/* Secondary / Neutral Action Buttons */
+html.dark a.bg-\[\#F0F4F8\],
+html.dark button.bg-\[\#F0F4F8\],
+html.dark a.bg-neutral-100,
+html.dark button.bg-neutral-100,
+html.dark a.bg-slate-100,
+html.dark button.bg-slate-100 {
+  background-color: #1F1F24 !important;
+  color: #FAFAFA !important;
+  border-color: #27272A !important;
+}
+
+html.dark a.bg-\[\#F0F4F8\]:hover,
+html.dark a.bg-\[\#F0F4F8\].touch-hover,
+html.dark a.bg-\[\#F0F4F8\][data-touch-hover="true"],
+html.dark button.bg-\[\#F0F4F8\]:hover,
+html.dark button.bg-\[\#F0F4F8\].touch-hover,
+html.dark button.bg-\[\#F0F4F8\][data-touch-hover="true"],
+html.dark a.bg-neutral-100:hover,
+html.dark a.bg-neutral-100.touch-hover,
+html.dark a.bg-neutral-100[data-touch-hover="true"],
+html.dark button.bg-neutral-100:hover,
+html.dark button.bg-neutral-100.touch-hover,
+html.dark button.bg-neutral-100[data-touch-hover="true"],
+html.dark a.bg-slate-100:hover,
+html.dark a.bg-slate-100.touch-hover,
+html.dark a.bg-slate-100[data-touch-hover="true"],
+html.dark button.bg-slate-100:hover,
+html.dark button.bg-slate-100.touch-hover,
+html.dark button.bg-slate-100[data-touch-hover="true"] {
+  background-color: #27272E !important;
+  color: #FFFFFF !important;
+  border-color: #3F3F46 !important;
+}
+
+/* Primary Clinical Blue Buttons: retain vibrant confidence */
+html.dark a.bg-brand-blue-900,
+html.dark button.bg-brand-blue-900,
+html.dark a.bg-\[\#052E5C\],
+html.dark button.bg-\[\#052E5C\] {
+  background-color: #0B4F9E !important;
+  color: #FFFFFF !important;
+}
+
+html.dark a.bg-brand-blue-900:hover,
+html.dark a.bg-brand-blue-900.touch-hover,
+html.dark a.bg-brand-blue-900[data-touch-hover="true"],
+html.dark button.bg-brand-blue-900:hover,
+html.dark button.bg-brand-blue-900.touch-hover,
+html.dark button.bg-brand-blue-900[data-touch-hover="true"],
+html.dark a.bg-\[\#052E5C\]:hover,
+html.dark a.bg-\[\#052E5C\].touch-hover,
+html.dark a.bg-\[\#052E5C\][data-touch-hover="true"],
+html.dark button.bg-\[\#052E5C\]:hover,
+html.dark button.bg-\[\#052E5C\].touch-hover,
+html.dark button.bg-\[\#052E5C\][data-touch-hover="true"] {
+  background-color: #083D7A !important;
+}
+
+/* Emergency Red Buttons */
+html.dark a.bg-brand-red-700,
+html.dark button.bg-brand-red-700,
+html.dark a.bg-\[\#C8102E\],
+html.dark button.bg-\[\#C8102E\] {
+  background-color: #C8102E !important;
+  color: #FFFFFF !important;
+}
+
+/* High-Contrast White Call Buttons Inside Colored Emergency Banners */
+html.dark .bg-gradient-to-r a.bg-white,
+html.dark .bg-gradient-to-r button.bg-white,
+html.dark [class*="from-red-"] a.bg-white,
+html.dark [class*="from-red-"] button.bg-white,
+html.dark [class*="bg-red-"] a.bg-white,
+html.dark [class*="bg-red-"] button.bg-white,
+html.dark [class*="from-brand-blue-"] a.bg-white,
+html.dark [class*="from-brand-blue-"] button.bg-white,
+html.dark [class*="from-[#052E5C]"] a.bg-white,
+html.dark [class*="from-[#052E5C]"] button.bg-white {
+  background-color: #FFFFFF !important;
+  color: #0E1626 !important;
+}
+
+/* ── 7. Form Controls & Inputs ──────────────────────────────────────────── */
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: #121215 !important;
+  color: #FAFAFA !important;
+  border-color: #27272A !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #71717A !important;
+}
+
+html.dark input:focus,
+html.dark textarea:focus,
+html.dark select:focus {
+  border-color: #38BDF8 !important;
+  box-shadow: 0 0 0 1px #38BDF8 !important;
+}
+
+html.dark select option {
+  background-color: #121215 !important;
+  color: #FAFAFA !important;
+}
+
+/* ── 8. Elevation & Depth ───────────────────────────────────────────────── */
+html.dark .shadow-sm,
+html.dark .shadow-md,
+html.dark .shadow-lg,
+html.dark .shadow-2xs,
+html.dark .shadow-xs {
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Refined Dark Gradient Shifts */
+html.dark .from-\[\#041D3A\],
+html.dark .from-\[\#0A2544\],
+html.dark .from-\[\#070D18\] {
+  --tw-gradient-from: #09090B !important;
+}
+
+html.dark .via-\[\#052E5C\],
+html.dark .via-\[\#121215\] {
+  --tw-gradient-stops: var(--tw-gradient-from), #121215, var(--tw-gradient-to) !important;
+}
+
+html.dark .to-\[\#0A2544\],
+html.dark .to-\[\#09090B\] {
+  --tw-gradient-to: #09090B !important;
+}
+
+html.dark .border-\[\#1E2D4A\],
+html.dark .border-\[\#0B4F9E\]\/30 {
+  border-color: #27272A !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* ─────────────────────────────────────────────────────────────────────────── */
+/*  9. AWWWARDS-TIER INTERACTIVE HOVER & MOTION UTILITIES                      */
+/*  Seamless Dual-Engine Support: Desktop PC Mouse + Tablet/Mobile Touch/Stylus */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+/* Universal Specular Light Sheen Sweep */
+.interactive-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.interactive-sheen::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .interactive-sheen:hover::after {
+    transform: translateX(350%) skewX(-18deg) !important;
+  }
+}
+.interactive-sheen.touch-hover::after,
+.interactive-sheen[data-touch-hover="true"]::after {
+  transform: translateX(350%) skewX(-18deg) !important;
+}
+
+/* ── Cross-Device Sheen Sweep Mirroring ─────────────────────────────────── */
+/* Desktop PC Mouse Cursor Hover */
+@media (hover: hover) and (pointer: fine) {
+  .group:hover [class*="-translate-x-full"] {
+    transform: translateX(350%) skewX(-12deg) !important;
+  }
+  .group:hover [class*="group-hover:scale-115"] {
+    transform: scale(1.15) rotate(4deg) translateY(-2px) !important;
+  }
+  .group:hover [class*="group-hover:scale-108"] {
+    transform: scale(1.08) !important;
+  }
+  .group:hover [class*="group-hover:scale-130"] {
+    transform: scale(1.3) !important;
+  }
+  .group:hover [class*="group-hover:scale-x-100"] {
+    transform: scaleX(1) !important;
+  }
+  html:not([dir="rtl"]) .group:hover [class*="group-hover:translate-x-1"] {
+    transform: translateX(4px) !important;
+  }
+  html[dir="rtl"] .group:hover [class*="group-hover:-translate-x-1"] {
+    transform: translateX(-4px) !important;
+  }
+  .group:hover [class*="group-hover:opacity-70"] {
+    opacity: 0.75 !important;
+  }
+}
+
+/* Mobile & Tablet Controlled Touch Scrubbing */
+.group.touch-hover [class*="-translate-x-full"],
+.group[data-touch-hover="true"] [class*="-translate-x-full"] {
+  transform: translateX(350%) skewX(-12deg) !important;
+}
+
+.group.touch-hover [class*="group-hover:scale-115"],
+.group[data-touch-hover="true"] [class*="group-hover:scale-115"] {
+  transform: scale(1.15) rotate(4deg) translateY(-2px) !important;
+}
+
+.group.touch-hover [class*="group-hover:scale-108"],
+.group[data-touch-hover="true"] [class*="group-hover:scale-108"] {
+  transform: scale(1.08) !important;
+}
+
+.group.touch-hover [class*="group-hover:scale-130"],
+.group[data-touch-hover="true"] [class*="group-hover:scale-130"] {
+  transform: scale(1.3) !important;
+}
+
+.group.touch-hover [class*="group-hover:scale-x-100"],
+.group[data-touch-hover="true"] [class*="group-hover:scale-x-100"] {
+  transform: scaleX(1) !important;
+}
+
+html:not([dir="rtl"]) .group.touch-hover [class*="group-hover:translate-x-1"],
+html:not([dir="rtl"]) .group[data-touch-hover="true"] [class*="group-hover:translate-x-1"] {
+  transform: translateX(4px) !important;
+}
+
+html[dir="rtl"] .group.touch-hover [class*="group-hover:-translate-x-1"],
+html[dir="rtl"] .group[data-touch-hover="true"] [class*="group-hover:-translate-x-1"] {
+  transform: translateX(-4px) !important;
+}
+
+.group.touch-hover [class*="group-hover:opacity-70"],
+.group[data-touch-hover="true"] [class*="group-hover:opacity-70"] {
+  opacity: 0.75 !important;
+}
+
+/* ── Colored Radiant Glow Blooms (Touch + Mouse) ────────────────────────── */
+.hover-glow-blue {
+  transition: box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hover-glow-blue:hover {
+    box-shadow: 0 10px 28px -4px rgba(0, 97, 175, 0.45), 0 0 16px rgba(56, 189, 248, 0.3) !important;
+    transform: translateY(-2px) !important;
+  }
+}
+.hover-glow-blue.touch-hover,
+.hover-glow-blue[data-touch-hover="true"] {
+  box-shadow: 0 10px 28px -4px rgba(0, 97, 175, 0.45), 0 0 16px rgba(56, 189, 248, 0.3) !important;
+  transform: translateY(-2px) !important;
+}
+
+.hover-glow-red {
+  transition: box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hover-glow-red:hover {
+    box-shadow: 0 10px 28px -4px rgba(200, 16, 46, 0.5), 0 0 18px rgba(239, 68, 68, 0.35) !important;
+    transform: translateY(-2px) !important;
+  }
+}
+.hover-glow-red.touch-hover,
+.hover-glow-red[data-touch-hover="true"] {
+  box-shadow: 0 10px 28px -4px rgba(200, 16, 46, 0.5), 0 0 18px rgba(239, 68, 68, 0.35) !important;
+  transform: translateY(-2px) !important;
+}
+
+.hover-glow-emerald {
+  transition: box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hover-glow-emerald:hover {
+    box-shadow: 0 10px 28px -4px rgba(16, 185, 129, 0.45), 0 0 16px rgba(52, 211, 153, 0.35) !important;
+    transform: translateY(-2px) !important;
+  }
+}
+.hover-glow-emerald.touch-hover,
+.hover-glow-emerald[data-touch-hover="true"] {
+  box-shadow: 0 10px 28px -4px rgba(16, 185, 129, 0.45), 0 0 16px rgba(52, 211, 153, 0.35) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* ── Tactile Spring Lift (Touch + Mouse) ────────────────────────────────── */
+.hover-spring-lift {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hover-spring-lift:hover {
+    transform: translateY(-3px) scale(1.02) !important;
+    box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.15) !important;
+  }
+}
+.hover-spring-lift.touch-hover,
+.hover-spring-lift[data-touch-hover="true"] {
+  transform: translateY(-3px) scale(1.02) !important;
+  box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* ── Cross-Device Kinetic Text Reveal for Interactive CTAs ───────────────── */
+.group.touch-hover [class*="group-hover:-translate-y-12"],
+.group[data-touch-hover="true"] [class*="group-hover:-translate-y-12"] {
+  transform: translateY(-3rem) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.group.touch-hover [class*="group-hover:translate-y-0"],
+.group[data-touch-hover="true"] [class*="group-hover:translate-y-0"] {
+  transform: translateY(0) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════ */
+/* MOBILE VIEWPORT & BOTTOM NAV — SAFE AREA & OVERFLOW INVARIANTS             */
+/* CRITICAL: overflow-x: hidden on html/body BREAKS position:fixed on mobile  */
+/* overflow-x: clip is safe — does NOT create a new stacking context          */
+/* ═══════════════════════════════════════════════════════════════════════════ */
+
+html, body {
+  overflow-x: clip;
+}
+
+/* iOS notch / Dynamic Island safe area support */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pb-safe {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+/* ── Animate-in utilities (WhatsApp popover + modals) ───────────────────── */
+@keyframes raazi-fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-in.fade-in.slide-in-from-bottom-3 {
+  animation: raazi-fade-in-up 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Scroll HUD pulse ─────────────────────────────────────────────────────── */
+@keyframes scroll-hud-ring-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50%       { opacity: 0;   transform: scale(1.35); }
+}
+
+/* ── Native Scrollbar Styling (#0061af) ───────────────────────────────── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #0061af transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #0061af;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #052E5C;
+}
+
+/* Scrollbar hiding utilities */
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+/* ─── AWWWARDS-TIER SOVEREIGN BUTTON & INTERACTION SYSTEM ────────── */
+
+/* 1. Sovereign Primary Button (Clinical Sapphire Jewel) */
+.btn-awwwards-primary,
+.btn-shimmer-effect {
+  background: linear-gradient(180deg, #0972cb 0%, #0056a3 100%) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.25),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06),
+    0 4px 14px -2px rgba(0, 97, 175, 0.38),
+    0 10px 24px -4px rgba(0, 97, 175, 0.24) !important;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer;
+  user-select: none;
+}
+
+.btn-awwwards-primary:hover,
+.btn-shimmer-effect:hover {
+  background: linear-gradient(180deg, #0c7de0 0%, #005dae 100%) !important;
+  transform: translateY(-1.5px) !important;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.2),
+    0 2px 4px 0 rgba(0, 0, 0, 0.08),
+    0 6px 20px -2px rgba(0, 97, 175, 0.52),
+    0 14px 32px -4px rgba(0, 97, 175, 0.32) !important;
+}
+
+.btn-awwwards-primary:active,
+.btn-shimmer-effect:active {
+  background: linear-gradient(180deg, #005096 0%, #004582 100%) !important;
+  transform: translateY(0.5px) scale(0.985) !important;
+  box-shadow:
+    inset 0 1.5px 3px 0 rgba(0, 0, 0, 0.3),
+    0 1px 3px 0 rgba(0, 0, 0, 0.12),
+    0 2px 8px -1px rgba(0, 97, 175, 0.35) !important;
+}
+
+/* 2. Frosted Crystalline Sapphire Button (Glass Secondary) */
+.btn-awwwards-glass,
+.btn-shimmer-secondary {
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #0061af !important;
+  border: 1px solid rgba(0, 97, 175, 0.22) !important;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    0 1px 3px 0 rgba(0, 0, 0, 0.04),
+    0 4px 12px -2px rgba(0, 97, 175, 0.08) !important;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer;
+  user-select: none;
+}
+
+:is(.dark) .btn-awwwards-glass,
+:is(.dark) .btn-shimmer-secondary {
+  background: rgba(24, 24, 27, 0.8) !important;
+  color: #38bdf8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    0 2px 8px -2px rgba(0, 0, 0, 0.4) !important;
+}
+
+.btn-awwwards-glass:hover,
+.btn-shimmer-secondary:hover {
+  background: #ffffff !important;
+  border-color: rgba(0, 97, 175, 0.42) !important;
+  transform: translateY(-1.5px) !important;
+  box-shadow:
+    inset 0 1px 0 0 #ffffff,
+    0 4px 16px -2px rgba(0, 97, 175, 0.2),
+    0 8px 24px -4px rgba(0, 97, 175, 0.12) !important;
+}
+
+:is(.dark) .btn-awwwards-glass:hover,
+:is(.dark) .btn-shimmer-secondary:hover {
+  background: rgba(39, 39, 42, 0.92) !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    0 4px 20px -2px rgba(0, 0, 0, 0.6) !important;
+}
+
+.btn-awwwards-glass:active,
+.btn-shimmer-secondary:active {
+  transform: translateY(0.5px) scale(0.985) !important;
+  box-shadow:
+    inset 0 1px 2px 0 rgba(0, 0, 0, 0.08),
+    0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+/* 3. Living Emerald Beacon Button (WhatsApp & Verified Health Services) */
+.btn-awwwards-emerald {
+  background: linear-gradient(180deg, #2ae06e 0%, #1db854 100%) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1.5px 0 0 rgba(0, 0, 0, 0.2),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06),
+    0 4px 16px -2px rgba(37, 211, 102, 0.45),
+    0 10px 28px -4px rgba(37, 211, 102, 0.28) !important;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer;
+  user-select: none;
+}
+
+.btn-awwwards-emerald:hover {
+  background: linear-gradient(180deg, #32e877 0%, #20c359 100%) !important;
+  transform: translateY(-1.5px) !important;
+  box-shadow:
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1.5px 0 0 rgba(0, 0, 0, 0.15),
+    0 2px 4px 0 rgba(0, 0, 0, 0.08),
+    0 6px 22px -2px rgba(37, 211, 102, 0.58),
+    0 14px 34px -4px rgba(37, 211, 102, 0.36) !important;
+}
+
+.btn-awwwards-emerald:active {
+  background: linear-gradient(180deg, #1aa74c 0%, #179343 100%) !important;
+  transform: translateY(0.5px) scale(0.985) !important;
+  box-shadow:
+    inset 0 1.5px 3px 0 rgba(0, 0, 0, 0.3),
+    0 1px 3px 0 rgba(0, 0, 0, 0.12),
+    0 2px 8px -1px rgba(37, 211, 102, 0.35) !important;
+}
+
+/* 4. Radiant Ruby Benefactor Button (Donate & Emergency Dial) */
+.btn-awwwards-crimson {
+  background: linear-gradient(180deg, #e3261c 0%, #b81710 100%) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1.5px 0 0 rgba(0, 0, 0, 0.28),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06),
+    0 4px 16px -2px rgba(220, 38, 38, 0.45),
+    0 10px 28px -4px rgba(220, 38, 38, 0.28) !important;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer;
+  user-select: none;
+}
+
+.btn-awwwards-crimson:hover {
+  background: linear-gradient(180deg, #ed3026 0%, #c41912 100%) !important;
+  transform: translateY(-1.5px) !important;
+  box-shadow:
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1.5px 0 0 rgba(0, 0, 0, 0.2),
+    0 2px 4px 0 rgba(0, 0, 0, 0.08),
+    0 6px 22px -2px rgba(220, 38, 38, 0.58),
+    0 14px 34px -4px rgba(220, 38, 38, 0.36) !important;
+}
+
+.btn-awwwards-crimson:active {
+  background: linear-gradient(180deg, #a7140e 0%, #90110c 100%) !important;
+  transform: translateY(0.5px) scale(0.985) !important;
+  box-shadow:
+    inset 0 1.5px 3px 0 rgba(0, 0, 0, 0.35),
+    0 1px 3px 0 rgba(0, 0, 0, 0.12),
+    0 2px 8px -1px rgba(220, 38, 38, 0.35) !important;
+}
+
+/* 5. Precision Nav Island Button */
+.btn-awwwards-nav,
+.btn-tactile-surface {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer;
+  user-select: none;
+}
+.btn-awwwards-nav:hover,
+.btn-tactile-surface:hover {
+  transform: translateY(-1px);
+}
+.btn-awwwards-nav:active,
+.btn-tactile-surface:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* 6. Floating WhatsApp Beacon Pulse Halo */
+@keyframes awwwards-emerald-pulse {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(37, 211, 102, 0.55),
+      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.45),
+      inset 0 -1.5px 0 0 rgba(0, 0, 0, 0.2),
+      0 4px 16px -2px rgba(37, 211, 102, 0.45),
+      0 10px 28px -4px rgba(37, 211, 102, 0.28);
+  }
+  60% {
+    box-shadow:
+      0 0 0 12px rgba(37, 211, 102, 0),
+      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.45),
+      inset 0 -1.5px 0 0 rgba(0, 0, 0, 0.2),
+      0 4px 16px -2px rgba(37, 211, 102, 0.45),
+      0 10px 28px -4px rgba(37, 211, 102, 0.28);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(37, 211, 102, 0),
+      inset 0 1.5px 0 0 rgba(255, 255, 255, 0.45),
+      inset 0 -1.5px 0 0 rgba(0, 0, 0, 0.2),
+      0 4px 16px -2px rgba(37, 211, 102, 0.45),
+      0 10px 28px -4px rgba(37, 211, 102, 0.28);
+  }
+}
+
+.floating-whatsapp-beacon {
+  animation: awwwards-emerald-pulse 3s infinite cubic-bezier(0.4, 0, 0.2, 1);
+}
+.floating-whatsapp-beacon:hover {
+  animation: none !important;
+}
+
+/* Persistent Sticky Header Invariant: Always stick to top and never disappear on scroll */
+header.sticky-header,
+header[data-header="sticky"],
+header.sticky {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 100 !important;
+}
+
+/* Guard rule: Ensure no button class EVER overrides fixed or absolute positioning */
+.btn-awwwards-primary:not(.fixed):not(.absolute),
+.btn-awwwards-glass:not(.fixed):not(.absolute),
+.btn-awwwards-emerald:not(.fixed):not(.absolute),
+.btn-awwwards-crimson:not(.fixed):not(.absolute),
+.btn-shimmer-effect:not(.fixed):not(.absolute),
+.btn-shimmer-secondary:not(.fixed):not(.absolute) {
+  position: relative;
+}
+
+/* Soft luxury glow elevations (kept for backward compatibility) */
+.shadow-elite-blue {
+  box-shadow: 0 4px 14px -2px rgba(0, 97, 175, 0.38), 0 2px 6px -1px rgba(0, 0, 0, 0.06);
+}
+.shadow-elite-emerald {
+  box-shadow: 0 4px 14px -2px rgba(37, 211, 102, 0.45), 0 2px 6px -1px rgba(0, 0, 0, 0.06);
+}
+.shadow-elite-crimson {
+  box-shadow: 0 4px 14px -2px rgba(220, 38, 38, 0.45), 0 2px 6px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* ── Ubiquitous Floating Action Widgets (WhatsApp & Donate Now) ────────── */
+:root {
+  /* On mobile/tablet (< 1024px): sit comfortably above MobileBottomNav (50px + safe area) */
+  --raazi-hotline-bottom: calc(52px + env(safe-area-inset-bottom, 0px) + 14px);
+  --raazi-support-bottom: calc(52px + env(safe-area-inset-bottom, 0px) + 14px + 56px + 10px);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    /* On desktop (>= 1024px): mobile bottom nav is hidden */
+    --raazi-hotline-bottom: 24px;
+    --raazi-support-bottom: 92px; /* 24px + 56px + 12px gap */
+  }
+}
+
+.raazi-direct-hotline-btn,
+.floating-whatsapp-btn {
+  position: fixed !important;
+  right: clamp(1rem, 3vw, 2rem) !important;
+  left: auto !important;
+  bottom: var(--raazi-hotline-bottom, 24px) !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.raazi-direct-support-btn,
+.floating-donate-btn {
+  position: fixed !important;
+  right: clamp(1rem, 3vw, 2rem) !important;
+  left: auto !important;
+  bottom: var(--raazi-support-bottom, 92px) !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* ── Universal Urdu Typography: Enforce Noto Nastaliq Urdu Across All Urdu Elements ── */
+html[lang="ur"],
+html[lang="ur"] body,
+html[lang="ur"] h1,
+html[lang="ur"] h2,
+html[lang="ur"] h3,
+html[lang="ur"] h4,
+html[lang="ur"] h5,
+html[lang="ur"] h6,
+html[lang="ur"] p,
+html[lang="ur"] span:not([class*="font-mono"]):not([dir="ltr"]),
+html[lang="ur"] a:not([class*="font-mono"]):not([dir="ltr"]),
+html[lang="ur"] button,
+html[lang="ur"] input,
+html[lang="ur"] select,
+html[lang="ur"] textarea,
+html[lang="ur"] label,
+html[lang="ur"] header,
+html[lang="ur"] nav,
+.font-urdu,
+.font-urdu-heading,
+.font-urdu-body {
+  font-family: 'Noto Nastaliq Urdu', serif !important;
+  letter-spacing: normal !important;
+}
+
+/* ── Mac-Specific UX & Spacing Optimizations ── */
+html.is-mac [data-hero-grid] {
+  column-gap: clamp(40px, 5vw, 84px) !important;
+}
+
+html.is-mac [data-hero-headline] {
+  font-size: clamp(23px, 1.95vw, 34px) !important;
+  line-height: 1.2 !important;
+}
+
+html.is-mac [data-hero-video-container] {
+  max-width: min(100%, 500px) !important;
+}
+
+
+
+
+
+
+
+

@@ -1,0 +1,1 @@
+export { LegalDocuments } from './Content'

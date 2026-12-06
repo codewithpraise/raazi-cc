@@ -1,0 +1,380 @@
+[
+  {
+    "docId": 1,
+    "slug": "haroon-rashid",
+    "name": "Dr Haroon Rashid",
+    "rawDays": "Mon to Fri",
+    "rawTiming": "9am to 1pm",
+    "sheetDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "sheetTiming": {
+      "start": "09:00 AM",
+      "end": "01:00 PM"
+    },
+    "currentSched": [
+      {
+        "days": [
+          "sat",
+          "sun"
+        ],
+        "start": "10:00 AM",
+        "end": "02:00 PM",
+        "note": "Room 101"
+      }
+    ],
+    "reason": "Expected mon,tue,wed,thu,fri 09:00 AM-01:00 PM, but DB has: sat,sun 10:00 AM-02:00 PM"
+  },
+  {
+    "docId": 3,
+    "slug": "riaz-anwar-bashir",
+    "name": "Dr Brig Riaz Anwar Bashir",
+    "rawDays": "Only Sat",
+    "rawTiming": "11am to 1pm",
+    "sheetDays": [
+      "sat"
+    ],
+    "sheetTiming": {
+      "start": "11:00 AM",
+      "end": "01:00 PM"
+    },
+    "currentSched": [
+      {
+        "days": [
+          "wed"
+        ],
+        "start": "04:00 PM",
+        "end": "06:00 PM",
+        "note": null
+      },
+      {
+        "days": [
+          "sat"
+        ],
+        "start": "09:00 AM",
+        "end": "01:00 PM",
+        "note": null
+      },
+      {
+        "days": [
+          "thu"
+        ],
+        "start": "04:00 PM",
+        "end": "01:00 PM",
+        "note": null
+      }
+    ],
+    "reason": "Known wrong shifts in DB (has Wed 4-6, Sat 9-1, Thu 4-1 instead of Sat 11am-1pm)"
+  },
+  {
+    "docId": 13,
+    "slug": "saima-naqib",
+    "name": "Dr Saima Naqib",
+    "rawDays": "Mon, tue & Fri",
+    "rawTiming": "7AM-7PM",
+    "sheetDays": [
+      "mon",
+      "tue",
+      "fri"
+    ],
+    "sheetTiming": {
+      "start": "07:00 AM",
+      "end": "07:00 PM"
+    },
+    "currentSched": [],
+    "reason": "No DB schedule"
+  },
+  {
+    "docId": 31,
+    "slug": "tanveer-hussain",
+    "name": "Dr Tanveer Hussain",
+    "rawDays": "Mon, Thu, sat",
+    "rawTiming": "9.30AM-1PM",
+    "sheetDays": [
+      "mon",
+      "thu",
+      "sat"
+    ],
+    "sheetTiming": {
+      "start": "30:00 AM",
+      "end": "01:00 PM"
+    },
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "thu",
+          "sat"
+        ],
+        "start": "09:30 AM",
+        "end": "01:00 PM",
+        "note": ""
+      }
+    ],
+    "reason": "Expected mon,thu,sat 30:00 AM-01:00 PM, but DB has: mon,thu,sat 09:30 AM-01:00 PM"
+  },
+  {
+    "docId": 59,
+    "slug": "zohra-jabeen-akram",
+    "name": "Dr Zohra Jabeen Akram",
+    "rawDays": "Mon to Sat",
+    "rawTiming": "9am to 2pm",
+    "sheetDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+    ],
+    "sheetTiming": {
+      "start": "09:00 AM",
+      "end": "02:00 PM"
+    },
+    "currentSched": [],
+    "reason": "No DB schedule"
+  },
+  {
+    "docId": 74,
+    "slug": "abdul-manan-medicine",
+    "name": "Dr Abdul Manan",
+    "rawDays": "Mon to Sat",
+    "rawTiming": "5:00pm to 8pm",
+    "sheetDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+    ],
+    "sheetTiming": {
+      "start": "05:00 PM",
+      "end": "08:00 PM"
+    },
+    "currentSched": [
+      {
+        "days": [
+          "wed",
+          "thu"
+        ],
+        "start": "02:00 PM",
+        "end": "08:00 PM",
+        "note": ""
+      }
+    ],
+    "reason": "Expected mon,tue,wed,thu,fri,sat 05:00 PM-08:00 PM, but DB has: wed,thu 02:00 PM-08:00 PM"
+  },
+  {
+    "docId": 93,
+    "slug": "umaira-asim",
+    "name": "Umaira Asim",
+    "rawDays": "Daliy Conf",
+    "rawTiming": "4pm-6pm",
+    "sheetDays": [],
+    "sheetTiming": {
+      "start": "04:00 PM",
+      "end": "06:00 PM"
+    },
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "04:00 PM",
+        "end": "06:00 PM",
+        "note": ""
+      }
+    ],
+    "reason": "Expected  04:00 PM-06:00 PM, but DB has: mon,tue,wed,thu,fri,sat 04:00 PM-06:00 PM"
+  },
+  {
+    "docId": 109,
+    "slug": "muhammad-nasir-nawaz",
+    "name": "Dr Muhammad Nasir Nawaz",
+    "rawDays": "Mon,Tues, Thur",
+    "rawTiming": "5.30PM-7PM",
+    "sheetDays": [
+      "mon",
+      "tue",
+      "thu"
+    ],
+    "sheetTiming": {
+      "start": "30:00 PM",
+      "end": "07:00 PM"
+    },
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "thu"
+        ],
+        "start": "05:30 PM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ],
+    "reason": "Expected mon,tue,thu 30:00 PM-07:00 PM, but DB has: mon,tue,thu 05:30 PM-07:00 PM"
+  },
+  {
+    "docId": 110,
+    "slug": "sehar-bano",
+    "name": "Dr Sehar Bano",
+    "rawDays": "",
+    "rawTiming": "2pm to 5Pm",
+    "sheetDays": [],
+    "sheetTiming": {
+      "start": "02:00 PM",
+      "end": "05:00 PM"
+    },
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "02:00 PM",
+        "end": "05:00 PM",
+        "note": ""
+      }
+    ],
+    "reason": "Expected  02:00 PM-05:00 PM, but DB has: mon,tue,wed,thu,fri,sat 02:00 PM-05:00 PM"
+  },
+  {
+    "docId": 115,
+    "slug": "madeeha-saleem",
+    "name": "Dr Madeeha Saleem",
+    "rawDays": "Mon to Sat",
+    "rawTiming": "9.30AM-1PM",
+    "sheetDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+    ],
+    "sheetTiming": {
+      "start": "30:00 AM",
+      "end": "01:00 PM"
+    },
+    "currentSched": [],
+    "reason": "No DB schedule"
+  },
+  {
+    "docId": 131,
+    "slug": "muhammad-nasir",
+    "name": "Dr Muhammad Nasir",
+    "rawDays": "Mon To  sat",
+    "rawTiming": "4.30PM-7PM",
+    "sheetDays": [
+      "mon",
+      "sat"
+    ],
+    "sheetTiming": {
+      "start": "30:00 PM",
+      "end": "07:00 PM"
+    },
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "start": "04:30 PM",
+        "end": "07:00 PM",
+        "note": ""
+      }
+    ],
+    "reason": "Expected mon,sat 30:00 PM-07:00 PM, but DB has: mon,tue,wed,thu,fri,sat 04:30 PM-07:00 PM"
+  },
+  {
+    "docId": 136,
+    "slug": "bushra-shaheen",
+    "name": "Dr Bushra Shaheen",
+    "rawDays": "Mon to sat Except Fri",
+    "rawTiming": "2pm to 5pm",
+    "sheetDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+    ],
+    "sheetTiming": {
+      "start": "02:00 PM",
+      "end": "05:00 PM"
+    },
+    "currentSched": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "sat"
+        ],
+        "start": "02:00 PM",
+        "end": "05:00 PM",
+        "note": ""
+      }
+    ],
+    "reason": "Expected mon,tue,wed,thu,fri,sat 02:00 PM-05:00 PM, but DB has: mon,tue,wed,thu,sat 02:00 PM-05:00 PM"
+  },
+  {
+    "docId": 148,
+    "slug": "monib-ahmed",
+    "name": "Dr Monib Ahmed",
+    "rawDays": "Mon to sat",
+    "rawTiming": "3PM-6PM",
+    "sheetDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat"
+    ],
+    "sheetTiming": {
+      "start": "03:00 PM",
+      "end": "06:00 PM"
+    },
+    "currentSched": [],
+    "reason": "No DB schedule"
+  },
+  {
+    "docId": 159,
+    "slug": "abdul-rehman-pt",
+    "name": "Dr Abdul Rehman PT",
+    "rawDays": "only Sunday",
+    "rawTiming": "3pm to 8pm",
+    "sheetDays": [
+      "sun"
+    ],
+    "sheetTiming": {
+      "start": "03:00 PM",
+      "end": "08:00 PM"
+    },
+    "currentSched": [],
+    "reason": "No DB schedule"
+  }
+]

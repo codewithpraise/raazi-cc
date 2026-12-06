@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /_next/
+
+# Search Engine Indexing Directives
+Sitemap: https://alkhidmatraazi.com/sitemap.xml

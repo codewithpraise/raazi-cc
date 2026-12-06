@@ -1,0 +1,203 @@
+import os
+import shutil
+import re
+import time
+
+rootDir = r"D:\raazi\raazi-platform"
+outDir = os.path.join(rootDir, "out")
+nextStaticDir = os.path.join(rootDir, ".next", "static")
+outNextStaticDir = os.path.join(outDir, "_next", "static")
+serverAppDir = os.path.join(rootDir, ".next", "server", "app")
+
+print("=== SYNCING FRESH BUILD TO OUT DIRECTORY ===")
+
+# 1. Sync .next/static to out/_next/static
+if os.path.exists(nextStaticDir):
+    print("1. Copying .next/static/ to out/_next/static/ ...", flush=True)
+    os.makedirs(outNextStaticDir, exist_ok=True)
+    copied = 0
+    for root, dirs, files in os.walk(nextStaticDir):
+        rel = os.path.relpath(root, nextStaticDir)
+        dest_root = os.path.join(outNextStaticDir, rel)
+        os.makedirs(dest_root, exist_ok=True)
+        for f in files:
+            src = os.path.join(root, f)
+            dst = os.path.join(dest_root, f)
+            shutil.copy2(src, dst)
+            copied += 1
+    print(f"   ✓ Copied {copied} static assets", flush=True)
+
+# 2. Mirror [locale] and %5Blocale%5D directories
+appChunksDir = os.path.join(outDir, "_next", "static", "chunks", "app")
+if os.path.exists(appChunksDir):
+    print("2. Mirroring [locale] chunk directories ...")
+    unencoded = os.path.join(appChunksDir, "[locale]")
+    encoded = os.path.join(appChunksDir, "%5Blocale%5D")
+    plain = os.path.join(appChunksDir, "locale")
+    
+    if os.path.exists(unencoded):
+        if not os.path.exists(encoded):
+            shutil.copytree(unencoded, encoded)
+        if not os.path.exists(plain):
+            shutil.copytree(unencoded, plain)
+    elif os.path.exists(encoded):
+        if not os.path.exists(unencoded):
+            shutil.copytree(encoded, unencoded)
+        if not os.path.exists(plain):
+            shutil.copytree(encoded, plain)
+    print("   ✓ Mirrored [locale] chunk directories")
+
+# 3. Deploy ALL freshly compiled HTML pages from .next/server/app to out/
+print("3. Deploying ALL freshly built HTML files from .next/server/app to out/ ...")
+deployed_pages = 0
+
+# Remove any exposed /admin directory from out/ so /admin strictly returns 404
+for stale_admin in [os.path.join(outDir, "admin"), os.path.join(outDir, "admin.html")]:
+    if os.path.isdir(stale_admin):
+        shutil.rmtree(stale_admin, ignore_errors=True)
+        print(f"   ✓ Removed exposed directory: {stale_admin}")
+    elif os.path.isfile(stale_admin):
+        os.remove(stale_admin)
+        print(f"   ✓ Removed exposed file: {stale_admin}")
+
+def write_out_html(dest_rel, html_content):
+    dest_path = os.path.join(outDir, dest_rel.replace("/", os.sep))
+    os.makedirs(os.path.dirname(dest_path), exist_ok=True)
+    with open(dest_path, "w", encoding="utf-8") as df:
+        df.write(html_content)
+
+if os.path.exists(serverAppDir):
+    fresh_html_count = sum(
+        1 for r, _, fs in os.walk(serverAppDir)
+        if not os.path.relpath(r, serverAppDir).replace("\\", "/").startswith(("admin", "(payload)", "_"))
+        for f in fs if f.endswith(".html")
+    )
+    if fresh_html_count >= 200:
+        purged_html = 0
+        for root, _, files in os.walk(outDir):
+            rel_r = os.path.relpath(root, outDir).replace("\\", "/")
+            if rel_r.startswith(("api", "media", "images", "documents", "_next")):
+                continue
+            for f in files:
+                if f.endswith(".html"):
+                    os.remove(os.path.join(root, f))
+                    purged_html += 1
+        print(f"   ✓ Cleared {purged_html} stale HTML files from out/ prior to syncing {fresh_html_count} compiled pages")
+
+    for root, dirs, files in os.walk(serverAppDir):
+        rel_root = os.path.relpath(root, serverAppDir).replace("\\", "/")
+        if rel_root == ".":
+            rel_root = ""
+
+        # Never copy internal Payload /admin HTML into static out/
+        if rel_root == "admin" or rel_root.startswith("admin/") or rel_root.startswith("(payload)") or rel_root.startswith("_"):
+            continue
+
+        for fname in files:
+            if not fname.endswith(".html"):
+                continue
+            if fname.startswith("_") or fname == "404.html":
+                continue
+
+            src_path = os.path.join(root, fname)
+            rel_file = f"{rel_root}/{fname}" if rel_root else fname
+
+            # Skip root placeholder en/ur fallback artifacts if not real route
+            with open(src_path, "r", encoding="utf-8", errors="ignore") as sf:
+                html_content = sf.read()
+
+            # Map en.html -> index.html, en.html, en/index.html
+            if rel_file == "en.html":
+                for dest in ["index.html", "en.html", "en/index.html"]:
+                    write_out_html(dest, html_content)
+                deployed_pages += 1
+            elif rel_file == "ur.html":
+                for dest in ["ur.html", "ur/index.html"]:
+                    write_out_html(dest, html_content)
+                deployed_pages += 1
+            elif rel_file.startswith("en/"):
+                sub = rel_file[3:]  # e.g. "feedback.html" or "doctors/abdul-manan-medicine.html"
+                stem = sub[:-5]     # strip .html
+                for dest in [sub, f"{stem}/index.html", f"en/{sub}", f"en/{stem}/index.html"]:
+                    write_out_html(dest, html_content)
+                deployed_pages += 1
+            elif rel_file.startswith("ur/"):
+                sub = rel_file[3:]
+                stem = sub[:-5]
+                for dest in [f"ur/{sub}", f"ur/{stem}/index.html"]:
+                    write_out_html(dest, html_content)
+                deployed_pages += 1
+            elif rel_file.startswith("raazi-operations/") or rel_file in ("raazi-operations.html", "clinical-reception-portal.html"):
+                stem = rel_file[:-5]
+                for dest in [rel_file, f"{stem}/index.html"]:
+                    write_out_html(dest, html_content)
+                deployed_pages += 1
+                if deployed_pages % 50 == 0:
+                    print(f"   ... deployed {deployed_pages} pages", flush=True)
+            elif rel_file == "_not-found.html":
+                write_out_html("404.html", html_content)
+                deployed_pages += 1
+
+print(f"   ✓ Dynamically deployed {deployed_pages} freshly compiled pages across all routes and locales", flush=True)
+
+# 4. Copy public/api/proxy.php to out/api/proxy.php
+proxy_src = os.path.join(rootDir, "public", "api", "proxy.php")
+proxy_dest = os.path.join(outDir, "api", "proxy.php")
+os.makedirs(os.path.dirname(proxy_dest), exist_ok=True)
+shutil.copyfile(proxy_src, proxy_dest)
+print("4. Synchronized out/api/proxy.php")
+
+import urllib.parse
+import concurrent.futures
+
+# 5. Rewrite /_next/image to direct static paths in out/ HTML files
+print("5. Rewriting /_next/image paths in HTML files ...", flush=True)
+pattern = re.compile(r'src="/_next/image\?url=([^&"]+?)(?:&[^"]*)?"')
+
+def rep_src(m):
+    raw = m.group(1)
+    target = urllib.parse.unquote(raw)
+    if not target.startswith("http") and not target.startswith("/"):
+        target = "/" + target
+    return f'src="{target}"'
+
+new_v = f"v={int(time.time() * 1000)}"
+cb_pattern = re.compile(r'\?v=\d+')
+html_files = [
+    os.path.join(r, f)
+    for r, _, fs in os.walk(outDir)
+    for f in fs
+    if f.endswith(".html")
+]
+
+def _rewrite_html(hpath):
+    try:
+        with open(hpath, "r", encoding="utf-8", errors="ignore") as fp:
+            content = fp.read()
+        modified = False
+        if '/_next/image?url=' in content:
+            content = pattern.sub(rep_src, content)
+            modified = True
+        if '?v=' in content:
+            content = cb_pattern.sub(f'?{new_v}', content)
+            modified = True
+        if modified:
+            with open(hpath, "w", encoding="utf-8") as fp:
+                fp.write(content)
+            return 1
+        return 0
+    except Exception as e:
+        print(f"   ⚠️ Error processing {hpath}: {e}", flush=True)
+        return 0
+
+html_count = 0
+modified_count = 0
+with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
+    for res in pool.map(_rewrite_html, html_files):
+        modified_count += res
+        html_count += 1
+        if html_count % 300 == 0 or html_count == len(html_files):
+            print(f"   Processed {html_count}/{len(html_files)} HTML files...", flush=True)
+
+print(f"   ✓ Scanned {html_count} HTML files, updated {modified_count} files with direct images and cache busters", flush=True)
+print("ALL SYNC OPERATIONS COMPLETED SUCCESSFULLY!", flush=True)

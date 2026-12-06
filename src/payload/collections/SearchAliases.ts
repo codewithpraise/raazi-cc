@@ -1,0 +1,1 @@
+export { SearchAliases } from './Medical'

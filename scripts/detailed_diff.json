@@ -1,0 +1,497 @@
+{
+  "missingSchedWithTiming": [],
+  "needsUpdate": [
+    {
+      "docId": 3,
+      "slug": "riaz-anwar-bashir",
+      "name": "Dr Brig Riaz Anwar Bashir",
+      "sheetDays": [
+        "sat"
+      ],
+      "sheetTiming": {
+        "start": "11:00 AM",
+        "end": "01:00 PM"
+      },
+      "rawDays": "Only Sat",
+      "rawTiming": "11am to 1pm",
+      "dbSched": [
+        {
+          "days": [
+            "sat"
+          ],
+          "start": "11:00 AM",
+          "end": "01:00 PM",
+          "note": "Data Sheet 1.1 Verified (Only Sat 11am to 1pm)"
+        }
+      ],
+      "reason": "Brig Riaz has corrupted 3-shift DB entry (needs Sat 11am-1pm)"
+    },
+    {
+      "docId": 15,
+      "slug": "zahoor-muhammad-khan",
+      "name": "Dr Zahoor Muhammad Khan",
+      "sheetDays": [
+        "thu",
+        "sun",
+        "mon"
+      ],
+      "sheetTiming": {
+        "start": "07:00 AM",
+        "end": "07:00 PM"
+      },
+      "rawDays": "Thur-fri & sund to Mon",
+      "rawTiming": "7AM-7PM &7Am to 7Am",
+      "dbSched": [
+        {
+          "days": [
+            "thu",
+            "fri",
+            "sun",
+            "mon"
+          ],
+          "start": "07:00 AM",
+          "end": "07:00 PM",
+          "note": ""
+        },
+        {
+          "days": [
+            "thu",
+            "fri",
+            "sun",
+            "mon"
+          ],
+          "start": "07:00 AM",
+          "end": "07:00 AM",
+          "note": ""
+        }
+      ],
+      "reason": "Days mismatch (DB: fri,mon,sun,thu vs Sheet: mon,sun,thu) or timing mismatch (DB: 07:00 AM-07:00 PM, 07:00 AM-07:00 AM vs Sheet: 07:00 AM-07:00 PM)"
+    },
+    {
+      "docId": 28,
+      "slug": "rabeea-naveed",
+      "name": "Dr Rabeea Naveed",
+      "sheetDays": [
+        "tue",
+        "wed"
+      ],
+      "sheetTiming": null,
+      "rawDays": "Tuesday & Wednesday",
+      "rawTiming": "4:30 pm to 6:30",
+      "dbSched": [
+        {
+          "days": [
+            "tue",
+            "wed"
+          ],
+          "start": "04:30 PM",
+          "end": "06:30 PM",
+          "note": ""
+        }
+      ],
+      "reason": "Days mismatch (DB: tue,wed vs Sheet: tue,wed) or timing mismatch (DB: 04:30 PM-06:30 PM vs Sheet: null)"
+    },
+    {
+      "docId": 34,
+      "slug": "haitham-akaash",
+      "name": "Dr Haitham Akaash",
+      "sheetDays": [
+        "tue",
+        "fri"
+      ],
+      "sheetTiming": {
+        "start": "04:00 PM",
+        "end": "05:00 PM"
+      },
+      "rawDays": "Tue to Fri",
+      "rawTiming": "4pm to 5pm",
+      "dbSched": [
+        {
+          "days": [
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ],
+          "start": "04:00 PM",
+          "end": "05:00 PM",
+          "note": ""
+        }
+      ],
+      "reason": "Days mismatch (DB: fri,thu,tue,wed vs Sheet: fri,tue) or timing mismatch (DB: 04:00 PM-05:00 PM vs Sheet: 04:00 PM-05:00 PM)"
+    },
+    {
+      "docId": 42,
+      "slug": "sadia-ahmed",
+      "name": "Dr Sadia Ahmed",
+      "sheetDays": [
+        "mon",
+        "tue",
+        "wed",
+        "thu"
+      ],
+      "sheetTiming": {
+        "start": "02:00 PM",
+        "end": "05:00 PM"
+      },
+      "rawDays": "Mon to Thu & Sat",
+      "rawTiming": "2pm to 5pm",
+      "dbSched": [
+        {
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "sat"
+          ],
+          "start": "02:00 PM",
+          "end": "05:00 PM",
+          "note": ""
+        }
+      ],
+      "reason": "Days mismatch (DB: mon,sat,thu,tue,wed vs Sheet: mon,thu,tue,wed) or timing mismatch (DB: 02:00 PM-05:00 PM vs Sheet: 02:00 PM-05:00 PM)"
+    },
+    {
+      "docId": 58,
+      "slug": "sarmad-arslan",
+      "name": "Dr Sarmad Arslan",
+      "sheetDays": [
+        "thu",
+        "sat"
+      ],
+      "sheetTiming": {
+        "start": "08:00 PM",
+        "end": "10:00 PM"
+      },
+      "rawDays": "Thursday to Saturday",
+      "rawTiming": "8pm to 10pm",
+      "dbSched": [
+        {
+          "days": [
+            "thu",
+            "fri",
+            "sat"
+          ],
+          "start": "08:00 PM",
+          "end": "10:00 PM",
+          "note": ""
+        }
+      ],
+      "reason": "Days mismatch (DB: fri,sat,thu vs Sheet: sat,thu) or timing mismatch (DB: 08:00 PM-10:00 PM vs Sheet: 08:00 PM-10:00 PM)"
+    },
+    {
+      "docId": 60,
+      "slug": "aisha-hassan",
+      "name": "Dr Aisha Hassan",
+      "sheetDays": [
+        "mon",
+        "tue",
+        "wed",
+        "thu"
+      ],
+      "sheetTiming": {
+        "start": "09:00 AM",
+        "end": "01:00 PM"
+      },
+      "rawDays": "Mon to Thu & Sat",
+      "rawTiming": "9am to 1pm",
+      "dbSched": [
+        {
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "sat"
+          ],
+          "start": "09:00 AM",
+          "end": "01:00 PM",
+          "note": ""
+        }
+      ],
+      "reason": "Days mismatch (DB: mon,sat,thu,tue,wed vs Sheet: mon,thu,tue,wed) or timing mismatch (DB: 09:00 AM-01:00 PM vs Sheet: 09:00 AM-01:00 PM)"
+    },
+    {
+      "docId": 65,
+      "slug": "naila-haseeb",
+      "name": "Dr Naila Haseeb",
+      "sheetDays": [
+        "mon",
+        "wed",
+        "thu",
+        "sat"
+      ],
+      "sheetTiming": {
+        "start": "09:00 AM",
+        "end": "01:00 PM"
+      },
+      "rawDays": "Mon,Wed,Thu,Sat",
+      "rawTiming": "9am to 1pm",
+      "dbSched": [
+        {
+          "days": [
+            "mon",
+            "wed",
+            "sat",
+            "thu"
+          ],
+          "start": "09:00 AM",
+          "end": "01:00 PM",
+          "note": null
+        },
+        {
+          "days": [
+            "tue"
+          ],
+          "start": "OT Day",
+          "end": null,
+          "note": "ot_day"
+        }
+      ],
+      "reason": "Days mismatch (DB: mon,sat,thu,tue,wed vs Sheet: mon,sat,thu,wed) or timing mismatch (DB: 09:00 AM-01:00 PM, OT Day-null vs Sheet: 09:00 AM-01:00 PM)"
+    },
+    {
+      "docId": 88,
+      "slug": "zahid-nabi",
+      "name": "Dr Zahid Nabi",
+      "sheetDays": [
+        "tue",
+        "fri"
+      ],
+      "sheetTiming": {
+        "start": "04:00 PM",
+        "end": "07:00 PM"
+      },
+      "rawDays": "Tue to Fri",
+      "rawTiming": "4pm to 7pm",
+      "dbSched": [
+        {
+          "days": [
+            "tue",
+            "wed",
+            "thu",
+            "fri"
+          ],
+          "start": "04:00 PM",
+          "end": "07:00 PM",
+          "note": ""
+        }
+      ],
+      "reason": "Days mismatch (DB: fri,thu,tue,wed vs Sheet: fri,tue) or timing mismatch (DB: 04:00 PM-07:00 PM vs Sheet: 04:00 PM-07:00 PM)"
+    },
+    {
+      "docId": 93,
+      "slug": "umaira-asim",
+      "name": "Umaira Asim",
+      "sheetDays": [],
+      "sheetTiming": {
+        "start": "04:00 PM",
+        "end": "06:00 PM"
+      },
+      "rawDays": "Daliy Conf",
+      "rawTiming": "4pm-6pm",
+      "dbSched": [
+        {
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat"
+          ],
+          "start": "04:00 PM",
+          "end": "06:00 PM",
+          "note": ""
+        }
+      ],
+      "reason": "Days mismatch (DB: fri,mon,sat,thu,tue,wed vs Sheet: ) or timing mismatch (DB: 04:00 PM-06:00 PM vs Sheet: 04:00 PM-06:00 PM)"
+    },
+    {
+      "docId": 110,
+      "slug": "sehar-bano",
+      "name": "Dr Sehar Bano",
+      "sheetDays": [],
+      "sheetTiming": {
+        "start": "02:00 PM",
+        "end": "05:00 PM"
+      },
+      "rawDays": "",
+      "rawTiming": "2pm to 5Pm",
+      "dbSched": [
+        {
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat"
+          ],
+          "start": "02:00 PM",
+          "end": "05:00 PM",
+          "note": ""
+        }
+      ],
+      "reason": "Days mismatch (DB: fri,mon,sat,thu,tue,wed vs Sheet: ) or timing mismatch (DB: 02:00 PM-05:00 PM vs Sheet: 02:00 PM-05:00 PM)"
+    },
+    {
+      "docId": 118,
+      "slug": "muhammad-umer-qureshi",
+      "name": "Dr Muhammad Umer Qureshi",
+      "sheetDays": [
+        "mon",
+        "wed"
+      ],
+      "sheetTiming": {
+        "start": "11:00 AM",
+        "end": "02:00 PM"
+      },
+      "rawDays": "Mon to wed",
+      "rawTiming": "11am-2pm",
+      "dbSched": [
+        {
+          "days": [
+            "mon",
+            "tue",
+            "wed"
+          ],
+          "start": "11:00 AM",
+          "end": "02:00 PM",
+          "note": ""
+        }
+      ],
+      "reason": "Days mismatch (DB: mon,tue,wed vs Sheet: mon,wed) or timing mismatch (DB: 11:00 AM-02:00 PM vs Sheet: 11:00 AM-02:00 PM)"
+    },
+    {
+      "docId": 120,
+      "slug": "omair-arshad-dar",
+      "name": "Dr Omair Arshad Dar",
+      "sheetDays": [
+        "mon",
+        "sun"
+      ],
+      "sheetTiming": {
+        "start": "08:00 PM",
+        "end": "10:30 PM"
+      },
+      "rawDays": "Mon to sun",
+      "rawTiming": "8pm to 10:30pm",
+      "dbSched": [
+        {
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat",
+            "sun"
+          ],
+          "start": "08:00 PM",
+          "end": "10:30 PM",
+          "note": ""
+        }
+      ],
+      "reason": "Days mismatch (DB: fri,mon,sat,sun,thu,tue,wed vs Sheet: mon,sun) or timing mismatch (DB: 08:00 PM-10:30 PM vs Sheet: 08:00 PM-10:30 PM)"
+    },
+    {
+      "docId": 131,
+      "slug": "muhammad-nasir",
+      "name": "Dr Muhammad Nasir",
+      "sheetDays": [
+        "mon",
+        "sat"
+      ],
+      "sheetTiming": {
+        "start": "04:30 PM",
+        "end": "07:00 PM"
+      },
+      "rawDays": "Mon To  sat",
+      "rawTiming": "4.30PM-7PM",
+      "dbSched": [
+        {
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat"
+          ],
+          "start": "04:30 PM",
+          "end": "07:00 PM",
+          "note": ""
+        }
+      ],
+      "reason": "Days mismatch (DB: fri,mon,sat,thu,tue,wed vs Sheet: mon,sat) or timing mismatch (DB: 04:30 PM-07:00 PM vs Sheet: 04:30 PM-07:00 PM)"
+    },
+    {
+      "docId": 136,
+      "slug": "bushra-shaheen",
+      "name": "Dr Bushra Shaheen",
+      "sheetDays": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ],
+      "sheetTiming": {
+        "start": "02:00 PM",
+        "end": "05:00 PM"
+      },
+      "rawDays": "Mon to sat Except Fri",
+      "rawTiming": "2pm to 5pm",
+      "dbSched": [
+        {
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "sat"
+          ],
+          "start": "02:00 PM",
+          "end": "05:00 PM",
+          "note": ""
+        }
+      ],
+      "reason": "Days mismatch (DB: mon,sat,thu,tue,wed vs Sheet: fri,mon,sat,thu,tue,wed) or timing mismatch (DB: 02:00 PM-05:00 PM vs Sheet: 02:00 PM-05:00 PM)"
+    },
+    {
+      "docId": 145,
+      "slug": "dr-rahman-ali-khan",
+      "name": "Dr.rahman Ali Khan",
+      "sheetDays": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ],
+      "sheetTiming": null,
+      "rawDays": "Mon to Sat",
+      "rawTiming": "7pm to 10; 30 pm",
+      "dbSched": [
+        {
+          "days": [
+            "mon",
+            "tue",
+            "wed",
+            "thu",
+            "fri",
+            "sat"
+          ],
+          "start": "07:00 PM",
+          "end": "10:30 PM",
+          "note": ""
+        }
+      ],
+      "reason": "Days mismatch (DB: fri,mon,sat,thu,tue,wed vs Sheet: fri,mon,sat,thu,tue,wed) or timing mismatch (DB: 07:00 PM-10:30 PM vs Sheet: null)"
+    }
+  ]
+}

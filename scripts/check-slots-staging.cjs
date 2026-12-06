@@ -1,0 +1,10 @@
+const { Pool } = require('pg');
+const pool = new Pool({ connectionString: (process.env.DATABASE_URI || ''), ssl: { rejectUnauthorized: false } });
+
+async function run() {
+  const r = await pool.query("SELECT column_name, data_type FROM information_schema.columns WHERE table_name='appointment_slots'");
+  console.log(r.rows);
+  await pool.end();
+}
+run();
+

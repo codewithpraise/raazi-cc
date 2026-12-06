@@ -1,0 +1,3275 @@
+{
+  "target": {
+    "width": 800,
+    "height": 1000,
+    "top_head": 80,
+    "h_to_s": 360
+  },
+  "total_processed": 251,
+  "failures": [],
+  "items": [
+    [
+      "asst-prof-dr-abdul-wahab-cardiologist.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 71,
+        "shoulder_y": 344,
+        "h_to_s": 273,
+        "scale": 1.319,
+        "dest_file": "asst-prof-dr-abdul-wahab-cardiologist.webp"
+      }
+    ],
+    [
+      "asst-prof-dr-abdul-wahab-cardiologist.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 71,
+        "shoulder_y": 344,
+        "h_to_s": 273,
+        "scale": 1.319,
+        "dest_file": "asst-prof-dr-abdul-wahab-cardiologist.webp"
+      }
+    ],
+    [
+      "asst-prof-dr-m-saif-ullah.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 34,
+        "shoulder_y": 328,
+        "h_to_s": 294,
+        "scale": 1.224,
+        "dest_file": "asst-prof-dr-m-saif-ullah.webp"
+      }
+    ],
+    [
+      "asst-prof-dr-m-saif-ullah.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 34,
+        "shoulder_y": 328,
+        "h_to_s": 294,
+        "scale": 1.224,
+        "dest_file": "asst-prof-dr-m-saif-ullah.webp"
+      }
+    ],
+    [
+      "dn-umaira-asim-nutritionist-1.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 110,
+        "shoulder_y": 357,
+        "h_to_s": 247,
+        "scale": 1.457,
+        "dest_file": "dn-umaira-asim-nutritionist-1.webp"
+      }
+    ],
+    [
+      "dn-umaira-asim-nutritionist-1.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 110,
+        "shoulder_y": 357,
+        "h_to_s": 247,
+        "scale": 1.457,
+        "dest_file": "dn-umaira-asim-nutritionist-1.webp"
+      }
+    ],
+    [
+      "dr-aa-12-00-53-pm.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 16,
+        "shoulder_y": 275,
+        "h_to_s": 259,
+        "scale": 1.39,
+        "dest_file": "dr-aa-12-00-53-pm.webp"
+      }
+    ],
+    [
+      "dr-aa-12-00-53-pm.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 16,
+        "shoulder_y": 275,
+        "h_to_s": 259,
+        "scale": 1.39,
+        "dest_file": "dr-aa-12-00-53-pm.webp"
+      }
+    ],
+    [
+      "dr-aamir-nawaz-khan-ortho.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 54,
+        "shoulder_y": 333,
+        "h_to_s": 279,
+        "scale": 1.29,
+        "dest_file": "dr-aamir-nawaz-khan-ortho.webp"
+      }
+    ],
+    [
+      "dr-aamir-nawaz-khan-ortho.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 54,
+        "shoulder_y": 333,
+        "h_to_s": 279,
+        "scale": 1.29,
+        "dest_file": "dr-aamir-nawaz-khan-ortho.webp"
+      }
+    ],
+    [
+      "dr-abdul-manan-1.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 118,
+        "shoulder_y": 342,
+        "h_to_s": 224,
+        "scale": 1.607,
+        "dest_file": "dr-abdul-manan-1.webp"
+      }
+    ],
+    [
+      "dr-abdul-manan-1.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 118,
+        "shoulder_y": 342,
+        "h_to_s": 224,
+        "scale": 1.607,
+        "dest_file": "dr-abdul-manan-1.webp"
+      }
+    ],
+    [
+      "dr-abdul-mateen.png",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1080,
+        "top_head": 29,
+        "shoulder_y": 495,
+        "h_to_s": 466,
+        "scale": 0.773,
+        "dest_file": "dr-abdul-mateen.webp"
+      }
+    ],
+    [
+      "dr-abdul-mateen.webp",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1080,
+        "top_head": 29,
+        "shoulder_y": 495,
+        "h_to_s": 466,
+        "scale": 0.773,
+        "dest_file": "dr-abdul-mateen.webp"
+      }
+    ],
+    [
+      "dr-abdulrehman.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 16,
+        "shoulder_y": 290,
+        "h_to_s": 274,
+        "scale": 1.314,
+        "dest_file": "dr-abdulrehman.webp"
+      }
+    ],
+    [
+      "dr-abdulrehman.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 16,
+        "shoulder_y": 290,
+        "h_to_s": 274,
+        "scale": 1.314,
+        "dest_file": "dr-abdulrehman.webp"
+      }
+    ],
+    [
+      "dr-adnan-qadir.png",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1350,
+        "top_head": 87,
+        "shoulder_y": 558,
+        "h_to_s": 471,
+        "scale": 0.764,
+        "dest_file": "dr-adnan-qadir.webp"
+      }
+    ],
+    [
+      "dr-adnan-qadir.webp",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1350,
+        "top_head": 87,
+        "shoulder_y": 558,
+        "h_to_s": 471,
+        "scale": 0.764,
+        "dest_file": "dr-adnan-qadir.webp"
+      }
+    ],
+    [
+      "dr-afia-ayub.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 53,
+        "shoulder_y": 323,
+        "h_to_s": 270,
+        "scale": 1.333,
+        "dest_file": "dr-afia-ayub.webp"
+      }
+    ],
+    [
+      "dr-afia-ayub.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 53,
+        "shoulder_y": 323,
+        "h_to_s": 270,
+        "scale": 1.333,
+        "dest_file": "dr-afia-ayub.webp"
+      }
+    ],
+    [
+      "dr-aftab-raheem-gastro.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 65,
+        "shoulder_y": 347,
+        "h_to_s": 282,
+        "scale": 1.277,
+        "dest_file": "dr-aftab-raheem-gastro.webp"
+      }
+    ],
+    [
+      "dr-aftab-raheem-gastro.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 65,
+        "shoulder_y": 347,
+        "h_to_s": 282,
+        "scale": 1.277,
+        "dest_file": "dr-aftab-raheem-gastro.webp"
+      }
+    ],
+    [
+      "dr-ahmed-abdul-rehman-butt.png",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1350,
+        "top_head": 102,
+        "shoulder_y": 576,
+        "h_to_s": 474,
+        "scale": 0.759,
+        "dest_file": "dr-ahmed-abdul-rehman-butt.webp"
+      }
+    ],
+    [
+      "dr-ahmed-abdul-rehman-butt.webp",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1350,
+        "top_head": 102,
+        "shoulder_y": 576,
+        "h_to_s": 474,
+        "scale": 0.759,
+        "dest_file": "dr-ahmed-abdul-rehman-butt.webp"
+      }
+    ],
+    [
+      "dr-ahmed-qureshi.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 20,
+        "shoulder_y": 273,
+        "h_to_s": 253,
+        "scale": 1.423,
+        "dest_file": "dr-ahmed-qureshi.webp"
+      }
+    ],
+    [
+      "dr-ahmed-qureshi.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 20,
+        "shoulder_y": 273,
+        "h_to_s": 253,
+        "scale": 1.423,
+        "dest_file": "dr-ahmed-qureshi.webp"
+      }
+    ],
+    [
+      "dr-ahmed-rasheed-medical-specialist.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 44,
+        "shoulder_y": 308,
+        "h_to_s": 264,
+        "scale": 1.364,
+        "dest_file": "dr-ahmed-rasheed-medical-specialist.webp"
+      }
+    ],
+    [
+      "dr-ahmed-rasheed-medical-specialist.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 44,
+        "shoulder_y": 308,
+        "h_to_s": 264,
+        "scale": 1.364,
+        "dest_file": "dr-ahmed-rasheed-medical-specialist.webp"
+      }
+    ],
+    [
+      "dr-aisha-hassan.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 40,
+        "shoulder_y": 285,
+        "h_to_s": 245,
+        "scale": 1.469,
+        "dest_file": "dr-aisha-hassan.webp"
+      }
+    ],
+    [
+      "dr-aisha-hassan.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 40,
+        "shoulder_y": 285,
+        "h_to_s": 245,
+        "scale": 1.469,
+        "dest_file": "dr-aisha-hassan.webp"
+      }
+    ],
+    [
+      "dr-amara-arooj.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 771,
+        "top_head": 47,
+        "shoulder_y": 332,
+        "h_to_s": 285,
+        "scale": 1.263,
+        "dest_file": "dr-amara-arooj.webp"
+      }
+    ],
+    [
+      "dr-amara-arooj.webp",
+      {
+        "success": true,
+        "orig_w": 584,
+        "orig_h": 750,
+        "top_head": 45,
+        "shoulder_y": 323,
+        "h_to_s": 278,
+        "scale": 1.295,
+        "dest_file": "dr-amara-arooj.webp"
+      }
+    ],
+    [
+      "dr-aroob-adrees-peads.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 66,
+        "shoulder_y": 312,
+        "h_to_s": 246,
+        "scale": 1.463,
+        "dest_file": "dr-aroob-adrees-peads.webp"
+      }
+    ],
+    [
+      "dr-aroob-adrees-peads.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 66,
+        "shoulder_y": 312,
+        "h_to_s": 246,
+        "scale": 1.463,
+        "dest_file": "dr-aroob-adrees-peads.webp"
+      }
+    ],
+    [
+      "dr-asad-ullah.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 61,
+        "shoulder_y": 335,
+        "h_to_s": 274,
+        "scale": 1.314,
+        "dest_file": "dr-asad-ullah.webp"
+      }
+    ],
+    [
+      "dr-asad-ullah.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 61,
+        "shoulder_y": 335,
+        "h_to_s": 274,
+        "scale": 1.314,
+        "dest_file": "dr-asad-ullah.webp"
+      }
+    ],
+    [
+      "dr-asfaq-ahmad.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 38,
+        "shoulder_y": 302,
+        "h_to_s": 264,
+        "scale": 1.364,
+        "dest_file": "dr-asfaq-ahmad.webp"
+      }
+    ],
+    [
+      "dr-asfaq-ahmad.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 38,
+        "shoulder_y": 302,
+        "h_to_s": 264,
+        "scale": 1.364,
+        "dest_file": "dr-asfaq-ahmad.webp"
+      }
+    ],
+    [
+      "dr-asif-rasheed-rana.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 30,
+        "shoulder_y": 313,
+        "h_to_s": 283,
+        "scale": 1.272,
+        "dest_file": "dr-asif-rasheed-rana.webp"
+      }
+    ],
+    [
+      "dr-asif-rasheed-rana.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 30,
+        "shoulder_y": 312,
+        "h_to_s": 282,
+        "scale": 1.277,
+        "dest_file": "dr-asif-rasheed-rana.webp"
+      }
+    ],
+    [
+      "dr-ayesha-rehman-rheumatologist.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 58,
+        "shoulder_y": 338,
+        "h_to_s": 280,
+        "scale": 1.286,
+        "dest_file": "dr-ayesha-rehman-rheumatologist.webp"
+      }
+    ],
+    [
+      "dr-ayesha-rehman-rheumatologist.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 58,
+        "shoulder_y": 338,
+        "h_to_s": 280,
+        "scale": 1.286,
+        "dest_file": "dr-ayesha-rehman-rheumatologist.webp"
+      }
+    ],
+    [
+      "dr-beeinsh.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 107,
+        "shoulder_y": 358,
+        "h_to_s": 251,
+        "scale": 1.434,
+        "dest_file": "dr-beeinsh.webp"
+      }
+    ],
+    [
+      "dr-beeinsh.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 107,
+        "shoulder_y": 358,
+        "h_to_s": 251,
+        "scale": 1.434,
+        "dest_file": "dr-beeinsh.webp"
+      }
+    ],
+    [
+      "dr-breast-surgeon.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 72,
+        "shoulder_y": 336,
+        "h_to_s": 264,
+        "scale": 1.364,
+        "dest_file": "dr-breast-surgeon.webp"
+      }
+    ],
+    [
+      "dr-breast-surgeon.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 72,
+        "shoulder_y": 336,
+        "h_to_s": 264,
+        "scale": 1.364,
+        "dest_file": "dr-breast-surgeon.webp"
+      }
+    ],
+    [
+      "dr-brig-danyal-rashid.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 56,
+        "shoulder_y": 318,
+        "h_to_s": 262,
+        "scale": 1.374,
+        "dest_file": "dr-brig-danyal-rashid.webp"
+      }
+    ],
+    [
+      "dr-brig-danyal-rashid.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 56,
+        "shoulder_y": 317,
+        "h_to_s": 261,
+        "scale": 1.379,
+        "dest_file": "dr-brig-danyal-rashid.webp"
+      }
+    ],
+    [
+      "dr-bushra-tariq.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 52,
+        "shoulder_y": 324,
+        "h_to_s": 272,
+        "scale": 1.324,
+        "dest_file": "dr-bushra-tariq.webp"
+      }
+    ],
+    [
+      "dr-bushra-tariq.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 52,
+        "shoulder_y": 325,
+        "h_to_s": 273,
+        "scale": 1.319,
+        "dest_file": "dr-bushra-tariq.webp"
+      }
+    ],
+    [
+      "dr-de-mumtaz-hussain-pediatric-surgeon.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 49,
+        "shoulder_y": 394,
+        "h_to_s": 345,
+        "scale": 1.043,
+        "dest_file": "dr-de-mumtaz-hussain-pediatric-surgeon.webp"
+      }
+    ],
+    [
+      "dr-de-mumtaz-hussain-pediatric-surgeon.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 49,
+        "shoulder_y": 394,
+        "h_to_s": 345,
+        "scale": 1.043,
+        "dest_file": "dr-de-mumtaz-hussain-pediatric-surgeon.webp"
+      }
+    ],
+    [
+      "dr-fakhra-nain-qureshi.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 27,
+        "shoulder_y": 292,
+        "h_to_s": 265,
+        "scale": 1.358,
+        "dest_file": "dr-fakhra-nain-qureshi.webp"
+      }
+    ],
+    [
+      "dr-fakhra-nain-qureshi.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 27,
+        "shoulder_y": 292,
+        "h_to_s": 265,
+        "scale": 1.358,
+        "dest_file": "dr-fakhra-nain-qureshi.webp"
+      }
+    ],
+    [
+      "dr-faraz-mehood-neurosurgeon.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 60,
+        "shoulder_y": 331,
+        "h_to_s": 271,
+        "scale": 1.328,
+        "dest_file": "dr-faraz-mehood-neurosurgeon.webp"
+      }
+    ],
+    [
+      "dr-faraz-mehood-neurosurgeon.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 60,
+        "shoulder_y": 331,
+        "h_to_s": 271,
+        "scale": 1.328,
+        "dest_file": "dr-faraz-mehood-neurosurgeon.webp"
+      }
+    ],
+    [
+      "dr-farukh-gulzar-g-surgeon.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 61,
+        "shoulder_y": 319,
+        "h_to_s": 258,
+        "scale": 1.395,
+        "dest_file": "dr-farukh-gulzar-g-surgeon.webp"
+      }
+    ],
+    [
+      "dr-farukh-gulzar-g-surgeon.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 61,
+        "shoulder_y": 319,
+        "h_to_s": 258,
+        "scale": 1.395,
+        "dest_file": "dr-farukh-gulzar-g-surgeon.webp"
+      }
+    ],
+    [
+      "dr-fauzia-saeed.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 11,
+        "shoulder_y": 298,
+        "h_to_s": 287,
+        "scale": 1.254,
+        "dest_file": "dr-fauzia-saeed.webp"
+      }
+    ],
+    [
+      "dr-fauzia-saeed.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 11,
+        "shoulder_y": 298,
+        "h_to_s": 287,
+        "scale": 1.254,
+        "dest_file": "dr-fauzia-saeed.webp"
+      }
+    ],
+    [
+      "dr-fouzia-saeed.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 59,
+        "shoulder_y": 316,
+        "h_to_s": 257,
+        "scale": 1.401,
+        "dest_file": "dr-fouzia-saeed.webp"
+      }
+    ],
+    [
+      "dr-fouzia-saeed.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 59,
+        "shoulder_y": 316,
+        "h_to_s": 257,
+        "scale": 1.401,
+        "dest_file": "dr-fouzia-saeed.webp"
+      }
+    ],
+    [
+      "dr-gulam-abbas.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 117,
+        "shoulder_y": 387,
+        "h_to_s": 270,
+        "scale": 1.333,
+        "dest_file": "dr-gulam-abbas.webp"
+      }
+    ],
+    [
+      "dr-gulam-abbas.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 117,
+        "shoulder_y": 387,
+        "h_to_s": 270,
+        "scale": 1.333,
+        "dest_file": "dr-gulam-abbas.webp"
+      }
+    ],
+    [
+      "dr-gulam-mustafa.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 53,
+        "shoulder_y": 326,
+        "h_to_s": 273,
+        "scale": 1.319,
+        "dest_file": "dr-gulam-mustafa.webp"
+      }
+    ],
+    [
+      "dr-gulam-mustafa.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 53,
+        "shoulder_y": 326,
+        "h_to_s": 273,
+        "scale": 1.319,
+        "dest_file": "dr-gulam-mustafa.webp"
+      }
+    ],
+    [
+      "dr-hadiyat-ullah.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 48,
+        "shoulder_y": 321,
+        "h_to_s": 273,
+        "scale": 1.319,
+        "dest_file": "dr-hadiyat-ullah.webp"
+      }
+    ],
+    [
+      "dr-hadiyat-ullah.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 48,
+        "shoulder_y": 321,
+        "h_to_s": 273,
+        "scale": 1.319,
+        "dest_file": "dr-hadiyat-ullah.webp"
+      }
+    ],
+    [
+      "dr-haitham-akkash.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 60,
+        "shoulder_y": 375,
+        "h_to_s": 315,
+        "scale": 1.143,
+        "dest_file": "dr-haitham-akkash.webp"
+      }
+    ],
+    [
+      "dr-haitham-akkash.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 60,
+        "shoulder_y": 375,
+        "h_to_s": 315,
+        "scale": 1.143,
+        "dest_file": "dr-haitham-akkash.webp"
+      }
+    ],
+    [
+      "dr-hassan-zia.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 64,
+        "shoulder_y": 333,
+        "h_to_s": 269,
+        "scale": 1.338,
+        "dest_file": "dr-hassan-zia.webp"
+      }
+    ],
+    [
+      "dr-hassan-zia.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 64,
+        "shoulder_y": 333,
+        "h_to_s": 269,
+        "scale": 1.338,
+        "dest_file": "dr-hassan-zia.webp"
+      }
+    ],
+    [
+      "dr-hassan-zia1.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 74,
+        "shoulder_y": 337,
+        "h_to_s": 263,
+        "scale": 1.369,
+        "dest_file": "dr-hassan-zia1.webp"
+      }
+    ],
+    [
+      "dr-hassan-zia1.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 74,
+        "shoulder_y": 337,
+        "h_to_s": 263,
+        "scale": 1.369,
+        "dest_file": "dr-hassan-zia1.webp"
+      }
+    ],
+    [
+      "dr-hidayat-ullah.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 22,
+        "shoulder_y": 257,
+        "h_to_s": 235,
+        "scale": 1.532,
+        "dest_file": "dr-hidayat-ullah.webp"
+      }
+    ],
+    [
+      "dr-hidayat-ullah.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 22,
+        "shoulder_y": 257,
+        "h_to_s": 235,
+        "scale": 1.532,
+        "dest_file": "dr-hidayat-ullah.webp"
+      }
+    ],
+    [
+      "dr-ikram-ullah.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 33,
+        "shoulder_y": 314,
+        "h_to_s": 281,
+        "scale": 1.281,
+        "dest_file": "dr-ikram-ullah.webp"
+      }
+    ],
+    [
+      "dr-ikram-ullah.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 33,
+        "shoulder_y": 314,
+        "h_to_s": 281,
+        "scale": 1.281,
+        "dest_file": "dr-ikram-ullah.webp"
+      }
+    ],
+    [
+      "dr-javed-niazi-anesthethic.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 55,
+        "shoulder_y": 345,
+        "h_to_s": 290,
+        "scale": 1.241,
+        "dest_file": "dr-javed-niazi-anesthethic.webp"
+      }
+    ],
+    [
+      "dr-javed-niazi-anesthethic.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 55,
+        "shoulder_y": 345,
+        "h_to_s": 290,
+        "scale": 1.241,
+        "dest_file": "dr-javed-niazi-anesthethic.webp"
+      }
+    ],
+    [
+      "dr-khalil-ahmed.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 51,
+        "shoulder_y": 303,
+        "h_to_s": 252,
+        "scale": 1.429,
+        "dest_file": "dr-khalil-ahmed.webp"
+      }
+    ],
+    [
+      "dr-khalil-ahmed.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 51,
+        "shoulder_y": 303,
+        "h_to_s": 252,
+        "scale": 1.429,
+        "dest_file": "dr-khalil-ahmed.webp"
+      }
+    ],
+    [
+      "dr-khawar-baloch-anesthethic.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 101,
+        "shoulder_y": 343,
+        "h_to_s": 242,
+        "scale": 1.488,
+        "dest_file": "dr-khawar-baloch-anesthethic.webp"
+      }
+    ],
+    [
+      "dr-khawar-baloch-anesthethic.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 101,
+        "shoulder_y": 343,
+        "h_to_s": 242,
+        "scale": 1.488,
+        "dest_file": "dr-khawar-baloch-anesthethic.webp"
+      }
+    ],
+    [
+      "dr-lubna-miraj.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 49,
+        "shoulder_y": 307,
+        "h_to_s": 258,
+        "scale": 1.395,
+        "dest_file": "dr-lubna-miraj.webp"
+      }
+    ],
+    [
+      "dr-lubna-miraj.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 49,
+        "shoulder_y": 307,
+        "h_to_s": 258,
+        "scale": 1.395,
+        "dest_file": "dr-lubna-miraj.webp"
+      }
+    ],
+    [
+      "dr-m-amir-ali.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 130,
+        "shoulder_y": 362,
+        "h_to_s": 232,
+        "scale": 1.552,
+        "dest_file": "dr-m-amir-ali.webp"
+      }
+    ],
+    [
+      "dr-m-amir-ali.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 130,
+        "shoulder_y": 362,
+        "h_to_s": 232,
+        "scale": 1.552,
+        "dest_file": "dr-m-amir-ali.webp"
+      }
+    ],
+    [
+      "dr-m-azfar-maqsood.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 54,
+        "shoulder_y": 313,
+        "h_to_s": 259,
+        "scale": 1.39,
+        "dest_file": "dr-m-azfar-maqsood.webp"
+      }
+    ],
+    [
+      "dr-m-azfar-maqsood.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 54,
+        "shoulder_y": 313,
+        "h_to_s": 259,
+        "scale": 1.39,
+        "dest_file": "dr-m-azfar-maqsood.webp"
+      }
+    ],
+    [
+      "dr-m-kamra.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 28,
+        "shoulder_y": 343,
+        "h_to_s": 315,
+        "scale": 1.143,
+        "dest_file": "dr-m-kamra.webp"
+      }
+    ],
+    [
+      "dr-m-kamra.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 28,
+        "shoulder_y": 343,
+        "h_to_s": 315,
+        "scale": 1.143,
+        "dest_file": "dr-m-kamra.webp"
+      }
+    ],
+    [
+      "dr-madiha-maryam.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 52,
+        "shoulder_y": 320,
+        "h_to_s": 268,
+        "scale": 1.343,
+        "dest_file": "dr-madiha-maryam.webp"
+      }
+    ],
+    [
+      "dr-madiha-maryam.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 52,
+        "shoulder_y": 320,
+        "h_to_s": 268,
+        "scale": 1.343,
+        "dest_file": "dr-madiha-maryam.webp"
+      }
+    ],
+    [
+      "dr-madiha-saleem.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 38,
+        "shoulder_y": 303,
+        "h_to_s": 265,
+        "scale": 1.358,
+        "dest_file": "dr-madiha-saleem.webp"
+      }
+    ],
+    [
+      "dr-madiha-saleem.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 38,
+        "shoulder_y": 303,
+        "h_to_s": 265,
+        "scale": 1.358,
+        "dest_file": "dr-madiha-saleem.webp"
+      }
+    ],
+    [
+      "dr-maimoona-1.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 81,
+        "shoulder_y": 396,
+        "h_to_s": 315,
+        "scale": 1.143,
+        "dest_file": "dr-maimoona-1.webp"
+      }
+    ],
+    [
+      "dr-maimoona-1.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 81,
+        "shoulder_y": 396,
+        "h_to_s": 315,
+        "scale": 1.143,
+        "dest_file": "dr-maimoona-1.webp"
+      }
+    ],
+    [
+      "dr-mariyam-basharat.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 73,
+        "shoulder_y": 359,
+        "h_to_s": 286,
+        "scale": 1.259,
+        "dest_file": "dr-mariyam-basharat.webp"
+      }
+    ],
+    [
+      "dr-mariyam-basharat.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 73,
+        "shoulder_y": 360,
+        "h_to_s": 287,
+        "scale": 1.254,
+        "dest_file": "dr-mariyam-basharat.webp"
+      }
+    ],
+    [
+      "dr-mashroof-abdullah.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 38,
+        "shoulder_y": 321,
+        "h_to_s": 283,
+        "scale": 1.272,
+        "dest_file": "dr-mashroof-abdullah.webp"
+      }
+    ],
+    [
+      "dr-mashroof-abdullah.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 39,
+        "shoulder_y": 321,
+        "h_to_s": 282,
+        "scale": 1.277,
+        "dest_file": "dr-mashroof-abdullah.webp"
+      }
+    ],
+    [
+      "dr-mirza-ubaid-baig.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 97,
+        "shoulder_y": 373,
+        "h_to_s": 276,
+        "scale": 1.304,
+        "dest_file": "dr-mirza-ubaid-baig.webp"
+      }
+    ],
+    [
+      "dr-mirza-ubaid-baig.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 97,
+        "shoulder_y": 373,
+        "h_to_s": 276,
+        "scale": 1.304,
+        "dest_file": "dr-mirza-ubaid-baig.webp"
+      }
+    ],
+    [
+      "dr-muhammad-iqbal.png",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1080,
+        "top_head": 65,
+        "shoulder_y": 564,
+        "h_to_s": 499,
+        "scale": 0.721,
+        "dest_file": "dr-muhammad-iqbal.webp"
+      }
+    ],
+    [
+      "dr-muhammad-iqbal.webp",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1080,
+        "top_head": 65,
+        "shoulder_y": 564,
+        "h_to_s": 499,
+        "scale": 0.721,
+        "dest_file": "dr-muhammad-iqbal.webp"
+      }
+    ],
+    [
+      "dr-muhammad-nasir-nawaz.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 91,
+        "shoulder_y": 347,
+        "h_to_s": 256,
+        "scale": 1.406,
+        "dest_file": "dr-muhammad-nasir-nawaz.webp"
+      }
+    ],
+    [
+      "dr-muhammad-nasir-nawaz.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 91,
+        "shoulder_y": 347,
+        "h_to_s": 256,
+        "scale": 1.406,
+        "dest_file": "dr-muhammad-nasir-nawaz.webp"
+      }
+    ],
+    [
+      "dr-muhammad-tariq-gastro.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 29,
+        "shoulder_y": 321,
+        "h_to_s": 292,
+        "scale": 1.233,
+        "dest_file": "dr-muhammad-tariq-gastro.webp"
+      }
+    ],
+    [
+      "dr-muhammad-tariq-gastro.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 29,
+        "shoulder_y": 321,
+        "h_to_s": 292,
+        "scale": 1.233,
+        "dest_file": "dr-muhammad-tariq-gastro.webp"
+      }
+    ],
+    [
+      "dr-muneeb-ahmed-urologist.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 40,
+        "shoulder_y": 326,
+        "h_to_s": 286,
+        "scale": 1.259,
+        "dest_file": "dr-muneeb-ahmed-urologist.webp"
+      }
+    ],
+    [
+      "dr-muneeb-ahmed-urologist.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 40,
+        "shoulder_y": 326,
+        "h_to_s": 286,
+        "scale": 1.259,
+        "dest_file": "dr-muneeb-ahmed-urologist.webp"
+      }
+    ],
+    [
+      "dr-naheed-ghani.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 68,
+        "shoulder_y": 327,
+        "h_to_s": 259,
+        "scale": 1.39,
+        "dest_file": "dr-naheed-ghani.webp"
+      }
+    ],
+    [
+      "dr-naheed-ghani.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 68,
+        "shoulder_y": 327,
+        "h_to_s": 259,
+        "scale": 1.39,
+        "dest_file": "dr-naheed-ghani.webp"
+      }
+    ],
+    [
+      "dr-naima-cardio.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 45,
+        "shoulder_y": 302,
+        "h_to_s": 257,
+        "scale": 1.401,
+        "dest_file": "dr-naima-cardio.webp"
+      }
+    ],
+    [
+      "dr-naima-cardio.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 45,
+        "shoulder_y": 302,
+        "h_to_s": 257,
+        "scale": 1.401,
+        "dest_file": "dr-naima-cardio.webp"
+      }
+    ],
+    [
+      "dr-naveed-ahmed-urologist.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 30,
+        "shoulder_y": 302,
+        "h_to_s": 272,
+        "scale": 1.324,
+        "dest_file": "dr-naveed-ahmed-urologist.webp"
+      }
+    ],
+    [
+      "dr-naveed-ahmed-urologist.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 30,
+        "shoulder_y": 302,
+        "h_to_s": 272,
+        "scale": 1.324,
+        "dest_file": "dr-naveed-ahmed-urologist.webp"
+      }
+    ],
+    [
+      "dr-naveed-butt-peads.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 31,
+        "shoulder_y": 294,
+        "h_to_s": 263,
+        "scale": 1.369,
+        "dest_file": "dr-naveed-butt-peads.webp"
+      }
+    ],
+    [
+      "dr-naveed-butt-peads.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 31,
+        "shoulder_y": 294,
+        "h_to_s": 263,
+        "scale": 1.369,
+        "dest_file": "dr-naveed-butt-peads.webp"
+      }
+    ],
+    [
+      "dr-nida-yaqoob.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 111,
+        "shoulder_y": 368,
+        "h_to_s": 257,
+        "scale": 1.401,
+        "dest_file": "dr-nida-yaqoob.webp"
+      }
+    ],
+    [
+      "dr-nida-yaqoob.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 111,
+        "shoulder_y": 368,
+        "h_to_s": 257,
+        "scale": 1.401,
+        "dest_file": "dr-nida-yaqoob.webp"
+      }
+    ],
+    [
+      "dr-noshaba-akhram.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 139,
+        "shoulder_y": 427,
+        "h_to_s": 288,
+        "scale": 1.25,
+        "dest_file": "dr-noshaba-akhram.webp"
+      }
+    ],
+    [
+      "dr-noshaba-akhram.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 139,
+        "shoulder_y": 427,
+        "h_to_s": 288,
+        "scale": 1.25,
+        "dest_file": "dr-noshaba-akhram.webp"
+      }
+    ],
+    [
+      "dr-omair-arshad-dar.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 48,
+        "shoulder_y": 335,
+        "h_to_s": 287,
+        "scale": 1.254,
+        "dest_file": "dr-omair-arshad-dar.webp"
+      }
+    ],
+    [
+      "dr-omair-arshad-dar.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 48,
+        "shoulder_y": 336,
+        "h_to_s": 288,
+        "scale": 1.25,
+        "dest_file": "dr-omair-arshad-dar.webp"
+      }
+    ],
+    [
+      "dr-owais-quyyum-pt.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 58,
+        "shoulder_y": 339,
+        "h_to_s": 281,
+        "scale": 1.281,
+        "dest_file": "dr-owais-quyyum-pt.webp"
+      }
+    ],
+    [
+      "dr-owais-quyyum-pt.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 58,
+        "shoulder_y": 339,
+        "h_to_s": 281,
+        "scale": 1.281,
+        "dest_file": "dr-owais-quyyum-pt.webp"
+      }
+    ],
+    [
+      "dr-owais-quyyum.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 66,
+        "shoulder_y": 323,
+        "h_to_s": 257,
+        "scale": 1.401,
+        "dest_file": "dr-owais-quyyum.webp"
+      }
+    ],
+    [
+      "dr-owais-quyyum.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 66,
+        "shoulder_y": 323,
+        "h_to_s": 257,
+        "scale": 1.401,
+        "dest_file": "dr-owais-quyyum.webp"
+      }
+    ],
+    [
+      "dr-post-desgins-2-02-16-pm.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 23,
+        "shoulder_y": 275,
+        "h_to_s": 252,
+        "scale": 1.429,
+        "dest_file": "dr-post-desgins-2-02-16-pm.webp"
+      }
+    ],
+    [
+      "dr-post-desgins-2-02-16-pm.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 23,
+        "shoulder_y": 275,
+        "h_to_s": 252,
+        "scale": 1.429,
+        "dest_file": "dr-post-desgins-2-02-16-pm.webp"
+      }
+    ],
+    [
+      "dr-post-desgins.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 36,
+        "shoulder_y": 313,
+        "h_to_s": 277,
+        "scale": 1.3,
+        "dest_file": "dr-post-desgins.webp"
+      }
+    ],
+    [
+      "dr-post-desgins.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 36,
+        "shoulder_y": 313,
+        "h_to_s": 277,
+        "scale": 1.3,
+        "dest_file": "dr-post-desgins.webp"
+      }
+    ],
+    [
+      "dr-prof-imran-azam-butt.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 34,
+        "shoulder_y": 297,
+        "h_to_s": 263,
+        "scale": 1.369,
+        "dest_file": "dr-prof-imran-azam-butt.webp"
+      }
+    ],
+    [
+      "dr-prof-imran-azam-butt.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 34,
+        "shoulder_y": 297,
+        "h_to_s": 263,
+        "scale": 1.369,
+        "dest_file": "dr-prof-imran-azam-butt.webp"
+      }
+    ],
+    [
+      "dr-qurat-ul-ain-pead.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 52,
+        "shoulder_y": 308,
+        "h_to_s": 256,
+        "scale": 1.406,
+        "dest_file": "dr-qurat-ul-ain-pead.webp"
+      }
+    ],
+    [
+      "dr-qurat-ul-ain-pead.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 52,
+        "shoulder_y": 308,
+        "h_to_s": 256,
+        "scale": 1.406,
+        "dest_file": "dr-qurat-ul-ain-pead.webp"
+      }
+    ],
+    [
+      "dr-qurat-ul-ain-radiologist.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 46,
+        "shoulder_y": 312,
+        "h_to_s": 266,
+        "scale": 1.353,
+        "dest_file": "dr-qurat-ul-ain-radiologist.webp"
+      }
+    ],
+    [
+      "dr-qurat-ul-ain-radiologist.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 46,
+        "shoulder_y": 312,
+        "h_to_s": 266,
+        "scale": 1.353,
+        "dest_file": "dr-qurat-ul-ain-radiologist.webp"
+      }
+    ],
+    [
+      "dr-rabeea-naveed.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 56,
+        "shoulder_y": 336,
+        "h_to_s": 280,
+        "scale": 1.286,
+        "dest_file": "dr-rabeea-naveed.webp"
+      }
+    ],
+    [
+      "dr-rabeea-naveed.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 56,
+        "shoulder_y": 336,
+        "h_to_s": 280,
+        "scale": 1.286,
+        "dest_file": "dr-rabeea-naveed.webp"
+      }
+    ],
+    [
+      "dr-rahman-ali.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 57,
+        "shoulder_y": 325,
+        "h_to_s": 268,
+        "scale": 1.343,
+        "dest_file": "dr-rahman-ali.webp"
+      }
+    ],
+    [
+      "dr-rahman-ali.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 57,
+        "shoulder_y": 325,
+        "h_to_s": 268,
+        "scale": 1.343,
+        "dest_file": "dr-rahman-ali.webp"
+      }
+    ],
+    [
+      "dr-ramlah-ghazanfor-g-surgeo.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 62,
+        "shoulder_y": 340,
+        "h_to_s": 278,
+        "scale": 1.295,
+        "dest_file": "dr-ramlah-ghazanfor-g-surgeo.webp"
+      }
+    ],
+    [
+      "dr-ramlah-ghazanfor-g-surgeo.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 62,
+        "shoulder_y": 340,
+        "h_to_s": 278,
+        "scale": 1.295,
+        "dest_file": "dr-ramlah-ghazanfor-g-surgeo.webp"
+      }
+    ],
+    [
+      "dr-rehan-ullah.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 17,
+        "shoulder_y": 270,
+        "h_to_s": 253,
+        "scale": 1.423,
+        "dest_file": "dr-rehan-ullah.webp"
+      }
+    ],
+    [
+      "dr-rehan-ullah.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 17,
+        "shoulder_y": 270,
+        "h_to_s": 253,
+        "scale": 1.423,
+        "dest_file": "dr-rehan-ullah.webp"
+      }
+    ],
+    [
+      "dr-riaz-anwar-bashir.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 171,
+        "shoulder_y": 374,
+        "h_to_s": 203,
+        "scale": 1.773,
+        "dest_file": "dr-riaz-anwar-bashir.webp"
+      }
+    ],
+    [
+      "dr-riaz-anwar-bashir.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 171,
+        "shoulder_y": 374,
+        "h_to_s": 203,
+        "scale": 1.773,
+        "dest_file": "dr-riaz-anwar-bashir.webp"
+      }
+    ],
+    [
+      "dr-riaz-bashir.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 96,
+        "shoulder_y": 320,
+        "h_to_s": 224,
+        "scale": 1.607,
+        "dest_file": "dr-riaz-bashir.webp"
+      }
+    ],
+    [
+      "dr-riaz-bashir.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 96,
+        "shoulder_y": 320,
+        "h_to_s": 224,
+        "scale": 1.607,
+        "dest_file": "dr-riaz-bashir.webp"
+      }
+    ],
+    [
+      "dr-rizwan-ahmed.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 14,
+        "shoulder_y": 310,
+        "h_to_s": 296,
+        "scale": 1.216,
+        "dest_file": "dr-rizwan-ahmed.webp"
+      }
+    ],
+    [
+      "dr-rizwan-ahmed.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 14,
+        "shoulder_y": 310,
+        "h_to_s": 296,
+        "scale": 1.216,
+        "dest_file": "dr-rizwan-ahmed.webp"
+      }
+    ],
+    [
+      "dr-ruwaida-aeem.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 50,
+        "shoulder_y": 328,
+        "h_to_s": 278,
+        "scale": 1.295,
+        "dest_file": "dr-ruwaida-aeem.webp"
+      }
+    ],
+    [
+      "dr-ruwaida-aeem.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 50,
+        "shoulder_y": 328,
+        "h_to_s": 278,
+        "scale": 1.295,
+        "dest_file": "dr-ruwaida-aeem.webp"
+      }
+    ],
+    [
+      "dr-saba-ahtesham.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 68,
+        "shoulder_y": 307,
+        "h_to_s": 239,
+        "scale": 1.506,
+        "dest_file": "dr-saba-ahtesham.webp"
+      }
+    ],
+    [
+      "dr-saba-ahtesham.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 68,
+        "shoulder_y": 307,
+        "h_to_s": 239,
+        "scale": 1.506,
+        "dest_file": "dr-saba-ahtesham.webp"
+      }
+    ],
+    [
+      "dr-said-ali-shah.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 26,
+        "shoulder_y": 324,
+        "h_to_s": 298,
+        "scale": 1.208,
+        "dest_file": "dr-said-ali-shah.webp"
+      }
+    ],
+    [
+      "dr-said-ali-shah.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 26,
+        "shoulder_y": 324,
+        "h_to_s": 298,
+        "scale": 1.208,
+        "dest_file": "dr-said-ali-shah.webp"
+      }
+    ],
+    [
+      "dr-saima-zaman.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 68,
+        "shoulder_y": 292,
+        "h_to_s": 224,
+        "scale": 1.607,
+        "dest_file": "dr-saima-zaman.webp"
+      }
+    ],
+    [
+      "dr-saima-zaman.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 68,
+        "shoulder_y": 292,
+        "h_to_s": 224,
+        "scale": 1.607,
+        "dest_file": "dr-saima-zaman.webp"
+      }
+    ],
+    [
+      "dr-saira-lateef.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 62,
+        "shoulder_y": 315,
+        "h_to_s": 253,
+        "scale": 1.423,
+        "dest_file": "dr-saira-lateef.webp"
+      }
+    ],
+    [
+      "dr-saira-lateef.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 62,
+        "shoulder_y": 315,
+        "h_to_s": 253,
+        "scale": 1.423,
+        "dest_file": "dr-saira-lateef.webp"
+      }
+    ],
+    [
+      "dr-sajid-rashid-g-surgeon.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 65,
+        "shoulder_y": 317,
+        "h_to_s": 252,
+        "scale": 1.429,
+        "dest_file": "dr-sajid-rashid-g-surgeon.webp"
+      }
+    ],
+    [
+      "dr-sajid-rashid-g-surgeon.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 64,
+        "shoulder_y": 317,
+        "h_to_s": 253,
+        "scale": 1.423,
+        "dest_file": "dr-sajid-rashid-g-surgeon.webp"
+      }
+    ],
+    [
+      "dr-saleha-anjum.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 133,
+        "shoulder_y": 416,
+        "h_to_s": 283,
+        "scale": 1.272,
+        "dest_file": "dr-saleha-anjum.webp"
+      }
+    ],
+    [
+      "dr-saleha-anjum.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 133,
+        "shoulder_y": 416,
+        "h_to_s": 283,
+        "scale": 1.272,
+        "dest_file": "dr-saleha-anjum.webp"
+      }
+    ],
+    [
+      "dr-saleha.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 111,
+        "shoulder_y": 407,
+        "h_to_s": 296,
+        "scale": 1.216,
+        "dest_file": "dr-saleha.webp"
+      }
+    ],
+    [
+      "dr-saleha.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 111,
+        "shoulder_y": 408,
+        "h_to_s": 297,
+        "scale": 1.212,
+        "dest_file": "dr-saleha.webp"
+      }
+    ],
+    [
+      "dr-samina-dermatology.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 55,
+        "shoulder_y": 316,
+        "h_to_s": 261,
+        "scale": 1.379,
+        "dest_file": "dr-samina-dermatology.webp"
+      }
+    ],
+    [
+      "dr-samina-dermatology.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 55,
+        "shoulder_y": 316,
+        "h_to_s": 261,
+        "scale": 1.379,
+        "dest_file": "dr-samina-dermatology.webp"
+      }
+    ],
+    [
+      "dr-saqib-butt.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 58,
+        "shoulder_y": 325,
+        "h_to_s": 267,
+        "scale": 1.348,
+        "dest_file": "dr-saqib-butt.webp"
+      }
+    ],
+    [
+      "dr-saqib-butt.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 58,
+        "shoulder_y": 325,
+        "h_to_s": 267,
+        "scale": 1.348,
+        "dest_file": "dr-saqib-butt.webp"
+      }
+    ],
+    [
+      "dr-saqib-qayuum-gul.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 97,
+        "shoulder_y": 356,
+        "h_to_s": 259,
+        "scale": 1.39,
+        "dest_file": "dr-saqib-qayuum-gul.webp"
+      }
+    ],
+    [
+      "dr-saqib-qayuum-gul.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 97,
+        "shoulder_y": 356,
+        "h_to_s": 259,
+        "scale": 1.39,
+        "dest_file": "dr-saqib-qayuum-gul.webp"
+      }
+    ],
+    [
+      "dr-saqib-qayyum.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 42,
+        "shoulder_y": 325,
+        "h_to_s": 283,
+        "scale": 1.272,
+        "dest_file": "dr-saqib-qayyum.webp"
+      }
+    ],
+    [
+      "dr-saqib-qayyum.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 42,
+        "shoulder_y": 325,
+        "h_to_s": 283,
+        "scale": 1.272,
+        "dest_file": "dr-saqib-qayyum.webp"
+      }
+    ],
+    [
+      "dr-sara-ahmed-dermatologist1.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 52,
+        "shoulder_y": 304,
+        "h_to_s": 252,
+        "scale": 1.429,
+        "dest_file": "dr-sara-ahmed-dermatologist1.webp"
+      }
+    ],
+    [
+      "dr-sara-ahmed-dermatologist1.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 52,
+        "shoulder_y": 304,
+        "h_to_s": 252,
+        "scale": 1.429,
+        "dest_file": "dr-sara-ahmed-dermatologist1.webp"
+      }
+    ],
+    [
+      "dr-sarmad-arsalan.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 62,
+        "shoulder_y": 324,
+        "h_to_s": 262,
+        "scale": 1.374,
+        "dest_file": "dr-sarmad-arsalan.webp"
+      }
+    ],
+    [
+      "dr-sarmad-arsalan.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 62,
+        "shoulder_y": 324,
+        "h_to_s": 262,
+        "scale": 1.374,
+        "dest_file": "dr-sarmad-arsalan.webp"
+      }
+    ],
+    [
+      "dr-sehar-bano.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 69,
+        "shoulder_y": 325,
+        "h_to_s": 256,
+        "scale": 1.406,
+        "dest_file": "dr-sehar-bano.webp"
+      }
+    ],
+    [
+      "dr-sehar-bano.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 69,
+        "shoulder_y": 325,
+        "h_to_s": 256,
+        "scale": 1.406,
+        "dest_file": "dr-sehar-bano.webp"
+      }
+    ],
+    [
+      "dr-shahida-farukh.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 59,
+        "shoulder_y": 315,
+        "h_to_s": 256,
+        "scale": 1.406,
+        "dest_file": "dr-shahida-farukh.webp"
+      }
+    ],
+    [
+      "dr-shahida-farukh.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 59,
+        "shoulder_y": 315,
+        "h_to_s": 256,
+        "scale": 1.406,
+        "dest_file": "dr-shahida-farukh.webp"
+      }
+    ],
+    [
+      "dr-shaiza-kiran-ent.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 49,
+        "shoulder_y": 280,
+        "h_to_s": 231,
+        "scale": 1.558,
+        "dest_file": "dr-shaiza-kiran-ent.webp"
+      }
+    ],
+    [
+      "dr-shaiza-kiran-ent.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 49,
+        "shoulder_y": 280,
+        "h_to_s": 231,
+        "scale": 1.558,
+        "dest_file": "dr-shaiza-kiran-ent.webp"
+      }
+    ],
+    [
+      "dr-shazia-tabassum.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 43,
+        "shoulder_y": 308,
+        "h_to_s": 265,
+        "scale": 1.358,
+        "dest_file": "dr-shazia-tabassum.webp"
+      }
+    ],
+    [
+      "dr-shazia-tabassum.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 43,
+        "shoulder_y": 308,
+        "h_to_s": 265,
+        "scale": 1.358,
+        "dest_file": "dr-shazia-tabassum.webp"
+      }
+    ],
+    [
+      "dr-shifa-ghazanfar.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 64,
+        "shoulder_y": 371,
+        "h_to_s": 307,
+        "scale": 1.173,
+        "dest_file": "dr-shifa-ghazanfar.webp"
+      }
+    ],
+    [
+      "dr-shifa-ghazanfar.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 64,
+        "shoulder_y": 371,
+        "h_to_s": 307,
+        "scale": 1.173,
+        "dest_file": "dr-shifa-ghazanfar.webp"
+      }
+    ],
+    [
+      "dr-sidra-minhas.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 49,
+        "shoulder_y": 308,
+        "h_to_s": 259,
+        "scale": 1.39,
+        "dest_file": "dr-sidra-minhas.webp"
+      }
+    ],
+    [
+      "dr-sidra-minhas.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 49,
+        "shoulder_y": 308,
+        "h_to_s": 259,
+        "scale": 1.39,
+        "dest_file": "dr-sidra-minhas.webp"
+      }
+    ],
+    [
+      "dr-sobia-luqman-gynae.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 61,
+        "shoulder_y": 280,
+        "h_to_s": 219,
+        "scale": 1.644,
+        "dest_file": "dr-sobia-luqman-gynae.webp"
+      }
+    ],
+    [
+      "dr-sobia-luqman-gynae.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 61,
+        "shoulder_y": 280,
+        "h_to_s": 219,
+        "scale": 1.644,
+        "dest_file": "dr-sobia-luqman-gynae.webp"
+      }
+    ],
+    [
+      "dr-suleman-mushtaq.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 102,
+        "shoulder_y": 332,
+        "h_to_s": 230,
+        "scale": 1.565,
+        "dest_file": "dr-suleman-mushtaq.webp"
+      }
+    ],
+    [
+      "dr-suleman-mushtaq.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 102,
+        "shoulder_y": 332,
+        "h_to_s": 230,
+        "scale": 1.565,
+        "dest_file": "dr-suleman-mushtaq.webp"
+      }
+    ],
+    [
+      "dr-suliman-kahn-club-foot.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 45,
+        "shoulder_y": 325,
+        "h_to_s": 280,
+        "scale": 1.286,
+        "dest_file": "dr-suliman-kahn-club-foot.webp"
+      }
+    ],
+    [
+      "dr-suliman-kahn-club-foot.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 45,
+        "shoulder_y": 325,
+        "h_to_s": 280,
+        "scale": 1.286,
+        "dest_file": "dr-suliman-kahn-club-foot.webp"
+      }
+    ],
+    [
+      "dr-syed-hamzah-shirazi.png",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1350,
+        "top_head": 37,
+        "shoulder_y": 558,
+        "h_to_s": 521,
+        "scale": 0.691,
+        "dest_file": "dr-syed-hamzah-shirazi.webp"
+      }
+    ],
+    [
+      "dr-syed-hamzah-shirazi.webp",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1350,
+        "top_head": 37,
+        "shoulder_y": 558,
+        "h_to_s": 521,
+        "scale": 0.691,
+        "dest_file": "dr-syed-hamzah-shirazi.webp"
+      }
+    ],
+    [
+      "dr-talha-bin-aslam.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 133,
+        "shoulder_y": 361,
+        "h_to_s": 228,
+        "scale": 1.579,
+        "dest_file": "dr-talha-bin-aslam.webp"
+      }
+    ],
+    [
+      "dr-talha-bin-aslam.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 133,
+        "shoulder_y": 361,
+        "h_to_s": 228,
+        "scale": 1.579,
+        "dest_file": "dr-talha-bin-aslam.webp"
+      }
+    ],
+    [
+      "dr-tanveer-02.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 43,
+        "shoulder_y": 307,
+        "h_to_s": 264,
+        "scale": 1.364,
+        "dest_file": "dr-tanveer-02.webp"
+      }
+    ],
+    [
+      "dr-tanveer-02.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 43,
+        "shoulder_y": 306,
+        "h_to_s": 263,
+        "scale": 1.369,
+        "dest_file": "dr-tanveer-02.webp"
+      }
+    ],
+    [
+      "dr-tanveer.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 50,
+        "shoulder_y": 259,
+        "h_to_s": 209,
+        "scale": 1.722,
+        "dest_file": "dr-tanveer.webp"
+      }
+    ],
+    [
+      "dr-tanveer.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 50,
+        "shoulder_y": 259,
+        "h_to_s": 209,
+        "scale": 1.722,
+        "dest_file": "dr-tanveer.webp"
+      }
+    ],
+    [
+      "dr-tariq-farooq.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 59,
+        "shoulder_y": 313,
+        "h_to_s": 254,
+        "scale": 1.417,
+        "dest_file": "dr-tariq-farooq.webp"
+      }
+    ],
+    [
+      "dr-tariq-farooq.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 59,
+        "shoulder_y": 313,
+        "h_to_s": 254,
+        "scale": 1.417,
+        "dest_file": "dr-tariq-farooq.webp"
+      }
+    ],
+    [
+      "dr-tayyaba-amir-radiologist.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 39,
+        "shoulder_y": 290,
+        "h_to_s": 251,
+        "scale": 1.434,
+        "dest_file": "dr-tayyaba-amir-radiologist.webp"
+      }
+    ],
+    [
+      "dr-tayyaba-amir-radiologist.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 38,
+        "shoulder_y": 290,
+        "h_to_s": 252,
+        "scale": 1.429,
+        "dest_file": "dr-tayyaba-amir-radiologist.webp"
+      }
+    ],
+    [
+      "dr-umer-farooq-raina-neuro.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 42,
+        "shoulder_y": 306,
+        "h_to_s": 264,
+        "scale": 1.364,
+        "dest_file": "dr-umer-farooq-raina-neuro.webp"
+      }
+    ],
+    [
+      "dr-umer-farooq-raina-neuro.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 42,
+        "shoulder_y": 306,
+        "h_to_s": 264,
+        "scale": 1.364,
+        "dest_file": "dr-umer-farooq-raina-neuro.webp"
+      }
+    ],
+    [
+      "dr-umer-quershi.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 21,
+        "shoulder_y": 277,
+        "h_to_s": 256,
+        "scale": 1.406,
+        "dest_file": "dr-umer-quershi.webp"
+      }
+    ],
+    [
+      "dr-umer-quershi.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 21,
+        "shoulder_y": 277,
+        "h_to_s": 256,
+        "scale": 1.406,
+        "dest_file": "dr-umer-quershi.webp"
+      }
+    ],
+    [
+      "dr-umer-qureshi.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 26,
+        "shoulder_y": 275,
+        "h_to_s": 249,
+        "scale": 1.446,
+        "dest_file": "dr-umer-qureshi.webp"
+      }
+    ],
+    [
+      "dr-umer-qureshi.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 26,
+        "shoulder_y": 275,
+        "h_to_s": 249,
+        "scale": 1.446,
+        "dest_file": "dr-umer-qureshi.webp"
+      }
+    ],
+    [
+      "dr-usman-rashid.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 38,
+        "shoulder_y": 311,
+        "h_to_s": 273,
+        "scale": 1.319,
+        "dest_file": "dr-usman-rashid.webp"
+      }
+    ],
+    [
+      "dr-usman-rashid.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 38,
+        "shoulder_y": 311,
+        "h_to_s": 273,
+        "scale": 1.319,
+        "dest_file": "dr-usman-rashid.webp"
+      }
+    ],
+    [
+      "dr-usman-zafar.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 38,
+        "shoulder_y": 352,
+        "h_to_s": 314,
+        "scale": 1.146,
+        "dest_file": "dr-usman-zafar.webp"
+      }
+    ],
+    [
+      "dr-usman-zafar.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 39,
+        "shoulder_y": 352,
+        "h_to_s": 313,
+        "scale": 1.15,
+        "dest_file": "dr-usman-zafar.webp"
+      }
+    ],
+    [
+      "dr-waseem-sajjad.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 19,
+        "shoulder_y": 247,
+        "h_to_s": 228,
+        "scale": 1.579,
+        "dest_file": "dr-waseem-sajjad.webp"
+      }
+    ],
+    [
+      "dr-waseem-sajjad.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 600,
+        "top_head": 18,
+        "shoulder_y": 247,
+        "h_to_s": 229,
+        "scale": 1.572,
+        "dest_file": "dr-waseem-sajjad.webp"
+      }
+    ],
+    [
+      "dr-wasiq-hassan.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 50,
+        "shoulder_y": 333,
+        "h_to_s": 283,
+        "scale": 1.272,
+        "dest_file": "dr-wasiq-hassan.webp"
+      }
+    ],
+    [
+      "dr-wasiq-hassan.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 50,
+        "shoulder_y": 333,
+        "h_to_s": 283,
+        "scale": 1.272,
+        "dest_file": "dr-wasiq-hassan.webp"
+      }
+    ],
+    [
+      "dr-yousaf-dar.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 108,
+        "shoulder_y": 399,
+        "h_to_s": 291,
+        "scale": 1.237,
+        "dest_file": "dr-yousaf-dar.webp"
+      }
+    ],
+    [
+      "dr-yousaf-dar.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 108,
+        "shoulder_y": 399,
+        "h_to_s": 291,
+        "scale": 1.237,
+        "dest_file": "dr-yousaf-dar.webp"
+      }
+    ],
+    [
+      "dr-zarka-riaz.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 77,
+        "shoulder_y": 324,
+        "h_to_s": 247,
+        "scale": 1.457,
+        "dest_file": "dr-zarka-riaz.webp"
+      }
+    ],
+    [
+      "dr-zarka-riaz.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 77,
+        "shoulder_y": 324,
+        "h_to_s": 247,
+        "scale": 1.457,
+        "dest_file": "dr-zarka-riaz.webp"
+      }
+    ],
+    [
+      "dr-zeeshan-qadeer-urologist.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 77,
+        "shoulder_y": 323,
+        "h_to_s": 246,
+        "scale": 1.463,
+        "dest_file": "dr-zeeshan-qadeer-urologist.webp"
+      }
+    ],
+    [
+      "dr-zeeshan-qadeer-urologist.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 77,
+        "shoulder_y": 323,
+        "h_to_s": 246,
+        "scale": 1.463,
+        "dest_file": "dr-zeeshan-qadeer-urologist.webp"
+      }
+    ],
+    [
+      "dr-zohra-jabeen-akram.png",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1080,
+        "top_head": 130,
+        "shoulder_y": 604,
+        "h_to_s": 474,
+        "scale": 0.759,
+        "dest_file": "dr-zohra-jabeen-akram.webp"
+      }
+    ],
+    [
+      "dr-zohra-jabeen-akram.webp",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1080,
+        "top_head": 130,
+        "shoulder_y": 604,
+        "h_to_s": 474,
+        "scale": 0.759,
+        "dest_file": "dr-zohra-jabeen-akram.webp"
+      }
+    ],
+    [
+      "dr-zohra-jabeen.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 59,
+        "shoulder_y": 319,
+        "h_to_s": 260,
+        "scale": 1.385,
+        "dest_file": "dr-zohra-jabeen.webp"
+      }
+    ],
+    [
+      "dr-zohra-jabeen.webp",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1080,
+        "top_head": 130,
+        "shoulder_y": 604,
+        "h_to_s": 474,
+        "scale": 0.759,
+        "dest_file": "dr-zohra-jabeen.webp"
+      }
+    ],
+    [
+      "dr-\u0645\u0631\u0632\u0627-ubaid-baig.webp",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1350,
+        "top_head": 175,
+        "shoulder_y": 671,
+        "h_to_s": 496,
+        "scale": 0.726,
+        "dest_file": "dr-\u0645\u0631\u0632\u0627-ubaid-baig.webp"
+      }
+    ],
+    [
+      "female-demi.png",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1350,
+        "top_head": 128,
+        "shoulder_y": 837,
+        "h_to_s": 709,
+        "scale": 0.65,
+        "dest_file": "female-demi.webp"
+      }
+    ],
+    [
+      "female-demi.webp",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1350,
+        "top_head": 128,
+        "shoulder_y": 837,
+        "h_to_s": 709,
+        "scale": 0.65,
+        "dest_file": "female-demi.webp"
+      }
+    ],
+    [
+      "hod-dr-raffia-shahid.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 58,
+        "shoulder_y": 323,
+        "h_to_s": 265,
+        "scale": 1.358,
+        "dest_file": "hod-dr-raffia-shahid.webp"
+      }
+    ],
+    [
+      "hod-dr-raffia-shahid.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 58,
+        "shoulder_y": 323,
+        "h_to_s": 265,
+        "scale": 1.358,
+        "dest_file": "hod-dr-raffia-shahid.webp"
+      }
+    ],
+    [
+      "male-demi.png",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1350,
+        "top_head": 52,
+        "shoulder_y": 689,
+        "h_to_s": 637,
+        "scale": 0.65,
+        "dest_file": "male-demi.webp"
+      }
+    ],
+    [
+      "male-demi.webp",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1350,
+        "top_head": 52,
+        "shoulder_y": 689,
+        "h_to_s": 637,
+        "scale": 0.65,
+        "dest_file": "male-demi.webp"
+      }
+    ],
+    [
+      "mr-m-nasir.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 26,
+        "shoulder_y": 310,
+        "h_to_s": 284,
+        "scale": 1.268,
+        "dest_file": "mr-m-nasir.webp"
+      }
+    ],
+    [
+      "mr-m-nasir.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 26,
+        "shoulder_y": 310,
+        "h_to_s": 284,
+        "scale": 1.268,
+        "dest_file": "mr-m-nasir.webp"
+      }
+    ],
+    [
+      "ms-ama-aeem.png",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 91,
+        "shoulder_y": 332,
+        "h_to_s": 241,
+        "scale": 1.494,
+        "dest_file": "ms-ama-aeem.webp"
+      }
+    ],
+    [
+      "ms-ama-aeem.webp",
+      {
+        "success": true,
+        "orig_w": 600,
+        "orig_h": 750,
+        "top_head": 91,
+        "shoulder_y": 332,
+        "h_to_s": 241,
+        "scale": 1.494,
+        "dest_file": "ms-ama-aeem.webp"
+      }
+    ],
+    [
+      "prof-dr-m-shahbaz-bakht.png",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1350,
+        "top_head": 124,
+        "shoulder_y": 621,
+        "h_to_s": 497,
+        "scale": 0.724,
+        "dest_file": "prof-dr-m-shahbaz-bakht.webp"
+      }
+    ],
+    [
+      "prof-dr-m-shahbaz-bakht.webp",
+      {
+        "success": true,
+        "orig_w": 1080,
+        "orig_h": 1350,
+        "top_head": 124,
+        "shoulder_y": 621,
+        "h_to_s": 497,
+        "scale": 0.724,
+        "dest_file": "prof-dr-m-shahbaz-bakht.webp"
+      }
+    ],
+    [
+      "prof-dr-m-tariq-baqai.png",
+      {
+        "success": true,
+        "orig_w": 3375,
+        "orig_h": 3375,
+        "top_head": 131,
+        "shoulder_y": 1547,
+        "h_to_s": 1416,
+        "scale": 0.65,
+        "dest_file": "prof-dr-m-tariq-baqai.webp"
+      }
+    ],
+    [
+      "prof-dr-m-tariq-baqai.webp",
+      {
+        "success": true,
+        "orig_w": 3375,
+        "orig_h": 3375,
+        "top_head": 131,
+        "shoulder_y": 1547,
+        "h_to_s": 1416,
+        "scale": 0.65,
+        "dest_file": "prof-dr-m-tariq-baqai.webp"
+      }
+    ]
+  ]
+}
