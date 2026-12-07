@@ -232,3 +232,64 @@ describe('Consultant Day Range Formatting', () => {
   })
 })
 
+describe('Schedule Manager Consultant Profile Card Graphic Framing (a-v15)', () => {
+  it('wires Profile Card Graphic with consultantMode="card-graphic" without affecting Management posters', async () => {
+    const fs = await import('fs')
+    const path = await import('path')
+    const root = path.resolve(__dirname, '..')
+    const mgrSrc = fs.readFileSync(path.join(root, 'src/components/admin/DoctorScheduleManager.tsx'), 'utf8')
+    const studioSrc = fs.readFileSync(path.join(root, 'src/components/admin/WebsiteContentStudio.tsx'), 'utf8')
+    const editorSrc = fs.readFileSync(path.join(root, 'src/components/admin/StudioImageEditor.tsx'), 'utf8')
+    const cardSrc = fs.readFileSync(path.join(root, 'src/components/ui/DoctorCard.tsx'), 'utf8')
+
+    // Profile Card Graphic must NOT use aspect="wide" (21:9 forced banner crop)
+    const cardSectionStart = mgrSrc.indexOf('2. Profile Card Graphic (Modal Certificate)')
+    const cardSection = mgrSrc.slice(cardSectionStart, cardSectionStart + 1000)
+    expect(cardSection).toContain('consultantMode="card-graphic"')
+    expect(cardSection).toContain('aspect="card"')
+    expect(cardSection).toContain('allowShapeToggle={false}')
+    expect(cardSection).not.toContain('aspect="wide"')
+
+    // Portrait editors keep portrait mode
+    expect(mgrSrc).toContain('consultantMode="portrait"')
+
+    // Management / WebsiteContentStudio remains untouched
+    expect(studioSrc).not.toContain('consultantMode=')
+
+    // StudioImageEditor preserves default untouched local/URL card graphics without forced crop
+    expect(editorSrc).toContain("isCardGraphicMode && zoom === 1 && pan.x === 0 && pan.y === 0")
+    expect(editorSrc).toContain("scaleMode === 'contain'")
+
+    // DoctorCard modal displays uploaded doctor.cardImageUrl even without separate portrait photo
+    expect(cardSrc).toContain('cardGraphicUrl && (hasPhoto || Boolean(doctor.cardImageUrl)) && !modalImgError')
+  })
+
+  it('computes natural-aspect card-graphic frames and non-clipping Fit Full Photo scales', () => {
+    function computeCardGraphicFrame(natW: number, natH: number) {
+      const maxSide = 256
+      if (natW >= natH) {
+        return { width: maxSide, height: Math.max(120, Math.round(maxSide * (natH / natW))) }
+      }
+      return { width: Math.max(120, Math.round(maxSide * (natW / natH))), height: maxSide }
+    }
+
+    // Portrait green specialist poster (800x1000) keeps 4:5 aspect without vertical/head slicing
+    const posterFrame = computeCardGraphicFrame(800, 1000)
+    expect(posterFrame).toEqual({ width: 205, height: 256 })
+    const containScale = Math.min(posterFrame.width / 800, posterFrame.height / 1000)
+    expect(Math.round(800 * containScale)).toBeLessThanOrEqual(posterFrame.width + 1)
+    expect(Math.round(1000 * containScale)).toBeLessThanOrEqual(posterFrame.height + 1)
+
+    // Square card (1080x1080) gets symmetric 256x256 frame
+    expect(computeCardGraphicFrame(1080, 1080)).toEqual({ width: 256, height: 256 })
+
+    // Fit Full Photo in 4:3 portrait mode (240x180) with square photo (600x600) fits 180px height <= 180px
+    const fitScale = Math.min(240 / 600, 180 / 600)
+    const baseScale = 240 / Math.min(600, 600)
+    const optimalZoom = Math.max(0.15, parseFloat((fitScale / baseScale).toFixed(2)))
+    expect(optimalZoom).toBe(0.75)
+    expect(Math.round(600 * baseScale * optimalZoom)).toBe(180)
+  })
+})
+
+

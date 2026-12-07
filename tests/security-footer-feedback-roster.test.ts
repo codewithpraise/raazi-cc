@@ -163,6 +163,8 @@ describe('Cross-Device Schedule Manager, CMS & Roster PDF Sync', () => {
     expect(mgr).toContain('ROSTER_BASELINE_NAME_BY_KEY')
     expect(mgr).toContain('doesDoctorMatchFilters')
     expect(mgr).toContain('recentlyEditedIds.has(doc.id)')
+    expect(mgr).toContain('pinnedFilterKeyByDocId.get(doc.id) === currentFilterKey')
+    expect(mgr).toContain('handleClearAllFilters')
     expect(mgr).toContain('editedDoctorDiffs')
     expect(mgr).toContain('revertDoctorRow')
     expect(mgr).toContain('if (page > totalPages)')

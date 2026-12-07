@@ -42,6 +42,8 @@ export interface StudioImageEditorProps {
   frameShape?: 'square' | 'circle'
   onFrameShapeChange?: (shape: 'square' | 'circle') => void
   allowShapeToggle?: boolean
+  // Scoped consultant framing mode inside Schedule Manager (does NOT affect management or other CMS flows)
+  consultantMode?: 'portrait' | 'card-graphic'
 }
 
 const HOSPITAL_MEDIA_PRESETS = [
@@ -125,6 +127,7 @@ async function cropImageToCanvas({
   frameHeight,
   naturalW,
   naturalH,
+  scaleMode = 'cover-min',
 }: {
   imageUrl: string
   shape: 'square' | 'circle'
@@ -134,6 +137,7 @@ async function cropImageToCanvas({
   frameHeight: number
   naturalW?: number
   naturalH?: number
+  scaleMode?: 'cover-min' | 'contain'
 }): Promise<string | null> {
   let objectUrlToRevoke: string | null = null
 
@@ -169,7 +173,7 @@ async function cropImageToCanvas({
 
       img.onload = () => {
         try {
-          const targetResolution = 800
+          const targetResolution = scaleMode === 'contain' ? 1000 : 800
           const scaleFactor = targetResolution / frameWidth
           const canvas = document.createElement('canvas')
           canvas.width = targetResolution
@@ -197,7 +201,10 @@ async function cropImageToCanvas({
           const natH = naturalH || img.naturalHeight || img.height
 
           // Match exact WYSIWYG preview scaling without forced aggressive auto-crop
-          const baseScale = frameWidth / Math.min(natW, natH)
+          const baseScale =
+            scaleMode === 'contain'
+              ? Math.min(frameWidth / natW, frameHeight / natH)
+              : frameWidth / Math.min(natW, natH)
           const currentScale = baseScale * zoom
 
           const renderedW = natW * currentScale
@@ -213,8 +220,8 @@ async function cropImageToCanvas({
 
           ctx.drawImage(img, canvasX, canvasY, canvasW, canvasH)
 
-          if (shape === 'circle') {
-            // Export as high-res PNG to preserve transparency
+          if (shape === 'circle' || scaleMode === 'contain') {
+            // Export as high-res PNG to preserve transparency if zoomed/panned inside container
             resolve(canvas.toDataURL('image/png'))
           } else {
             resolve(canvas.toDataURL('image/webp', 0.95))
@@ -260,7 +267,10 @@ export function StudioImageEditor({
   frameShape,
   onFrameShapeChange,
   allowShapeToggle = true,
+  consultantMode,
 }: StudioImageEditorProps) {
+  const isCardGraphicMode = consultantMode === 'card-graphic'
+  const effectiveAllowShapeToggle = isCardGraphicMode ? false : allowShapeToggle
   const [isOpen, setIsOpen] = useState(false)
   const [tempUrl, setTempUrl] = useState('')
   const [imgError, setImgError] = useState(false)
@@ -306,13 +316,17 @@ export function StudioImageEditor({
       return
     }
 
-    // If it's a data: URL, auto-convert it to permanent Cloudflare R2 WebP immediately
-    if (cleanUrl.startsWith('data:image/')) {
+      if (cleanUrl.startsWith('data:image/')) {
       try {
         setIsUploading(true)
+        const bearer = typeof window !== 'undefined' ? sessionStorage.getItem('raazi_staff_bearer') : null
         const res = await fetch('/api/admin/upload', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+          },
           body: JSON.stringify({ dataUrl: cleanUrl, folder: 'uploads' }),
         })
         const data = await res.json()
@@ -432,7 +446,8 @@ export function StudioImageEditor({
             setTempUrl={setTempUrl}
             initialShape={currentShape}
             aspect={aspect}
-            allowShapeToggle={allowShapeToggle}
+            allowShapeToggle={effectiveAllowShapeToggle}
+            consultantMode={consultantMode}
             onClose={() => setIsOpen(false)}
             onApply={handleApply}
             onRemove={() => {
@@ -456,7 +471,7 @@ export function StudioImageEditor({
       {label && (
         <div className="flex items-center justify-between">
           <label className="block text-xs font-semibold text-slate-300">{label}</label>
-          {allowShapeToggle && (
+          {effectiveAllowShapeToggle && (
             <span className="text-[10px] text-sky-300/80 font-mono">
               Frame: {currentShape === 'circle' ? '⚪ Circle' : '🔲 Square/Rect'}
             </span>
@@ -469,7 +484,11 @@ export function StudioImageEditor({
         <div
           onClick={handleOpen}
           className={`relative ${
-            currentShape === 'circle' ? 'w-16 h-16 rounded-full' : 'w-24 h-16 rounded-lg'
+            currentShape === 'circle'
+              ? 'w-16 h-16 rounded-full'
+              : isCardGraphicMode
+              ? 'w-20 h-20 rounded-lg bg-[#09101d] p-0.5'
+              : 'w-24 h-16 rounded-lg'
           } shrink-0 border border-[#21355a] bg-[#131d31] hover:border-sky-400 cursor-pointer overflow-hidden group flex items-center justify-center transition-all`}
           title="Click to adjust image & choose frame shape"
         >
@@ -479,14 +498,14 @@ export function StudioImageEditor({
               src={value!}
               alt=""
               onError={() => setImgError(true)}
-              className="w-full h-full object-cover"
+              className={`w-full h-full ${isCardGraphicMode ? 'object-contain' : 'object-cover'}`}
             />
           ) : fallbackUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={fallbackUrl}
               alt=""
-              className="w-full h-full object-cover opacity-85"
+              className={`w-full h-full ${isCardGraphicMode ? 'object-contain' : 'object-cover'} opacity-85`}
             />
           ) : (
             <div className="flex flex-col items-center justify-center text-slate-500">
@@ -533,7 +552,8 @@ export function StudioImageEditor({
           setTempUrl={setTempUrl}
           initialShape={currentShape}
           aspect={aspect}
-          allowShapeToggle={allowShapeToggle}
+          allowShapeToggle={effectiveAllowShapeToggle}
+          consultantMode={consultantMode}
           onClose={() => setIsOpen(false)}
           onApply={handleApply}
           onRemove={() => {
@@ -558,6 +578,7 @@ function ImagePickerDialog({
   initialShape = 'square',
   aspect = 'video',
   allowShapeToggle = true,
+  consultantMode,
   onClose,
   onApply,
   onRemove,
@@ -572,6 +593,7 @@ function ImagePickerDialog({
   initialShape?: 'square' | 'circle'
   aspect?: 'square' | 'video' | 'portrait' | 'wide' | 'avatar' | 'card'
   allowShapeToggle?: boolean
+  consultantMode?: 'portrait' | 'card-graphic'
   onClose: () => void
   onApply: (url: string, shape: 'square' | 'circle') => void
   onRemove: () => void
@@ -607,7 +629,11 @@ function ImagePickerDialog({
   useEffect(() => {
     setDialogError(false)
     setNaturalDimensions(null)
-  }, [tempUrl])
+    if (consultantMode) {
+      setZoom(1)
+      setPan({ x: 0, y: 0 })
+    }
+  }, [tempUrl, consultantMode])
 
   // When switching shape, preserve pan/zoom or gently recenter
   const handleShapeChange = (newShape: 'square' | 'circle') => {
@@ -620,9 +646,29 @@ function ImagePickerDialog({
   }
 
   // Calculate frame dimension box for adjustment stage
+  const isCardGraphicMode = consultantMode === 'card-graphic'
   const getFrameDimensions = () => {
-    if (shape === 'circle') {
+    if (shape === 'circle' && !isCardGraphicMode) {
       return { width: 220, height: 220, radiusClass: 'rounded-full' }
+    }
+    if (isCardGraphicMode) {
+      // Consultant Profile Card Graphic: adapt viewport box to the card's natural aspect ratio (max 256x256) so NO forced crop ever occurs
+      if (naturalDimensions && naturalDimensions.w > 0 && naturalDimensions.h > 0) {
+        const maxSide = 256
+        if (naturalDimensions.w >= naturalDimensions.h) {
+          return {
+            width: maxSide,
+            height: Math.max(120, Math.round(maxSide * (naturalDimensions.h / naturalDimensions.w))),
+            radiusClass: 'rounded-2xl',
+          }
+        }
+        return {
+          width: Math.max(120, Math.round(maxSide * (naturalDimensions.w / naturalDimensions.h))),
+          height: maxSide,
+          radiusClass: 'rounded-2xl',
+        }
+      }
+      return { width: 240, height: 240, radiusClass: 'rounded-2xl' }
     }
     if (aspect === 'card') {
       // 4:3 Aspect Ratio (matches Doctor Card and Management Card 4:3 containers exactly: 240x180)
@@ -646,11 +692,19 @@ function ImagePickerDialog({
   // 1-Click Framing Helpers
   const handleFitFullPhoto = () => {
     if (!naturalDimensions) {
-      setZoom(0.7)
+      setZoom(isCardGraphicMode ? 1 : 0.7)
       setPan({ x: 0, y: 0 })
       return
     }
-    const fitScale = frameDim.width / Math.max(naturalDimensions.w, naturalDimensions.h)
+    if (isCardGraphicMode) {
+      // Natural-aspect card frame fits 100% of the graphic cleanly at zoom = 1, pan = (0, 0)
+      setZoom(1)
+      setPan({ x: 0, y: 0 })
+      return
+    }
+    const fitScale = consultantMode
+      ? Math.min(frameDim.width / naturalDimensions.w, frameDim.height / naturalDimensions.h)
+      : frameDim.width / Math.max(naturalDimensions.w, naturalDimensions.h)
     const baseScale = frameDim.width / Math.min(naturalDimensions.w, naturalDimensions.h)
     const optimalZoom = Math.max(0.15, parseFloat((fitScale / baseScale).toFixed(2)))
     setZoom(optimalZoom)
@@ -714,16 +768,21 @@ function ImagePickerDialog({
       return
     }
 
-    // Only skip canvas crop if user chose an untouched preset/existing URL in square frame with default zoom/pan
+    const effectiveShape: 'square' | 'circle' = isCardGraphicMode ? 'square' : shape
+    const isDefaultUntouchedCardGraphic =
+      isCardGraphicMode && zoom === 1 && pan.x === 0 && pan.y === 0
+
+    // Only skip canvas crop if Profile Card Graphic is at full uncropped 100% default framing (including newly uploaded local files!),
+    // or if user chose an untouched preset/existing URL in square frame with default zoom/pan
     const isUntouchedExistingUrl =
       !tempUrl.startsWith('data:image/') &&
       zoom === 1 &&
       pan.x === 0 &&
       pan.y === 0 &&
-      shape === 'square'
+      effectiveShape === 'square'
 
-    if (isUntouchedExistingUrl) {
-      onApply(tempUrl, shape)
+    if (isDefaultUntouchedCardGraphic || isUntouchedExistingUrl) {
+      onApply(tempUrl, effectiveShape)
       return
     }
 
@@ -732,29 +791,35 @@ function ImagePickerDialog({
       // High-res Canvas crop based on user's manual pan & zoom inside frame
       const croppedDataUrl = await cropImageToCanvas({
         imageUrl: tempUrl,
-        shape,
+        shape: effectiveShape,
         zoom,
         pan,
         frameWidth: frameDim.width,
         frameHeight: frameDim.height,
         naturalW: naturalDimensions?.w,
         naturalH: naturalDimensions?.h,
+        scaleMode: isCardGraphicMode ? 'contain' : 'cover-min',
       })
 
       if (croppedDataUrl) {
         // Upload cropped WebP/PNG dataUrl to permanent CDN storage
+        const bearer = typeof window !== 'undefined' ? sessionStorage.getItem('raazi_staff_bearer') : null
         const res = await fetch('/api/admin/upload', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+          },
           body: JSON.stringify({ dataUrl: croppedDataUrl, folder: 'uploads' }),
         })
         const data = await res.json()
         if (data.success && data.url) {
-          onApply(data.url, shape)
+          onApply(data.url, effectiveShape)
           return
         }
         // Fallback: If server upload fails, pass the high-res cropped dataUrl directly
-        onApply(croppedDataUrl, shape)
+        onApply(croppedDataUrl, effectiveShape)
         return
       }
     } catch (err) {
@@ -764,13 +829,15 @@ function ImagePickerDialog({
     }
 
     // Fallback if canvas crop or upload failed
-    onApply(tempUrl, shape)
+    onApply(tempUrl, effectiveShape)
   }
 
   // Compute live preview image dimensions to match canvas math
   const natW = naturalDimensions?.w || 600
   const natH = naturalDimensions?.h || 600
-  const baseScale = frameDim.width / Math.min(natW, natH)
+  const baseScale = isCardGraphicMode
+    ? Math.min(frameDim.width / natW, frameDim.height / natH)
+    : frameDim.width / Math.min(natW, natH)
   const previewImgW = Math.round(natW * baseScale * zoom)
   const previewImgH = Math.round(natH * baseScale * zoom)
 
@@ -841,7 +908,11 @@ function ImagePickerDialog({
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
               <Move className="w-3.5 h-3.5 text-sky-400" />
-              <span>Full Freedom Viewport (Drag to frame face perfectly):</span>
+              <span>
+                {isCardGraphicMode
+                  ? 'Full Profile Card Viewport (Uncropped Default — Drag/Zoom Optional):'
+                  : 'Full Freedom Viewport (Drag to frame face perfectly):'}
+              </span>
             </span>
             <div className="flex items-center gap-2 text-[10px] text-sky-300/80 font-mono">
               <span>Shape: {shape === 'circle' ? '⚪ Circle' : '🔲 Square'}</span>

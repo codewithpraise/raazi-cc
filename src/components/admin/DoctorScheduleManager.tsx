@@ -505,17 +505,63 @@ export function DoctorScheduleManager({
   // Expanded details drawer state
   const [expandedDoctorIds, setExpandedDoctorIds] = useState<Set<number>>(new Set())
 
-  // Keep recently edited/saved rows visible across search/filter changes until filters are cleared
+  // Keep recently edited/saved rows visible ONLY within the exact search/filter context they were edited in
   const [recentlyEditedIds, setRecentlyEditedIds] = useState<Set<number>>(new Set())
+  const [pinnedFilterKeyByDocId, setPinnedFilterKeyByDocId] = useState<Map<number, string>>(() => new Map())
 
   // Direct inline editing state
   const [inlineEditingIds, setInlineEditingIds] = useState<Set<number>>(new Set())
 
+  const currentFilterKey = useMemo(
+    () => `${searchQuery.trim().toLowerCase()}|${selectedDept}|${selectedSpec}|${selectedDay}|${statusFilter}`,
+    [searchQuery, selectedDept, selectedSpec, selectedDay, statusFilter]
+  )
+
+  const prevFilterKeyRef = useRef(currentFilterKey)
+  useEffect(() => {
+    if (prevFilterKeyRef.current !== currentFilterKey) {
+      prevFilterKeyRef.current = currentFilterKey
+      setRecentlyEditedIds(new Set())
+    }
+  }, [currentFilterKey])
+
+  const pinDoctorToCurrentFilter = useCallback(
+    (ids: number[]) => {
+      if (!ids || ids.length === 0) return
+      setPinnedFilterKeyByDocId(prev => {
+        const next = new Map(prev)
+        for (const rawId of ids) {
+          const numId = Number(rawId)
+          if (numId > 0) next.set(numId, currentFilterKey)
+        }
+        return next
+      })
+    },
+    [currentFilterKey]
+  )
+
+  const handleClearAllFilters = useCallback(() => {
+    setSearchQuery('')
+    setSelectedDept('all')
+    setSelectedSpec('all')
+    setSelectedDay('all')
+    setStatusFilter('all')
+    setRecentlyEditedIds(new Set())
+    setPinnedFilterKeyByDocId(new Map())
+    setExpandedDoctorIds(new Set())
+    setInlineEditingIds(new Set())
+    setPage(1)
+  }, [])
+
   const toggleInlineEdit = (id: number) => {
     setInlineEditingIds(prev => {
       const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
+      if (next.has(id)) {
+        next.delete(id)
+      } else {
+        next.add(id)
+        pinDoctorToCurrentFilter([id])
+      }
       return next
     })
   }
@@ -532,8 +578,12 @@ export function DoctorScheduleManager({
   const toggleDoctorDetails = (id: number) => {
     setExpandedDoctorIds(prev => {
       const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
+      if (next.has(id)) {
+        next.delete(id)
+      } else {
+        next.add(id)
+        pinDoctorToCurrentFilter([id])
+      }
       return next
     })
   }
@@ -1294,15 +1344,24 @@ function getShiftStatus(shift: OpdRow | undefined): 'ot_day' | 'on_leave' | 'not
     return true
   }, [searchQuery, originalDoctors, selectedDept, selectedDay, statusFilter])
 
-  // Filtered doctors — NEVER drop rows currently being edited, with unsaved edits, or recently saved in session
-  const filteredDoctors = useMemo(() => {
-    return doctors.filter(doc => {
-      if (
+  // Filtered doctors — pin edited/saved rows ONLY within the active search/filter where editing started
+  // so old searches NEVER pollute new unrelated searches or filter selections
+  const isDoctorPinnedInCurrentFilter = useCallback(
+    (doc: AdminDoctor) => {
+      const isTrackedState =
         inlineEditingIds.has(doc.id) ||
         expandedDoctorIds.has(doc.id) ||
         editedDoctorIds.has(doc.id) ||
         recentlyEditedIds.has(doc.id)
-      ) {
+      if (!isTrackedState) return false
+      return pinnedFilterKeyByDocId.get(doc.id) === currentFilterKey
+    },
+    [inlineEditingIds, expandedDoctorIds, editedDoctorIds, recentlyEditedIds, pinnedFilterKeyByDocId, currentFilterKey]
+  )
+
+  const filteredDoctors = useMemo(() => {
+    return doctors.filter(doc => {
+      if (isDoctorPinnedInCurrentFilter(doc)) {
         return true
       }
       return doesDoctorMatchFilters(doc)
@@ -1312,7 +1371,7 @@ function getShiftStatus(shift: OpdRow | undefined): 'ot_day' | 'on_leave' | 'not
       if (oA !== oB) return oA - oB
       return (a.name || '').localeCompare(b.name || '')
     })
-  }, [doctors, inlineEditingIds, expandedDoctorIds, editedDoctorIds, recentlyEditedIds, doesDoctorMatchFilters])
+  }, [doctors, isDoctorPinnedInCurrentFilter, doesDoctorMatchFilters])
 
   // Paginated doctors
   const totalPages = Math.ceil(filteredDoctors.length / pageSize) || 1
@@ -1491,6 +1550,7 @@ function getShiftStatus(shift: OpdRow | undefined): 'ot_day' | 'on_leave' | 'not
 
   // Row mutation helper (stages to React state + local browser safety vault)
   const updateDoctorRow = (id: number, updater: (prev: AdminDoctor) => AdminDoctor) => {
+    pinDoctorToCurrentFilter([id])
     setDoctors(prev => {
       const next = prev.map(d => (d.id === id ? updater(d) : d))
       syncDoctorsToLocalVault(next, [id])
@@ -1850,7 +1910,9 @@ function getShiftStatus(shift: OpdRow | undefined): 'ot_day' | 'on_leave' | 'not
         return nextOrig
       })
 
-      setRecentlyEditedIds(prev => new Set([...prev, ...payloadDoctors.map(d => Number(d.id))]))
+      const savedDocIds = payloadDoctors.map(d => Number(d.id))
+      setRecentlyEditedIds(prev => new Set([...prev, ...savedDocIds]))
+      pinDoctorToCurrentFilter(savedDocIds)
       setInlineEditingIds(prev => {
         const next = new Set(prev)
         payloadDoctors.forEach(d => next.delete(Number(d.id)))
@@ -2311,7 +2373,11 @@ function getShiftStatus(shift: OpdRow | undefined): 'ot_day' | 'on_leave' | 'not
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
+                onClick={() => {
+                  setSearchQuery('')
+                  setRecentlyEditedIds(new Set())
+                  setPage(1)
+                }}
                 className="absolute right-2.5 inset-y-0 my-auto h-6 w-6 flex items-center justify-center text-zinc-400 hover:text-white rounded-md hover:bg-zinc-800 transition-colors cursor-pointer z-20"
                 aria-label="Clear doctor search"
               >
@@ -2419,17 +2485,10 @@ function getShiftStatus(shift: OpdRow | undefined): 'ot_day' | 'on_leave' | 'not
                 {selectedIds.size} selected
               </span>
             )}
-            {(searchQuery || selectedDept !== 'all' || selectedSpec !== 'all' || selectedDay !== 'all' || statusFilter !== 'all') && (
+            {(searchQuery || selectedDept !== 'all' || selectedSpec !== 'all' || selectedDay !== 'all' || statusFilter !== 'all' || recentlyEditedIds.size > 0 || expandedDoctorIds.size > 0 || inlineEditingIds.size > 0 || pinnedFilterKeyByDocId.size > 0) && (
               <button
-                onClick={() => {
-                  setSearchQuery('')
-                  setSelectedDept('all')
-                  setSelectedSpec('all')
-                  setSelectedDay('all')
-                  setStatusFilter('all')
-                  setRecentlyEditedIds(new Set())
-                  setPage(1)
-                }}
+                type="button"
+                onClick={handleClearAllFilters}
                 className="text-sky-400 hover:text-sky-300 underline font-medium cursor-pointer"
               >
                 Clear all filters
@@ -2666,7 +2725,16 @@ function getShiftStatus(shift: OpdRow | undefined): 'ot_day' | 'on_leave' | 'not
                 <tr>
                   <td colSpan={10} className="py-16 text-center text-zinc-500">
                     <AlertCircle className="w-6 h-6 mx-auto text-zinc-600 mb-2" />
-                    <span>No doctors match the selected filters.</span>
+                    <div className="space-y-2">
+                      <div>No doctors match the selected filters.</div>
+                      <button
+                        type="button"
+                        onClick={handleClearAllFilters}
+                        className="text-sky-400 hover:text-sky-300 underline text-xs font-medium cursor-pointer"
+                      >
+                        Clear all filters
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ) : (
@@ -2715,6 +2783,7 @@ function getShiftStatus(shift: OpdRow | undefined): 'ot_day' | 'on_leave' | 'not
                                 updateDoctorRow(doctor.id, d => ({ ...d, imageUrl: clean, portraitUrl: clean, hasImage: Boolean(clean) }))
                               }}
                               aspect="card"
+                              consultantMode="portrait"
                               compact
                               label={`Photo for ${doctor.name}`}
                             />
@@ -2898,7 +2967,7 @@ function getShiftStatus(shift: OpdRow | undefined): 'ot_day' | 'on_leave' | 'not
                                         Saved
                                       </span>
                                     )}
-                                    {!doesDoctorMatchFilters(doctor) && (inlineEditingIds.has(doctor.id) || expandedDoctorIds.has(doctor.id) || isEdited || recentlyEditedIds.has(doctor.id)) && (
+                                    {!doesDoctorMatchFilters(doctor) && isDoctorPinnedInCurrentFilter(doctor) && (
                                       <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-sky-950/90 text-sky-300 border border-sky-700/70 shrink-0">
                                         Pinned while editing
                                       </span>
@@ -3594,6 +3663,7 @@ function getShiftStatus(shift: OpdRow | undefined): 'ot_day' | 'on_leave' | 'not
                                         updateDoctorRow(doctor.id, d => ({ ...d, imageUrl: clean, portraitUrl: clean, hasImage: Boolean(clean) }))
                                       }}
                                       aspect="card"
+                                      consultantMode="portrait"
                                       compact={false}
                                       label={`Portrait for ${doctor.name}`}
                                     />
@@ -3613,7 +3683,9 @@ function getShiftStatus(shift: OpdRow | undefined): 'ot_day' | 'on_leave' | 'not
                                       onChange={(newUrl) => {
                                         updateDoctorRow(doctor.id, d => ({ ...d, cardImageUrl: newUrl ?? null }))
                                       }}
-                                      aspect="wide"
+                                      aspect="card"
+                                      allowShapeToggle={false}
+                                      consultantMode="card-graphic"
                                       compact={false}
                                       placeholderText="No profile card image assigned (will show default credential card)"
                                       label={`Profile Card Graphic for ${doctor.name}`}
@@ -4115,6 +4187,7 @@ function getShiftStatus(shift: OpdRow | undefined): 'ot_day' | 'on_leave' | 'not
             setDoctors(prev => [newDoc, ...prev])
             setOriginalDoctors(prev => [newDoc, ...prev])
             setRecentlyEditedIds(prev => new Set([...prev, newDoc.id]))
+            pinDoctorToCurrentFilter([newDoc.id])
             setIsAddDoctorModalOpen(false)
             // Persist newly created consultant immediately in local safety vault
             const v = loadScheduleVault()
@@ -4227,6 +4300,7 @@ function getShiftStatus(shift: OpdRow | undefined): 'ot_day' | 'on_leave' | 'not
               throw new Error(res.data?.errors?.[0]?.error || res.data?.error || res.error || 'Failed to save imported schedules.')
             }
             setRecentlyEditedIds(prev => new Set([...prev, ...touchedIds]))
+            pinDoctorToCurrentFilter(touchedIds)
             try {
               const rawVault = localStorage.getItem(VAULT_STORAGE_KEY)
               let remainingUnsynced = 0

@@ -1274,7 +1274,7 @@ function DoctorCardComponent({ doctor, isUrdu = false, priority = false }: Docto
 
                 {/* Profile Presentation Stage */}
                 <div className="relative w-full flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-2 sm:p-3 flex flex-col items-center justify-center custom-modal-scrollbar">
-                  {hasPhoto && cardGraphicUrl && !modalImgError ? (
+                  {cardGraphicUrl && (hasPhoto || Boolean(doctor.cardImageUrl)) && !modalImgError ? (
                     /* Case A: Official Profile Graphic Certificate with Authoritative Live Schedule Sync */
                     <div className="w-full flex-1 min-h-0 flex flex-col items-center justify-center p-0.5 sm:p-1 overflow-hidden gap-2">
                       <img
