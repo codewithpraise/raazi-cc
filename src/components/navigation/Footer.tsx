@@ -252,10 +252,10 @@ export function Footer() {
             </h3>
             <ul className="space-y-2.5" role="list">
               {[
-                { href: '/appointments',  label: locale === 'ur' ? 'اپوائنٹمنٹ' : 'Appointments' },
-                { href: '/feedback',      label: locale === 'ur' ? 'مریضوں کی رائے / فیڈبیک' : 'Feedback' },
-                { href: '/patient-guide', label: tnav('patientGuide') },
-                { href: '/patient-rights',label: locale === 'ur' ? 'مریض کے حقوق' : 'Patient Rights' },
+                { href: '/appointments',        label: locale === 'ur' ? 'اپوائنٹمنٹ' : 'Appointments' },
+                { href: '/feedback',            label: locale === 'ur' ? 'مریضوں کی رائے / فیڈبیک' : 'Feedback' },
+                { href: '/patient-guide',       label: tnav('patientGuide') },
+                { href: '/legal/patient-rights',label: locale === 'ur' ? 'مریض کے حقوق' : 'Patient Rights' },
               ].map(({ href, label }) => (
                 <li key={href}>
                   <Link

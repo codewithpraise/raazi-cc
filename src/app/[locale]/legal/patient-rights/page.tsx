@@ -193,7 +193,7 @@ export default async function PatientRightsPage({ params }: Props) {
               </p>
             </div>
             <Link
-              href={lHref('/complaints')}
+              href={lHref('/legal/complaints')}
               className={isUrdu
                 ? 'font-urdu text-xs font-bold bg-brand-red-700 hover:bg-brand-red-800 text-white px-5 py-3 rounded-xl transition-colors shrink-0'
                 : 'text-xs font-bold bg-brand-red-700 hover:bg-brand-red-800 text-white px-5 py-3 rounded-xl transition-colors shrink-0'}

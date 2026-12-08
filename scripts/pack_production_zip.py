@@ -218,8 +218,39 @@ with zipfile.ZipFile(platform_zip, 'r') as zf:
     critical_checks = [
         ('.htaccess', True),
         ('index.html', True),
+        ('about.html', True),
+        ('contact.html', True),
+        ('career.html', True),
+        ('services.html', True),
+        ('services/index.html', True),
+        ('en/services.html', True),
+        ('ur/services.html', True),
+        ('ur/services/index.html', True),
+        ('services/diagnostic-centre.html', True),
+        ('services/pharmacy.html', True),
+        ('services/radiology.html', True),
+        ('e-services.html', True),
+        ('e-services/index.html', True),
+        ('departments.html', True),
+        ('departments/index.html', True),
         ('doctors.html', True),
         ('doctors/index.html', True),
+        ('doctor-timings.html', True),
+        ('locations.html', True),
+        ('news.html', True),
+        ('emergency.html', True),
+        ('donate.html', True),
+        ('gallery.html', True),
+        ('impact.html', True),
+        ('management.html', True),
+        ('patient-guide.html', True),
+        ('licenses.html', True),
+        ('search.html', True),
+        ('appointments.html', True),
+        ('legal.html', True),
+        ('clinical-reception-portal.html', True),
+        ('portal/appointments/schedule.html', True),
+        ('ur/portal/appointments.html', True),
         ('raazi-operations/login/index.html', True),
         ('raazi-operations/login.html', True),
         ('raazi-operations/schedule-manager/index.html', True),
@@ -265,7 +296,8 @@ with zipfile.ZipFile(platform_zip, 'r') as zf:
     print(f"\n  Directory Permission Mode: {dir_mode} (Expected: 0o40755 / rwxr-xr-x)")
     print(f"  File Permission Mode:      {file_mode} (Expected: 0o100644 / rw-r--r--)")
 
-    if all_pass and dir_mode == '0o40755' and file_mode == '0o100644':
+    if all_pass and has_css and dir_mode == '0o40755' and file_mode == '0o100644':
         print("\n🎉 ALL ARCHIVE INTEGRITY CHECKS PASSED PERFECTLY!")
     else:
-        print("\n⚠️ WARNING: Some archive integrity checks did not meet expectations!")
+        print(f"\n❌ ERROR: Archive integrity checks failed! (all_pass={all_pass}, has_css={has_css}, dir_mode={dir_mode}, file_mode={file_mode})")
+        raise SystemExit(1)

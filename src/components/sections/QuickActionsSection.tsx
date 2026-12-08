@@ -36,7 +36,7 @@ const DEPARTMENTS: DeptCard[] = [
     borderGlowColor: 'rgba(244, 63, 94, 0.7)',
   },
   {
-    href: '/departments/neurology',
+    href: '/doctors?q=Neurology',
     icon: <Brain className="h-6 w-6" aria-hidden />,
     nameEn: 'Neurology',          nameUr: 'اعصابی امراض',
     descEn: 'Brain & nervous system', descUr: 'دماغ اور اعصاب',
@@ -72,7 +72,7 @@ const DEPARTMENTS: DeptCard[] = [
     borderGlowColor: 'rgba(45, 212, 191, 0.7)',
   },
   {
-    href: '/departments/dermatology',
+    href: '/doctors?q=Dermatology',
     icon: <Activity className="h-6 w-6" aria-hidden />,
     nameEn: 'Dermatology',        nameUr: 'امراض جلد',
     descEn: 'Skin conditions',    descUr: 'جلد کی بیماریاں',
@@ -81,7 +81,7 @@ const DEPARTMENTS: DeptCard[] = [
     borderGlowColor: 'rgba(251, 146, 60, 0.7)',
   },
   {
-    href: '/departments/diagnostic-centre',
+    href: '/services/diagnostic-centre',
     icon: <Microscope className="h-6 w-6" aria-hidden />,
     nameEn: 'Diagnostics',        nameUr: 'تشخیص',
     descEn: 'Lab & pathology',    descUr: 'لیب اور پیتھالوجی',
@@ -99,7 +99,7 @@ const DEPARTMENTS: DeptCard[] = [
     borderGlowColor: 'rgba(129, 140, 248, 0.7)',
   },
   {
-    href: '/departments/psychiatry',
+    href: '/doctors?q=Psychiatry',
     icon: <Zap className="h-6 w-6" aria-hidden />,
     nameEn: 'Psychiatry',         nameUr: 'نفسیاتی امراض',
     descEn: 'Mental health',      descUr: 'ذہنی صحت',
@@ -108,7 +108,7 @@ const DEPARTMENTS: DeptCard[] = [
     borderGlowColor: 'rgba(167, 139, 250, 0.7)',
   },
   {
-    href: '/departments/surgery',
+    href: '/departments/general-surgery',
     icon: <Scissors className="h-6 w-6" aria-hidden />,
     nameEn: 'General Surgery',    nameUr: 'عام جراحی',
     descEn: 'Surgical procedures', descUr: 'جراحی طریقہ کار',
@@ -117,7 +117,7 @@ const DEPARTMENTS: DeptCard[] = [
     borderGlowColor: 'rgba(248, 113, 113, 0.7)',
   },
   {
-    href: '/departments/ent',
+    href: '/doctors?q=ENT',
     icon: <Ear className="h-6 w-6" aria-hidden />,
     nameEn: 'ENT',                nameUr: 'کان ناک گلا',
     descEn: 'Ear, Nose & Throat', descUr: 'کان، ناک اور گلے کے امراض',
@@ -126,7 +126,7 @@ const DEPARTMENTS: DeptCard[] = [
     borderGlowColor: 'rgba(34, 211, 238, 0.7)',
   },
   {
-    href: '/departments/dental',
+    href: '/doctors?q=Dental',
     icon: <Smile className="h-6 w-6" aria-hidden />,
     nameEn: 'Dental',             nameUr: 'دندان',
     descEn: 'Dental care',        descUr: 'دانتوں کی دیکھ بھال',

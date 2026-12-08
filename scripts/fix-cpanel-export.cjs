@@ -153,6 +153,10 @@ async function main() {
 
 DirectoryIndex index.html
 
+<IfModule mod_negotiation.c>
+  Options -MultiViews
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
@@ -180,12 +184,38 @@ DirectoryIndex index.html
   RewriteRule ^raazi-operations/login/?$ raazi-operations/login/index.html [L]
   RewriteRule ^raazi-operations/?$ /raazi-operations/login [R=302,L]
 
+  # Legacy short-path & slug aliases (Guarantee zero 404s for bookmarks or deep links)
+  RewriteRule ^(?:en/)?complaints/?$ /legal/complaints [R=301,L]
+  RewriteRule ^ur/complaints/?$ /ur/legal/complaints [R=301,L]
+  RewriteRule ^(?:en/)?patient-rights/?$ /legal/patient-rights [R=301,L]
+  RewriteRule ^ur/patient-rights/?$ /ur/legal/patient-rights [R=301,L]
+  RewriteRule ^(?:en/)?donation-policy/?$ /legal/donation-policy [R=301,L]
+  RewriteRule ^ur/donation-policy/?$ /ur/legal/donation-policy [R=301,L]
+  RewriteRule ^(?:en/)?accessibility/?$ /legal/accessibility [R=301,L]
+  RewriteRule ^ur/accessibility/?$ /ur/legal/accessibility [R=301,L]
+  RewriteRule ^(?:en/)?privacy/?$ /legal/privacy [R=301,L]
+  RewriteRule ^ur/privacy/?$ /ur/legal/privacy [R=301,L]
+  RewriteRule ^(?:en/)?terms/?$ /legal/terms [R=301,L]
+  RewriteRule ^ur/terms/?$ /ur/legal/terms [R=301,L]
+  RewriteRule ^(?:en/)?faq/?$ /patient-guide [R=301,L]
+  RewriteRule ^ur/faq/?$ /ur/patient-guide [R=301,L]
+  RewriteRule ^(?:en/)?departments/surgery/?$ /departments/general-surgery [R=301,L]
+  RewriteRule ^ur/departments/surgery/?$ /ur/departments/general-surgery [R=301,L]
+  RewriteRule ^(?:en/)?departments/diagnostic-centre/?$ /services/diagnostic-centre [R=301,L]
+  RewriteRule ^ur/departments/diagnostic-centre/?$ /ur/services/diagnostic-centre [R=301,L]
+  RewriteRule ^(?:en/)?locations/main-campus/?$ /locations/main-hospital [R=301,L]
+  RewriteRule ^ur/locations/main-campus/?$ /ur/locations/main-hospital [R=301,L]
+  RewriteRule ^(?:en/)?locations/childrens-hospital/?$ /locations/children-hospital [R=301,L]
+  RewriteRule ^ur/locations/childrens-hospital/?$ /ur/locations/children-hospital [R=301,L]
+  RewriteRule ^(?:en/)?locations/raazi-medical-centre/?$ /locations/polyclinic-2 [R=301,L]
+  RewriteRule ^ur/locations/raazi-medical-centre/?$ /ur/locations/polyclinic-2 [R=301,L]
+
   # Secret Clinical Reception & OPD Desk
   RewriteRule ^clinical-reception-portal/?$ clinical-reception-portal.html [L]
-  RewriteRule ^ur/clinical-reception-portal/?$ ur/clinical-reception-portal.html [L]
+  RewriteRule ^ur/clinical-reception-portal/?$ ur/portal/appointments.html [L]
   RewriteRule ^portal/appointments/schedule/?$ portal/appointments/schedule.html [L]
   RewriteRule ^portal/appointments/?$ clinical-reception-portal.html [L]
-  RewriteRule ^ur/portal/appointments/?$ ur/clinical-reception-portal.html [L]
+  RewriteRule ^ur/portal/appointments/?$ ur/portal/appointments.html [L]
 
   # Production Standalone PHP API Engine (Powers all cPanel dynamic APIs directly)
   RewriteCond %{HTTP:Authorization} ^(.*)
@@ -208,16 +238,19 @@ DirectoryIndex index.html
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^_next/static/chunks/app/%5Blocale%5D/(.*)$ _next/static/chunks/app/%5Blocale%5D/$1 [L]
 
-  # 3. Clean routing: If request is not a file, check for .html or /index.html
+  # 3. Clean routing: serve extensionless .html URLs (even when a namesake directory like services/ exists)
+  #    and serve directory/index.html cleanly for trailing-slash directory URLs without 404 or 403
   RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME}.html -f
-  RewriteRule ^(.*)$ $1.html [L]
+  RewriteRule ^(.+?)/?$ $1.html [L]
+
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.*?)/?$ $1/index.html [L]
 
   RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME}/index.html -f
-  RewriteRule ^(.*)$ $1/index.html [L]
+  RewriteRule ^(.+?)/?$ $1/index.html [L]
 </IfModule>
 
 # 4. Error 404 Fallback to custom branded page

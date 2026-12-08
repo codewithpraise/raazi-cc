@@ -83,6 +83,20 @@ if os.path.exists(serverAppDir):
                     os.remove(os.path.join(root, f))
                     purged_html += 1
         print(f"   ✓ Cleared {purged_html} stale HTML files from out/ prior to syncing {fresh_html_count} compiled pages")
+        # Prune stale empty directories left behind from renamed/removed slugs so Apache never hits empty dirs
+        pruned_dirs = 0
+        for root_dir_walk, _, _ in os.walk(outDir, topdown=False):
+            rel_walk = os.path.relpath(root_dir_walk, outDir).replace("\\", "/")
+            if rel_walk == "." or rel_walk.startswith(("api", "media", "images", "documents", "fonts", "_next", ".well-known")):
+                continue
+            try:
+                if not os.listdir(root_dir_walk):
+                    os.rmdir(root_dir_walk)
+                    pruned_dirs += 1
+            except OSError:
+                pass
+        if pruned_dirs:
+            print(f"   ✓ Pruned {pruned_dirs} stale empty directories from out/")
 
     for root, dirs, files in os.walk(serverAppDir):
         rel_root = os.path.relpath(root, serverAppDir).replace("\\", "/")

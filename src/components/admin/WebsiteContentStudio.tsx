@@ -413,8 +413,8 @@ function ContentStudioInner() {
     { href: 'http://124.109.36.27/HMIS/pathology/Patient_Search_Final_Report.aspx', labelEn: 'Online Lab Reports Portal', labelUr: 'آن لائن لیب رپورٹ پورٹل' },
     { href: '/appointments', labelEn: 'Book Appointment / Token Desk', labelUr: 'اپوائنٹمنٹ و ٹوکن رہنمائی' },
     { href: '/patient-guide', labelEn: 'Patient & Visitor Guide', labelUr: 'ہسپتال آمد سے قبل رہنمائی' },
-    { href: '/patient-rights', labelEn: 'Patient Rights & Charter', labelUr: 'مریض کے حقوق اور چارٹر' },
-    { href: '/complaints', labelEn: 'Complaints & Feedback', labelUr: 'شکایات و آراء سیل' },
+    { href: '/legal/patient-rights', labelEn: 'Patient Rights & Charter', labelUr: 'مریض کے حقوق اور چارٹر' },
+    { href: '/legal/complaints', labelEn: 'Complaints & Feedback', labelUr: 'شکایات و آراء سیل' },
   ])
 
   const [hospitalOverviewNavItems, setHospitalOverviewNavItems] = useState([

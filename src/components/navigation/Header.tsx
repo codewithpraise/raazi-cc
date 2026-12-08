@@ -1563,7 +1563,7 @@ export function Header() {
 
                         {/* Patient Rights */}
                         <Link
-                          href={localizedHref('/patient-rights')}
+                          href={localizedHref('/legal/patient-rights')}
                           onClick={() => setIsMenuOpen(false)}
                           className="flex items-center justify-between p-2 rounded-lg text-neutral-700 dark:text-zinc-300 hover:bg-neutral-100 dark:hover:bg-zinc-800/60 font-semibold transition-colors"
                         >
@@ -1576,7 +1576,7 @@ export function Header() {
 
                         {/* Complaints */}
                         <Link
-                          href={localizedHref('/complaints')}
+                          href={localizedHref('/legal/complaints')}
                           onClick={() => setIsMenuOpen(false)}
                           className="flex items-center justify-between p-2 rounded-lg text-neutral-700 dark:text-zinc-300 hover:bg-neutral-100 dark:hover:bg-zinc-800/60 font-semibold transition-colors"
                         >
@@ -1729,7 +1729,7 @@ export function Header() {
 
                   {/* Donation Policy & Meezan Bank Accounts */}
                   <Link
-                    href={localizedHref('/donation-policy')}
+                    href={localizedHref('/legal/donation-policy')}
                     onClick={() => setIsMenuOpen(false)}
                     className="flex items-center justify-between p-2.5 rounded-xl text-neutral-800 dark:text-zinc-200 hover:bg-neutral-100 dark:hover:bg-zinc-800/60 font-semibold text-xs transition-colors"
                   >

@@ -179,3 +179,64 @@ describe('Cross-Device Schedule Manager, CMS & Roster PDF Sync', () => {
     expect(php).toContain("foreach ($pubInit as $pubDoc)")
   })
 })
+
+describe('Static Export Route & .htaccess 404 Prevention', () => {
+  it('forces static generation on /services without server searchParams and suspends client useSearchParams', () => {
+    const servicesPage = read('src/app/[locale]/services/page.tsx')
+    expect(servicesPage).toContain("export const dynamic = 'force-static'")
+    expect(servicesPage).toContain('export async function generateStaticParams')
+    expect(servicesPage).not.toContain('searchParams')
+    expect(servicesPage).toContain('<ServicesDirectoryClient')
+
+    const servicesClient = read('src/components/sections/ServicesDirectoryClient.tsx')
+    expect(servicesClient).toContain("'use client'")
+    expect(servicesClient).toContain('useSearchParams')
+    expect(servicesClient).toContain('<Suspense')
+  })
+
+  it('prevents MultiViews/directory-shadowing 404s and invalid Urdu portal targets in .htaccess generators', () => {
+    const fix = read('scripts/fix-cpanel-export.cjs')
+    const pubHt = read('public/.htaccess')
+    for (const src of [fix, pubHt]) {
+      expect(src).toContain('Options -MultiViews')
+      expect(src).toContain('RewriteCond %{REQUEST_FILENAME}.html -f')
+      expect(src).toContain('RewriteRule ^(.+?)/?$ $1.html [L]')
+      expect(src).not.toContain('ur/clinical-reception-portal.html')
+      expect(src).toContain('RewriteRule ^ur/portal/appointments/?$ ur/portal/appointments.html [L]')
+    }
+
+    const syncPy = read('scripts/sync_fresh_build_to_out.py')
+    expect(syncPy).toContain('pruned_dirs')
+    expect(syncPy).toContain('os.rmdir(root_dir_walk)')
+  })
+
+  it('uses canonical built routes in navigation, footer, quick actions, and legal pages (zero broken internal links)', () => {
+    const header = read('src/components/navigation/Header.tsx')
+    expect(header).not.toContain("localizedHref('/complaints')")
+    expect(header).not.toContain("localizedHref('/patient-rights')")
+    expect(header).not.toContain("localizedHref('/donation-policy')")
+    expect(header).toContain("localizedHref('/legal/complaints')")
+    expect(header).toContain("localizedHref('/legal/patient-rights')")
+    expect(header).toContain("localizedHref('/legal/donation-policy')")
+
+    const footer = read('src/components/navigation/Footer.tsx')
+    expect(footer).not.toContain("href: '/patient-rights'")
+    expect(footer).toContain("href: '/legal/patient-rights'")
+
+    const modal = read('src/components/navigation/AllPagesModal.tsx')
+    expect(modal).not.toContain("href: '/faq'")
+    expect(modal).not.toContain("href: '/locations/main-campus'")
+    expect(modal).not.toContain("href: '/locations/childrens-hospital'")
+    expect(modal).not.toContain("href: '/locations/raazi-medical-centre'")
+
+    const quick = read('src/components/sections/QuickActionsSection.tsx')
+    expect(quick).not.toContain("href: '/departments/surgery'")
+    expect(quick).not.toContain("href: '/departments/diagnostic-centre'")
+    expect(quick).toContain("href: '/departments/general-surgery'")
+    expect(quick).toContain("href: '/services/diagnostic-centre'")
+
+    const rights = read('src/app/[locale]/legal/patient-rights/page.tsx')
+    expect(rights).not.toContain("lHref('/complaints')")
+    expect(rights).toContain("lHref('/legal/complaints')")
+  })
+})
