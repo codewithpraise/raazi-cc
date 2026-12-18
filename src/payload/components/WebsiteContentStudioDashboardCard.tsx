@@ -142,14 +142,116 @@ export function WebsiteContentStudioDashboardCard() {
         </div>
 
         <p style={{ margin: 0, fontSize: '13px', lineHeight: '1.6', color: '#cbd5e1' }}>
-          Non-technical visual page editor accurately mirroring the 8 core public website structures in identical layout and section order:
-          <strong> Home Page (Hero, Stats, Services)</strong>, <strong>Consultants & OPD Schedules</strong>,{' '}
-          <strong>Departments</strong>, <strong>Services Catalog</strong>, <strong>Emergency (Blocks R-5, R-6, R-10)</strong>,{' '}
-          <strong>Facilities & Hierarchy</strong>, <strong>Lab Reports & External Portals</strong>, and{' '}
-          <strong>Global Website Settings</strong> with side-by-side English & Urdu paired fields.
+          Non-technical visual page editor accurately mirroring all public website sections with 1-click{' '}
+          <strong>Single or Multi-Image Galleries</strong>,{' '}
+          <strong>6-Way Image Positioning (Top, Under Title, Left, Right, Below, Hidden)</strong>, and{' '}
+          <strong>Drag-Free Page Section Reordering</strong> across Careers, News, Home, Consultants, Services, and Emergency pages.
         </p>
 
-        {/* 8 Studio Quick Jump Buttons */}
+        {/* Dedicated Featured Workflow Cards for Careers & News Media / Image Positioning */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            gap: '12px',
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: 'rgba(6, 78, 59, 0.28)',
+              border: '1px solid rgba(52, 211, 153, 0.35)',
+              borderRadius: '12px',
+              padding: '12px 14px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '12px', fontWeight: 800, color: '#6ee7b7' }}>
+                💼 Careers Page Media & Layout (/career)
+              </div>
+              <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>
+                Upload 4:5 hiring flyers & place images on Header, Hiring Showcase, Vacancies, CV & HR cards.
+              </div>
+            </div>
+            <Link
+              href="/raazi-operations/content-studio?tab=careers"
+              style={{
+                padding: '6px 12px',
+                borderRadius: '8px',
+                backgroundColor: '#059669',
+                color: '#ffffff',
+                fontSize: '11px',
+                fontWeight: 700,
+                textDecoration: 'none',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Open Careers Studio →
+            </Link>
+          </div>
+
+          <div
+            style={{
+              backgroundColor: 'rgba(136, 19, 55, 0.28)',
+              border: '1px solid rgba(251, 113, 133, 0.35)',
+              borderRadius: '12px',
+              padding: '12px 14px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: '12px', fontWeight: 800, color: '#fda4af' }}>
+                📰 News & Project Galleries (/news)
+              </div>
+              <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>
+                Add 1 or N project photos (Raazi 5 / Raazi 7) & position pictures anywhere on Header, Sections & Bulletins.
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              <Link
+                href="/raazi-operations/content-studio?tab=news"
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  backgroundColor: '#e11d48',
+                  color: '#ffffff',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Open News Studio →
+              </Link>
+              <Link
+                href="/admin/collections/news-articles"
+                style={{
+                  padding: '6px 10px',
+                  borderRadius: '8px',
+                  backgroundColor: 'rgba(255,255,255,0.08)',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                  color: '#f8fafc',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                CMS Collection
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* 10 Studio Quick Jump Buttons */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', paddingTop: '4px' }}>
           <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             Quick Jump:

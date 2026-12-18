@@ -26,10 +26,16 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { PayloadImagePositionField as PayloadImagePositionField_31332ed1a73fa05fedd5f31b3a72b4ae } from '@/payload/components/PayloadImagePositionField'
+import { PayloadImageSizeField as PayloadImageSizeField_31332ed1a73fa05fedd5f31b3a72b4ae } from '@/payload/components/PayloadImagePositionField'
 import { LinkToDoc as LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { ReindexButton as ReindexButton_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
+import { default as default_ee083e57cfeceb6433911927d214e2fa } from '@/payload/components/Icon'
 import { default as default_91bbc66a9b3ed1dae52e0caef1a54af7 } from '@/payload/components/Logo'
+import { default as default_756ab42a1e18db9c1c61fb9be2afbdd9 } from '@/payload/components/AdminDashboardTabs'
+import { default as default_cfc8cf3f72ee58e1ffcf5ce612e2b1aa } from '@/payload/components/WebsiteContentStudioDashboardCard'
 import { default as default_bf8f44b8bb9f6a99679e8f7fd120c8ca } from '@/payload/components/DoctorScheduleManagerDashboardCard'
+import { default as default_bca8cf634db060626eeff1a7b59fc255 } from '@/payload/components/WebsiteContentStudioNavLink'
 import { default as default_cc550c647e431f6bb480f9b1ea9ea2dd } from '@/payload/components/DoctorScheduleManagerNavLink'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
@@ -64,10 +70,16 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "@/payload/components/PayloadImagePositionField#PayloadImagePositionField": PayloadImagePositionField_31332ed1a73fa05fedd5f31b3a72b4ae,
+  "@/payload/components/PayloadImagePositionField#PayloadImageSizeField": PayloadImageSizeField_31332ed1a73fa05fedd5f31b3a72b4ae,
   "@payloadcms/plugin-search/client#LinkToDoc": LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634,
   "@payloadcms/plugin-search/client#ReindexButton": ReindexButton_aead06e4cbf6b2620c5c51c9ab283634,
+  "@/payload/components/Icon#default": default_ee083e57cfeceb6433911927d214e2fa,
   "@/payload/components/Logo#default": default_91bbc66a9b3ed1dae52e0caef1a54af7,
+  "@/payload/components/AdminDashboardTabs#default": default_756ab42a1e18db9c1c61fb9be2afbdd9,
+  "@/payload/components/WebsiteContentStudioDashboardCard#default": default_cfc8cf3f72ee58e1ffcf5ce612e2b1aa,
   "@/payload/components/DoctorScheduleManagerDashboardCard#default": default_bf8f44b8bb9f6a99679e8f7fd120c8ca,
+  "@/payload/components/WebsiteContentStudioNavLink#default": default_bca8cf634db060626eeff1a7b59fc255,
   "@/payload/components/DoctorScheduleManagerNavLink#default": default_cc550c647e431f6bb480f9b1ea9ea2dd,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24

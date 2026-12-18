@@ -17,6 +17,93 @@ export interface StudioGalleryImage {
   captionUr?: string
 }
 
+export type StudioImagePosition = 'top' | 'below-title' | 'left' | 'right' | 'bottom' | 'none'
+export type StudioImageSize = 'compact' | 'balanced' | 'full'
+
+export type CareerPageBlockId =
+  | 'header'
+  | 'hiring_gallery'
+  | 'dynamic_sections'
+  | 'cv_submission'
+  | 'hr_contact'
+
+export type NewsPageBlockId = 'header' | 'dynamic_sections' | 'bulletins'
+
+export const DEFAULT_CAREER_BLOCK_ORDER: CareerPageBlockId[] = [
+  'header',
+  'hiring_gallery',
+  'dynamic_sections',
+  'cv_submission',
+  'hr_contact',
+]
+
+export const DEFAULT_NEWS_BLOCK_ORDER: NewsPageBlockId[] = [
+  'header',
+  'dynamic_sections',
+  'bulletins',
+]
+
+const VALID_IMAGE_POSITIONS = new Set<StudioImagePosition>([
+  'top',
+  'below-title',
+  'left',
+  'right',
+  'bottom',
+  'none',
+])
+
+const VALID_IMAGE_SIZES = new Set<StudioImageSize>(['compact', 'balanced', 'full'])
+
+export function normalizeImagePosition(
+  pos: unknown,
+  fallback: StudioImagePosition = 'bottom'
+): StudioImagePosition {
+  return typeof pos === 'string' && VALID_IMAGE_POSITIONS.has(pos as StudioImagePosition)
+    ? (pos as StudioImagePosition)
+    : fallback
+}
+
+export function normalizeImageSize(
+  size: unknown,
+  fallback: StudioImageSize = 'balanced'
+): StudioImageSize {
+  return typeof size === 'string' && VALID_IMAGE_SIZES.has(size as StudioImageSize)
+    ? (size as StudioImageSize)
+    : fallback
+}
+
+export function normalizeCareerBlockOrder(order: unknown): CareerPageBlockId[] {
+  const valid = new Set<CareerPageBlockId>(DEFAULT_CAREER_BLOCK_ORDER)
+  const out: CareerPageBlockId[] = []
+  if (Array.isArray(order)) {
+    for (const item of order) {
+      if (typeof item === 'string' && valid.has(item as CareerPageBlockId) && !out.includes(item as CareerPageBlockId)) {
+        out.push(item as CareerPageBlockId)
+      }
+    }
+  }
+  for (const fallbackId of DEFAULT_CAREER_BLOCK_ORDER) {
+    if (!out.includes(fallbackId)) out.push(fallbackId)
+  }
+  return out
+}
+
+export function normalizeNewsBlockOrder(order: unknown): NewsPageBlockId[] {
+  const valid = new Set<NewsPageBlockId>(DEFAULT_NEWS_BLOCK_ORDER)
+  const out: NewsPageBlockId[] = []
+  if (Array.isArray(order)) {
+    for (const item of order) {
+      if (typeof item === 'string' && valid.has(item as NewsPageBlockId) && !out.includes(item as NewsPageBlockId)) {
+        out.push(item as NewsPageBlockId)
+      }
+    }
+  }
+  for (const fallbackId of DEFAULT_NEWS_BLOCK_ORDER) {
+    if (!out.includes(fallbackId)) out.push(fallbackId)
+  }
+  return out
+}
+
 export interface DynamicCmsSection {
   id: string
   titleEn: string
@@ -30,7 +117,8 @@ export interface DynamicCmsSection {
   imageUrl?: string | null
   imageAltEn?: string
   imageAltUr?: string
-  imagePosition?: 'left' | 'right' | 'top' | 'bottom' | 'none'
+  imagePosition?: StudioImagePosition
+  imageSize?: StudioImageSize
   /** Multi-image gallery (1..N pictures). When empty, the legacy single `imageUrl` is used. */
   images?: StudioGalleryImage[]
   layoutStyle?: 'feature' | 'banner' | 'card' | 'callout'
@@ -137,21 +225,26 @@ export const MAX_GALLERY_IMAGES = 40
  * Normalises ANY image-bearing studio item into one ordered gallery:
  *  - `images[]` (multi-image) wins when it has at least one valid picture;
  *  - otherwise the legacy single `imageUrl` becomes a one-picture gallery;
- *  - `imagePosition === 'none'` (and no gallery pictures) means "text only".
- * Both modes therefore render through the very same code path.
+ *  - `imagePosition === 'none'` means hidden publicly (`includeHidden: false`),
+ *    while `{ includeHidden: true }` preserves uploaded pictures in admin pickers.
  */
-export function resolveGalleryImages(item: {
-  images?: StudioGalleryImage[] | null
-  imageUrl?: string | null
-  imagePosition?: string | null
-  heroImageUrl?: string | null
-}): StudioGalleryImage[] {
+export function resolveGalleryImages(
+  item: {
+    images?: StudioGalleryImage[] | null
+    imageUrl?: string | null
+    imagePosition?: string | null
+    heroImageUrl?: string | null
+  },
+  options?: { includeHidden?: boolean }
+): StudioGalleryImage[] {
+  const includeHidden = Boolean(options?.includeHidden)
+  if (!includeHidden && item.imagePosition === 'none') return []
+
   const gallery = Array.isArray(item.images)
     ? item.images.filter((img) => img && typeof img.url === 'string' && img.url.trim() !== '')
     : []
   if (gallery.length > 0) return gallery.slice(0, MAX_GALLERY_IMAGES)
 
-  if (item.imagePosition === 'none') return []
   const single = (item.imageUrl || item.heroImageUrl || '').trim()
   if (!single || single === '__NONE__') return []
   return [{ id: 'single-image', url: single }]

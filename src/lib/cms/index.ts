@@ -1000,7 +1000,8 @@ export interface CmsNewsArticle {
   content?: any
   heroImageUrl?: string | null
   imageUrl?: string | null
-  imagePosition?: 'top' | 'left' | 'none'
+  imagePosition?: StudioImagePosition
+  imageSize?: StudioImageSize
   images?: StudioGalleryImage[]
   publishedAt: string
   category: string
@@ -1014,6 +1015,10 @@ export async function getCmsNewsHeader(locale: 'en' | 'ur' = 'en'): Promise<{
   title: string
   excerpt: string
   bulletinsHeading: string
+  headerImages: StudioGalleryImage[]
+  headerImagePosition: StudioImagePosition
+  headerImageSize: StudioImageSize
+  blockOrder: NewsPageBlockId[]
 }> {
   const isUrdu = locale === 'ur'
   const defaults = {
@@ -1023,6 +1028,10 @@ export async function getCmsNewsHeader(locale: 'en' | 'ur' = 'en'): Promise<{
       ? 'الخدمت راضی ہسپتال راولپنڈی کے زیر اہتمام ہونے والے فلاحی طبی کیمپس، نئی تشخیصی مشینری کی تنصیب اور عوامی صحت کی اہم ہدایات۔'
       : 'Stay informed on upcoming community welfare medical camps, clinical technology advancements, and seasonal health alerts from Raazi Hospital.',
     bulletinsHeading: isUrdu ? 'شائع شدہ خبریں و بیانات' : 'Published Bulletins & Press Releases',
+    headerImages: [] as StudioGalleryImage[],
+    headerImagePosition: 'bottom' as StudioImagePosition,
+    headerImageSize: 'balanced' as StudioImageSize,
+    blockOrder: DEFAULT_NEWS_BLOCK_ORDER,
   }
 
   if (isDatabaseConfigured()) {
@@ -1034,6 +1043,10 @@ export async function getCmsNewsHeader(locale: 'en' | 'ur' = 'en'): Promise<{
           title: isUrdu ? (studio.newsTitleUr || defaults.title) : (studio.newsTitleEn || defaults.title),
           excerpt: isUrdu ? (studio.newsExcerptUr || defaults.excerpt) : (studio.newsExcerptEn || defaults.excerpt),
           bulletinsHeading: isUrdu ? (studio.newsBulletinsHeadingUr || defaults.bulletinsHeading) : (studio.newsBulletinsHeadingEn || defaults.bulletinsHeading),
+          headerImages: Array.isArray(studio.newsHeaderImages) ? studio.newsHeaderImages : defaults.headerImages,
+          headerImagePosition: normalizeImagePosition(studio.newsHeaderImagePosition, defaults.headerImagePosition),
+          headerImageSize: normalizeImageSize(studio.newsHeaderImageSize, defaults.headerImageSize),
+          blockOrder: normalizeNewsBlockOrder(studio.newsBlockOrder),
         }
       }
     } catch (err: any) {
@@ -1067,7 +1080,8 @@ export async function getCmsNewsArticles(locale: 'en' | 'ur' = 'en'): Promise<Cm
             content: locale === 'ur' && a.contentUr ? a.contentUr : (a.contentEn || ''),
             heroImageUrl: a.heroImageUrl || a.imageUrl || null,
             imageUrl: a.imageUrl || a.heroImageUrl || null,
-            imagePosition: a.imagePosition,
+            imagePosition: normalizeImagePosition(a.imagePosition, 'bottom'),
+            imageSize: normalizeImageSize(a.imageSize, 'balanced'),
             images: Array.isArray(a.images) ? a.images : undefined,
             publishedAt: a.publishedAt || new Date().toISOString(),
             category: a.category || 'hospital_news',
@@ -1115,6 +1129,8 @@ export async function getCmsNewsArticles(locale: 'en' | 'ur' = 'en'): Promise<Cm
             content: doc.content || undefined,
             heroImageUrl: heroUrl || docGallery[0]?.url || null,
             imageUrl: heroUrl || docGallery[0]?.url || null,
+            imagePosition: normalizeImagePosition(doc.imagePosition, 'bottom'),
+            imageSize: normalizeImageSize(doc.imageSize, 'balanced'),
             images: docGallery.length > 0 ? docGallery : undefined,
             publishedAt: doc.publishedAt || new Date().toISOString(),
             category: cat,
@@ -1388,6 +1404,8 @@ export interface CmsPageData {
   excerpt?: string
   content?: any
   heroImageUrl?: string | null
+  imagePosition?: StudioImagePosition
+  imageSize?: StudioImageSize
   images?: { url: string; caption?: string }[]
   isActive: boolean
 }
@@ -1428,6 +1446,8 @@ async function fetchCmsPageBySlugRaw(slug: string, locale: 'en' | 'ur' = 'en'): 
           excerpt: doc.excerpt || undefined,
           content: doc.content || undefined,
           heroImageUrl: heroUrl,
+          imagePosition: normalizeImagePosition(doc.imagePosition, 'bottom'),
+          imageSize: normalizeImageSize(doc.imageSize, 'balanced'),
           images: mappedImages.length > 0 ? mappedImages : undefined,
           isActive: Boolean(doc.isActive),
         }
@@ -1773,16 +1793,32 @@ async function overlayStudioDoctors(doctors: Doctor[]): Promise<Doctor[]> {
 
 export {
   type DynamicCmsSection,
+  type StudioImagePosition,
+  type StudioImageSize,
+  type CareerPageBlockId,
+  type NewsPageBlockId,
   DEFAULT_CAREER_SECTIONS,
   DEFAULT_NEWS_SECTIONS,
   DEFAULT_ABOUT_SECTIONS,
+  DEFAULT_CAREER_BLOCK_ORDER,
+  DEFAULT_NEWS_BLOCK_ORDER,
 } from './dynamic-sections'
 import {
   type DynamicCmsSection,
   type StudioGalleryImage,
+  type StudioImagePosition,
+  type StudioImageSize,
+  type CareerPageBlockId,
+  type NewsPageBlockId,
   DEFAULT_CAREER_SECTIONS,
   DEFAULT_NEWS_SECTIONS,
   DEFAULT_ABOUT_SECTIONS,
+  DEFAULT_CAREER_BLOCK_ORDER,
+  DEFAULT_NEWS_BLOCK_ORDER,
+  normalizeImagePosition,
+  normalizeImageSize,
+  normalizeCareerBlockOrder,
+  normalizeNewsBlockOrder,
 } from './dynamic-sections'
 
 export async function getCmsCareerSections(): Promise<DynamicCmsSection[]> {
@@ -1823,10 +1859,23 @@ export async function getCmsCareerData(locale: 'en' | 'ur' = 'en'): Promise<{
   title: string
   excerpt: string
   heroImageUrl: string | null
+  headerImages: StudioGalleryImage[]
+  headerImagePosition: StudioImagePosition
+  headerImageSize: StudioImageSize
+  galleryHeading: string
   galleryImages: StudioGalleryImage[]
+  galleryImagePosition: StudioImagePosition
+  galleryImageSize: StudioImageSize
   cvHeading: string
   cvBody: string
+  cvImages: StudioGalleryImage[]
+  cvImagePosition: StudioImagePosition
+  cvImageSize: StudioImageSize
   hrHeading: string
+  hrImages: StudioGalleryImage[]
+  hrImagePosition: StudioImagePosition
+  hrImageSize: StudioImageSize
+  blockOrder: CareerPageBlockId[]
   phone: string
   email: string
 }> {
@@ -1837,12 +1886,25 @@ export async function getCmsCareerData(locale: 'en' | 'ur' = 'en'): Promise<{
       ? 'انسانیت کی خدمت اور شاندار طبی ماحول میں شمولیت اختیار کریں۔ پنجاب ہیلتھ کیئر کمیشن سے تصدیق شدہ کیٹگری-۱ ہسپتال میں کیریئر رہنمائی۔'
       : 'Join our mission of compassionate, high-standard patient care. Explore clinical and administrative career opportunities at Alkhidmat Raazi Hospital Rawalpindi.',
     heroImageUrl: null,
+    headerImages: [] as StudioGalleryImage[],
+    headerImagePosition: 'bottom' as StudioImagePosition,
+    headerImageSize: 'balanced' as StudioImageSize,
+    galleryHeading: isUrdu ? 'ملازمت کے حالیہ اشتہارات و مواقع' : 'Current Hiring Announcements',
     galleryImages: [] as StudioGalleryImage[],
+    galleryImagePosition: 'below-title' as StudioImagePosition,
+    galleryImageSize: 'balanced' as StudioImageSize,
     cvHeading: isUrdu ? 'مستقبل کے مواقع کے لیے سی وی ارسال کریں' : 'Submit Your CV for Upcoming Opportunities',
     cvBody: isUrdu
       ? 'الخدمت راضی ہسپتال میں ڈاکٹرز، نرسنگ اور پیرامیڈیکل اسٹاف کی بھرتی وقتاً فوقتاً کی جاتی ہے۔ اپنا اپڈیٹ شدہ سی وی محکمہ ہیومن ریسورسز کو ارسال کریں۔'
       : 'Alkhidmat Raazi Hospital continuously accepts qualified applications for medical consultants, nursing officers, and clinical support staff for upcoming departmental rosters.',
+    cvImages: [] as StudioGalleryImage[],
+    cvImagePosition: 'bottom' as StudioImagePosition,
+    cvImageSize: 'balanced' as StudioImageSize,
     hrHeading: isUrdu ? 'محکمہ ہیومن ریسورسز سے رابطہ' : 'Connect with Human Resources',
+    hrImages: [] as StudioGalleryImage[],
+    hrImagePosition: 'bottom' as StudioImagePosition,
+    hrImageSize: 'balanced' as StudioImageSize,
+    blockOrder: DEFAULT_CAREER_BLOCK_ORDER,
     phone: '051 4906611',
     email: 'jobs@alkhidmat.com',
   }
@@ -1855,10 +1917,25 @@ export async function getCmsCareerData(locale: 'en' | 'ur' = 'en'): Promise<{
           title: isUrdu ? (studio.careerTitleUr || defaults.title) : (studio.careerTitleEn || defaults.title),
           excerpt: isUrdu ? (studio.careerExcerptUr || defaults.excerpt) : (studio.careerExcerptEn || defaults.excerpt),
           heroImageUrl: studio.careerHeroImage || defaults.heroImageUrl,
+          headerImages: Array.isArray(studio.careerHeaderImages) ? studio.careerHeaderImages : defaults.headerImages,
+          headerImagePosition: normalizeImagePosition(studio.careerHeaderImagePosition, defaults.headerImagePosition),
+          headerImageSize: normalizeImageSize(studio.careerHeaderImageSize, defaults.headerImageSize),
+          galleryHeading: isUrdu
+            ? (studio.careerGalleryHeadingUr || defaults.galleryHeading)
+            : (studio.careerGalleryHeadingEn || defaults.galleryHeading),
           galleryImages: Array.isArray(studio.careerGalleryImages) ? studio.careerGalleryImages : defaults.galleryImages,
+          galleryImagePosition: normalizeImagePosition(studio.careerGalleryImagePosition, defaults.galleryImagePosition),
+          galleryImageSize: normalizeImageSize(studio.careerGalleryImageSize, defaults.galleryImageSize),
           cvHeading: isUrdu ? (studio.careerCvHeadingUr || defaults.cvHeading) : (studio.careerCvHeadingEn || defaults.cvHeading),
           cvBody: isUrdu ? (studio.careerCvBodyUr || defaults.cvBody) : (studio.careerCvBodyEn || defaults.cvBody),
+          cvImages: Array.isArray(studio.careerCvImages) ? studio.careerCvImages : defaults.cvImages,
+          cvImagePosition: normalizeImagePosition(studio.careerCvImagePosition, defaults.cvImagePosition),
+          cvImageSize: normalizeImageSize(studio.careerCvImageSize, defaults.cvImageSize),
           hrHeading: isUrdu ? (studio.careerHrHeadingUr || defaults.hrHeading) : (studio.careerHrHeadingEn || defaults.hrHeading),
+          hrImages: Array.isArray(studio.careerHrImages) ? studio.careerHrImages : defaults.hrImages,
+          hrImagePosition: normalizeImagePosition(studio.careerHrImagePosition, defaults.hrImagePosition),
+          hrImageSize: normalizeImageSize(studio.careerHrImageSize, defaults.hrImageSize),
+          blockOrder: normalizeCareerBlockOrder(studio.careerBlockOrder),
           phone: (studio.careerContactPhone && studio.careerContactPhone.trim()) || defaults.phone,
           email: (studio.careerContactEmail && studio.careerContactEmail.trim()) || defaults.email,
         }

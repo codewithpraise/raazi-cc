@@ -2,10 +2,10 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PageLayout } from '@/components/layout/PageLayout'
-import { Calendar, ChevronRight, ArrowLeft, ArrowRight, Share2, Building2 } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { NEWS_DATA, getNewsBySlug } from '@/lib/data/news'
-import { LiveNewsDetailGallery } from '@/components/cms/LiveStudioWidgets'
+import { LiveNewsDetailArticle } from '@/components/cms/LiveStudioWidgets'
 import { setRequestLocale } from 'next-intl/server'
 
 interface Props {
@@ -71,54 +71,18 @@ export default async function NewsDetailPage({ params }: Props) {
             </span>
           </nav>
 
-          {/* Article Surface */}
-          <article className="bg-white rounded-3xl border border-line p-6 sm:p-12 shadow-2xs">
-            {/* Header Meta */}
-            <div className="flex items-center gap-3 mb-4">
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-brand-blue-50 text-brand-blue-900 border border-brand-blue-100">
-                {isUrdu ? article.categoryUr : article.categoryEn}
-              </span>
-              <div className="flex items-center gap-1.5 text-xs text-neutral-400">
-                <Calendar className="h-3.5 w-3.5" />
-                <span className="font-mono text-xs">{article.date}</span>
-              </div>
-            </div>
-
-            {/* Headline */}
-            <h1 className={cn('text-2xl sm:text-3xl lg:text-4xl font-bold text-ink leading-tight mb-6', isUrdu && 'font-urdu text-2xl sm:text-3xl leading-[2.1] text-right')}>
-              {isUrdu ? article.titleUr : article.titleEn}
-            </h1>
-
-            {/* Excerpt Lead */}
-            <p className={cn('text-base sm:text-lg text-neutral-600 font-medium pb-6 border-b border-line mb-8 leading-relaxed', isUrdu ? 'font-urdu text-sm sm:text-base leading-[2.2] text-right' : '')}>
-              {isUrdu ? article.excerptUr : article.excerptEn}
-            </p>
-
-            {/* Article Picture(s) (Single or Multi-Photo Gallery) */}
-            <LiveNewsDetailGallery
-              slug={article.slug}
-              fallbackTitle={isUrdu ? article.titleUr : article.titleEn}
-              isUrdu={isUrdu}
-            />
-
-            {/* Body Paragraphs */}
-            <div className={cn('space-y-4 text-neutral-800 text-sm sm:text-base leading-relaxed', isUrdu && 'font-urdu text-sm sm:text-base leading-[2.4] text-right')}>
-              {(isUrdu ? article.bodyUr : article.bodyEn).map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
-              ))}
-            </div>
-
-            {/* Author & Verification Tag */}
-            <div className="mt-10 pt-6 border-t border-line flex items-center justify-between text-xs text-neutral-500">
-              <span>
-                <strong>{isUrdu ? 'جاری کنندہ:' : 'Issued by:'} </strong>
-                {isUrdu ? article.authorUr : article.authorEn}
-              </span>
-              <span className="text-neutral-400">
-                Alkhidmat Raazi Hospital Official Notice
-              </span>
-            </div>
-          </article>
+          {/* Article Surface with configurable 6-way image positioning */}
+          <LiveNewsDetailArticle
+            slug={article.slug}
+            title={isUrdu ? article.titleUr : article.titleEn}
+            matchTitleEn={article.titleEn}
+            categoryLabel={isUrdu ? article.categoryUr : article.categoryEn}
+            date={article.date}
+            excerpt={isUrdu ? article.excerptUr : article.excerptEn}
+            paragraphs={isUrdu ? article.bodyUr : article.bodyEn}
+            author={isUrdu ? article.authorUr : article.authorEn}
+            isUrdu={isUrdu}
+          />
 
           {/* Related Articles */}
           {relatedArticles.length > 0 && (

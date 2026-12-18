@@ -2,7 +2,7 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { Phone, Mail, ExternalLink, Navigation, ChevronRight, Calendar } from 'lucide-react'
+import { Phone, Mail, ExternalLink, Navigation, ChevronRight, Calendar, Briefcase, Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   useLiveStudioContent,
@@ -12,8 +12,21 @@ import {
   resolveDoorstepCards,
   splitPhoneAndExt,
 } from '@/lib/cms/live-studio-client'
-import type { DynamicCmsSection, StudioGalleryImage } from '@/lib/cms/dynamic-sections'
-import { resolveGalleryImages } from '@/lib/cms/dynamic-sections'
+import type {
+  DynamicCmsSection,
+  StudioGalleryImage,
+  StudioImagePosition,
+  StudioImageSize,
+  CareerPageBlockId,
+  NewsPageBlockId,
+} from '@/lib/cms/dynamic-sections'
+import {
+  resolveGalleryImages,
+  normalizeImagePosition,
+  normalizeImageSize,
+  normalizeCareerBlockOrder,
+  normalizeNewsBlockOrder,
+} from '@/lib/cms/dynamic-sections'
 import { StudioGallery } from '@/components/cms/StudioGallery'
 
 /**
@@ -296,56 +309,480 @@ export function LiveEmergencyBlocksGrid({
 }
 
 /**
- * Live Careers hiring posters / multi-image showcase banner on `/career`.
- * Handles single 4:5 hiring poster OR multiple recruitment graphics without cropping.
+ * Shared responsive container for EVERY Career & News section/bulletin/header/card.
+ * Renders 1 or multiple pictures in ANY of the 6 positions (`top`, `below-title`,
+ * `left`, `right`, `bottom`, `none`) and 3 frame sizes (`compact`, `balanced`, `full`),
+ * keeping physical Left/Right predictable even on RTL Urdu pages.
  */
-export function LiveCareerHiringGallery({
-  initialImages,
-  initialHeroImage,
+function StudioPositionedBlock({
+  id,
+  gallery,
+  imagePosition = 'bottom',
+  imageSize = 'balanced',
   isUrdu,
+  altBase,
+  cardClassName,
+  contentPaddingClassName = 'p-6 sm:p-8',
+  topPaddingClassName = 'p-5 sm:p-6 pb-0',
+  sideMediaClassName = 'p-4 sm:p-5 bg-neutral-50 dark:bg-zinc-900/60',
+  dataBlockType,
+  headerSlot,
+  bodySlot,
+  footerSlot,
 }: {
-  initialImages?: StudioGalleryImage[] | null
-  initialHeroImage?: string | null
+  id?: string
+  gallery: StudioGalleryImage[]
+  imagePosition?: StudioImagePosition | string | null
+  imageSize?: StudioImageSize | string | null
   isUrdu: boolean
+  altBase: string
+  cardClassName: string
+  contentPaddingClassName?: string
+  topPaddingClassName?: string
+  sideMediaClassName?: string
+  dataBlockType?: string
+  headerSlot: React.ReactNode
+  bodySlot?: React.ReactNode
+  footerSlot?: React.ReactNode
 }) {
-  const studio = useLiveStudioContent()
-  const gallery = resolveGalleryImages({
-    images:
-      Array.isArray(studio?.careerGalleryImages)
-        ? (studio!.careerGalleryImages as StudioGalleryImage[])
-        : initialImages,
-    imageUrl:
-      typeof studio?.careerHeroImage === 'string'
-        ? studio.careerHeroImage
-        : initialHeroImage,
-  })
+  const pos = normalizeImagePosition(imagePosition, 'bottom')
+  const size = normalizeImageSize(imageSize, 'balanced')
+  const hasMedia = gallery.length > 0 && pos !== 'none'
+  const isSideLayout = hasMedia && (pos === 'left' || pos === 'right')
 
-  if (gallery.length === 0) return null
+  const mediaSpan =
+    size === 'compact' ? 'md:col-span-4' : size === 'full' ? 'md:col-span-6' : 'md:col-span-5'
+  const textSpan =
+    size === 'compact' ? 'md:col-span-8' : size === 'full' ? 'md:col-span-6' : 'md:col-span-7'
 
   return (
-    <div id="open-positions" className="mb-10 bg-white dark:bg-[#121216] rounded-3xl border border-line dark:border-zinc-800 p-6 sm:p-8 shadow-xs">
-      <div className="flex items-center justify-between gap-2 flex-wrap mb-5">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B4F9E] dark:text-sky-400">
-          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className={isUrdu ? 'font-urdu text-sm tracking-normal' : ''}>
-            {isUrdu ? 'ملازمت کے حالیہ اشتہارات و مواقع' : 'Current Hiring Announcements'}
-          </span>
+    <div
+      id={id}
+      data-image-position={pos}
+      data-image-size={size}
+      data-studio-block={dataBlockType}
+      style={isSideLayout ? { direction: 'ltr' } : undefined}
+      className={cn(cardClassName, isSideLayout && 'grid grid-cols-1 md:grid-cols-12 items-center')}
+    >
+      {hasMedia && pos === 'top' && (
+        <div className={topPaddingClassName}>
+          <StudioGallery images={gallery} isUrdu={isUrdu} altBase={altBase} size={size} layoutMode="stack" />
         </div>
-        <span className="text-[11px] font-mono text-neutral-400 dark:text-zinc-500">
-          {gallery.length} {gallery.length === 1 ? (isUrdu ? 'پوسٹر' : 'Poster') : (isUrdu ? 'پوسٹرز' : 'Posters')}
-        </span>
+      )}
+
+      {isSideLayout && pos === 'left' && (
+        <div className={cn(mediaSpan, sideMediaClassName)}>
+          <StudioGallery images={gallery} isUrdu={isUrdu} altBase={altBase} size={size} layoutMode="side" />
+        </div>
+      )}
+
+      <div
+        dir={isUrdu ? 'rtl' : 'ltr'}
+        className={cn(contentPaddingClassName, isSideLayout && textSpan)}
+      >
+        {headerSlot}
+        {hasMedia && pos === 'below-title' && (
+          <div className="my-5">
+            <StudioGallery images={gallery} isUrdu={isUrdu} altBase={altBase} size={size} layoutMode="stack" />
+          </div>
+        )}
+        {bodySlot}
+        {hasMedia && pos === 'bottom' && (
+          <div className="mt-6">
+            <StudioGallery images={gallery} isUrdu={isUrdu} altBase={altBase} size={size} layoutMode="stack" />
+          </div>
+        )}
+        {footerSlot}
       </div>
-      <StudioGallery
-        images={gallery}
-        isUrdu={isUrdu}
-        altBase={isUrdu ? 'الخدمت راضی ہسپتال ملازمت کا اشتہار' : 'Alkhidmat Raazi Hospital Hiring Announcement'}
-      />
+
+      {isSideLayout && pos === 'right' && (
+        <div className={cn(mediaSpan, sideMediaClassName)}>
+          <StudioGallery images={gallery} isUrdu={isUrdu} altBase={altBase} size={size} layoutMode="side" />
+        </div>
+      )}
     </div>
   )
 }
 
 /**
+ * Live Careers hiring posters / multi-image showcase banner on `/career`.
+ * Handles single 4:5 hiring poster OR multiple recruitment graphics without cropping,
+ * plus 6-way positioning relative to its heading and movable page placement.
+ */
+export function LiveCareerHiringGallery({
+  initialImages,
+  initialHeroImage,
+  initialHeading,
+  initialPosition = 'below-title',
+  initialSize = 'balanced',
+  isUrdu,
+}: {
+  initialImages?: StudioGalleryImage[] | null
+  initialHeroImage?: string | null
+  initialHeading?: string
+  initialPosition?: StudioImagePosition
+  initialSize?: StudioImageSize
+  isUrdu: boolean
+}) {
+  const studio = useLiveStudioContent()
+  const hasStudioGallery = studio && Array.isArray(studio.careerGalleryImages)
+  const hasHeaderGallery =
+    studio && Array.isArray(studio.careerHeaderImages) && studio.careerHeaderImages.length > 0
+  const fallbackSingleHero =
+    typeof studio?.careerHeroImage === 'string' && !hasHeaderGallery
+      ? studio.careerHeroImage
+      : !hasHeaderGallery
+      ? initialHeroImage
+      : null
+
+  const position = normalizeImagePosition(
+    studio?.careerGalleryImagePosition ?? initialPosition,
+    'below-title'
+  )
+  const size = normalizeImageSize(studio?.careerGalleryImageSize ?? initialSize, 'balanced')
+  const gallery = resolveGalleryImages({
+    images: hasStudioGallery ? (studio!.careerGalleryImages as StudioGalleryImage[]) : initialImages,
+    imageUrl: hasStudioGallery ? null : fallbackSingleHero,
+    imagePosition: position,
+  })
+
+  if (gallery.length === 0 || position === 'none') return null
+
+  const heading = pickStudioString(
+    studio,
+    'careerGalleryHeadingEn',
+    'careerGalleryHeadingUr',
+    isUrdu,
+    initialHeading || (isUrdu ? 'ملازمت کے حالیہ اشتہارات و مواقع' : 'Current Hiring Announcements')
+  )
+
+  return (
+    <StudioPositionedBlock
+      id="open-positions"
+      dataBlockType="career-hiring-gallery"
+      gallery={gallery}
+      imagePosition={position === 'top' || position === 'below-title' || position === 'bottom' || position === 'left' || position === 'right' ? position : 'below-title'}
+      imageSize={size}
+      isUrdu={isUrdu}
+      altBase={isUrdu ? 'الخدمت راضی ہسپتال ملازمت کا اشتہار' : 'Alkhidmat Raazi Hospital Hiring Announcement'}
+      cardClassName="mb-10 bg-white dark:bg-[#121216] rounded-3xl border border-line dark:border-zinc-800 overflow-hidden shadow-xs"
+      contentPaddingClassName="p-6 sm:p-8"
+      headerSlot={
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B4F9E] dark:text-sky-400">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className={isUrdu ? 'font-urdu text-sm tracking-normal' : ''}>{heading}</span>
+          </div>
+          <span className="text-[11px] font-mono text-neutral-400 dark:text-zinc-500">
+            {gallery.length}{' '}
+            {gallery.length === 1 ? (isUrdu ? 'پوسٹر' : 'Poster') : isUrdu ? 'پوسٹرز' : 'Posters'}
+          </span>
+        </div>
+      }
+      bodySlot={null}
+    />
+  )
+}
+
+/**
+ * Full Live Careers Page Body honoring page-wide `careerBlockOrder` + 6-way image
+ * placement & frame width for EVERY Career section (Header, Hiring Gallery,
+ * Dynamic Sections, CV Submission Card, and HR Contact Desk).
+ */
+export function LiveCareerPageContent({
+  isUrdu,
+  initialCareerData,
+  initialSections,
+  cmsPageImages = [],
+}: {
+  isUrdu: boolean
+  initialCareerData: {
+    title: string
+    excerpt: string
+    heroImageUrl: string | null
+    headerImages: StudioGalleryImage[]
+    headerImagePosition: StudioImagePosition
+    headerImageSize: StudioImageSize
+    galleryHeading: string
+    galleryImages: StudioGalleryImage[]
+    galleryImagePosition: StudioImagePosition
+    galleryImageSize: StudioImageSize
+    cvHeading: string
+    cvBody: string
+    cvImages: StudioGalleryImage[]
+    cvImagePosition: StudioImagePosition
+    cvImageSize: StudioImageSize
+    hrHeading: string
+    hrImages: StudioGalleryImage[]
+    hrImagePosition: StudioImagePosition
+    hrImageSize: StudioImageSize
+    blockOrder: CareerPageBlockId[]
+    phone: string
+    email: string
+  }
+  initialSections: DynamicCmsSection[]
+  cmsPageImages?: Array<{ url: string; caption?: string }>
+}) {
+  const studio = useLiveStudioContent()
+  const blockOrder = normalizeCareerBlockOrder(studio?.careerBlockOrder || initialCareerData.blockOrder)
+
+  // Header Section Pictures
+  const headerGallery = resolveGalleryImages({
+    images: Array.isArray(studio?.careerHeaderImages)
+      ? (studio!.careerHeaderImages as StudioGalleryImage[])
+      : initialCareerData.headerImages,
+    imageUrl:
+      (!Array.isArray(studio?.careerHeaderImages) && !initialCareerData.headerImages.length)
+        ? (typeof studio?.careerHeroImage === 'string' && !Array.isArray(studio?.careerGalleryImages)
+            ? null
+            : initialCareerData.heroImageUrl)
+        : null,
+    imagePosition: studio?.careerHeaderImagePosition ?? initialCareerData.headerImagePosition,
+  })
+  const headerPos = normalizeImagePosition(
+    studio?.careerHeaderImagePosition ?? initialCareerData.headerImagePosition,
+    'bottom'
+  )
+  const headerSize = normalizeImageSize(
+    studio?.careerHeaderImageSize ?? initialCareerData.headerImageSize,
+    'balanced'
+  )
+
+  // CV Submission Section Pictures
+  const cvPos = normalizeImagePosition(
+    studio?.careerCvImagePosition ?? initialCareerData.cvImagePosition,
+    'bottom'
+  )
+  const cvSize = normalizeImageSize(studio?.careerCvImageSize ?? initialCareerData.cvImageSize, 'balanced')
+  const cvGallery = resolveGalleryImages({
+    images: Array.isArray(studio?.careerCvImages)
+      ? (studio!.careerCvImages as StudioGalleryImage[])
+      : initialCareerData.cvImages,
+    imagePosition: cvPos,
+  })
+
+  // HR Contact Desk Pictures
+  const hrPos = normalizeImagePosition(
+    studio?.careerHrImagePosition ?? initialCareerData.hrImagePosition,
+    'bottom'
+  )
+  const hrSize = normalizeImageSize(studio?.careerHrImageSize ?? initialCareerData.hrImageSize, 'balanced')
+  const hrGallery = resolveGalleryImages({
+    images: Array.isArray(studio?.careerHrImages)
+      ? (studio!.careerHrImages as StudioGalleryImage[])
+      : initialCareerData.hrImages,
+    imagePosition: hrPos,
+  })
+
+  const isHeaderSide = headerGallery.length > 0 && (headerPos === 'left' || headerPos === 'right')
+  const isCvSide = cvGallery.length > 0 && (cvPos === 'left' || cvPos === 'right')
+
+  const payloadGalleryImages: StudioGalleryImage[] = cmsPageImages.map((img, i) => ({
+    id: `payload-page-img-${i}`,
+    url: img.url,
+    captionEn: img.caption,
+    captionUr: img.caption,
+  }))
+
+  const renderBlock = (blockId: CareerPageBlockId) => {
+    if (blockId === 'header') {
+      return (
+        <React.Fragment key="header">
+          <StudioPositionedBlock
+            id="career-header"
+            dataBlockType="career-header"
+            gallery={headerGallery}
+            imagePosition={headerPos}
+            imageSize={headerSize}
+            isUrdu={isUrdu}
+            altBase={initialCareerData.title}
+            cardClassName={cn(
+              'bg-white dark:bg-[#121216] rounded-3xl border border-line dark:border-zinc-800 overflow-hidden shadow-xs mb-10',
+              !isHeaderSide && 'text-center'
+            )}
+            contentPaddingClassName="p-8 sm:p-12"
+            headerSlot={
+              <>
+                <div
+                  className={cn(
+                    'h-14 w-14 rounded-2xl bg-blue-50 dark:bg-sky-950/60 border border-blue-200/70 dark:border-sky-800 flex items-center justify-center text-[#0B4F9E] dark:text-sky-400 mb-5',
+                    !isHeaderSide && 'mx-auto'
+                  )}
+                >
+                  <Briefcase className="h-7 w-7" />
+                </div>
+                <h1
+                  className={cn(
+                    'text-3xl sm:text-4xl font-extrabold text-neutral-900 dark:text-white tracking-tight mb-4',
+                    isUrdu && 'font-urdu-heading text-3xl sm:text-4xl leading-[1.6]'
+                  )}
+                >
+                  <LiveStudioText
+                    enKey="careerTitleEn"
+                    urKey="careerTitleUr"
+                    isUrdu={isUrdu}
+                    fallback={initialCareerData.title}
+                  />
+                </h1>
+              </>
+            }
+            bodySlot={
+              <p
+                className={cn(
+                  'text-sm sm:text-base text-neutral-600 dark:text-zinc-300 leading-relaxed',
+                  !isHeaderSide && 'max-w-xl mx-auto',
+                  isUrdu && 'font-urdu text-sm sm:text-base'
+                )}
+              >
+                <LiveStudioText
+                  enKey="careerExcerptEn"
+                  urKey="careerExcerptUr"
+                  isUrdu={isUrdu}
+                  fallback={initialCareerData.excerpt}
+                />
+              </p>
+            }
+          />
+
+          {payloadGalleryImages.length > 0 && (
+            <div className="mb-10 bg-white dark:bg-[#121216] rounded-3xl border border-line dark:border-zinc-800 p-6 sm:p-8 shadow-xs space-y-4">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-blue-700 dark:text-sky-400">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{isUrdu ? 'ہسپتال کی تصویری جھلکیاں' : 'Campus & Work Environment'}</span>
+              </div>
+              <StudioGallery
+                images={payloadGalleryImages}
+                isUrdu={isUrdu}
+                altBase={isUrdu ? 'الخدمت راضی ہسپتال کیمپس' : 'Alkhidmat Raazi Hospital Campus'}
+              />
+            </div>
+          )}
+        </React.Fragment>
+      )
+    }
+
+    if (blockId === 'hiring_gallery') {
+      return (
+        <LiveCareerHiringGallery
+          key="hiring_gallery"
+          initialImages={initialCareerData.galleryImages}
+          initialHeroImage={initialCareerData.heroImageUrl}
+          initialHeading={initialCareerData.galleryHeading}
+          initialPosition={initialCareerData.galleryImagePosition}
+          initialSize={initialCareerData.galleryImageSize}
+          isUrdu={isUrdu}
+        />
+      )
+    }
+
+    if (blockId === 'dynamic_sections') {
+      return (
+        <LiveDynamicSectionsList
+          key="dynamic_sections"
+          studioKey="careerSections"
+          initialSections={initialSections}
+          isUrdu={isUrdu}
+          accent="blue"
+        />
+      )
+    }
+
+    if (blockId === 'cv_submission') {
+      return (
+        <StudioPositionedBlock
+          key="cv_submission"
+          id="career-cv"
+          dataBlockType="career-cv"
+          gallery={cvGallery}
+          imagePosition={cvPos}
+          imageSize={cvSize}
+          isUrdu={isUrdu}
+          altBase={initialCareerData.cvHeading}
+          cardClassName={cn(
+            'bg-white dark:bg-[#121216] rounded-2xl border border-line dark:border-zinc-800 overflow-hidden mb-10 shadow-xs',
+            !isCvSide && 'text-center'
+          )}
+          contentPaddingClassName="p-8 sm:p-10"
+          headerSlot={
+            <>
+              <div
+                className={cn(
+                  'w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-zinc-800 flex items-center justify-center mb-4 text-neutral-500 dark:text-zinc-400',
+                  !isCvSide && 'mx-auto'
+                )}
+              >
+                <Briefcase className="w-6 h-6" />
+              </div>
+              <h3 className={cn('text-lg font-bold text-neutral-900 dark:text-white mb-2', isUrdu && 'font-urdu text-lg')}>
+                <LiveStudioText enKey="careerCvHeadingEn" urKey="careerCvHeadingUr" isUrdu={isUrdu} fallback={initialCareerData.cvHeading} />
+              </h3>
+            </>
+          }
+          bodySlot={
+            <p
+              className={cn(
+                'text-sm text-neutral-600 dark:text-zinc-400 leading-relaxed',
+                !isCvSide && 'max-w-md mx-auto',
+                isUrdu && 'font-urdu text-xs leading-relaxed'
+              )}
+            >
+              <LiveStudioText enKey="careerCvBodyEn" urKey="careerCvBodyUr" isUrdu={isUrdu} fallback={initialCareerData.cvBody} />
+            </p>
+          }
+        />
+      )
+    }
+
+    // 'hr_contact'
+    return (
+      <StudioPositionedBlock
+        key="hr_contact"
+        id="career-hr"
+        dataBlockType="career-hr"
+        gallery={hrGallery}
+        imagePosition={hrPos}
+        imageSize={hrSize}
+        isUrdu={isUrdu}
+        altBase={initialCareerData.hrHeading}
+        cardClassName="bg-white dark:bg-[#121216] rounded-2xl border border-line dark:border-zinc-800 overflow-hidden shadow-xs"
+        contentPaddingClassName="p-6 sm:p-8"
+        headerSlot={
+          <h3 className={cn('text-sm font-bold text-neutral-900 dark:text-white uppercase tracking-wider mb-4 text-center', isUrdu && 'font-urdu')}>
+            <LiveStudioText enKey="careerHrHeadingEn" urKey="careerHrHeadingUr" isUrdu={isUrdu} fallback={initialCareerData.hrHeading} />
+          </h3>
+        }
+        bodySlot={
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <LiveStudioPhoneLink
+              mode="tel"
+              studioKey="careerContactPhone"
+              fallbackDisplay={initialCareerData.phone}
+              subLabel={isUrdu ? 'براہ راست فون' : 'HR Direct Phone'}
+              iconKind="phone"
+              iconClassName="w-4 h-4 text-[#0B4F9E] dark:text-sky-400 shrink-0"
+              className="flex items-center justify-center gap-3 p-4 rounded-xl border border-neutral-200 dark:border-zinc-800 bg-neutral-50/60 dark:bg-zinc-900/40 hover:bg-neutral-100 dark:hover:bg-zinc-800/60 text-neutral-900 dark:text-white transition-colors"
+            />
+            <LiveStudioPhoneLink
+              mode="mailto"
+              studioKey="careerContactEmail"
+              fallbackDisplay={initialCareerData.email}
+              subLabel={isUrdu ? 'ای میل برائے ملازمت' : 'Official HR Recruitment Email'}
+              iconKind="mail"
+              iconClassName="w-4 h-4 text-[#0B4F9E] dark:text-sky-400 shrink-0"
+              className="flex items-center justify-center gap-3 p-4 rounded-xl border border-neutral-200 dark:border-zinc-800 bg-neutral-50/60 dark:bg-zinc-900/40 hover:bg-neutral-100 dark:hover:bg-zinc-800/60 text-neutral-900 dark:text-white transition-colors"
+            />
+          </div>
+        }
+      />
+    )
+  }
+
+  return <>{blockOrder.map((blockId) => renderBlock(blockId))}</>
+}
+
+/**
  * Live dynamic sections renderer for `/about`, `/career`, and `/news` subpages.
+ * Supports 1 OR multi-image galleries in ANY of the 6 positions + 3 frame sizes.
  */
 export function LiveDynamicSectionsList({
   studioKey,
@@ -394,52 +831,44 @@ export function LiveDynamicSectionsList({
         const content = isUrdu && sec.contentUr ? sec.contentUr : sec.contentEn
         const ctaText = isUrdu && sec.ctaTextUr ? sec.ctaTextUr : sec.ctaTextEn
         const gallery = resolveGalleryImages(sec)
-        const pos = sec.imagePosition === 'none' && gallery.length > 0 ? 'bottom' : (sec.imagePosition || 'bottom')
-        const hasMedia = gallery.length > 0 && sec.imagePosition !== 'none'
-        const isSideLayout = hasMedia && gallery.length === 1 && (pos === 'left' || pos === 'right')
+        const pos = normalizeImagePosition(sec.imagePosition, 'bottom')
+        const size = normalizeImageSize(sec.imageSize, 'balanced')
 
         return (
-          <div
+          <StudioPositionedBlock
             key={sec.id}
             id={sec.id}
-            className={cn(
-              'bg-white dark:bg-[#121722] rounded-3xl border border-neutral-200/80 dark:border-zinc-800 overflow-hidden shadow-xs',
-              isSideLayout && 'grid grid-cols-1 md:grid-cols-12 items-center'
-            )}
-          >
-            {hasMedia && pos === 'top' && (
-              <div className="p-5 sm:p-6 pb-0">
-                <StudioGallery images={gallery} isUrdu={isUrdu} altBase={title} />
-              </div>
-            )}
-            {isSideLayout && pos === 'left' && (
-              <div className="md:col-span-5 p-4 sm:p-5 bg-neutral-50 dark:bg-zinc-900/60">
-                <StudioGallery images={gallery} isUrdu={isUrdu} altBase={title} />
-              </div>
-            )}
-            <div className={cn('p-6 sm:p-8', isSideLayout && 'md:col-span-7')}>
-              {badge && (
-                <span className={cn('inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border mb-3', badgeCls)}>
-                  {badge}
-                </span>
-              )}
-              <h2 className={cn('text-2xl font-bold text-neutral-900 dark:text-white mb-2', isUrdu && 'font-urdu text-2xl')}>
-                {title}
-              </h2>
-              {subtitle && (
-                <p className={cn('text-xs font-semibold mb-4', subCls, isUrdu && 'font-urdu text-xs')}>
-                  {subtitle}
-                </p>
-              )}
+            dataBlockType={studioKey}
+            gallery={gallery}
+            imagePosition={pos}
+            imageSize={size}
+            isUrdu={isUrdu}
+            altBase={title}
+            cardClassName="bg-white dark:bg-[#121722] rounded-3xl border border-neutral-200/80 dark:border-zinc-800 overflow-hidden shadow-xs"
+            headerSlot={
+              <>
+                {badge && (
+                  <span className={cn('inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border mb-3', badgeCls)}>
+                    {badge}
+                  </span>
+                )}
+                <h2 className={cn('text-2xl font-bold text-neutral-900 dark:text-white mb-2', isUrdu && 'font-urdu text-2xl')}>
+                  {title}
+                </h2>
+                {subtitle && (
+                  <p className={cn('text-xs font-semibold mb-4', subCls, isUrdu && 'font-urdu text-xs')}>
+                    {subtitle}
+                  </p>
+                )}
+              </>
+            }
+            bodySlot={
               <p className={cn('text-sm text-neutral-600 dark:text-zinc-300 leading-relaxed whitespace-pre-line', isUrdu && 'font-urdu text-sm leading-loose')}>
                 {content}
               </p>
-              {hasMedia && pos !== 'top' && !isSideLayout && (
-                <div className="mt-6">
-                  <StudioGallery images={gallery} isUrdu={isUrdu} altBase={title} />
-                </div>
-              )}
-              {ctaText && sec.ctaUrl && (
+            }
+            footerSlot={
+              ctaText && sec.ctaUrl ? (
                 <div className="mt-6 pt-4 border-t border-neutral-100 dark:border-zinc-800">
                   <Link
                     href={sec.ctaUrl}
@@ -449,14 +878,9 @@ export function LiveDynamicSectionsList({
                     <ChevronRight className="h-4 w-4" />
                   </Link>
                 </div>
-              )}
-            </div>
-            {isSideLayout && pos === 'right' && (
-              <div className="md:col-span-5 p-4 sm:p-5 bg-neutral-50 dark:bg-zinc-900/60">
-                <StudioGallery images={gallery} isUrdu={isUrdu} altBase={title} />
-              </div>
-            )}
-          </div>
+              ) : null
+            }
+          />
         )
       })}
     </div>
@@ -471,7 +895,8 @@ export function LiveDynamicSectionsList({
 
 /**
  * Live newsroom bulletins list synced with Content Studio `newsArticles`.
- * Supports both single featured photos and full multi-photo project galleries (e.g. Raazi 5 / Raazi 7).
+ * Supports single photos and full multi-photo project galleries (e.g. Raazi 5 / Raazi 7)
+ * positioned in any of the 6 layouts (`top`, `below-title`, `left`, `right`, `bottom`, `none`).
  */
 export function LiveNewsBulletinsList({
   initialItems,
@@ -487,7 +912,8 @@ export function LiveNewsBulletinsList({
     categoryLabelUr: string
     heroImageUrl?: string | null
     imageUrl?: string | null
-    imagePosition?: string | null
+    imagePosition?: StudioImagePosition | string | null
+    imageSize?: StudioImageSize | string | null
     images?: StudioGalleryImage[] | null
   }>
   isUrdu: boolean
@@ -508,11 +934,14 @@ export function LiveNewsBulletinsList({
         categoryLabelUr: String(a.categoryLabelUr || 'ہسپتال کی خبریں'),
         images: Array.isArray(a.images) ? (a.images as StudioGalleryImage[]) : undefined,
         imageUrl: typeof a.imageUrl === 'string' ? a.imageUrl : (typeof a.heroImageUrl === 'string' ? a.heroImageUrl : null),
-        imagePosition: typeof a.imagePosition === 'string' ? a.imagePosition : undefined,
+        imagePosition: normalizeImagePosition(a.imagePosition, 'bottom'),
+        imageSize: normalizeImageSize(a.imageSize, 'balanced'),
       }))
     : initialItems.map((it) => ({
         ...it,
         imageUrl: it.imageUrl || it.heroImageUrl || null,
+        imagePosition: normalizeImagePosition(it.imagePosition, 'bottom'),
+        imageSize: normalizeImageSize(it.imageSize, 'balanced'),
       }))
 
   const receptionHref = formatTelHref(
@@ -522,56 +951,69 @@ export function LiveNewsBulletinsList({
   return (
     <>
       {items.map((item) => {
-        const gallery = resolveGalleryImages(item)
+        const pos = normalizeImagePosition(item.imagePosition, 'bottom')
+        const size = normalizeImageSize(item.imageSize, 'balanced')
+        const gallery = resolveGalleryImages({
+          images: item.images,
+          imageUrl: item.imageUrl,
+          imagePosition: pos,
+        })
+
         return (
-          <div key={item.id} className="bg-white dark:bg-[#121722] rounded-2xl p-6 sm:p-8 border border-neutral-200/80 dark:border-zinc-800 shadow-xs hover:shadow-md transition-all">
-            <div className="flex items-center justify-between gap-4 flex-wrap mb-3">
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-zinc-800 text-neutral-700 dark:text-zinc-300 border border-neutral-200 dark:border-zinc-700">
-                {isUrdu ? item.categoryLabelUr : item.categoryLabelEn}
-              </span>
-              <span className="text-xs text-neutral-500 dark:text-zinc-400 flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5 text-neutral-400" />
-                <span className={isUrdu ? 'font-urdu' : ''}>
-                  {new Date(item.publishedAt).toLocaleDateString(isUrdu ? 'ur-PK' : 'en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                  })}
+          <StudioPositionedBlock
+            key={item.id}
+            dataBlockType="news-bulletin"
+            gallery={gallery}
+            imagePosition={pos}
+            imageSize={size}
+            isUrdu={isUrdu}
+            altBase={item.title}
+            cardClassName="bg-white dark:bg-[#121722] rounded-2xl border border-neutral-200/80 dark:border-zinc-800 overflow-hidden shadow-xs hover:shadow-md transition-all"
+            contentPaddingClassName="p-6 sm:p-8"
+            headerSlot={
+              <>
+                <div className="flex items-center justify-between gap-4 flex-wrap mb-3">
+                  <span className="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-zinc-800 text-neutral-700 dark:text-zinc-300 border border-neutral-200 dark:border-zinc-700">
+                    {isUrdu ? item.categoryLabelUr : item.categoryLabelEn}
+                  </span>
+                  <span className="text-xs text-neutral-500 dark:text-zinc-400 flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5 text-neutral-400" />
+                    <span className={isUrdu ? 'font-urdu' : ''}>
+                      {new Date(item.publishedAt).toLocaleDateString(isUrdu ? 'ur-PK' : 'en-US', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                      })}
+                    </span>
+                  </span>
+                </div>
+                <h2 className={isUrdu ? 'font-urdu text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white mb-2' : 'text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white mb-2'}>
+                  {item.title}
+                </h2>
+              </>
+            }
+            bodySlot={
+              <p className={isUrdu ? 'font-urdu text-sm text-neutral-600 dark:text-zinc-300 leading-relaxed' : 'text-sm text-neutral-600 dark:text-zinc-300 leading-relaxed'}>
+                {item.excerpt}
+              </p>
+            }
+            footerSlot={
+              <div className="mt-6 pt-4 border-t border-neutral-100 dark:border-zinc-800 flex items-center justify-between">
+                <span className="text-xs font-semibold text-brand-red-700 dark:text-red-400">
+                  {isUrdu ? 'الخدمت راولپنڈی' : 'Alkhidmat Rawalpindi'}
                 </span>
-              </span>
-            </div>
-
-            <h2 className={isUrdu ? 'font-urdu text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white mb-2' : 'text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white mb-2'}>
-              {item.title}
-            </h2>
-            <p className={isUrdu ? 'font-urdu text-sm text-neutral-600 dark:text-zinc-300 leading-relaxed mb-5' : 'text-sm text-neutral-600 dark:text-zinc-300 leading-relaxed mb-5'}>
-              {item.excerpt}
-            </p>
-
-            {gallery.length > 0 && (
-              <StudioGallery
-                images={gallery}
-                isUrdu={isUrdu}
-                altBase={item.title}
-                className="mb-6"
-              />
-            )}
-
-            <div className="pt-4 border-t border-neutral-100 dark:border-zinc-800 flex items-center justify-between">
-              <span className="text-xs font-semibold text-brand-red-700 dark:text-red-400">
-                {isUrdu ? 'الخدمت راولپنڈی' : 'Alkhidmat Rawalpindi'}
-              </span>
-              <a
-                href={receptionHref}
-                className={isUrdu
-                  ? 'font-urdu text-xs font-semibold text-neutral-700 dark:text-zinc-300 hover:text-brand-red-700 dark:hover:text-red-400 inline-flex items-center gap-1'
-                  : 'text-xs font-semibold text-neutral-700 dark:text-zinc-300 hover:text-brand-red-700 dark:hover:text-red-400 inline-flex items-center gap-1'}
-              >
-                <span>{isUrdu ? 'مزید معلومات حاصل کریں' : 'Inquire with Reception'}</span>
-                <ChevronRight className="h-3.5 w-3.5" />
-              </a>
-            </div>
-          </div>
+                <a
+                  href={receptionHref}
+                  className={isUrdu
+                    ? 'font-urdu text-xs font-semibold text-neutral-700 dark:text-zinc-300 hover:text-brand-red-700 dark:hover:text-red-400 inline-flex items-center gap-1'
+                    : 'text-xs font-semibold text-neutral-700 dark:text-zinc-300 hover:text-brand-red-700 dark:hover:text-red-400 inline-flex items-center gap-1'}
+                >
+                  <span>{isUrdu ? 'مزید معلومات حاصل کریں' : 'Inquire with Reception'}</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            }
+          />
         )
       })}
     </>
@@ -579,7 +1021,136 @@ export function LiveNewsBulletinsList({
 }
 
 /**
- * Live gallery for individual `/news/[slug]` detail articles (synced with studio newsArticles or CMS images).
+ * Full Live News Page Body honoring page-wide `newsBlockOrder` + 6-way image placement
+ * across Header Banner, Dynamic Announcements/Projects, and Bulletins.
+ */
+export function LiveNewsPageContent({
+  isUrdu,
+  initialHeader,
+  initialDynamicSections,
+  initialBulletins,
+  dialFallback,
+}: {
+  isUrdu: boolean
+  initialHeader: {
+    badge: string
+    title: string
+    excerpt: string
+    bulletinsHeading: string
+    headerImages: StudioGalleryImage[]
+    headerImagePosition: StudioImagePosition
+    headerImageSize: StudioImageSize
+    blockOrder: NewsPageBlockId[]
+  }
+  initialDynamicSections: DynamicCmsSection[]
+  initialBulletins: Array<{
+    id: string
+    title: string
+    excerpt?: string
+    publishedAt: string
+    categoryLabelEn: string
+    categoryLabelUr: string
+    heroImageUrl?: string | null
+    imageUrl?: string | null
+    imagePosition?: StudioImagePosition
+    imageSize?: StudioImageSize
+    images?: StudioGalleryImage[]
+  }>
+  dialFallback: string
+}) {
+  const studio = useLiveStudioContent()
+  const blockOrder = normalizeNewsBlockOrder(studio?.newsBlockOrder || initialHeader.blockOrder)
+
+  const headerPos = normalizeImagePosition(
+    studio?.newsHeaderImagePosition ?? initialHeader.headerImagePosition,
+    'bottom'
+  )
+  const headerSize = normalizeImageSize(
+    studio?.newsHeaderImageSize ?? initialHeader.headerImageSize,
+    'balanced'
+  )
+  const headerGallery = resolveGalleryImages({
+    images: Array.isArray(studio?.newsHeaderImages)
+      ? (studio!.newsHeaderImages as StudioGalleryImage[])
+      : initialHeader.headerImages,
+    imagePosition: headerPos,
+  })
+
+  const renderBlock = (blockId: NewsPageBlockId) => {
+    if (blockId === 'header') {
+      return (
+        <StudioPositionedBlock
+          key="header"
+          id="news-header"
+          dataBlockType="news-header"
+          gallery={headerGallery}
+          imagePosition={headerPos}
+          imageSize={headerSize}
+          isUrdu={isUrdu}
+          altBase={initialHeader.title}
+          cardClassName="bg-white dark:bg-[#121722] rounded-3xl overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.03)] border border-neutral-200/80 dark:border-zinc-800 mb-10"
+          contentPaddingClassName="p-6 sm:p-12"
+          headerSlot={
+            <>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-red-50 dark:bg-red-950/60 text-brand-red-700 dark:text-red-300 mb-3 border border-red-200 dark:border-red-800">
+                <Calendar className="h-3.5 w-3.5" />
+                <LiveStudioText enKey="newsBadgeEn" urKey="newsBadgeUr" isUrdu={isUrdu} fallback={initialHeader.badge} />
+              </span>
+              <h1 className={isUrdu ? 'font-urdu text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-4' : 'text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-4'}>
+                <LiveStudioText enKey="newsTitleEn" urKey="newsTitleUr" isUrdu={isUrdu} fallback={initialHeader.title} />
+              </h1>
+            </>
+          }
+          bodySlot={
+            <p className={isUrdu ? 'font-urdu text-base text-neutral-600 dark:text-zinc-300 leading-relaxed' : 'text-base text-neutral-600 dark:text-zinc-300 leading-relaxed'}>
+              <LiveStudioText enKey="newsExcerptEn" urKey="newsExcerptUr" isUrdu={isUrdu} fallback={initialHeader.excerpt} />
+            </p>
+          }
+        />
+      )
+    }
+
+    if (blockId === 'dynamic_sections') {
+      return (
+        <LiveDynamicSectionsList
+          key="dynamic_sections"
+          studioKey="newsSections"
+          initialSections={initialDynamicSections}
+          isUrdu={isUrdu}
+          accent="red"
+          headingLabel={isUrdu ? 'اہم اعلانات و سرگرمیاں' : 'Featured Announcements & Initiatives'}
+        />
+      )
+    }
+
+    // 'bulletins'
+    return (
+      <div key="bulletins" className="space-y-6 mb-10">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-zinc-400 mb-2">
+          <span>
+            <LiveStudioText
+              enKey="newsBulletinsHeadingEn"
+              urKey="newsBulletinsHeadingUr"
+              isUrdu={isUrdu}
+              fallback={initialHeader.bulletinsHeading}
+            />
+          </span>
+        </div>
+
+        <LiveNewsBulletinsList
+          initialItems={initialBulletins}
+          isUrdu={isUrdu}
+          dialFallback={dialFallback}
+        />
+      </div>
+    )
+  }
+
+  return <>{blockOrder.map((id) => renderBlock(id))}</>
+}
+
+/**
+ * Live gallery for individual `/news/[slug]` detail articles (kept for direct imports).
  */
 export function LiveNewsDetailGallery({
   slug,
@@ -602,6 +1173,102 @@ export function LiveNewsDetailGallery({
   const gallery = match ? resolveGalleryImages(match) : []
   if (gallery.length === 0) return null
   return <StudioGallery images={gallery} isUrdu={isUrdu} altBase={fallbackTitle} className="my-8" />
+}
+
+/**
+ * Live `/news/[slug]` detail article surface honoring 6-way image positioning
+ * (`top`, `below-title`, `left`, `right`, `bottom`, `none`) & size configured in Studio or Payload CMS.
+ */
+export function LiveNewsDetailArticle({
+  slug,
+  title,
+  matchTitleEn,
+  categoryLabel,
+  date,
+  excerpt,
+  paragraphs,
+  author,
+  isUrdu,
+}: {
+  slug: string
+  title: string
+  matchTitleEn: string
+  categoryLabel: string
+  date: string
+  excerpt: string
+  paragraphs: string[]
+  author: string
+  isUrdu: boolean
+}) {
+  const studio = useLiveStudioContent()
+  const list = Array.isArray(studio?.newsArticles) ? studio!.newsArticles : []
+  const match = list.find(
+    (a: any) =>
+      a &&
+      (String(a.slug || '') === slug ||
+        String(a.id || '') === slug ||
+        String(a.titleEn || '').trim().toLowerCase() === matchTitleEn.trim().toLowerCase())
+  )
+
+  const pos = normalizeImagePosition(match?.imagePosition, 'below-title')
+  const size = normalizeImageSize(match?.imageSize, 'balanced')
+  const gallery = match ? resolveGalleryImages(match) : []
+  const activeTitle = (isUrdu ? match?.titleUr : match?.titleEn) || title
+  const activeExcerpt = (isUrdu ? match?.excerptUr : match?.excerptEn) || excerpt
+
+  return (
+    <StudioPositionedBlock
+      dataBlockType="news-detail-article"
+      gallery={gallery}
+      imagePosition={pos}
+      imageSize={size}
+      isUrdu={isUrdu}
+      altBase={activeTitle}
+      cardClassName="bg-white rounded-3xl border border-line overflow-hidden shadow-2xs"
+      contentPaddingClassName="p-6 sm:p-12"
+      topPaddingClassName="p-6 sm:p-8 pb-0"
+      sideMediaClassName="p-5 sm:p-6 bg-neutral-50 border-neutral-100"
+      headerSlot={
+        <>
+          <div className="flex items-center gap-3 mb-4">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-brand-blue-50 text-brand-blue-900 border border-brand-blue-100">
+              {(isUrdu ? match?.categoryLabelUr : match?.categoryLabelEn) || categoryLabel}
+            </span>
+            <div className="flex items-center gap-1.5 text-xs text-neutral-400">
+              <Calendar className="h-3.5 w-3.5" />
+              <span className="font-mono text-xs">{date}</span>
+            </div>
+          </div>
+
+          <h1 className={cn('text-2xl sm:text-3xl lg:text-4xl font-bold text-ink leading-tight mb-6', isUrdu && 'font-urdu text-2xl sm:text-3xl leading-[2.1] text-right')}>
+            {activeTitle}
+          </h1>
+
+          <p className={cn('text-base sm:text-lg text-neutral-600 font-medium pb-6 border-b border-line mb-6 leading-relaxed', isUrdu ? 'font-urdu text-sm sm:text-base leading-[2.2] text-right' : '')}>
+            {activeExcerpt}
+          </p>
+        </>
+      }
+      bodySlot={
+        <div className={cn('space-y-4 text-neutral-800 text-sm sm:text-base leading-relaxed', isUrdu && 'font-urdu text-sm sm:text-base leading-[2.4] text-right')}>
+          {paragraphs.map((paragraph, idx) => (
+            <p key={idx}>{paragraph}</p>
+          ))}
+        </div>
+      }
+      footerSlot={
+        <div className="mt-10 pt-6 border-t border-line flex items-center justify-between text-xs text-neutral-500">
+          <span>
+            <strong>{isUrdu ? 'جاری کنندہ:' : 'Issued by:'} </strong>
+            {author}
+          </span>
+          <span className="text-neutral-400">
+            Alkhidmat Raazi Hospital Official Notice
+          </span>
+        </div>
+      }
+    />
+  )
 }
 
 /**

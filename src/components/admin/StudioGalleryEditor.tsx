@@ -142,11 +142,14 @@ export function StudioGalleryEditor({
   const [previewImg, setPreviewImg] = useState<StudioGalleryImage | null>(null)
   const [isDragging, setIsDragging] = useState(false)
 
-  const currentImages = resolveGalleryImages({
-    images,
-    imageUrl: legacySingleUrl,
-    imagePosition: legacyImagePosition,
-  })
+  const currentImages = resolveGalleryImages(
+    {
+      images,
+      imageUrl: legacySingleUrl,
+      imagePosition: legacyImagePosition,
+    },
+    { includeHidden: true }
+  )
 
   const accentText =
     accent === 'emerald' ? 'text-emerald-300' : accent === 'rose' ? 'text-rose-300' : 'text-sky-300'

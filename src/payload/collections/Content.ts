@@ -200,9 +200,9 @@ export const Pages: CollectionConfig = {
     {
       name: 'images',
       type: 'array',
-      label: 'Page Images / Gallery',
+      label: 'Page Images / Gallery (1 or Multiple Pictures)',
       admin: {
-        description: 'Upload and attach photos or banners to this page from your device. You can add images at any time.',
+        description: 'Upload 1 image or attach a multi-photo gallery directly from your device. Displayed uncropped.',
       },
       fields: [
         {
@@ -218,6 +218,28 @@ export const Pages: CollectionConfig = {
           localized: true,
         },
       ],
+    },
+    {
+      name: 'imagePosition',
+      type: 'text',
+      label: 'Image Position on Public Page',
+      defaultValue: 'bottom',
+      admin: {
+        components: {
+          Field: '@/payload/components/PayloadImagePositionField#PayloadImagePositionField',
+        },
+      },
+    },
+    {
+      name: 'imageSize',
+      type: 'text',
+      label: 'Image Frame Size / Width',
+      defaultValue: 'balanced',
+      admin: {
+        components: {
+          Field: '@/payload/components/PayloadImagePositionField#PayloadImageSizeField',
+        },
+      },
     },
     { name: 'isActive', type: 'checkbox', label: 'Active', defaultValue: false },
   ],
@@ -262,7 +284,7 @@ export const NewsArticles: CollectionConfig = {
       label: 'Article / Project Images (Single or Multi-Photo Gallery)',
       admin: {
         description:
-          'Upload 1 photo or multiple project/event pictures (e.g. Raazi 5 / Raazi 7 updates). Displayed cleanly beneath the article.',
+          'Upload 1 photo or multiple project/event pictures (e.g. Raazi 5 / Raazi 7 updates). Displayed uncropped in your chosen layout position.',
       },
       fields: [
         {
@@ -278,6 +300,28 @@ export const NewsArticles: CollectionConfig = {
           localized: true,
         },
       ],
+    },
+    {
+      name: 'imagePosition',
+      type: 'text',
+      label: 'Image Position on News Page & Article View',
+      defaultValue: 'bottom',
+      admin: {
+        components: {
+          Field: '@/payload/components/PayloadImagePositionField#PayloadImagePositionField',
+        },
+      },
+    },
+    {
+      name: 'imageSize',
+      type: 'text',
+      label: 'Image Frame Size / Width',
+      defaultValue: 'balanced',
+      admin: {
+        components: {
+          Field: '@/payload/components/PayloadImagePositionField#PayloadImageSizeField',
+        },
+      },
     },
     { name: 'publishedAt', type: 'date', label: 'Published Date', required: true },
     { name: 'category', type: 'select', label: 'Category', options: [

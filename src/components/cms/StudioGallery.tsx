@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, X, Images } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { StudioGalleryImage } from '@/lib/cms/dynamic-sections'
+import type { StudioGalleryImage, StudioImageSize } from '@/lib/cms/dynamic-sections'
 
 interface StudioGalleryProps {
   images: StudioGalleryImage[]
@@ -12,6 +12,10 @@ interface StudioGalleryProps {
   altBase?: string
   /** Pictures shown before the "Show all N photos" toggle (multi-image projects such as Raazi 5). */
   initialVisible?: number
+  /** Controls frame width on stacked layouts (`top`, `below-title`, `bottom`). */
+  size?: StudioImageSize
+  /** `side` adapts multi-image tiles into a clean 2-column grid beside text. */
+  layoutMode?: 'stack' | 'side'
   className?: string
 }
 
@@ -26,6 +30,8 @@ export function StudioGallery({
   isUrdu,
   altBase = '',
   initialVisible = 8,
+  size = 'balanced',
+  layoutMode = 'stack',
   className,
 }: StudioGalleryProps) {
   const [failed, setFailed] = useState<Record<string, true>>({})
@@ -75,13 +81,34 @@ export function StudioGallery({
 
   const active = openIndex !== null ? usable[openIndex] : null
 
+  const singleWidthClass =
+    layoutMode === 'side'
+      ? 'w-full'
+      : size === 'compact'
+        ? 'mx-auto w-full max-w-xs'
+        : size === 'full'
+          ? 'w-full'
+          : 'mx-auto w-full max-w-lg'
+
+  const gridColsClass =
+    layoutMode === 'side'
+      ? 'grid-cols-2 gap-2.5'
+      : size === 'compact'
+        ? 'gap-3 max-w-xl mx-auto grid-cols-2 sm:grid-cols-3'
+        : total === 2 && size === 'balanced'
+          ? 'gap-3 sm:gap-4 grid-cols-2 max-w-xl mx-auto'
+          : 'gap-3 sm:gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+
   return (
-    <div className={cn('w-full', className)} data-studio-gallery={isSingle ? 'single' : 'multi'}>
+    <div className={cn('w-full', className)} data-studio-gallery={isSingle ? 'single' : 'multi'} data-gallery-size={size}>
       {isSingle ? (
         <button
           type="button"
           onClick={() => setOpenIndex(0)}
-          className="group relative block mx-auto w-full max-w-md rounded-2xl overflow-hidden border border-neutral-200 dark:border-zinc-800 bg-neutral-100 dark:bg-zinc-900 shadow-xs hover:shadow-md transition-shadow cursor-zoom-in"
+          className={cn(
+            'group relative block rounded-2xl overflow-hidden border border-neutral-200 dark:border-zinc-800 bg-neutral-100 dark:bg-zinc-900 shadow-xs hover:shadow-md transition-shadow cursor-zoom-in',
+            singleWidthClass
+          )}
           aria-label={isUrdu ? 'تصویر بڑی کر کے دیکھیں' : 'View picture full size'}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -101,12 +128,7 @@ export function StudioGallery({
         </button>
       ) : (
         <>
-          <div
-            className={cn(
-              'grid gap-3 sm:gap-4',
-              total === 2 ? 'grid-cols-2 max-w-xl mx-auto' : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
-            )}
-          >
+          <div className={cn('grid', gridColsClass)}>
             {visible.map((img, idx) => (
               <button
                 key={img.id + img.url}
