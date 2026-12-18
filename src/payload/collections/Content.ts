@@ -250,7 +250,35 @@ export const NewsArticles: CollectionConfig = {
     { name: 'slug', type: 'text', label: 'Slug', required: true, unique: true, index: true },
     { name: 'excerpt', type: 'textarea', label: 'Excerpt', localized: true },
     { name: 'content', type: 'richText', label: 'Full Article', localized: true },
-    { name: 'heroImage', type: 'upload', relationTo: 'media' },
+    {
+      name: 'heroImage',
+      type: 'upload',
+      relationTo: 'media',
+      admin: { description: 'Optional primary featured image (single image).' },
+    },
+    {
+      name: 'images',
+      type: 'array',
+      label: 'Article / Project Images (Single or Multi-Photo Gallery)',
+      admin: {
+        description:
+          'Upload 1 photo or multiple project/event pictures (e.g. Raazi 5 / Raazi 7 updates). Displayed cleanly beneath the article.',
+      },
+      fields: [
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          required: true,
+        },
+        {
+          name: 'caption',
+          type: 'text',
+          label: 'Caption (English)',
+          localized: true,
+        },
+      ],
+    },
     { name: 'publishedAt', type: 'date', label: 'Published Date', required: true },
     { name: 'category', type: 'select', label: 'Category', options: [
       { label: 'Hospital News', value: 'hospital_news' },

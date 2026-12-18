@@ -216,6 +216,8 @@ DirectoryIndex index.html
   RewriteRule ^portal/appointments/schedule/?$ portal/appointments/schedule.html [L]
   RewriteRule ^portal/appointments/?$ clinical-reception-portal.html [L]
   RewriteRule ^ur/portal/appointments/?$ ur/portal/appointments.html [L]
+  RewriteRule ^appointments/manage(?:/[^/]+)?/?$ appointments/manage/pass.html [L]
+  RewriteRule ^ur/appointments/manage(?:/[^/]+)?/?$ ur/appointments/manage/pass.html [L]
 
   # Production Standalone PHP API Engine (Powers all cPanel dynamic APIs directly)
   RewriteCond %{HTTP:Authorization} ^(.*)

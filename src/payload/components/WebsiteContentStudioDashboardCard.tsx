@@ -16,13 +16,15 @@ import {
 export function WebsiteContentStudioDashboardCard() {
   const studioSections = [
     { id: 'home', label: '1. Home Page', icon: '🏠' },
-    { id: 'doctors', label: '2. Consultants', icon: '🩺' },
-    { id: 'departments', label: '3. Departments', icon: '🏥' },
-    { id: 'services', label: '4. Services Catalog', icon: '📋' },
-    { id: 'emergency', label: '5. Emergency (R-5, R-6, R-10)', icon: '🚨' },
-    { id: 'facilities', label: '6. Facilities & Hierarchy', icon: '🏢' },
-    { id: 'external_links', label: '7. Lab Reports & External', icon: '🧪' },
-    { id: 'settings', label: '8. Website Settings', icon: '⚙️' },
+    { id: 'careers', label: '2. Careers & Hiring Media', icon: '💼' },
+    { id: 'news', label: '3. News & Project Galleries', icon: '📰' },
+    { id: 'doctors', label: '4. Consultants', icon: '🩺' },
+    { id: 'departments', label: '5. Departments', icon: '🏥' },
+    { id: 'services', label: '6. Services Catalog', icon: '📋' },
+    { id: 'emergency', label: '7. Emergency (R-5, R-6, R-10)', icon: '🚨' },
+    { id: 'facilities', label: '8. Facilities & Hierarchy', icon: '🏢' },
+    { id: 'external_links', label: '9. Lab Reports & External', icon: '🧪' },
+    { id: 'settings', label: '10. Website Settings', icon: '⚙️' },
   ]
 
   return (

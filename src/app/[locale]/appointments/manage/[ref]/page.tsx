@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { Suspense, useState, useEffect } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -50,19 +50,39 @@ interface Slot {
   booking_mode: string
 }
 
-export default function AppointmentManagePage() {
+function AppointmentManageContent() {
   const params = useParams()
   const searchParams = useSearchParams()
 
   const locale = (params?.locale as string) || 'en'
-  const ref = (params?.ref as string) || ''
+  const rawParamRef = ((params?.ref as string) || '').trim()
+  const urlPathRef =
+    typeof window !== 'undefined'
+      ? decodeURIComponent(
+          window.location.pathname.match(/\/appointments\/manage\/([^/?#]+)/i)?.[1] || ''
+        )
+      : ''
+  const ref =
+    rawParamRef && rawParamRef !== 'pass'
+      ? rawParamRef
+      : urlPathRef && urlPathRef !== 'pass'
+      ? urlPathRef
+      : ''
   const tokenParam = searchParams.get('token') || ''
 
-  // Support token retrieval from searchParams or sessionStorage fallback on refresh
+  // Support token retrieval from searchParams, sessionStorage, or local appointment history fallback
   const [token, setToken] = useState<string>(() => {
     if (tokenParam) return tokenParam
     if (typeof window !== 'undefined' && ref) {
-      return sessionStorage.getItem(`raazi_appt_token_${ref}`) || ''
+      const sTok = sessionStorage.getItem(`raazi_appt_token_${ref}`)
+      if (sTok) return sTok
+      try {
+        const hist = JSON.parse(localStorage.getItem('raazi_appointment_history') || '[]')
+        const found = Array.isArray(hist)
+          ? hist.find((h: any) => String(h.public_reference || '').toUpperCase() === ref.toUpperCase())
+          : null
+        if (found?.management_token) return String(found.management_token)
+      } catch {}
     }
     return ''
   })
@@ -128,6 +148,7 @@ export default function AppointmentManagePage() {
 
         const res = await fetch(url, {
           credentials: 'same-origin',
+          cache: 'no-store',
         })
         const data = await res.json()
 
@@ -160,7 +181,7 @@ export default function AppointmentManagePage() {
   async function handleOpenReschedule() {
     setShowReschedule(true)
     try {
-      const res = await fetch('/api/appointments/availability')
+      const res = await fetch('/api/appointments/availability', { cache: 'no-store' })
       const data = await res.json()
       if (data.success && Array.isArray(data.slots)) {
         setAvailableSlots(data.slots)
@@ -178,10 +199,12 @@ export default function AppointmentManagePage() {
     try {
       const res = await fetch('/api/appointments/manage', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'cancel',
           appointment_id: appointment.id,
+          ref: appointment.public_reference,
           token,
           reason: cancelReason || cancelPreset || 'Patient cancelled via self-service portal',
         }),
@@ -195,6 +218,17 @@ export default function AppointmentManagePage() {
       setCancelSuccess(true)
       setAppointment((prev) => (prev ? { ...prev, status: 'cancelled_by_patient', cancellation_reason: cancelReason || cancelPreset } : null))
       setShowCancelModal(false)
+      try {
+        const hist = JSON.parse(localStorage.getItem('raazi_appointment_history') || '[]')
+        if (Array.isArray(hist)) {
+          const updated = hist.map((h: any) =>
+            String(h.public_reference || '').toUpperCase() === appointment.public_reference.toUpperCase()
+              ? { ...h, status: 'cancelled_by_patient', cancellation_reason: cancelReason || cancelPreset }
+              : h
+          )
+          localStorage.setItem('raazi_appointment_history', JSON.stringify(updated))
+        }
+      } catch {}
     } catch (err: any) {
       setModalError(err.message || 'Failed to cancel appointment')
     } finally {
@@ -210,10 +244,12 @@ export default function AppointmentManagePage() {
     try {
       const res = await fetch('/api/appointments/manage', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'reschedule',
           appointment_id: appointment.id,
+          ref: appointment.public_reference,
           new_slot_id: selectedNewSlot.slot_id,
           token,
           reason: 'Rescheduled by patient self-service',
@@ -226,6 +262,32 @@ export default function AppointmentManagePage() {
         const fullMsg = guidance ? `${data.error} — ${guidance}` : (data.error || 'Failed to reschedule appointment.')
         throw new Error(fullMsg)
       }
+
+      try {
+        if (data.new_reference && data.new_management_token) {
+          sessionStorage.setItem(`raazi_appt_token_${data.new_reference}`, data.new_management_token)
+        }
+        const hist = JSON.parse(localStorage.getItem('raazi_appointment_history') || '[]')
+        if (Array.isArray(hist)) {
+          const updated = hist.map((h: any) =>
+            String(h.public_reference || '').toUpperCase() === appointment.public_reference.toUpperCase()
+              ? { ...h, status: 'rescheduled', cancellation_reason: `Rescheduled to ${data.new_reference}` }
+              : h
+          )
+          updated.unshift({
+            public_reference: data.new_reference,
+            patient_name: appointment.patient_name,
+            doctor_name: selectedNewSlot.doctor_name,
+            department_name: selectedNewSlot.department_name,
+            appointment_date: data.new_date || selectedNewSlot.slot_date,
+            start_time: data.new_start_time || selectedNewSlot.start_time,
+            management_token: data.new_management_token,
+            status: data.new_status || 'pending_confirmation',
+            created_at: new Date().toISOString(),
+          })
+          localStorage.setItem('raazi_appointment_history', JSON.stringify(updated.slice(0, 30)))
+        }
+      } catch {}
 
       // Redirect to new management link
       window.location.href = `/${locale === 'ur' ? 'ur/' : ''}appointments/manage/${data.new_reference}?token=${data.new_management_token}`
@@ -248,7 +310,9 @@ export default function AppointmentManagePage() {
 
   const isCancellable =
     appointment &&
-    (appointment.status === 'pending_confirmation' || appointment.status === 'confirmed')
+    (appointment.status === 'pending_confirmation' ||
+      appointment.status === 'confirmed' ||
+      appointment.status === 'needs_rescheduling')
 
   return (
     <PageLayout>
@@ -683,5 +747,21 @@ export default function AppointmentManagePage() {
         </div>
       </div>
     </PageLayout>
+  )
+}
+
+export default function AppointmentManagePage() {
+  return (
+    <Suspense
+      fallback={
+        <PageLayout>
+          <div className="min-h-screen flex items-center justify-center bg-[#FAFAF7] dark:bg-[#09090C] text-neutral-500">
+            <RefreshCw className="h-6 w-6 animate-spin text-[#0B4F9E]" />
+          </div>
+        </PageLayout>
+      }
+    >
+      <AppointmentManageContent />
+    </Suspense>
   )
 }

@@ -247,6 +247,8 @@ with zipfile.ZipFile(platform_zip, 'r') as zf:
         ('licenses.html', True),
         ('search.html', True),
         ('appointments.html', True),
+        ('appointments/manage/pass.html', True),
+        ('ur/appointments/manage/pass.html', True),
         ('legal.html', True),
         ('clinical-reception-portal.html', True),
         ('portal/appointments/schedule.html', True),

@@ -999,6 +999,9 @@ export interface CmsNewsArticle {
   excerpt?: string
   content?: any
   heroImageUrl?: string | null
+  imageUrl?: string | null
+  imagePosition?: 'top' | 'left' | 'none'
+  images?: StudioGalleryImage[]
   publishedAt: string
   category: string
   categoryLabelEn: string
@@ -1062,7 +1065,10 @@ export async function getCmsNewsArticles(locale: 'en' | 'ur' = 'en'): Promise<Cm
             title: locale === 'ur' && a.titleUr ? a.titleUr : a.titleEn,
             excerpt: locale === 'ur' && a.excerptUr ? a.excerptUr : (a.excerptEn || ''),
             content: locale === 'ur' && a.contentUr ? a.contentUr : (a.contentEn || ''),
-            heroImageUrl: a.heroImageUrl || null,
+            heroImageUrl: a.heroImageUrl || a.imageUrl || null,
+            imageUrl: a.imageUrl || a.heroImageUrl || null,
+            imagePosition: a.imagePosition,
+            images: Array.isArray(a.images) ? a.images : undefined,
             publishedAt: a.publishedAt || new Date().toISOString(),
             category: a.category || 'hospital_news',
             categoryLabelEn: a.categoryLabelEn || categoryLabels[a.category]?.en || 'Hospital News',
@@ -1089,6 +1095,16 @@ export async function getCmsNewsArticles(locale: 'en' | 'ur' = 'en'): Promise<Cm
       if (result.docs && result.docs.length > 0) {
         return result.docs.map((doc: any) => {
           const heroUrl = typeof doc.heroImage === 'object' && doc.heroImage?.url ? doc.heroImage.url : null
+          const docGallery: StudioGalleryImage[] = Array.isArray(doc.images)
+            ? doc.images
+                .filter((row: any) => row && typeof row.image === 'object' && row.image?.url)
+                .map((row: any, idx: number) => ({
+                  id: String(row.id || `cms-img-${doc.id}-${idx}`),
+                  url: String(row.image.url),
+                  captionEn: typeof row.caption === 'string' ? row.caption : undefined,
+                  captionUr: typeof row.caption === 'string' ? row.caption : undefined,
+                }))
+            : []
           const cat = doc.category || 'hospital_news'
           const labels = categoryLabels[cat] || { en: 'Hospital News', ur: 'ہسپتال کی خبریں' }
           return {
@@ -1097,7 +1113,9 @@ export async function getCmsNewsArticles(locale: 'en' | 'ur' = 'en'): Promise<Cm
             title: doc.title,
             excerpt: doc.excerpt || undefined,
             content: doc.content || undefined,
-            heroImageUrl: heroUrl,
+            heroImageUrl: heroUrl || docGallery[0]?.url || null,
+            imageUrl: heroUrl || docGallery[0]?.url || null,
+            images: docGallery.length > 0 ? docGallery : undefined,
             publishedAt: doc.publishedAt || new Date().toISOString(),
             category: cat,
             categoryLabelEn: labels.en,
@@ -1761,6 +1779,7 @@ export {
 } from './dynamic-sections'
 import {
   type DynamicCmsSection,
+  type StudioGalleryImage,
   DEFAULT_CAREER_SECTIONS,
   DEFAULT_NEWS_SECTIONS,
   DEFAULT_ABOUT_SECTIONS,
@@ -1804,6 +1823,7 @@ export async function getCmsCareerData(locale: 'en' | 'ur' = 'en'): Promise<{
   title: string
   excerpt: string
   heroImageUrl: string | null
+  galleryImages: StudioGalleryImage[]
   cvHeading: string
   cvBody: string
   hrHeading: string
@@ -1817,6 +1837,7 @@ export async function getCmsCareerData(locale: 'en' | 'ur' = 'en'): Promise<{
       ? 'انسانیت کی خدمت اور شاندار طبی ماحول میں شمولیت اختیار کریں۔ پنجاب ہیلتھ کیئر کمیشن سے تصدیق شدہ کیٹگری-۱ ہسپتال میں کیریئر رہنمائی۔'
       : 'Join our mission of compassionate, high-standard patient care. Explore clinical and administrative career opportunities at Alkhidmat Raazi Hospital Rawalpindi.',
     heroImageUrl: null,
+    galleryImages: [] as StudioGalleryImage[],
     cvHeading: isUrdu ? 'مستقبل کے مواقع کے لیے سی وی ارسال کریں' : 'Submit Your CV for Upcoming Opportunities',
     cvBody: isUrdu
       ? 'الخدمت راضی ہسپتال میں ڈاکٹرز، نرسنگ اور پیرامیڈیکل اسٹاف کی بھرتی وقتاً فوقتاً کی جاتی ہے۔ اپنا اپڈیٹ شدہ سی وی محکمہ ہیومن ریسورسز کو ارسال کریں۔'
@@ -1834,6 +1855,7 @@ export async function getCmsCareerData(locale: 'en' | 'ur' = 'en'): Promise<{
           title: isUrdu ? (studio.careerTitleUr || defaults.title) : (studio.careerTitleEn || defaults.title),
           excerpt: isUrdu ? (studio.careerExcerptUr || defaults.excerpt) : (studio.careerExcerptEn || defaults.excerpt),
           heroImageUrl: studio.careerHeroImage || defaults.heroImageUrl,
+          galleryImages: Array.isArray(studio.careerGalleryImages) ? studio.careerGalleryImages : defaults.galleryImages,
           cvHeading: isUrdu ? (studio.careerCvHeadingUr || defaults.cvHeading) : (studio.careerCvHeadingEn || defaults.cvHeading),
           cvBody: isUrdu ? (studio.careerCvBodyUr || defaults.cvBody) : (studio.careerCvBodyEn || defaults.cvBody),
           hrHeading: isUrdu ? (studio.careerHrHeadingUr || defaults.hrHeading) : (studio.careerHrHeadingEn || defaults.hrHeading),

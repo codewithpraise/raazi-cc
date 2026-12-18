@@ -86,12 +86,20 @@ import { AdminDashboardTabs } from '@/payload/components/AdminDashboardTabs'
 import { DOCTORS_DATA, type Doctor } from '@/lib/data/doctors'
 import { DEPARTMENTS_DATA, type Department } from '@/lib/data/departments'
 import { SERVICES_DATA, type ClinicalService } from '@/lib/data/services'
-import { DEFAULT_CAREER_SECTIONS, DEFAULT_NEWS_SECTIONS, DEFAULT_ABOUT_SECTIONS, type DynamicCmsSection } from '@/lib/cms/dynamic-sections'
+import {
+  DEFAULT_CAREER_SECTIONS,
+  DEFAULT_NEWS_SECTIONS,
+  DEFAULT_ABOUT_SECTIONS,
+  resolveGalleryImages,
+  type DynamicCmsSection,
+  type StudioGalleryImage,
+} from '@/lib/cms/dynamic-sections'
 import { IMPACT_METRICS } from '@/lib/data/impact'
 import { CAMPUS_BLOCKS, MAIN_HOSPITAL_FACILITY, type CampusBlock } from '@/lib/data/locations'
 import { HOSPITAL_CONFIG } from '@/lib/business-logic/hospital-config'
 import { HOSPITAL_ROOM_LOCATIONS, normalizeLocationCode } from '@/lib/business-logic/schedule-status-and-labels'
 import { StudioImageEditor } from '@/components/admin/StudioImageEditor'
+import { StudioGalleryEditor } from '@/components/admin/StudioGalleryEditor'
 import { MANAGEMENT_LEADERSHIP, type ManagementSectionsData, type ManagementLeader } from '@/lib/data/management'
 import { getCategoryDefaultAvatar } from '@/lib/cms/avatars'
 import { publishLiveStudioSnapshot } from '@/lib/cms/live-studio-client'
@@ -116,43 +124,44 @@ export interface StudioNewsArticle {
   isActive: boolean
   imageUrl?: string | null
   imagePosition?: 'top' | 'left' | 'none'
+  images?: StudioGalleryImage[]
 }
 
 export const DEFAULT_STUDIO_NEWS_ARTICLES: StudioNewsArticle[] = [
   {
     id: 'news-art-1',
-    titleEn: 'Over 1,200 Patients Served at Community Eye & General Health Screening Camp',
-    titleUr: 'مفت طبی کیمپ میں ۱۲۰۰ سے زائد مستحق مریضوں کا معائنہ و ادویات کی فراہمی',
-    excerptEn: 'Specialist physicians conducted free consultations, blood glucose screenings, and eye pressure examinations for deserving Twin Cities residents.',
-    excerptUr: 'ماہر امراض چشم اور معالجین کی جانب سے شوگر، بلڈ پریشر اور بینائی کے مفت معائنے کے ساتھ مفت ادویات فراہم کی گئیں۔',
+    titleEn: 'Free Mega Diabetes & Eye Screening Camp This Sunday',
+    titleUr: 'اتوار کو راضی ہسپتال میں مفت شوگر و امراض چشم کا میگا کیمپ',
+    excerptEn: 'Free fasting blood sugar, HbA1c screening, fundoscopy eye check-ups, and complimentary medications for deserving patients.',
+    excerptUr: 'مفت شوگر ٹیسٹ، بینائی کا معائنہ، اور ڈاکٹروں کے مشورے کے ساتھ مفت ادویات کی فراہمی۔',
     category: 'community',
-    categoryLabelEn: 'Hospital News',
-    categoryLabelUr: 'ہسپتال کی خبریں',
-    publishedAt: '2026-10-27T16:54:01.500Z',
+    categoryLabelEn: 'Free Medical Camp',
+    categoryLabelUr: 'مفت طبی کیمپ',
+    publishedAt: '2026-10-12T00:00:00.000Z',
     isActive: true,
   },
   {
     id: 'news-art-2',
-    titleEn: 'Expanded Mother & Child Inpatient Care Wing Commissioned on Floor 2',
-    titleUr: 'منزل دوم پر جدید مادر و بچہ وارڈ اور نرسری کا باقاعدہ افتتاح',
-    excerptEn: 'The maternal and neonatal healthcare complex on Floor 2 has added dedicated nursery incubators and private post-delivery recovery suites.',
-    excerptUr: 'ماں اور نومولود بچوں کے لیے جدید این آئی سی یو انکیوبیٹرز اور پرائیویٹ ریکوری سویٹس کا اضافہ کر دیا گیا ہے۔',
+    titleEn: 'Installation of New High-Resolution Ultrasound & Color Doppler Unit',
+    titleUr: 'جدید فور ڈی الٹراساؤنڈ اور کلر ڈوپلر مشین کی تنصیب',
+    excerptEn: 'Raazi Radiology suite upgraded with modern Japanese ultrasound imaging for high-precision fetal and vascular diagnostics.',
+    excerptUr: 'ریڈیالوجی ڈیپارٹمنٹ میں جدید جاپانی الٹراساؤنڈ مشین نصب، مریضوں کو اسی دن رپورٹ فراہم کی جائے گی۔',
     category: 'hospital_news',
-    categoryLabelEn: 'Hospital News',
-    categoryLabelUr: 'ہسپتال کی خبریں',
-    publishedAt: '2026-10-27T16:54:00.159Z',
+    categoryLabelEn: 'Hospital Infrastructure',
+    categoryLabelUr: 'ہسپتال کی ترقی',
+    publishedAt: '2026-09-28T00:00:00.000Z',
     isActive: true,
   },
   {
     id: 'news-art-3',
-    titleEn: 'Installation of Advanced Automated Clinical Chemistry Analyzer at Main Campus',
-    titleUr: 'مرکزی لیبارٹری میں جدید ترین خودکار کلینیکل کیمسٹری اینالائزر کی تنصیب',
-    excerptEn: 'Alkhidmat Raazi Hospital has upgraded its central diagnostic laboratory with high-throughput analyzers, reducing reporting turnaround times for acute cardiac and renal profiles.',
-    excerptUr: 'راضی ہسپتال کی تشخیصی لیب میں خودکار جاپانی مشینری کی تنصیب سے دل اور گردوں کے اہم ٹیسٹس کی رپورٹس کم ترین وقت میں دستیاب ہوں گی۔',
-    category: 'hospital_news',
-    categoryLabelEn: 'Hospital News',
-    categoryLabelUr: 'ہسپتال کی خبریں',
-    publishedAt: '2026-10-27T16:53:58.764Z',
+    titleEn: 'Seasonal Dengue Prevention & 24/7 Platelet Testing',
+    titleUr: 'ڈینگی وائرس سے بچاؤ اور ۲۴ گھنٹے سی بی سی و پلیٹ لیٹس مانیٹرنگ',
+    excerptEn: 'Emergency fever desk activated with automated cell counters and subsidized dengue testing.',
+    excerptUr: 'راضی لیب میں ڈینگی این ایس ۱ اور پلیٹ لیٹس کے فوری ٹیسٹ کی چوبیس گھنٹے خصوصی سہولت۔',
+    category: 'health_tips',
+    categoryLabelEn: 'Health Advisory',
+    categoryLabelUr: 'صحت عامہ کی آگاہی',
+    publishedAt: '2026-09-15T00:00:00.000Z',
     isActive: true,
   },
 ]
@@ -717,7 +726,8 @@ function ContentStudioInner() {
   const [careerTitleUr, setCareerTitleUr] = useState('الخدمت راضی ہسپتال میں کیریئر کے مواقع')
   const [careerExcerptEn, setCareerExcerptEn] = useState('Join our mission of compassionate, high-standard patient care. Explore clinical and administrative career opportunities at Alkhidmat Raazi Hospital Rawalpindi.')
   const [careerExcerptUr, setCareerExcerptUr] = useState('انسانیت کی خدمت اور شاندار طبی ماحول میں شمولیت اختیار کریں۔ پنجاب ہیلتھ کیئر کمیشن سے تصدیق شدہ کیٹگری-۱ ہسپتال میں کیریئر رہنمائی۔')
-  const [careerHeroImage, setCareerHeroImage] = useState('/media/hospital/front-entrance.webp')
+  const [careerHeroImage, setCareerHeroImage] = useState('')
+  const [careerGalleryImages, setCareerGalleryImages] = useState<StudioGalleryImage[]>([])
   const [newsTitleEn, setNewsTitleEn] = useState('Latest News & Medical Initiatives')
   const [newsTitleUr, setNewsTitleUr] = useState('ہسپتال کی سرگرمیاں اور مفت طبی کیمپس')
   const [newsExcerptEn, setNewsExcerptEn] = useState('Stay informed on upcoming community welfare medical camps, clinical technology advancements, and seasonal health alerts from Raazi Hospital.')
@@ -824,7 +834,7 @@ function ContentStudioInner() {
       ctaTextEn: 'Learn More',
       ctaUrl: '/about',
       imagePosition: 'right',
-      imageUrl: '/media/facility/raazi-operation-theatre-surgical-suite.webp',
+      imageUrl: '/media/gallery/raazi-operation-theatre-surgical-suite.webp',
       bgStyle: 'default',
       order: aboutSections.length + 1,
       isEnabled: true,
@@ -867,7 +877,7 @@ function ContentStudioInner() {
         ctaTextEn: 'Donate to Patient Fund',
         ctaUrl: '/donate',
         imagePosition: 'right',
-        imageUrl: '/media/facility/raazi-dialysis-nephrology-center.webp',
+        imageUrl: '/media/gallery/raazi-inpatient-executive-ward.webp',
         bgStyle: 'default',
       }
     } else if (presetKey === 'expansion') {
@@ -883,7 +893,7 @@ function ContentStudioInner() {
         ctaTextEn: 'Explore Campus Facilities',
         ctaUrl: '/locations',
         imagePosition: 'top',
-        imageUrl: '/media/facility/raazi-operation-theatre-surgical-suite.webp',
+        imageUrl: '/media/gallery/raazi-operation-theatre-surgical-suite.webp',
         bgStyle: 'bordered',
       }
     }
@@ -1055,8 +1065,8 @@ function ContentStudioInner() {
         contentUr: 'الخدمت راضی ہسپتال راولپنڈی کو ایمرجنسی ٹرائی ایج، آئی سی یو اور وارڈز کے لیے تجربہ کار اور پی ایم اینڈ ڈی سی سے تصدیق شدہ میڈیکل آفیسرز کی فوری ضرورت ہے۔ پرکشش تنخواہ اور شاندار طبی ماحول۔',
         ctaTextEn: 'Send CV to jobs@alkhidmat.com',
         ctaUrl: 'mailto:jobs@alkhidmat.com?subject=Application%20for%20Medical%20Officer%20Role',
-        imagePosition: 'right',
-        imageUrl: '/media/facility/raazi-emergency-resuscitation-bay.webp',
+        imagePosition: 'top',
+        imageUrl: '/media/gallery/raazi-consultant-opd-wing.webp',
         bgStyle: 'subtle-blue',
       }
     } else if (presetKey === 'nurse') {
@@ -1071,8 +1081,8 @@ function ContentStudioInner() {
         contentUr: 'این آئی سی یو، آپریشن تھیٹر ریکوری اور گائنی وارڈز کے لیے پاکستان نرسنگ کونسل سے تصدیق شدہ اسٹاف نرسز کی ضرورت۔ معیاری سہولیات اور مکمل سیکیورٹی و احترام۔',
         ctaTextEn: 'Call HR 051 4906611',
         ctaUrl: 'tel:0514906611',
-        imagePosition: 'left',
-        imageUrl: '/media/facility/raazi-neonatal-incubator-suite.webp',
+        imagePosition: 'top',
+        imageUrl: '/media/gallery/raazi-neonatal-incubator-suite.webp',
         bgStyle: 'default',
       }
     } else if (presetKey === 'cme') {
@@ -1088,7 +1098,7 @@ function ContentStudioInner() {
         ctaTextEn: 'Inquire via WhatsApp',
         ctaUrl: 'https://wa.me/923005551943',
         imagePosition: 'top',
-        imageUrl: '/media/facility/raazi-operation-theatre-surgical-suite.webp',
+        imageUrl: '/media/gallery/raazi-operation-theatre-surgical-suite.webp',
         bgStyle: 'bordered',
       }
     }
@@ -1176,8 +1186,8 @@ function ContentStudioInner() {
         contentUr: 'الخدمت راضی ہسپتال راولپنڈی کے زیر اہتمام اتوار کو مفت میڈیکل کیمپ کا انعقاد۔ ماہر امراض چشم اور شوگر سپیشلسٹ کے مفت معائنے، فری بی ایس آر ٹیسٹ اور مفت ادویات کی فراہمی۔',
         ctaTextEn: 'Inquire via 051 111 122 333',
         ctaUrl: 'tel:051111122333',
-        imagePosition: 'right',
-        imageUrl: '/media/facility/raazi-outpatient-opd-consultant-chambers.webp',
+        imagePosition: 'top',
+        imageUrl: '/media/gallery/raazi-consultant-opd-wing.webp',
         bgStyle: 'subtle-blue',
       }
     } else if (presetKey === 'tech') {
@@ -1192,8 +1202,8 @@ function ContentStudioInner() {
         contentUr: 'راضی ہسپتال میں جدید ترین ۴ کے لیپروسکوپک کیمرہ سسٹم نصب کر دیا گیا ہے۔ پتے، ہرنیا اور اپینڈکس کے بغیر چیرے کے آپریشن اب کم سے کم وقت اور فوری صحتیابی کے ساتھ دستیاب ہیں۔',
         ctaTextEn: 'View Surgical Department',
         ctaUrl: '/services',
-        imagePosition: 'left',
-        imageUrl: '/media/facility/raazi-operation-theatre-surgical-suite.webp',
+        imagePosition: 'top',
+        imageUrl: '/media/gallery/raazi-operation-theatre-surgical-suite.webp',
         bgStyle: 'default',
       }
     } else if (presetKey === 'advisory') {
@@ -1209,7 +1219,7 @@ function ContentStudioInner() {
         ctaTextEn: 'Online Lab Reports (HMIS)',
         ctaUrl: 'http://124.109.36.27/HMIS/pathology/Patient_Search_Final_Report.aspx',
         imagePosition: 'top',
-        imageUrl: '/media/facility/raazi-pathology-diagnostic-laboratory.webp',
+        imageUrl: '/media/gallery/raazi-hospital-main-entry.webp',
         bgStyle: 'bordered',
       }
     }
@@ -1600,7 +1610,11 @@ function ContentStudioInner() {
     if (d.careerTitleUr !== undefined) setCareerTitleUr(d.careerTitleUr)
     if (d.careerExcerptEn !== undefined) setCareerExcerptEn(d.careerExcerptEn)
     if (d.careerExcerptUr !== undefined) setCareerExcerptUr(d.careerExcerptUr)
-    if (d.careerHeroImage !== undefined) setCareerHeroImage(d.careerHeroImage)
+    if (d.careerHeroImage !== undefined) setCareerHeroImage(d.careerHeroImage || '')
+    if (Array.isArray(d.careerGalleryImages)) setCareerGalleryImages(d.careerGalleryImages)
+    else if (typeof d.careerHeroImage === 'string' && d.careerHeroImage.trim() && !d.careerHeroImage.includes('/media/hospital/')) {
+      setCareerGalleryImages([{ id: 'career-legacy-hero', url: d.careerHeroImage.trim() }])
+    }
     if (d.newsTitleEn !== undefined) setNewsTitleEn(d.newsTitleEn)
     if (d.newsTitleUr !== undefined) setNewsTitleUr(d.newsTitleUr)
     if (d.newsExcerptEn !== undefined) setNewsExcerptEn(d.newsExcerptEn)
@@ -1970,12 +1984,22 @@ function ContentStudioInner() {
       careerExcerptEn,
       careerExcerptUr,
       careerHeroImage,
+      careerGalleryImages,
+      careerCvHeadingEn,
+      careerCvHeadingUr,
+      careerCvBodyEn,
+      careerCvBodyUr,
+      careerHrHeadingEn,
+      careerHrHeadingUr,
       newsTitleEn,
       newsTitleUr,
       newsExcerptEn,
       newsExcerptUr,
       newsBadgeEn,
       newsBadgeUr,
+      newsBulletinsHeadingEn,
+      newsBulletinsHeadingUr,
+      newsArticles,
       careerSections: customCareers || careerSections,
       newsSections: customNews || newsSections,
     }
@@ -2608,14 +2632,18 @@ function ContentStudioInner() {
         </div>
 
         <div>
-          <StudioImageEditor
-            value={careerHeroImage}
-            onChange={(url) => {
-              setCareerHeroImage(url || '')
+          <StudioGalleryEditor
+            images={careerGalleryImages}
+            legacySingleUrl={careerHeroImage && !careerHeroImage.includes('/media/hospital/') ? careerHeroImage : null}
+            onChange={(nextImages) => {
+              setCareerGalleryImages(nextImages)
+              setCareerHeroImage(nextImages[0]?.url || '')
               saveToLocalStorage()
             }}
-            label="Optional Career Page Hero Graphic / Campus Atmosphere"
-            aspect="wide"
+            label="Hiring Posts & Recruitment Pictures (Single or Multiple 4:5 Posters)"
+            hint="Upload 1 hiring poster OR multiple active recruitment graphics shown under 'Current Hiring Announcements' on /career without any cropping."
+            folder="careers"
+            accent="emerald"
           />
         </div>
       </div>
@@ -2644,10 +2672,10 @@ function ContentStudioInner() {
             </button>
             <button
               type="button"
-              onClick={() => handleAddCareerSectionPreset('tech')}
+              onClick={() => handleAddCareerSectionPreset('cme')}
               className="px-2.5 py-1 rounded-lg bg-[#0c1824] border border-cyan-500/30 text-cyan-300 hover:text-white font-semibold cursor-pointer"
             >
-              + Preset: Technologist
+              + Preset: CME / Training
             </button>
             <button
               type="button"
@@ -2780,70 +2808,58 @@ function ContentStudioInner() {
               </div>
             </div>
 
-            {/* Image Layout Position with Interactive Buttons & Quick Add/Hide */}
-            <div className="p-3 rounded-xl bg-[#080d19] border border-[#1b2b48] space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="block text-[11px] font-bold text-sky-300 uppercase tracking-wider">
-                  Featured Section Image & Layout Position
-                </label>
-                <div className="flex items-center gap-1.5">
-                  {sec.imagePosition === 'none' ? (
+            {/* Careers Section Pictures (Single Image or Multiple Hiring Posts) */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  Display Layout on Public Page
+                </span>
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                  {[
+                    { pos: 'bottom', label: 'Below Text' },
+                    { pos: 'top', label: 'Top Gallery' },
+                    { pos: 'left', label: 'Left Side' },
+                    { pos: 'right', label: 'Right Side' },
+                    { pos: 'none', label: 'Hide Pictures' },
+                  ].map((p) => (
                     <button
+                      key={p.pos}
                       type="button"
-                      onClick={() => handleUpdateDynamicSection('careers', sec.id, { imagePosition: 'right' })}
-                      className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-sky-600 hover:bg-sky-500 text-white cursor-pointer transition-all shadow-sm flex items-center gap-1"
+                      onClick={() => handleUpdateDynamicSection('careers', sec.id, { imagePosition: p.pos as any })}
+                      className={cn(
+                        'px-2 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer text-center',
+                        (sec.imagePosition || 'bottom') === p.pos
+                          ? 'bg-emerald-600 text-white border-emerald-400 shadow-sm'
+                          : 'bg-[#060A14] text-slate-300 border-[#17243B] hover:bg-[#101b2f]'
+                      )}
                     >
-                      <Plus className="w-3 h-3" />
-                      <span>+ Add Image</span>
+                      {p.label}
                     </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleUpdateDynamicSection('careers', sec.id, { imagePosition: 'none' })}
-                      className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-rose-600/80 hover:bg-rose-600 text-white cursor-pointer transition-all shadow-sm flex items-center gap-1"
-                    >
-                      <X className="w-3 h-3" />
-                      <span>✕ Hide Image</span>
-                    </button>
-                  )}
+                  ))}
                 </div>
               </div>
 
-              {/* 5 Visual Interactive Position Buttons */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-1">
-                {[
-                  { pos: 'left', label: 'Image on Left' },
-                  { pos: 'right', label: 'Image on Right' },
-                  { pos: 'top', label: 'Top Banner' },
-                  { pos: 'bottom', label: 'Bottom Banner' },
-                  { pos: 'none', label: 'No Image (Text Only)' },
-                ].map((p) => (
-                  <button
-                    key={p.pos}
-                    type="button"
-                    onClick={() => handleUpdateDynamicSection('careers', sec.id, { imagePosition: p.pos as any })}
-                    className={cn(
-                      'px-2 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer text-center',
-                      (sec.imagePosition || 'top') === p.pos
-                        ? 'bg-sky-600 text-white border-sky-400 shadow-sm'
-                        : 'bg-[#060A14] text-slate-300 border-[#17243B] hover:bg-[#101b2f]'
-                    )}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-
-              {sec.imagePosition !== 'none' && (
-                <div className="pt-2">
-                  <StudioImageEditor
-                    value={sec.imageUrl}
-                    onChange={(url) => handleUpdateDynamicSection('careers', sec.id, { imageUrl: url || '' })}
-                    label="Vacancy Section Photograph"
-                    aspect="wide"
-                  />
-                </div>
-              )}
+              <StudioGalleryEditor
+                images={sec.images}
+                legacySingleUrl={sec.imageUrl}
+                legacyImagePosition={sec.imagePosition}
+                onChange={(nextImages) => {
+                  handleUpdateDynamicSection('careers', sec.id, {
+                    images: nextImages,
+                    imageUrl: nextImages[0]?.url || null,
+                    imagePosition:
+                      nextImages.length === 0
+                        ? 'none'
+                        : !sec.imagePosition || sec.imagePosition === 'none'
+                        ? 'bottom'
+                        : sec.imagePosition,
+                  })
+                }}
+                label="Section Hiring Pictures (Single or Multiple 4:5 Images)"
+                hint="Add 1 picture or a full set of open-position posters for this section. Shown uncropped directly under/beside the text."
+                folder="careers"
+                accent="emerald"
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -3175,10 +3191,10 @@ function ContentStudioInner() {
             </button>
             <button
               type="button"
-              onClick={() => handleAddNewsSectionPreset('lab')}
+              onClick={() => handleAddNewsSectionPreset('advisory')}
               className="px-2.5 py-1 rounded-lg bg-[#0F201B] border border-emerald-500/30 text-emerald-300 hover:text-white font-semibold cursor-pointer"
             >
-              + Preset: 24/7 Lab
+              + Preset: Health Advisory
             </button>
             <button
               type="button"
@@ -3311,70 +3327,58 @@ function ContentStudioInner() {
               </div>
             </div>
 
-            {/* Image Layout Position with Interactive Buttons & Quick Add/Hide */}
-            <div className="p-3 rounded-xl bg-[#080d19] border border-[#1b2b48] space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="block text-[11px] font-bold text-sky-300 uppercase tracking-wider">
-                  Featured Announcement Image & Layout Position
-                </label>
-                <div className="flex items-center gap-1.5">
-                  {sec.imagePosition === 'none' ? (
+            {/* News Section Pictures (Single Image or Multi-Photo Project Gallery) */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  Display Layout on Public Page
+                </span>
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                  {[
+                    { pos: 'bottom', label: 'Below Text' },
+                    { pos: 'top', label: 'Top Gallery' },
+                    { pos: 'left', label: 'Left Side' },
+                    { pos: 'right', label: 'Right Side' },
+                    { pos: 'none', label: 'Hide Pictures' },
+                  ].map((p) => (
                     <button
+                      key={p.pos}
                       type="button"
-                      onClick={() => handleUpdateDynamicSection('news', sec.id, { imagePosition: 'right' })}
-                      className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-sky-600 hover:bg-sky-500 text-white cursor-pointer transition-all shadow-sm flex items-center gap-1"
+                      onClick={() => handleUpdateDynamicSection('news', sec.id, { imagePosition: p.pos as any })}
+                      className={cn(
+                        'px-2 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer text-center',
+                        (sec.imagePosition || 'bottom') === p.pos
+                          ? 'bg-sky-600 text-white border-sky-400 shadow-sm'
+                          : 'bg-[#060A14] text-slate-300 border-[#17243B] hover:bg-[#101b2f]'
+                      )}
                     >
-                      <Plus className="w-3 h-3" />
-                      <span>+ Add Image</span>
+                      {p.label}
                     </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleUpdateDynamicSection('news', sec.id, { imagePosition: 'none' })}
-                      className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-rose-600/80 hover:bg-rose-600 text-white cursor-pointer transition-all shadow-sm flex items-center gap-1"
-                    >
-                      <X className="w-3 h-3" />
-                      <span>✕ Hide Image</span>
-                    </button>
-                  )}
+                  ))}
                 </div>
               </div>
 
-              {/* 5 Visual Interactive Position Buttons */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-1">
-                {[
-                  { pos: 'left', label: 'Image on Left' },
-                  { pos: 'right', label: 'Image on Right' },
-                  { pos: 'top', label: 'Top Banner' },
-                  { pos: 'bottom', label: 'Bottom Banner' },
-                  { pos: 'none', label: 'No Image (Text Only)' },
-                ].map((p) => (
-                  <button
-                    key={p.pos}
-                    type="button"
-                    onClick={() => handleUpdateDynamicSection('news', sec.id, { imagePosition: p.pos as any })}
-                    className={cn(
-                      'px-2 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer text-center',
-                      (sec.imagePosition || 'top') === p.pos
-                        ? 'bg-sky-600 text-white border-sky-400 shadow-sm'
-                        : 'bg-[#060A14] text-slate-300 border-[#17243B] hover:bg-[#101b2f]'
-                    )}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-
-              {sec.imagePosition !== 'none' && (
-                <div className="pt-2">
-                  <StudioImageEditor
-                    value={sec.imageUrl}
-                    onChange={(url) => handleUpdateDynamicSection('news', sec.id, { imageUrl: url || '' })}
-                    label="Featured Image for Announcement"
-                    aspect="wide"
-                  />
-                </div>
-              )}
+              <StudioGalleryEditor
+                images={sec.images}
+                legacySingleUrl={sec.imageUrl}
+                legacyImagePosition={sec.imagePosition}
+                onChange={(nextImages) => {
+                  handleUpdateDynamicSection('news', sec.id, {
+                    images: nextImages,
+                    imageUrl: nextImages[0]?.url || null,
+                    imagePosition:
+                      nextImages.length === 0
+                        ? 'none'
+                        : !sec.imagePosition || sec.imagePosition === 'none'
+                        ? 'bottom'
+                        : sec.imagePosition,
+                  })
+                }}
+                label="Announcement / Project Pictures (1 or Multiple Images)"
+                hint="Upload 1 photo or a complete project album (e.g. Raazi 5 / Raazi 7 updates)."
+                folder="news"
+                accent="rose"
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -3652,83 +3656,30 @@ function ContentStudioInner() {
               </div>
             </div>
 
-            {/* Bulletin Image & Layout Controls */}
-            <div className="p-3 rounded-xl bg-[#080d19] border border-[#1b2b48] space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="block text-[11px] font-bold text-sky-300 uppercase tracking-wider">
-                  Bulletin Photograph & Layout
-                </label>
-                <div className="flex items-center gap-1.5">
-                  {!art.imageUrl ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const next = newsArticles.map((a, i) => i === idx ? { ...a, imageUrl: '/media/news/newsroom.jpg', imagePosition: 'top' as const } : a)
-                        setNewsArticles(next)
-                        saveToLocalStorage()
-                      }}
-                      className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-sky-600 hover:bg-sky-500 text-white cursor-pointer transition-all shadow-sm flex items-center gap-1"
-                    >
-                      <Plus className="w-3 h-3" />
-                      <span>+ Add Image</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const next = newsArticles.map((a, i) => i === idx ? { ...a, imageUrl: null, imagePosition: 'none' as const } : a)
-                        setNewsArticles(next)
-                        saveToLocalStorage()
-                      }}
-                      className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-rose-600/80 hover:bg-rose-600 text-white cursor-pointer transition-all shadow-sm flex items-center gap-1"
-                    >
-                      <X className="w-3 h-3" />
-                      <span>✕ Hide Image</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {art.imageUrl && (
-                <div className="space-y-2 pt-1">
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {[
-                      { pos: 'top', label: 'Top Banner' },
-                      { pos: 'left', label: 'Image on Left' },
-                      { pos: 'none', label: 'No Image' },
-                    ].map((p) => (
-                      <button
-                        key={p.pos}
-                        type="button"
-                        onClick={() => {
-                          const next = newsArticles.map((a, i) => i === idx ? { ...a, imagePosition: p.pos as any } : a)
-                          setNewsArticles(next)
-                          saveToLocalStorage()
-                        }}
-                        className={cn(
-                          'px-2 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer text-center',
-                          (art.imagePosition || 'top') === p.pos
-                            ? 'bg-sky-600 text-white border-sky-400 shadow-sm'
-                            : 'bg-[#060A14] text-slate-300 border-[#17243B] hover:bg-[#101b2f]'
-                        )}
-                      >
-                        {p.label}
-                      </button>
-                    ))}
-                  </div>
-                  <StudioImageEditor
-                    value={art.imageUrl}
-                    onChange={(url) => {
-                      const next = newsArticles.map((a, i) => i === idx ? { ...a, imageUrl: url } : a)
-                      setNewsArticles(next)
-                      saveToLocalStorage()
-                    }}
-                    label="Bulletin Article Image"
-                    aspect="wide"
-                  />
-                </div>
-              )}
-            </div>
+            {/* Bulletin / Project Pictures (Single Image or Multiple Photos like Raazi 5 / Raazi 7) */}
+            <StudioGalleryEditor
+              images={art.images}
+              legacySingleUrl={art.imageUrl}
+              legacyImagePosition={art.imagePosition}
+              onChange={(nextImages) => {
+                const next = newsArticles.map((a, i) =>
+                  i === idx
+                    ? {
+                        ...a,
+                        images: nextImages,
+                        imageUrl: nextImages[0]?.url || null,
+                        imagePosition: nextImages.length > 0 ? ('top' as const) : ('none' as const),
+                      }
+                    : a
+                )
+                setNewsArticles(next)
+                saveToLocalStorage()
+              }}
+              label="News / Project Pictures (Single Image or Multi-Photo Gallery)"
+              hint="Upload 1 photo OR select multiple project pictures (e.g. 10 photos of Raazi 5 / Raazi 7). All pictures display neatly right beneath this news item."
+              folder="news"
+              accent="sky"
+            />
 
             {/* Live Card Preview */}
             <div className="p-4 rounded-xl bg-white text-slate-900 border border-slate-200 space-y-2">
@@ -3743,6 +3694,20 @@ function ContentStudioInner() {
               </div>
               <h4 className="text-sm font-bold text-neutral-900">{art.titleEn}</h4>
               <p className="text-xs text-neutral-600 leading-relaxed">{art.excerptEn}</p>
+              {(() => {
+                const previewImgs = resolveGalleryImages(art)
+                if (previewImgs.length === 0) return null
+                return (
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 pt-2">
+                    {previewImgs.slice(0, 5).map((g, gi) => (
+                      <div key={g.id + gi} className="relative aspect-[4/5] rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={g.url} alt="" className="w-full h-full object-contain" />
+                      </div>
+                    ))}
+                  </div>
+                )
+              })()}
               <div className="pt-2 border-t border-neutral-100 flex items-center justify-between text-xs">
                 <span className="font-semibold text-brand-red-700">Alkhidmat Rawalpindi</span>
                 <span className="text-neutral-500 font-medium inline-flex items-center gap-1">Inquire with Reception <ChevronRight className="w-3 h-3" /></span>

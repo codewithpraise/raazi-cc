@@ -2,7 +2,6 @@
 
 import React from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { Phone, Mail, ExternalLink, Navigation, ChevronRight, Calendar } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
@@ -13,7 +12,9 @@ import {
   resolveDoorstepCards,
   splitPhoneAndExt,
 } from '@/lib/cms/live-studio-client'
-import type { DynamicCmsSection } from '@/lib/cms/dynamic-sections'
+import type { DynamicCmsSection, StudioGalleryImage } from '@/lib/cms/dynamic-sections'
+import { resolveGalleryImages } from '@/lib/cms/dynamic-sections'
+import { StudioGallery } from '@/components/cms/StudioGallery'
 
 /**
  * Renders live CMS studio string when available, falling back cleanly to static SSR text.
@@ -295,6 +296,55 @@ export function LiveEmergencyBlocksGrid({
 }
 
 /**
+ * Live Careers hiring posters / multi-image showcase banner on `/career`.
+ * Handles single 4:5 hiring poster OR multiple recruitment graphics without cropping.
+ */
+export function LiveCareerHiringGallery({
+  initialImages,
+  initialHeroImage,
+  isUrdu,
+}: {
+  initialImages?: StudioGalleryImage[] | null
+  initialHeroImage?: string | null
+  isUrdu: boolean
+}) {
+  const studio = useLiveStudioContent()
+  const gallery = resolveGalleryImages({
+    images:
+      Array.isArray(studio?.careerGalleryImages)
+        ? (studio!.careerGalleryImages as StudioGalleryImage[])
+        : initialImages,
+    imageUrl:
+      typeof studio?.careerHeroImage === 'string'
+        ? studio.careerHeroImage
+        : initialHeroImage,
+  })
+
+  if (gallery.length === 0) return null
+
+  return (
+    <div id="open-positions" className="mb-10 bg-white dark:bg-[#121216] rounded-3xl border border-line dark:border-zinc-800 p-6 sm:p-8 shadow-xs">
+      <div className="flex items-center justify-between gap-2 flex-wrap mb-5">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B4F9E] dark:text-sky-400">
+          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className={isUrdu ? 'font-urdu text-sm tracking-normal' : ''}>
+            {isUrdu ? 'ملازمت کے حالیہ اشتہارات و مواقع' : 'Current Hiring Announcements'}
+          </span>
+        </div>
+        <span className="text-[11px] font-mono text-neutral-400 dark:text-zinc-500">
+          {gallery.length} {gallery.length === 1 ? (isUrdu ? 'پوسٹر' : 'Poster') : (isUrdu ? 'پوسٹرز' : 'Posters')}
+        </span>
+      </div>
+      <StudioGallery
+        images={gallery}
+        isUrdu={isUrdu}
+        altBase={isUrdu ? 'الخدمت راضی ہسپتال ملازمت کا اشتہار' : 'Alkhidmat Raazi Hospital Hiring Announcement'}
+      />
+    </div>
+  )
+}
+
+/**
  * Live dynamic sections renderer for `/about`, `/career`, and `/news` subpages.
  */
 export function LiveDynamicSectionsList({
@@ -343,7 +393,10 @@ export function LiveDynamicSectionsList({
         const badge = isUrdu && sec.badgeUr ? sec.badgeUr : sec.badgeEn
         const content = isUrdu && sec.contentUr ? sec.contentUr : sec.contentEn
         const ctaText = isUrdu && sec.ctaTextUr ? sec.ctaTextUr : sec.ctaTextEn
-        const hasImage = Boolean(sec.imageUrl && sec.imageUrl.trim() && sec.imagePosition !== 'none')
+        const gallery = resolveGalleryImages(sec)
+        const pos = sec.imagePosition === 'none' && gallery.length > 0 ? 'bottom' : (sec.imagePosition || 'bottom')
+        const hasMedia = gallery.length > 0 && sec.imagePosition !== 'none'
+        const isSideLayout = hasMedia && gallery.length === 1 && (pos === 'left' || pos === 'right')
 
         return (
           <div
@@ -351,20 +404,20 @@ export function LiveDynamicSectionsList({
             id={sec.id}
             className={cn(
               'bg-white dark:bg-[#121722] rounded-3xl border border-neutral-200/80 dark:border-zinc-800 overflow-hidden shadow-xs',
-              hasImage && sec.imagePosition === 'left' && 'grid grid-cols-1 md:grid-cols-12'
+              isSideLayout && 'grid grid-cols-1 md:grid-cols-12 items-center'
             )}
           >
-            {hasImage && sec.imagePosition === 'top' && (
-              <div className="relative w-full h-56 sm:h-72 bg-neutral-100 dark:bg-zinc-900">
-                <Image src={sec.imageUrl!} alt={title} fill className="object-cover" loading="lazy" />
+            {hasMedia && pos === 'top' && (
+              <div className="p-5 sm:p-6 pb-0">
+                <StudioGallery images={gallery} isUrdu={isUrdu} altBase={title} />
               </div>
             )}
-            {hasImage && sec.imagePosition === 'left' && (
-              <div className="md:col-span-5 relative min-h-[220px] bg-neutral-100 dark:bg-zinc-900">
-                <Image src={sec.imageUrl!} alt={title} fill className="object-cover" loading="lazy" />
+            {isSideLayout && pos === 'left' && (
+              <div className="md:col-span-5 p-4 sm:p-5 bg-neutral-50 dark:bg-zinc-900/60">
+                <StudioGallery images={gallery} isUrdu={isUrdu} altBase={title} />
               </div>
             )}
-            <div className={cn('p-6 sm:p-8', hasImage && sec.imagePosition === 'left' && 'md:col-span-7')}>
+            <div className={cn('p-6 sm:p-8', isSideLayout && 'md:col-span-7')}>
               {badge && (
                 <span className={cn('inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border mb-3', badgeCls)}>
                   {badge}
@@ -381,6 +434,11 @@ export function LiveDynamicSectionsList({
               <p className={cn('text-sm text-neutral-600 dark:text-zinc-300 leading-relaxed whitespace-pre-line', isUrdu && 'font-urdu text-sm leading-loose')}>
                 {content}
               </p>
+              {hasMedia && pos !== 'top' && !isSideLayout && (
+                <div className="mt-6">
+                  <StudioGallery images={gallery} isUrdu={isUrdu} altBase={title} />
+                </div>
+              )}
               {ctaText && sec.ctaUrl && (
                 <div className="mt-6 pt-4 border-t border-neutral-100 dark:border-zinc-800">
                   <Link
@@ -393,6 +451,11 @@ export function LiveDynamicSectionsList({
                 </div>
               )}
             </div>
+            {isSideLayout && pos === 'right' && (
+              <div className="md:col-span-5 p-4 sm:p-5 bg-neutral-50 dark:bg-zinc-900/60">
+                <StudioGallery images={gallery} isUrdu={isUrdu} altBase={title} />
+              </div>
+            )}
           </div>
         )
       })}
@@ -408,6 +471,7 @@ export function LiveDynamicSectionsList({
 
 /**
  * Live newsroom bulletins list synced with Content Studio `newsArticles`.
+ * Supports both single featured photos and full multi-photo project galleries (e.g. Raazi 5 / Raazi 7).
  */
 export function LiveNewsBulletinsList({
   initialItems,
@@ -421,6 +485,10 @@ export function LiveNewsBulletinsList({
     publishedAt: string
     categoryLabelEn: string
     categoryLabelUr: string
+    heroImageUrl?: string | null
+    imageUrl?: string | null
+    imagePosition?: string | null
+    images?: StudioGalleryImage[] | null
   }>
   isUrdu: boolean
   dialFallback: string
@@ -438,8 +506,14 @@ export function LiveNewsBulletinsList({
         publishedAt: String(a.publishedAt || new Date().toISOString()),
         categoryLabelEn: String(a.categoryLabelEn || 'Hospital News'),
         categoryLabelUr: String(a.categoryLabelUr || 'ہسپتال کی خبریں'),
+        images: Array.isArray(a.images) ? (a.images as StudioGalleryImage[]) : undefined,
+        imageUrl: typeof a.imageUrl === 'string' ? a.imageUrl : (typeof a.heroImageUrl === 'string' ? a.heroImageUrl : null),
+        imagePosition: typeof a.imagePosition === 'string' ? a.imagePosition : undefined,
       }))
-    : initialItems
+    : initialItems.map((it) => ({
+        ...it,
+        imageUrl: it.imageUrl || it.heroImageUrl || null,
+      }))
 
   const receptionHref = formatTelHref(
     (typeof studio?.contactUan === 'string' && studio.contactUan.trim()) || dialFallback
@@ -447,49 +521,87 @@ export function LiveNewsBulletinsList({
 
   return (
     <>
-      {items.map((item) => (
-        <div key={item.id} className="bg-white dark:bg-[#121722] rounded-2xl p-6 sm:p-8 border border-neutral-200/80 dark:border-zinc-800 shadow-xs hover:shadow-md transition-all">
-          <div className="flex items-center justify-between gap-4 flex-wrap mb-3">
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-zinc-800 text-neutral-700 dark:text-zinc-300 border border-neutral-200 dark:border-zinc-700">
-              {isUrdu ? item.categoryLabelUr : item.categoryLabelEn}
-            </span>
-            <span className="text-xs text-neutral-500 dark:text-zinc-400 flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 text-neutral-400" />
-              <span className={isUrdu ? 'font-urdu' : ''}>
-                {new Date(item.publishedAt).toLocaleDateString(isUrdu ? 'ur-PK' : 'en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
+      {items.map((item) => {
+        const gallery = resolveGalleryImages(item)
+        return (
+          <div key={item.id} className="bg-white dark:bg-[#121722] rounded-2xl p-6 sm:p-8 border border-neutral-200/80 dark:border-zinc-800 shadow-xs hover:shadow-md transition-all">
+            <div className="flex items-center justify-between gap-4 flex-wrap mb-3">
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-zinc-800 text-neutral-700 dark:text-zinc-300 border border-neutral-200 dark:border-zinc-700">
+                {isUrdu ? item.categoryLabelUr : item.categoryLabelEn}
               </span>
-            </span>
-          </div>
+              <span className="text-xs text-neutral-500 dark:text-zinc-400 flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5 text-neutral-400" />
+                <span className={isUrdu ? 'font-urdu' : ''}>
+                  {new Date(item.publishedAt).toLocaleDateString(isUrdu ? 'ur-PK' : 'en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                  })}
+                </span>
+              </span>
+            </div>
 
-          <h2 className={isUrdu ? 'font-urdu text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white mb-2' : 'text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white mb-2'}>
-            {item.title}
-          </h2>
-          <p className={isUrdu ? 'font-urdu text-sm text-neutral-600 dark:text-zinc-300 leading-relaxed mb-6' : 'text-sm text-neutral-600 dark:text-zinc-300 leading-relaxed mb-6'}>
-            {item.excerpt}
-          </p>
+            <h2 className={isUrdu ? 'font-urdu text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white mb-2' : 'text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white mb-2'}>
+              {item.title}
+            </h2>
+            <p className={isUrdu ? 'font-urdu text-sm text-neutral-600 dark:text-zinc-300 leading-relaxed mb-5' : 'text-sm text-neutral-600 dark:text-zinc-300 leading-relaxed mb-5'}>
+              {item.excerpt}
+            </p>
 
-          <div className="pt-4 border-t border-neutral-100 dark:border-zinc-800 flex items-center justify-between">
-            <span className="text-xs font-semibold text-brand-red-700 dark:text-red-400">
-              {isUrdu ? 'الخدمت راولپنڈی' : 'Alkhidmat Rawalpindi'}
-            </span>
-            <a
-              href={receptionHref}
-              className={isUrdu
-                ? 'font-urdu text-xs font-semibold text-neutral-700 dark:text-zinc-300 hover:text-brand-red-700 dark:hover:text-red-400 inline-flex items-center gap-1'
-                : 'text-xs font-semibold text-neutral-700 dark:text-zinc-300 hover:text-brand-red-700 dark:hover:text-red-400 inline-flex items-center gap-1'}
-            >
-              <span>{isUrdu ? 'مزید معلومات حاصل کریں' : 'Inquire with Reception'}</span>
-              <ChevronRight className="h-3.5 w-3.5" />
-            </a>
+            {gallery.length > 0 && (
+              <StudioGallery
+                images={gallery}
+                isUrdu={isUrdu}
+                altBase={item.title}
+                className="mb-6"
+              />
+            )}
+
+            <div className="pt-4 border-t border-neutral-100 dark:border-zinc-800 flex items-center justify-between">
+              <span className="text-xs font-semibold text-brand-red-700 dark:text-red-400">
+                {isUrdu ? 'الخدمت راولپنڈی' : 'Alkhidmat Rawalpindi'}
+              </span>
+              <a
+                href={receptionHref}
+                className={isUrdu
+                  ? 'font-urdu text-xs font-semibold text-neutral-700 dark:text-zinc-300 hover:text-brand-red-700 dark:hover:text-red-400 inline-flex items-center gap-1'
+                  : 'text-xs font-semibold text-neutral-700 dark:text-zinc-300 hover:text-brand-red-700 dark:hover:text-red-400 inline-flex items-center gap-1'}
+              >
+                <span>{isUrdu ? 'مزید معلومات حاصل کریں' : 'Inquire with Reception'}</span>
+                <ChevronRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
           </div>
-        </div>
-      ))}
+        )
+      })}
     </>
   )
+}
+
+/**
+ * Live gallery for individual `/news/[slug]` detail articles (synced with studio newsArticles or CMS images).
+ */
+export function LiveNewsDetailGallery({
+  slug,
+  fallbackTitle,
+  isUrdu,
+}: {
+  slug: string
+  fallbackTitle: string
+  isUrdu: boolean
+}) {
+  const studio = useLiveStudioContent()
+  const list = Array.isArray(studio?.newsArticles) ? studio!.newsArticles : []
+  const match = list.find(
+    (a: any) =>
+      a &&
+      (String(a.slug || '') === slug ||
+        String(a.id || '') === slug ||
+        String(a.titleEn || '').trim().toLowerCase() === fallbackTitle.trim().toLowerCase())
+  )
+  const gallery = match ? resolveGalleryImages(match) : []
+  if (gallery.length === 0) return null
+  return <StudioGallery images={gallery} isUrdu={isUrdu} altBase={fallbackTitle} className="my-8" />
 }
 
 /**

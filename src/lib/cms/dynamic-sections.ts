@@ -5,6 +5,18 @@
  * Safe to import in both Client Components ('use client') and Server Components.
  */
 
+/**
+ * One picture inside a Content-Studio gallery. Single-image AND multi-image content share this shape
+ * (a gallery of length 1 is a single picture). Hiring posts are typically 4:5 posters, so galleries
+ * render 4:5 tiles and never crop the picture.
+ */
+export interface StudioGalleryImage {
+  id: string
+  url: string
+  captionEn?: string
+  captionUr?: string
+}
+
 export interface DynamicCmsSection {
   id: string
   titleEn: string
@@ -19,6 +31,8 @@ export interface DynamicCmsSection {
   imageAltEn?: string
   imageAltUr?: string
   imagePosition?: 'left' | 'right' | 'top' | 'bottom' | 'none'
+  /** Multi-image gallery (1..N pictures). When empty, the legacy single `imageUrl` is used. */
+  images?: StudioGalleryImage[]
   layoutStyle?: 'feature' | 'banner' | 'card' | 'callout'
   bgStyle?: 'default' | 'subtle-blue' | 'charcoal' | 'bordered'
   ctaTextEn?: string
@@ -48,8 +62,8 @@ export const DEFAULT_CAREER_SECTIONS: DynamicCmsSection[] = [
       'Join our team of dedicated healthcare professionals serving the twin cities. At Alkhidmat Raazi Hospital, we provide clinical training, merit-based career progression, and an ethical, collaborative hospital environment.',
     contentUr:
       'راولپنڈی و اسلام آباد کے عوام کی خدمت کے لیے ہماری پرعزم میڈیکل ٹیم کا حصہ بنیں۔ الخدمت راضی ہسپتال میں ہم کلینیکل تربیت، میرٹ کی بنیاد پر ترقی اور اسلامی اقدار پر مبنی بہترین ماحول فراہم کرتے ہیں۔',
-    imageUrl: '/media/career/culture.jpg',
-    imagePosition: 'right',
+    imageUrl: null,
+    imagePosition: 'none',
     ctaTextEn: 'Explore Open Positions',
     ctaTextUr: 'ملازمت کے مواقع دیکھیں',
     ctaUrl: '#open-positions',
@@ -68,8 +82,8 @@ export const DEFAULT_CAREER_SECTIONS: DynamicCmsSection[] = [
       'We offer competitive compensation, medical benefits for employees and immediate families, continuous medical education (CME) sponsorships, and structured growth pathways across clinical and nursing departments.',
     contentUr:
       'ہم ملازمین اور ان کے اہل خانہ کے لیے مسابقتی مراعات، میڈیکل کوریج، مسلسل طبی تعلیم کے مواقع اور ترقی کے واضح راستے فراہم کرتے ہیں۔',
-    imageUrl: '/media/career/benefits.jpg',
-    imagePosition: 'left',
+    imageUrl: null,
+    imagePosition: 'none',
     order: 2,
     isVisible: true,
   },
@@ -88,8 +102,8 @@ export const DEFAULT_NEWS_SECTIONS: DynamicCmsSection[] = [
       'Stay informed on new clinical services, visiting consultant schedules, free community medical camps, and health advisories directly from Alkhidmat Raazi Hospital administration.',
     contentUr:
       'الخدمت راضی ہسپتال کے نئے کلینیکل شعبہ جات، وزٹنگ کنسلٹنٹس، مفت طبی کیمپس اور صحت سے متعلق اہم رہنمائی سے باخبر رہیں۔',
-    imageUrl: '/media/news/newsroom.jpg',
-    imagePosition: 'right',
+    imageUrl: null,
+    imagePosition: 'none',
     order: 1,
     isVisible: true,
   },
@@ -114,3 +128,35 @@ export const DEFAULT_ABOUT_SECTIONS: DynamicCmsSection[] = [
     isVisible: true,
   },
 ]
+
+
+/** Hard cap so a runaway upload loop can never bloat studio_content.json. */
+export const MAX_GALLERY_IMAGES = 40
+
+/**
+ * Normalises ANY image-bearing studio item into one ordered gallery:
+ *  - `images[]` (multi-image) wins when it has at least one valid picture;
+ *  - otherwise the legacy single `imageUrl` becomes a one-picture gallery;
+ *  - `imagePosition === 'none'` (and no gallery pictures) means "text only".
+ * Both modes therefore render through the very same code path.
+ */
+export function resolveGalleryImages(item: {
+  images?: StudioGalleryImage[] | null
+  imageUrl?: string | null
+  imagePosition?: string | null
+  heroImageUrl?: string | null
+}): StudioGalleryImage[] {
+  const gallery = Array.isArray(item.images)
+    ? item.images.filter((img) => img && typeof img.url === 'string' && img.url.trim() !== '')
+    : []
+  if (gallery.length > 0) return gallery.slice(0, MAX_GALLERY_IMAGES)
+
+  if (item.imagePosition === 'none') return []
+  const single = (item.imageUrl || item.heroImageUrl || '').trim()
+  if (!single || single === '__NONE__') return []
+  return [{ id: 'single-image', url: single }]
+}
+
+export function makeGalleryImageId(): string {
+  return `img_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
+}

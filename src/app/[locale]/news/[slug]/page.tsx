@@ -5,6 +5,7 @@ import { PageLayout } from '@/components/layout/PageLayout'
 import { Calendar, ChevronRight, ArrowLeft, ArrowRight, Share2, Building2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { NEWS_DATA, getNewsBySlug } from '@/lib/data/news'
+import { LiveNewsDetailGallery } from '@/components/cms/LiveStudioWidgets'
 import { setRequestLocale } from 'next-intl/server'
 
 interface Props {
@@ -92,6 +93,13 @@ export default async function NewsDetailPage({ params }: Props) {
             <p className={cn('text-base sm:text-lg text-neutral-600 font-medium pb-6 border-b border-line mb-8 leading-relaxed', isUrdu ? 'font-urdu text-sm sm:text-base leading-[2.2] text-right' : '')}>
               {isUrdu ? article.excerptUr : article.excerptEn}
             </p>
+
+            {/* Article Picture(s) (Single or Multi-Photo Gallery) */}
+            <LiveNewsDetailGallery
+              slug={article.slug}
+              fallbackTitle={isUrdu ? article.titleUr : article.titleEn}
+              isUrdu={isUrdu}
+            />
 
             {/* Body Paragraphs */}
             <div className={cn('space-y-4 text-neutral-800 text-sm sm:text-base leading-relaxed', isUrdu && 'font-urdu text-sm sm:text-base leading-[2.4] text-right')}>

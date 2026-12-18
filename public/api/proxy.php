@@ -4716,12 +4716,13 @@ function formatOpdTokenPhp($deptName, $publicRef) {
 }
 
 function normalizePakistanPhonePhp($phone) {
-    $digits = preg_replace('/\D/', '', (string)$phone);
-    if (strpos($digits, '0092') === 0) $digits = substr($digits, 2);
-    if (strpos($digits, '92') === 0 && strlen($digits) >= 12) return '+' . $digits;
+    $raw = trim((string)$phone);
+    $digits = preg_replace('/\D/', '', $raw);
+    if (strpos($digits, '00') === 0) $digits = substr($digits, 2);
+    if (strpos($digits, '923') === 0 && strlen($digits) === 12) return '+' . $digits;
     if (strpos($digits, '03') === 0 && strlen($digits) === 11) return '+92' . substr($digits, 1);
     if (strpos($digits, '3') === 0 && strlen($digits) === 10) return '+92' . $digits;
-    if (strlen($digits) >= 10) return '+' . $digits;
+    if (strpos($raw, '+') === 0 && preg_match('/^[1-9]\d{9,14}$/', $digits)) return '+' . $digits;
     return '';
 }
 
@@ -4945,17 +4946,18 @@ function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $f
     $toDate = !empty($filters['toDate']) ? $filters['toDate'] : $maxHorizon;
     if (!$includePending && $toDate > $maxHorizon) $toDate = $maxHorizon;
 
-    // Build date list from $fromDate..$toDate (max 21 days safety cap)
+    // Build date list from $fromDate..$toDate (max 21 days safety cap) using UTC integer diff to prevent DST slot_id drift
     $dates = [];
     $curDt = DateTime::createFromFormat('Y-m-d', $fromDate, $pktTz) ?: new DateTime('now', $pktTz);
     $endDt = DateTime::createFromFormat('Y-m-d', $toDate, $pktTz) ?: new DateTime('now', $pktTz);
-    $epochStart = strtotime('2026-01-01 00:00:00');
+    $epochUtc = new DateTimeImmutable('2026-01-01', $utcTz);
     $guard = 0;
     while ($curDt <= $endDt && $guard < 21) {
         $dStr = $curDt->format('Y-m-d');
         $dayShort = strtolower($curDt->format('D')); // mon..sun
         $dayIdx = intval($curDt->format('w')); // 0=sun..6=sat
-        $daysSince = max(0, intval(round((strtotime($dStr . ' 00:00:00') - $epochStart) / 86400)));
+        $curDateUtc = DateTimeImmutable::createFromFormat('!Y-m-d', $dStr, $utcTz);
+        $daysSince = $curDateUtc ? max(0, intval($epochUtc->diff($curDateUtc)->days)) : 0;
         $dates[] = ['date' => $dStr, 'dayShort' => $dayShort, 'dayIdx' => $dayIdx, 'daysSince' => $daysSince];
         $curDt->modify('+1 day');
         $guard++;
@@ -4999,13 +5001,14 @@ function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $f
             $facilityName = 'Alkhidmat Raazi Children Hospital (Rawalpindi)';
         }
 
-        // Doctor-level disable check
+        // Doctor-level daily status check (transient statusTags like on_leave/ot_day apply to statusTagsDate/today only, never block future days)
         $statusTags = is_array($doc['statusTags'] ?? null) ? array_map('strtolower', $doc['statusTags']) : [];
-        $docBlocked = in_array('on_leave', $statusTags, true)
+        $hasTransientBlockTag = in_array('on_leave', $statusTags, true)
             || in_array('ot_day', $statusTags, true)
             || in_array('not_confirmed', $statusTags, true)
             || in_array('not_yet_confirmed', $statusTags, true)
             || in_array('revised_of', $statusTags, true);
+        $blockedDate = !empty($doc['statusTagsDate']) ? trim((string)$doc['statusTagsDate']) : $todayStr;
 
         $shifts = is_array($doc['opdSchedule'] ?? null) ? $doc['opdSchedule'] : [];
         // Merge any custom sessions added via Schedule Portal
@@ -5086,7 +5089,6 @@ function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $f
                 'delay_minutes' => intval($urgentClosures[(string)$sessionId . ':' . $todayStr]['delayMinutes'] ?? 0),
             ];
 
-            if ($docBlocked) continue;
             if (!$includeHidden && $isHidden) continue;
 
             // Only emit detailed slots matching requested filters to keep payload super fast
@@ -5095,6 +5097,7 @@ function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $f
             foreach ($dates as $dInfo) {
                 $dStr = $dInfo['date'];
                 $dayShort = $dInfo['dayShort'];
+                if ($hasTransientBlockTag && $dStr === $blockedDate) continue;
                 if (!in_array($dayShort, $rawDays, true) && !in_array('dai', $rawDays, true)) continue;
 
                 // Check closures or exceptions on this date
@@ -5194,6 +5197,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'appointments/staff/schedule/create',
             'appointments/staff/schedule/urgent-closure',
             'appointments/staff/schedule/exception',
+            'appointments/staff/schedule/resolve-disruption',
         ], true)
     );
     $apptLockFp = null;
@@ -5377,11 +5381,11 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         }
 
         $slotId = intval($input['slot_id'] ?? 0);
-        $patientName = trim((string)($input['patient_name'] ?? $input['patientName'] ?? ''));
+        $patientName = trim(strip_tags((string)($input['patient_name'] ?? $input['patientName'] ?? '')));
         $patientPhoneRaw = trim((string)($input['patient_phone'] ?? $input['patientPhone'] ?? ''));
         $patientEmail = trim((string)($input['patient_email'] ?? ''));
         $isMinor = !empty($input['is_minor']);
-        $guardianName = trim((string)($input['guardian_name'] ?? ''));
+        $guardianName = trim(strip_tags((string)($input['guardian_name'] ?? '')));
         $preferredLocale = (($input['preferred_locale'] ?? 'en') === 'ur') ? 'ur' : 'en';
         $preferredChannel = in_array($input['preferred_channel'] ?? 'sms', ['sms', 'whatsapp', 'phone'], true) ? $input['preferred_channel'] : 'sms';
         $bookingSource = $isStaffBook
@@ -5500,6 +5504,11 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         $initialStatus = $isStaffBook ? 'confirmed' : 'pending_confirmation';
         $nowIso = date('c');
 
+        $customOpNotes = trim((string)($input['operational_notes'] ?? ''));
+        $staffNoteLine = $isStaffBook
+            ? trim(($customOpNotes ? $customOpNotes . ' | ' : '') . 'Registered at Reception by ' . ($staff['name'] ?? 'Staff'))
+            : ($customOpNotes ?: null);
+
         $newAppt = [
             'id' => $apptId,
             'public_reference' => $publicRef,
@@ -5529,7 +5538,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'management_token_hash' => $tokenHash,
             'disruption_reason' => null,
             'cancellation_reason' => null,
-            'operational_notes' => $isStaffBook ? ('Registered at Reception by ' . ($staff['name'] ?? 'Staff')) : null,
+            'operational_notes' => $staffNoteLine,
             'created_at' => $nowIso,
             'updated_at' => $nowIso,
         ];
@@ -5714,10 +5723,33 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
 
         $action = trim((string)($body['action'] ?? ''));
         $reason = trim((string)($body['reason'] ?? 'Updated by patient self-service'));
+        $curStatus = $apptStore['appointments'][$foundIdx]['status'] ?? '';
+        $modifiableByPatient = ['pending_confirmation', 'confirmed', 'needs_rescheduling'];
+        if (!in_array($curStatus, $modifiableByPatient, true)) {
+            http_response_code(400);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'code' => 'TERMINAL_STATUS',
+                'error' => "Appointment is already in status '{$curStatus}' and cannot be modified.",
+            ]);
+            exit;
+        }
         if ($action === 'cancel') {
             $apptStore['appointments'][$foundIdx]['status'] = 'cancelled_by_patient';
             $apptStore['appointments'][$foundIdx]['cancellation_reason'] = $reason;
             $apptStore['appointments'][$foundIdx]['updated_at'] = date('c');
+            $apptStore['events'][] = [
+                'id' => uuidV4Php(),
+                'appointment_id' => $apptStore['appointments'][$foundIdx]['id'],
+                'public_reference' => $apptStore['appointments'][$foundIdx]['public_reference'] ?? '',
+                'action' => 'cancelled_by_patient',
+                'actor_type' => 'patient',
+                'actor_id' => $apptStore['appointments'][$foundIdx]['patient_name'] ?? 'Patient',
+                'reason_code' => 'patient_cancel',
+                'reason_text' => $reason,
+                'created_at' => date('c'),
+            ];
             saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
             header('Content-Type: application/json; charset=utf-8');
             echo json_encode([
@@ -5736,6 +5768,13 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 http_response_code(400);
                 header('Content-Type: application/json; charset=utf-8');
                 echo json_encode(['success' => false, 'error' => 'new_slot_id is required for rescheduling']);
+                exit;
+            }
+            $oldAp = $apptStore['appointments'][$foundIdx];
+            if (intval($oldAp['slot_id'] ?? 0) === $newSlotId) {
+                http_response_code(400);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'code' => 'SAME_SLOT', 'error' => 'Please choose a different time slot than your current booking.']);
                 exit;
             }
             $catalogData = loadBookingCatalogDoctors(
@@ -5757,11 +5796,24 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 echo json_encode(['success' => false, 'error' => 'Selected new slot is unavailable.']);
                 exit;
             }
-            $oldAp = $apptStore['appointments'][$foundIdx];
-            $apptStore['appointments'][$foundIdx]['status'] = 'cancelled_by_patient';
-            $apptStore['appointments'][$foundIdx]['cancellation_reason'] = 'Rescheduled: ' . $reason;
-            $apptStore['appointments'][$foundIdx]['updated_at'] = date('c');
-
+            // Reject overlapping booking for same patient phone on a different appointment
+            $oldPhone = $oldAp['patient_phone_e164'] ?? '';
+            foreach ($apptStore['appointments'] as $otherAp) {
+                if (($otherAp['id'] ?? '') === ($oldAp['id'] ?? '')) continue;
+                if (in_array($otherAp['status'] ?? '', ['pending_confirmation', 'confirmed', 'checked_in', 'in_consultation'], true)
+                    && $oldPhone !== ''
+                    && ($otherAp['patient_phone_e164'] ?? '') === $oldPhone
+                    && ($otherAp['start_time'] ?? '') === ($newSlot['start_time'] ?? '')) {
+                    http_response_code(409);
+                    header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode([
+                        'success' => false,
+                        'code' => 'TIME_SLOT_CONFLICT',
+                        'error' => 'Another active appointment already exists under this phone number at that exact time.',
+                    ]);
+                    exit;
+                }
+            }
             $existingRefs = [];
             foreach ($apptStore['appointments'] as $x) $existingRefs[$x['public_reference']] = true;
             $newRef = generatePublicReferencePhp($existingRefs);
@@ -5769,8 +5821,13 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             $newTokNum = formatOpdTokenPhp($newSlot['department_name'], $newRef);
             $nowIso = date('c');
 
+            $apptStore['appointments'][$foundIdx]['status'] = 'rescheduled';
+            $apptStore['appointments'][$foundIdx]['cancellation_reason'] = 'Rescheduled to ' . $newRef . ($reason ? ': ' . $reason : '');
+            $apptStore['appointments'][$foundIdx]['updated_at'] = $nowIso;
+
+            $newId = uuidV4Php();
             $apptStore['appointments'][] = [
-                'id' => uuidV4Php(),
+                'id' => $newId,
                 'public_reference' => $newRef,
                 'token_number' => $newTokNum,
                 'slot_id' => $newSlotId,
@@ -5794,9 +5851,32 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 'is_minor' => !empty($oldAp['is_minor']),
                 'guardian_name' => $oldAp['guardian_name'] ?? null,
                 'booking_source' => $oldAp['booking_source'] ?? 'online_guest',
+                'rescheduled_from_id' => $oldAp['id'],
                 'management_token_hash' => hashManagementTokenPhp($newTok),
                 'created_at' => $nowIso,
                 'updated_at' => $nowIso,
+            ];
+            $apptStore['events'][] = [
+                'id' => uuidV4Php(),
+                'appointment_id' => $oldAp['id'],
+                'public_reference' => $oldAp['public_reference'] ?? '',
+                'action' => 'rescheduled_out',
+                'actor_type' => 'patient',
+                'actor_id' => $oldAp['patient_name'] ?? 'Patient',
+                'reason_code' => 'patient_reschedule',
+                'reason_text' => 'Rescheduled to ' . $newRef,
+                'created_at' => $nowIso,
+            ];
+            $apptStore['events'][] = [
+                'id' => uuidV4Php(),
+                'appointment_id' => $newId,
+                'public_reference' => $newRef,
+                'action' => 'rescheduled_in',
+                'actor_type' => 'patient',
+                'actor_id' => $oldAp['patient_name'] ?? 'Patient',
+                'reason_code' => 'patient_reschedule',
+                'reason_text' => 'Rescheduled from ' . ($oldAp['public_reference'] ?? ''),
+                'created_at' => $nowIso,
             ];
             saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
 
@@ -6131,6 +6211,15 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'reject' => 'rejected',
             'cancel' => 'cancelled_by_staff',
         ];
+        $allowedTransitions = [
+            'confirm' => ['pending_confirmation', 'needs_rescheduling'],
+            'check_in' => ['pending_confirmation', 'confirmed', 'needs_rescheduling'],
+            'complete' => ['pending_confirmation', 'confirmed', 'checked_in', 'in_consultation'],
+            'no_show' => ['confirmed', 'pending_confirmation'],
+            'decline' => ['pending_confirmation', 'needs_rescheduling'],
+            'reject' => ['pending_confirmation', 'needs_rescheduling'],
+            'cancel' => ['pending_confirmation', 'confirmed', 'checked_in', 'needs_rescheduling', 'no_show'],
+        ];
         if (isset($statusMap[$action])) {
             $foundIdx = null;
             foreach ($apptStore['appointments'] as $idx => $ap) {
@@ -6140,6 +6229,17 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 http_response_code(404);
                 header('Content-Type: application/json; charset=utf-8');
                 echo json_encode(['success' => false, 'error' => 'Appointment not found']);
+                exit;
+            }
+            $curStatus = $apptStore['appointments'][$foundIdx]['status'] ?? 'pending_confirmation';
+            if (!in_array($curStatus, $allowedTransitions[$action] ?? [], true)) {
+                http_response_code(400);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode([
+                    'success' => false,
+                    'code' => 'INVALID_STATUS',
+                    'error' => "Cannot perform '{$action}' on appointment in status '{$curStatus}'.",
+                ]);
                 exit;
             }
             $apptStore['appointments'][$foundIdx]['status'] = $statusMap[$action];
@@ -6164,19 +6264,59 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         }
 
         if ($sessionId > 0) {
-            $closureKey = $sessionId . ':' . pktTodayYmd();
+            $todayDate = pktTodayYmd();
+            $closureKey = $sessionId . ':' . $todayDate;
             if (in_array($action, ['report_delay', 'report_doctor_delay', 'overrun', 'record_consultation_overrun'], true)) {
                 $mins = intval($body['delay_minutes'] ?? $body['overrun_minutes'] ?? 15);
                 $consultantsCfg['urgentClosures'][$closureKey] = ['status' => 'delayed', 'delayMinutes' => $mins, 'reason' => $reason ?: 'Clinical delay'];
+                saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => true, 'message' => 'Session delay status updated.']);
+                exit;
             } elseif (in_array($action, ['emergency_departure', 'doctor_emergency_departure'], true)) {
-                $consultantsCfg['urgentClosures'][$closureKey] = ['status' => 'closed', 'delayMinutes' => 0, 'reason' => $reason ?: 'Emergency medical procedure'];
+                $emergReason = $reason ?: 'Emergency medical procedure';
+                $consultantsCfg['urgentClosures'][$closureKey] = ['status' => 'closed', 'delayMinutes' => 0, 'reason' => $emergReason];
+                $affected = [];
+                $nowIso = date('c');
+                foreach ($apptStore['appointments'] as &$apRef) {
+                    if (intval($apRef['session_id'] ?? 0) === $sessionId
+                        && ($apRef['appointment_date'] ?? '') === $todayDate
+                        && in_array($apRef['status'] ?? '', ['pending_confirmation', 'confirmed', 'checked_in'], true)) {
+                        $apRef['status'] = 'needs_rescheduling';
+                        $apRef['disruption_reason'] = $emergReason;
+                        $apRef['updated_at'] = $nowIso;
+                        $affected[] = ['id' => $apRef['id'], 'public_reference' => $apRef['public_reference'], 'patient_name' => $apRef['patient_name']];
+                        $apptStore['events'][] = [
+                            'id' => uuidV4Php(),
+                            'appointment_id' => $apRef['id'],
+                            'public_reference' => $apRef['public_reference'],
+                            'action' => 'doctor_emergency_departure',
+                            'actor_type' => 'staff',
+                            'actor_id' => $staff['name'] ?? 'Staff',
+                            'reason_code' => 'DOCTOR_EMERGENCY_DEPARTURE',
+                            'reason_text' => $emergReason,
+                            'created_at' => $nowIso,
+                        ];
+                    }
+                }
+                unset($apRef);
+                saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
+                if (!empty($affected)) saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode([
+                    'success' => true,
+                    'affected_count' => count($affected),
+                    'affected_appointments' => $affected,
+                    'message' => 'Doctor emergency departure logged. ' . count($affected) . ' appointment(s) marked for rescheduling.',
+                ]);
+                exit;
             } elseif (in_array($action, ['resume_schedule', 'resume_normal_schedule'], true)) {
                 unset($consultantsCfg['urgentClosures'][$closureKey]);
+                saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => true, 'message' => 'Session normal schedule resumed.']);
+                exit;
             }
-            saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['success' => true, 'message' => 'Session operational status updated.']);
-            exit;
         }
 
         http_response_code(400);
@@ -6447,26 +6587,138 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             $sessId = intval($body['sessionId'] ?? 0);
             $exDate = trim((string)($body['exceptionDate'] ?? $body['date'] ?? pktTodayYmd()));
             $key = $sessId . ':' . $exDate;
+            $disruptReason = trim((string)($body['reason'] ?? ($sub === 'urgent-closure' ? 'Urgent clinic disruption' : 'Schedule exception')));
+            $isClosingDisruption = false;
+
             if ($sub === 'urgent-closure') {
+                $isDelay = in_array($body['disruptionType'] ?? '', ['delay', 'delayed'], true);
+                $isClosingDisruption = !$isDelay;
                 $consultantsCfg['urgentClosures'][$key] = [
-                    'status' => ($body['disruptionType'] ?? '') === 'delay' ? 'delayed' : 'closed',
-                    'delayMinutes' => intval($body['delayMinutes'] ?? 0),
-                    'reason' => $body['reason'] ?? 'Urgent clinic disruption',
+                    'status' => $isDelay ? 'delayed' : 'closed',
+                    'delayMinutes' => $isDelay ? intval($body['delayMinutes'] ?? 15) : 0,
+                    'reason' => $disruptReason,
                 ];
             } else {
+                $exType = $body['exceptionType'] ?? 'doctor_leave';
+                $isClosingDisruption = in_array($exType, ['doctor_leave', 'public_holiday', 'facility_closure', 'cancelled'], true);
                 $consultantsCfg['exceptions'][$key] = [
                     'sessionId' => $sessId,
                     'exceptionDate' => $exDate,
-                    'exceptionType' => $body['exceptionType'] ?? 'doctor_leave',
-                    'reason' => $body['reason'] ?? 'Schedule exception',
+                    'exceptionType' => $exType,
+                    'reason' => $disruptReason,
                 ];
+            }
+
+            $affectedCount = 0;
+            if ($isClosingDisruption && $sessId > 0) {
+                $nowIso = date('c');
+                foreach ($apptStore['appointments'] as &$apRef) {
+                    if (intval($apRef['session_id'] ?? 0) === $sessId
+                        && ($apRef['appointment_date'] ?? '') === $exDate
+                        && in_array($apRef['status'] ?? '', ['pending_confirmation', 'confirmed', 'checked_in'], true)) {
+                        $apRef['status'] = 'needs_rescheduling';
+                        $apRef['disruption_reason'] = $disruptReason;
+                        $apRef['updated_at'] = $nowIso;
+                        $affectedCount++;
+                        $apptStore['events'][] = [
+                            'id' => uuidV4Php(),
+                            'appointment_id' => $apRef['id'],
+                            'public_reference' => $apRef['public_reference'],
+                            'action' => 'schedule_disruption',
+                            'actor_type' => 'staff',
+                            'actor_id' => $staff['name'] ?? 'Staff',
+                            'reason_code' => $sub,
+                            'reason_text' => $disruptReason,
+                            'created_at' => $nowIso,
+                        ];
+                    }
+                }
+                unset($apRef);
+                if ($affectedCount > 0) {
+                    saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+                }
             }
             saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['success' => true, 'affectedCount' => 0, 'message' => 'Clinic schedule exception recorded.']);
+            echo json_encode([
+                'success' => true,
+                'affectedCount' => $affectedCount,
+                'message' => $isClosingDisruption
+                    ? "Clinic disruption recorded. {$affectedCount} active appointment(s) marked for rescheduling."
+                    : 'Clinic delay status recorded.',
+            ]);
             exit;
         }
-        if ($sub === 'preview' || $sub === 'recurring' || $sub === 'approve' || $sub === 'resolve-disruption') {
+        if ($sub === 'preview') {
+            $sessId = intval($body['sessionId'] ?? 0);
+            $targetDate = trim((string)($body['exceptionDate'] ?? $body['date'] ?? pktTodayYmd()));
+            $impacted = [];
+            foreach ($apptStore['appointments'] as $ap) {
+                if (intval($ap['session_id'] ?? 0) === $sessId
+                    && ($ap['appointment_date'] ?? '') === $targetDate
+                    && in_array($ap['status'] ?? '', ['pending_confirmation', 'confirmed', 'checked_in'], true)) {
+                    $impacted[] = $ap;
+                }
+            }
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => true,
+                'preview' => [
+                    'affectedAppointmentsCount' => count($impacted),
+                    'impactedAppointments' => $impacted,
+                ],
+                'affectedAppointmentsCount' => count($impacted),
+            ]);
+            exit;
+        }
+        if ($sub === 'resolve-disruption') {
+            $apptId = trim((string)($body['appointmentId'] ?? $body['appointment_id'] ?? ''));
+            $resAction = trim((string)($body['resolutionAction'] ?? 'phone_contacted'));
+            $notes = trim((string)($body['notes'] ?? ''));
+            $foundIdx = null;
+            foreach ($apptStore['appointments'] as $idx => $ap) {
+                if (($ap['id'] ?? '') === $apptId) { $foundIdx = $idx; break; }
+            }
+            if ($foundIdx === null) {
+                http_response_code(404);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Appointment not found']);
+                exit;
+            }
+            $nowIso = date('c');
+            if ($resAction === 'cancel') {
+                $apptStore['appointments'][$foundIdx]['status'] = 'cancelled_by_staff';
+                $apptStore['appointments'][$foundIdx]['cancellation_reason'] = $notes ?: 'Cancelled following clinic disruption';
+            } else {
+                $apptStore['appointments'][$foundIdx]['status'] = 'confirmed';
+                $prevNotes = $apptStore['appointments'][$foundIdx]['operational_notes'] ?? '';
+                $cbLine = '[DISRUPTION RESOLVED by ' . ($staff['name'] ?? 'Staff') . ']: ' . ($notes ?: 'Patient contacted by reception.');
+                $apptStore['appointments'][$foundIdx]['operational_notes'] = $prevNotes ? ($prevNotes . "\n" . $cbLine) : $cbLine;
+            }
+            $apptStore['appointments'][$foundIdx]['updated_at'] = $nowIso;
+            $apptStore['events'][] = [
+                'id' => uuidV4Php(),
+                'appointment_id' => $apptId,
+                'public_reference' => $apptStore['appointments'][$foundIdx]['public_reference'] ?? '',
+                'action' => 'resolve_disruption',
+                'actor_type' => 'staff',
+                'actor_id' => $staff['name'] ?? 'Staff',
+                'reason_code' => $resAction,
+                'reason_text' => $notes ?: $resAction,
+                'created_at' => $nowIso,
+            ];
+            saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => true,
+                'appointment' => $apptStore['appointments'][$foundIdx],
+                'message' => $resAction === 'cancel'
+                    ? 'Affected appointment cancelled and slot released.'
+                    : 'Telephone follow-up logged and appointment confirmed.',
+            ]);
+            exit;
+        }
+        if ($sub === 'recurring' || $sub === 'approve') {
             header('Content-Type: application/json; charset=utf-8');
             echo json_encode(['success' => true, 'preview' => ['affectedAppointmentsCount' => 0, 'impactedAppointments' => []], 'affectedAppointmentsCount' => 0, 'slotsGenerated' => 0, 'message' => 'Schedule action processed on cPanel.']);
             exit;

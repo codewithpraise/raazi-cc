@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Briefcase, Sparkles } from 'lucide-react'
 import { PageLayout } from '@/components/layout/PageLayout'
-import { LiveStudioText, LiveStudioPhoneLink, LiveDynamicSectionsList } from '@/components/cms/LiveStudioWidgets'
+import { LiveStudioText, LiveStudioPhoneLink, LiveDynamicSectionsList, LiveCareerHiringGallery } from '@/components/cms/LiveStudioWidgets'
 import { cn } from '@/lib/utils'
 import { setRequestLocale } from 'next-intl/server'
 import { getCmsPageBySlug, getCmsCareerSections, getCmsCareerData } from '@/lib/cms'
@@ -81,19 +81,12 @@ export default async function CareerPage({ params }: CareerPageProps) {
             </p>
           </div>
 
-          {/* Dynamic Page Hero Image (Uploaded by Client in CMS) */}
-          {(careerData.heroImageUrl || cmsPage?.heroImageUrl) && (
-            <div className="relative w-full h-64 sm:h-80 rounded-3xl overflow-hidden border border-line dark:border-zinc-800 mb-10 shadow-md bg-black">
-              <Image
-                src={(careerData.heroImageUrl || cmsPage?.heroImageUrl) as string}
-                alt={careerData.title || cmsPage?.title || 'Raazi Hospital Careers'}
-                fill
-                sizes="(max-width: 896px) 100vw, 896px"
-                className="object-cover"
-                priority
-              />
-            </div>
-          )}
+          {/* Dynamic Hiring Announcements / Careers Gallery (1 or multiple uncropped posters) */}
+          <LiveCareerHiringGallery
+            initialImages={careerData.galleryImages}
+            initialHeroImage={careerData.heroImageUrl || cmsPage?.heroImageUrl}
+            isUrdu={isUrdu}
+          />
 
           {/* Dynamic CMS Sections Configured via Studio */}
           <LiveDynamicSectionsList

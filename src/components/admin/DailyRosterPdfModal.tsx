@@ -1588,8 +1588,10 @@ export const DailyRosterPdfModal: React.FC<DailyRosterPdfModalProps> = ({
     const CONTAINER_H = 740
 
     // Fixed heights for structural elements (px)
-    const BLOCK1_HEADER_H = 24   // Block 1 has 2 lines (CONSULTANT + date/block num)
-    const BLOCK_HEADER_H  = 16   // Single-line block headers for blocks 2-7
+    // The sheet date is printed ONCE, in the Block 1 banner at the very top. Blocks 2-7 intentionally
+    // carry NO repeated date header, so their vertical space is handed back to the doctor rows.
+    const BLOCK1_HEADER_H = 24   // Block 1 has 2 lines (CONSULTANT AVAILABLE TODAY + DAY & DATE)
+    const BLOCK_HEADER_H  = 0    // Blocks 2-7: no repeated date header
     const DEPT_HEADER_H   = 14   // Department header row height
     const GAP_PX          = 3    // gap between stacked blocks in a column
     const BORDER_PX       = 2    // border top + bottom per block
@@ -1615,7 +1617,7 @@ export const DailyRosterPdfModal: React.FC<DailyRosterPdfModalProps> = ({
       if (totalDoctors === 0) return 12.0
       // Calculate row height, safely clamping down to 7.2px if custom departments increase column density so page-1 never clips
       const raw = Math.floor((remaining / totalDoctors) * 10) / 10
-      return Math.min(12.5, Math.max(7.2, raw))
+      return Math.min(14, Math.max(7.2, raw))
     }
 
     return {
@@ -1800,25 +1802,25 @@ export const DailyRosterPdfModal: React.FC<DailyRosterPdfModalProps> = ({
                       className="border border-black flex flex-col"
                       style={{ backgroundColor: '#ffffff', color: '#000000', borderColor: '#000000' }}
                     >
-                      {/* Block Header */}
-                      <div
-                        className="roster-block-header border-b border-black text-center flex flex-col justify-center"
-                        style={{
-                          backgroundColor: '#ffffff',
-                          color: '#000000',
-                          borderColor: '#000000',
-                          height: isBlock1 ? '24px' : '16px',
-                          minHeight: isBlock1 ? '24px' : '16px',
-                          boxSizing: 'border-box',
-                          overflow: 'hidden',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          padding: '1.5px 3px',
-                        }}
-                      >
-                        {isBlock1 ? (
+                      {/* Block Header — only Block 1 (top of sheet) carries the date; Blocks 2-7 render no repeated date */}
+                      {isBlock1 && (
+                        <div
+                          className="roster-block-header border-b border-black text-center flex flex-col justify-center"
+                          style={{
+                            backgroundColor: '#ffffff',
+                            color: '#000000',
+                            borderColor: '#000000',
+                            height: '24px',
+                            minHeight: '24px',
+                            boxSizing: 'border-box',
+                            overflow: 'hidden',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '1.5px 3px',
+                          }}
+                        >
                           <div style={{ lineHeight: 1.1, textAlign: 'center', width: '100%' }}>
                             <div
                               className="roster-block-1-title"
@@ -1846,28 +1848,11 @@ export const DailyRosterPdfModal: React.FC<DailyRosterPdfModalProps> = ({
                                 marginTop: '1px',
                               }}
                             >
-                              {currentDayLabel} {selectedDate} ( {blockIndex + 1} )
+                              {currentDayLabel} {selectedDate}
                             </div>
                           </div>
-                        ) : (
-                          <div
-                            className="roster-block-header-title"
-                            style={{
-                              color: '#000000',
-                              fontSize: '5.4px',
-                              fontWeight: 900,
-                              lineHeight: '1.1',
-                              letterSpacing: '0.01em',
-                              textTransform: 'uppercase',
-                              whiteSpace: 'nowrap',
-                              textAlign: 'center',
-                              width: '100%',
-                            }}
-                          >
-                            {currentDayLabel} {selectedDate} ( {blockIndex + 1} )
-                          </div>
-                        )}
-                      </div>
+                        </div>
+                      )}
 
                       {/* Block Departments */}
                       {processedDepartments.map(dept => (
@@ -1951,19 +1936,19 @@ export const DailyRosterPdfModal: React.FC<DailyRosterPdfModalProps> = ({
                             // Dynamic typography sizing to strictly prevent text overflow across all devices and viewports
                             const nameLen = displayName.length
                             const nameFontSize = nameLen > 32
-                              ? Math.min(5.2, rowH * 0.47)
+                              ? Math.min(5.5, rowH * 0.47)
                               : nameLen > 24
-                                ? Math.min(5.8, rowH * 0.52)
-                                : Math.min(6.5, rowH * 0.58)
+                                ? Math.min(6.2, rowH * 0.52)
+                                : Math.min(7.2, rowH * 0.58)
 
                             const timingLen = (timing || '').length
                             const timingFontSize = timingLen > 24
                               ? Math.min(4.8, rowH * 0.43)
                               : timingLen > 18
                                 ? Math.min(5.4, rowH * 0.49)
-                                : Math.min(6.5, rowH * 0.58)
+                                : Math.min(7.2, rowH * 0.58)
                             const timingLetterSpacing = timingLen > 22 ? '-0.03em' : timingLen > 16 ? '-0.015em' : 'normal'
-                            const daysFontSize = Math.min(5.0, rowH * 0.44)
+                            const daysFontSize = Math.min(5.4, rowH * 0.44)
 
                             return (
                               <div
@@ -2040,7 +2025,7 @@ export const DailyRosterPdfModal: React.FC<DailyRosterPdfModalProps> = ({
                                   <span
                                     style={{
                                       fontWeight: 800,
-                                      fontSize: `${(liveLoc || '').length > 5 ? Math.min(5.4, rowH * 0.48) : Math.min(6.5, rowH * 0.58)}px`,
+                                      fontSize: `${(liveLoc || '').length > 5 ? Math.min(5.4, rowH * 0.48) : Math.min(7.2, rowH * 0.58)}px`,
                                       minWidth: '20px',
                                       maxWidth: '44px',
                                       whiteSpace: 'nowrap',

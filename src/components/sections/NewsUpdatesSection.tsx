@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { NEWS_DATA } from '@/lib/data/news'
 import { InteractiveTiltCard } from '@/components/ui/InteractiveTiltCard'
 import { useLiveStudioContent } from '@/lib/cms/live-studio-client'
+import { resolveGalleryImages, type StudioGalleryImage } from '@/lib/cms/dynamic-sections'
 
 interface NewsUpdatesSectionProps { locale: string }
 
@@ -49,11 +50,16 @@ export function NewsUpdatesSection({ locale }: NewsUpdatesSectionProps) {
           excerptEn: String(a.excerptEn || base.excerptEn),
           excerptUr: String(a.excerptUr || base.excerptUr),
           date: dateStr,
+          gallery: resolveGalleryImages(a),
         }
       })
-    : NEWS_DATA.map((n) => ({ ...n, hrefPath: `/news/${n.slug}` }))
+    : NEWS_DATA.map((n) => ({ ...n, hrefPath: `/news/${n.slug}`, gallery: [] as StudioGalleryImage[] }))
 
-  const featured = liveArticles[0] || { ...NEWS_DATA[0]!, hrefPath: `/news/${NEWS_DATA[0]!.slug}` }
+  const featured = liveArticles[0] || {
+    ...NEWS_DATA[0]!,
+    hrefPath: `/news/${NEWS_DATA[0]!.slug}`,
+    gallery: [] as StudioGalleryImage[],
+  }
   const rest = liveArticles.slice(1, 4)
 
   return (
@@ -140,6 +146,25 @@ export function NewsUpdatesSection({ locale }: NewsUpdatesSectionProps) {
                         {isUrdu ? featured.excerptUr : featured.excerptEn}
                       </p>
 
+                      {featured.gallery.length > 0 && (
+                        <div className="mt-4 flex items-center gap-2 overflow-hidden">
+                          {featured.gallery.slice(0, 3).map((g, gi) => (
+                            <div
+                              key={g.id + gi}
+                              className="relative h-24 w-20 rounded-xl overflow-hidden border border-[#E4E8EE] bg-neutral-100 shrink-0"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={g.url} alt="" className="w-full h-full object-contain" loading="lazy" />
+                            </div>
+                          ))}
+                          {featured.gallery.length > 3 && (
+                            <span className="text-[11px] font-bold text-[#0B4F9E] px-2">
+                              +{featured.gallery.length - 3}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
                       <div className="mt-6 pt-5 border-t border-[#F0F4F8] flex items-center justify-between">
                         <span className={cn('text-[11px] text-neutral-400 truncate max-w-[55%]', isUrdu && 'font-urdu text-[10px]')}>
                           {isUrdu ? featured.authorUr : featured.authorEn}
@@ -194,6 +219,12 @@ export function NewsUpdatesSection({ locale }: NewsUpdatesSectionProps) {
                           {isUrdu ? article.excerptUr : article.excerptEn}
                         </p>
                       </div>
+                      {article.gallery[0] && (
+                        <div className="relative h-14 w-12 rounded-xl overflow-hidden border border-[#E4E8EE] bg-neutral-100 shrink-0 z-10">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={article.gallery[0].url} alt="" className="w-full h-full object-contain" loading="lazy" />
+                        </div>
+                      )}
                       <ArrowRight className={cn('h-4 w-4 text-neutral-300 group-hover:text-[#0B4F9E] shrink-0 mt-1.5 transition-all duration-200 group-hover:translate-x-1 relative z-10', isRTL && 'rotate-180 group-hover:-translate-x-1')} />
                     </InteractiveTiltCard>
                   </Link>
