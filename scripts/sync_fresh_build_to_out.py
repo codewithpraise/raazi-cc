@@ -214,4 +214,87 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
             print(f"   Processed {html_count}/{len(html_files)} HTML files...", flush=True)
 
 print(f"   ✓ Scanned {html_count} HTML files, updated {modified_count} files with direct images and cache busters", flush=True)
+
+# 6. Regenerate fresh production sitemap.xml and robots.txt for https://alkhidmatraazi.com
+print("6. Generating fresh production sitemap.xml & robots.txt for https://alkhidmatraazi.com ...", flush=True)
+import datetime
+import html as _html
+
+CANONICAL_BASE = "https://alkhidmatraazi.com"
+lastmod_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+sitemap_paths = [
+    ("", 1.0, "daily"),
+    ("/about", 0.7, "weekly"),
+    ("/appointments", 0.7, "weekly"),
+    ("/career", 0.7, "weekly"),
+    ("/contact", 0.7, "weekly"),
+    ("/departments", 0.8, "weekly"),
+    ("/doctor-timings", 0.8, "daily"),
+    ("/doctors", 0.9, "daily"),
+    ("/donate", 0.7, "weekly"),
+    ("/e-services", 0.7, "weekly"),
+    ("/emergency", 0.9, "daily"),
+    ("/feedback", 0.6, "monthly"),
+    ("/gallery", 0.7, "weekly"),
+    ("/impact", 0.7, "weekly"),
+    ("/legal", 0.5, "monthly"),
+    ("/legal/accessibility", 0.5, "monthly"),
+    ("/legal/complaints", 0.5, "monthly"),
+    ("/legal/donation-policy", 0.5, "monthly"),
+    ("/legal/emergency-disclaimer", 0.5, "monthly"),
+    ("/legal/medical-disclaimer", 0.5, "monthly"),
+    ("/legal/patient-rights", 0.5, "monthly"),
+    ("/legal/privacy", 0.5, "monthly"),
+    ("/legal/terms", 0.5, "monthly"),
+    ("/licenses", 0.6, "monthly"),
+    ("/locations", 0.7, "weekly"),
+    ("/management", 0.7, "weekly"),
+    ("/news", 0.8, "daily"),
+    ("/patient-guide", 0.7, "weekly"),
+    ("/search", 0.6, "weekly"),
+    ("/services", 0.9, "daily"),
+]
+
+url_seen = set()
+url_entries = []
+
+def _add_url(path_str, priority, freq):
+    full = f"{CANONICAL_BASE}{path_str}" if path_str else CANONICAL_BASE
+    if full in url_seen:
+        return
+    url_seen.add(full)
+    url_entries.append(
+        f"<url>\n<loc>{_html.escape(full)}</loc>\n<lastmod>{lastmod_iso}</lastmod>\n<changefreq>{freq}</changefreq>\n<priority>{priority}</priority>\n</url>"
+    )
+
+for sp, prio, freq in sitemap_paths:
+    _add_url(sp, prio, freq)
+    _add_url(f"/ur{sp}", round(max(0.4, prio - 0.05), 2), freq)
+
+for subdir, prio, freq in [("doctors", 0.8, "weekly"), ("departments", 0.8, "weekly"), ("services", 0.8, "weekly"), ("e-services", 0.7, "weekly"), ("news", 0.6, "monthly")]:
+    folder = os.path.join(outDir, subdir)
+    if os.path.isdir(folder):
+        for fn in sorted(os.listdir(folder)):
+            if not fn.endswith(".html") or fn == "index.html":
+                continue
+            slug = fn[:-5]
+            _add_url(f"/{subdir}/{slug}", prio, freq)
+            if os.path.isfile(os.path.join(outDir, "ur", subdir, fn)):
+                _add_url(f"/ur/{subdir}/{slug}", round(max(0.4, prio - 0.05), 2), freq)
+
+sitemap_xml = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + "\n".join(url_entries)
+    + "\n</urlset>\n"
+)
+with open(os.path.join(outDir, "sitemap.xml"), "w", encoding="utf-8") as sm_fp:
+    sm_fp.write(sitemap_xml)
+
+robots_src = os.path.join(rootDir, "public", "robots.txt")
+if os.path.isfile(robots_src):
+    shutil.copyfile(robots_src, os.path.join(outDir, "robots.txt"))
+
+print(f"   ✓ Wrote fresh out/sitemap.xml ({len(url_entries)} URLs) anchored to {CANONICAL_BASE}", flush=True)
 print("ALL SYNC OPERATIONS COMPLETED SUCCESSFULLY!", flush=True)

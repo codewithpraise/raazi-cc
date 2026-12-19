@@ -23,9 +23,9 @@ const SIZES: Array<{
   label: string
   hint: string
 }> = [
-  { size: 'compact', label: 'Compact Frame', hint: 'Smaller poster / 1/3 split' },
-  { size: 'balanced', label: 'Balanced Frame', hint: 'Ideal 4:5 poster & split' },
-  { size: 'full', label: 'Full Width', hint: 'Wide edge-to-edge / 50-50 split' },
+  { size: 'compact', label: 'Compact Frame', hint: 'Smaller posters (3–4 across) / 1/3 split' },
+  { size: 'balanced', label: 'Balanced Posters', hint: 'Large centered auto-fit cards (3 across)' },
+  { size: 'full', label: 'Extra Large / Wide', hint: 'Maximum width & height (2-up posters / 50-50 split)' },
 ]
 
 function MiniWireframe({ pos, active }: { pos: StudioImagePosition; active: boolean }) {

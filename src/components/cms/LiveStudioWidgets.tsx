@@ -17,6 +17,9 @@ import type {
   StudioGalleryImage,
   StudioImagePosition,
   StudioImageSize,
+  CareerHeaderLogoMode,
+  CareerHeaderLogoPosition,
+  CareerHeaderLogoSize,
   CareerPageBlockId,
   NewsPageBlockId,
 } from '@/lib/cms/dynamic-sections'
@@ -24,6 +27,9 @@ import {
   resolveGalleryImages,
   normalizeImagePosition,
   normalizeImageSize,
+  normalizeCareerHeaderLogoMode,
+  normalizeCareerHeaderLogoPosition,
+  normalizeCareerHeaderLogoSize,
   normalizeCareerBlockOrder,
   normalizeNewsBlockOrder,
 } from '@/lib/cms/dynamic-sections'
@@ -466,7 +472,7 @@ export function LiveCareerHiringGallery({
       isUrdu={isUrdu}
       altBase={isUrdu ? 'الخدمت راضی ہسپتال ملازمت کا اشتہار' : 'Alkhidmat Raazi Hospital Hiring Announcement'}
       cardClassName="mb-10 bg-white dark:bg-[#121216] rounded-3xl border border-line dark:border-zinc-800 overflow-hidden shadow-xs"
-      contentPaddingClassName="p-6 sm:p-8"
+      contentPaddingClassName="p-5 sm:p-7"
       headerSlot={
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B4F9E] dark:text-sky-400">
@@ -500,6 +506,10 @@ export function LiveCareerPageContent({
     title: string
     excerpt: string
     heroImageUrl: string | null
+    headerLogoMode: CareerHeaderLogoMode
+    headerLogoUrl: string | null
+    headerLogoPosition: CareerHeaderLogoPosition
+    headerLogoSize: CareerHeaderLogoSize
     headerImages: StudioGalleryImage[]
     headerImagePosition: StudioImagePosition
     headerImageSize: StudioImageSize
@@ -577,6 +587,74 @@ export function LiveCareerPageContent({
   const isHeaderSide = headerGallery.length > 0 && (headerPos === 'left' || headerPos === 'right')
   const isCvSide = cvGallery.length > 0 && (cvPos === 'left' || cvPos === 'right')
 
+  const headerLogoMode = normalizeCareerHeaderLogoMode(
+    studio?.careerHeaderLogoMode ?? initialCareerData.headerLogoMode,
+    'default'
+  )
+  const headerLogoUrl =
+    typeof studio?.careerHeaderLogoUrl === 'string'
+      ? studio.careerHeaderLogoUrl.trim() || null
+      : initialCareerData.headerLogoUrl
+  const headerLogoPosition = normalizeCareerHeaderLogoPosition(
+    studio?.careerHeaderLogoPosition ?? initialCareerData.headerLogoPosition,
+    'top-center'
+  )
+  const headerLogoSize = normalizeCareerHeaderLogoSize(
+    studio?.careerHeaderLogoSize ?? initialCareerData.headerLogoSize,
+    'md'
+  )
+
+  const headerLogoBoxCls =
+    headerLogoSize === 'sm'
+      ? 'h-11 w-11'
+      : headerLogoSize === 'lg'
+        ? 'h-20 w-20'
+        : 'h-14 w-14'
+  const headerCustomImgCls =
+    headerLogoSize === 'sm'
+      ? 'h-12 max-w-[110px]'
+      : headerLogoSize === 'lg'
+        ? 'h-24 max-w-[200px]'
+        : 'h-16 max-w-[150px]'
+
+  const showHeaderLogo =
+    headerLogoMode === 'default' || (headerLogoMode === 'custom' && Boolean(headerLogoUrl))
+
+  const headerLogoNode = !showHeaderLogo ? null : headerLogoMode === 'custom' && headerLogoUrl ? (
+    <div
+      data-career-header-logo="custom"
+      data-logo-position={headerLogoPosition}
+      className={cn(
+        'inline-flex items-center justify-center rounded-2xl overflow-hidden border border-neutral-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1.5 shadow-xs',
+        headerLogoPosition === 'inline' ? 'shrink-0' : 'mb-4'
+      )}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={headerLogoUrl} alt="" className={cn('w-auto object-contain block', headerCustomImgCls)} />
+    </div>
+  ) : (
+    <div
+      data-career-header-logo="default"
+      data-logo-position={headerLogoPosition}
+      className={cn(
+        headerLogoBoxCls,
+        'rounded-2xl bg-blue-50 dark:bg-sky-950/60 border border-blue-200/70 dark:border-sky-800 flex items-center justify-center text-[#0B4F9E] dark:text-sky-400',
+        headerLogoPosition === 'inline' ? 'shrink-0' : 'mb-5'
+      )}
+    >
+      <Briefcase className={headerLogoSize === 'sm' ? 'h-5 w-5' : headerLogoSize === 'lg' ? 'h-9 w-9' : 'h-7 w-7'} />
+    </div>
+  )
+
+  const headerAlignRowCls =
+    headerLogoPosition === 'top-left'
+      ? 'flex justify-start'
+      : headerLogoPosition === 'top-right'
+        ? 'flex justify-end'
+        : isHeaderSide
+          ? 'flex justify-start'
+          : 'flex justify-center'
+
   const payloadGalleryImages: StudioGalleryImage[] = cmsPageImages.map((img, i) => ({
     id: `payload-page-img-${i}`,
     url: img.url,
@@ -603,27 +681,65 @@ export function LiveCareerPageContent({
             contentPaddingClassName="p-8 sm:p-12"
             headerSlot={
               <>
-                <div
-                  className={cn(
-                    'h-14 w-14 rounded-2xl bg-blue-50 dark:bg-sky-950/60 border border-blue-200/70 dark:border-sky-800 flex items-center justify-center text-[#0B4F9E] dark:text-sky-400 mb-5',
-                    !isHeaderSide && 'mx-auto'
+                {headerLogoNode &&
+                  (headerLogoPosition === 'top-center' ||
+                    headerLogoPosition === 'top-left' ||
+                    headerLogoPosition === 'top-right') && (
+                    <div
+                      style={
+                        headerLogoPosition === 'top-left' || headerLogoPosition === 'top-right'
+                          ? { direction: 'ltr' }
+                          : undefined
+                      }
+                      className={headerAlignRowCls}
+                    >
+                      {headerLogoNode}
+                    </div>
                   )}
-                >
-                  <Briefcase className="h-7 w-7" />
-                </div>
-                <h1
-                  className={cn(
-                    'text-3xl sm:text-4xl font-extrabold text-neutral-900 dark:text-white tracking-tight mb-4',
-                    isUrdu && 'font-urdu-heading text-3xl sm:text-4xl leading-[1.6]'
-                  )}
-                >
-                  <LiveStudioText
-                    enKey="careerTitleEn"
-                    urKey="careerTitleUr"
-                    isUrdu={isUrdu}
-                    fallback={initialCareerData.title}
-                  />
-                </h1>
+
+                {headerLogoNode && headerLogoPosition === 'inline' ? (
+                  <div
+                    className={cn(
+                      'flex flex-wrap items-center gap-4 mb-4',
+                      !isHeaderSide && 'justify-center'
+                    )}
+                  >
+                    {headerLogoNode}
+                    <h1
+                      className={cn(
+                        'text-3xl sm:text-4xl font-extrabold text-neutral-900 dark:text-white tracking-tight',
+                        isUrdu && 'font-urdu-heading text-3xl sm:text-4xl leading-[1.6]'
+                      )}
+                    >
+                      <LiveStudioText
+                        enKey="careerTitleEn"
+                        urKey="careerTitleUr"
+                        isUrdu={isUrdu}
+                        fallback={initialCareerData.title}
+                      />
+                    </h1>
+                  </div>
+                ) : (
+                  <h1
+                    className={cn(
+                      'text-3xl sm:text-4xl font-extrabold text-neutral-900 dark:text-white tracking-tight mb-4',
+                      isUrdu && 'font-urdu-heading text-3xl sm:text-4xl leading-[1.6]'
+                    )}
+                  >
+                    <LiveStudioText
+                      enKey="careerTitleEn"
+                      urKey="careerTitleUr"
+                      isUrdu={isUrdu}
+                      fallback={initialCareerData.title}
+                    />
+                  </h1>
+                )}
+
+                {headerLogoNode && headerLogoPosition === 'below-title' && (
+                  <div className={cn('flex', isHeaderSide ? 'justify-start' : 'justify-center')}>
+                    {headerLogoNode}
+                  </div>
+                )}
               </>
             }
             bodySlot={

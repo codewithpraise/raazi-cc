@@ -4,8 +4,10 @@ import { DEPARTMENTS_DATA } from '@/lib/data/departments'
 import { SERVICES_DATA } from '@/lib/data/services'
 import { NEWS_DATA } from '@/lib/data/news'
 import { getCmsDoctors, getCmsDepartments, getCmsServices } from '@/lib/cms'
+import { PRODUCTION_SITE_URL } from '@/lib/seo'
 
-const BASE_URL = 'https://alkhidmatraazi.com'
+// Canonical public origin: https://alkhidmatraazi.com
+const BASE_URL = PRODUCTION_SITE_URL
 
 const STATIC_PATHS = [
   '',
@@ -42,7 +44,7 @@ const STATIC_PATHS = [
   '/services',
 ]
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date()

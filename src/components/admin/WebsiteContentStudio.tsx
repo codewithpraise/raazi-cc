@@ -97,6 +97,9 @@ import {
   normalizeNewsBlockOrder,
   normalizeImagePosition,
   normalizeImageSize,
+  normalizeCareerHeaderLogoMode,
+  normalizeCareerHeaderLogoPosition,
+  normalizeCareerHeaderLogoSize,
   resolveGalleryImages,
   type CareerPageBlockId,
   type NewsPageBlockId,
@@ -104,6 +107,9 @@ import {
   type StudioGalleryImage,
   type StudioImagePosition,
   type StudioImageSize,
+  type CareerHeaderLogoMode,
+  type CareerHeaderLogoPosition,
+  type CareerHeaderLogoSize,
 } from '@/lib/cms/dynamic-sections'
 import { IMPACT_METRICS } from '@/lib/data/impact'
 import { CAMPUS_BLOCKS, MAIN_HOSPITAL_FACILITY, type CampusBlock } from '@/lib/data/locations'
@@ -745,6 +751,10 @@ function ContentStudioInner() {
   const [careerHeaderImages, setCareerHeaderImages] = useState<StudioGalleryImage[]>([])
   const [careerHeaderImagePosition, setCareerHeaderImagePosition] = useState<StudioImagePosition>('bottom')
   const [careerHeaderImageSize, setCareerHeaderImageSize] = useState<StudioImageSize>('balanced')
+  const [careerHeaderLogoMode, setCareerHeaderLogoMode] = useState<CareerHeaderLogoMode>('default')
+  const [careerHeaderLogoUrl, setCareerHeaderLogoUrl] = useState<string>('')
+  const [careerHeaderLogoPosition, setCareerHeaderLogoPosition] = useState<CareerHeaderLogoPosition>('top-center')
+  const [careerHeaderLogoSize, setCareerHeaderLogoSize] = useState<CareerHeaderLogoSize>('md')
   const [careerGalleryHeadingEn, setCareerGalleryHeadingEn] = useState('Current Hiring Announcements')
   const [careerGalleryHeadingUr, setCareerGalleryHeadingUr] = useState('ملازمت کے حالیہ اشتہارات و مواقع')
   const [careerGalleryImages, setCareerGalleryImages] = useState<StudioGalleryImage[]>([])
@@ -1648,6 +1658,10 @@ function ContentStudioInner() {
     if (Array.isArray(d.careerHeaderImages)) setCareerHeaderImages(d.careerHeaderImages)
     if (d.careerHeaderImagePosition !== undefined) setCareerHeaderImagePosition(normalizeImagePosition(d.careerHeaderImagePosition, 'bottom'))
     if (d.careerHeaderImageSize !== undefined) setCareerHeaderImageSize(normalizeImageSize(d.careerHeaderImageSize, 'balanced'))
+    if (d.careerHeaderLogoMode !== undefined) setCareerHeaderLogoMode(normalizeCareerHeaderLogoMode(d.careerHeaderLogoMode, 'default'))
+    if (d.careerHeaderLogoUrl !== undefined) setCareerHeaderLogoUrl(typeof d.careerHeaderLogoUrl === 'string' ? d.careerHeaderLogoUrl : '')
+    if (d.careerHeaderLogoPosition !== undefined) setCareerHeaderLogoPosition(normalizeCareerHeaderLogoPosition(d.careerHeaderLogoPosition, 'top-center'))
+    if (d.careerHeaderLogoSize !== undefined) setCareerHeaderLogoSize(normalizeCareerHeaderLogoSize(d.careerHeaderLogoSize, 'md'))
     if (d.careerGalleryHeadingEn !== undefined) setCareerGalleryHeadingEn(d.careerGalleryHeadingEn)
     if (d.careerGalleryHeadingUr !== undefined) setCareerGalleryHeadingUr(d.careerGalleryHeadingUr)
     if (Array.isArray(d.careerGalleryImages)) setCareerGalleryImages(d.careerGalleryImages)
@@ -2039,6 +2053,10 @@ function ContentStudioInner() {
       careerHeaderImages,
       careerHeaderImagePosition,
       careerHeaderImageSize,
+      careerHeaderLogoMode,
+      careerHeaderLogoUrl,
+      careerHeaderLogoPosition,
+      careerHeaderLogoSize,
       careerGalleryHeadingEn,
       careerGalleryHeadingUr,
       careerGalleryImages,
@@ -2623,10 +2641,16 @@ function ContentStudioInner() {
     const careerBlueprintBlocks = careerBlockOrder.map((blockId) => {
       if (blockId === 'header') {
         const imgs = resolveGalleryImages({ images: careerHeaderImages, imagePosition: careerHeaderImagePosition }, { includeHidden: true })
+        const logoLabel =
+          careerHeaderLogoMode === 'hidden'
+            ? 'Hidden'
+            : careerHeaderLogoMode === 'custom'
+            ? `Custom (${careerHeaderLogoPosition})`
+            : `Briefcase (${careerHeaderLogoPosition})`
         return {
           id: 'header',
           label: '1. Page Header & Introduction',
-          description: careerTitleEn || 'Careers at Alkhidmat Raazi Hospital',
+          description: `${careerTitleEn || 'Careers at Alkhidmat Raazi Hospital'} · Icon: ${logoLabel}`,
           imageCount: imgs.length,
           imagePosition: careerHeaderImagePosition,
           onPositionChange: (pos: StudioImagePosition) => {
@@ -2782,6 +2806,225 @@ function ContentStudioInner() {
             <span>1. Career Page Header & Introduction</span>
           </div>
 
+          {/* Header Top Icon / Briefcase Logo Manager */}
+          <div className="p-4 rounded-xl bg-[#0B1221] border border-[#1E3050] space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                  Header Top Icon / Logo (Above Main Headline)
+                </h4>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Replace the briefcase badge with your own custom logo, change its position & size, or hide it completely from the public Careers page.
+                </p>
+              </div>
+              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                {careerHeaderLogoMode === 'hidden'
+                  ? 'Hidden on Site'
+                  : careerHeaderLogoMode === 'custom'
+                  ? 'Custom Logo Active'
+                  : 'Default Briefcase Icon'}
+              </span>
+            </div>
+
+            {/* Logo Mode Selector */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {(
+                [
+                  { id: 'default', label: 'Default Briefcase Icon', desc: 'Clean green medical career badge' },
+                  { id: 'custom', label: 'Custom Logo / Graphic', desc: 'Upload PNG/WebP or Raazi Seal' },
+                  { id: 'hidden', label: 'Hide / Remove Icon', desc: 'Text heading only, no top icon' },
+                ] as const
+              ).map((opt) => {
+                const active = careerHeaderLogoMode === opt.id
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setCareerHeaderLogoMode(opt.id)
+                      setIsDirty(true)
+                      setDirtyCount((p) => p + 1)
+                    }}
+                    className={cn(
+                      'text-left p-2.5 rounded-xl border transition-all',
+                      active
+                        ? 'bg-emerald-500/20 border-emerald-400 text-white shadow-sm'
+                        : 'bg-[#111B2E] border-[#1F3254] text-slate-300 hover:border-emerald-500/50'
+                    )}
+                  >
+                    <div className="text-xs font-bold">{opt.label}</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">{opt.desc}</div>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Custom Logo Uploader */}
+            {careerHeaderLogoMode === 'custom' && (
+              <div className="space-y-2.5 pt-1">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <span className="text-[11px] font-semibold text-slate-300">
+                    Upload or choose custom header logo
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCareerHeaderLogoUrl('/media/branding/alkhidmat-raazi-hospital-logo.webp')
+                      setCareerHeaderLogoMode('custom')
+                      setIsDirty(true)
+                      setDirtyCount((p) => p + 1)
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300 transition-colors"
+                  >
+                    Use Raazi Hospital Seal
+                  </button>
+                </div>
+                <StudioImageEditor
+                  label="Custom Careers Header Logo"
+                  value={careerHeaderLogoUrl}
+                  onChange={(url) => {
+                    setCareerHeaderLogoUrl(url || '')
+                    if (url) setCareerHeaderLogoMode('custom')
+                    setIsDirty(true)
+                    setDirtyCount((p) => p + 1)
+                  }}
+                  aspect="square"
+                  compact
+                  fallbackUrl="/media/branding/alkhidmat-raazi-hospital-logo.webp"
+                />
+              </div>
+            )}
+
+            {/* Position & Size Controls (when visible) */}
+            {careerHeaderLogoMode !== 'hidden' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-300 mb-1.5">
+                    Logo Placement on Header
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: 'top-center', label: 'Top Center' },
+                        { id: 'top-left', label: 'Top Left' },
+                        { id: 'top-right', label: 'Top Right' },
+                        { id: 'inline', label: 'Beside Title' },
+                        { id: 'below-title', label: 'Below Title' },
+                      ] as const
+                    ).map((posOpt) => (
+                      <button
+                        key={posOpt.id}
+                        type="button"
+                        onClick={() => {
+                          setCareerHeaderLogoPosition(posOpt.id)
+                          setIsDirty(true)
+                          setDirtyCount((p) => p + 1)
+                        }}
+                        className={cn(
+                          'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors',
+                          careerHeaderLogoPosition === posOpt.id
+                            ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                            : 'bg-[#131D31] text-slate-300 border-[#21355A] hover:border-emerald-500/50'
+                        )}
+                      >
+                        {posOpt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-300 mb-1.5">
+                    Logo Frame Size
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: 'sm', label: 'Small' },
+                        { id: 'md', label: 'Medium (Default)' },
+                        { id: 'lg', label: 'Large' },
+                      ] as const
+                    ).map((szOpt) => (
+                      <button
+                        key={szOpt.id}
+                        type="button"
+                        onClick={() => {
+                          setCareerHeaderLogoSize(szOpt.id)
+                          setIsDirty(true)
+                          setDirtyCount((p) => p + 1)
+                        }}
+                        className={cn(
+                          'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors',
+                          careerHeaderLogoSize === szOpt.id
+                            ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                            : 'bg-[#131D31] text-slate-300 border-[#21355A] hover:border-emerald-500/50'
+                        )}
+                      >
+                        {szOpt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Instant Mini Preview of Header Logo & Title */}
+            <div className="p-3.5 rounded-xl bg-white text-neutral-900 border border-slate-200 space-y-2">
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-wider font-bold text-slate-400">
+                <span>Live Public Header Icon Preview</span>
+                <span className="font-mono text-emerald-700">
+                  {careerHeaderLogoMode === 'hidden'
+                    ? 'hidden'
+                    : `${careerHeaderLogoMode} · ${careerHeaderLogoPosition} · ${careerHeaderLogoSize}`}
+                </span>
+              </div>
+              {(() => {
+                const iconBoxCls =
+                  careerHeaderLogoSize === 'sm'
+                    ? 'w-8 h-8'
+                    : careerHeaderLogoSize === 'lg'
+                    ? 'w-14 h-14'
+                    : 'w-10 h-10'
+                const iconNode =
+                  careerHeaderLogoMode === 'hidden' ? null : careerHeaderLogoMode === 'custom' && careerHeaderLogoUrl ? (
+                    <div className={cn('rounded-xl overflow-hidden border border-emerald-200 bg-emerald-50/50 flex items-center justify-center shrink-0', iconBoxCls)}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={careerHeaderLogoUrl} alt="Career header logo" className="w-full h-full object-contain" />
+                    </div>
+                  ) : (
+                    <div className={cn('rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0', iconBoxCls)}>
+                      <svg className="w-1/2 h-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect width="20" height="14" x="2" y="7" rx="2" ry="2" />
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                      </svg>
+                    </div>
+                  )
+                const alignCls =
+                  careerHeaderLogoPosition === 'top-left'
+                    ? 'justify-start'
+                    : careerHeaderLogoPosition === 'top-right'
+                    ? 'justify-end'
+                    : 'justify-center'
+                return (
+                  <div className="space-y-2 py-1 text-center">
+                    {iconNode && (careerHeaderLogoPosition === 'top-center' || careerHeaderLogoPosition === 'top-left' || careerHeaderLogoPosition === 'top-right') && (
+                      <div className={cn('flex', alignCls)}>{iconNode}</div>
+                    )}
+                    <div className="flex items-center justify-center gap-2.5 flex-wrap">
+                      {iconNode && careerHeaderLogoPosition === 'inline' && iconNode}
+                      <span className="text-sm font-bold text-neutral-900">
+                        {careerTitleEn || 'Careers at Alkhidmat Raazi Hospital'}
+                      </span>
+                    </div>
+                    {iconNode && careerHeaderLogoPosition === 'below-title' && (
+                      <div className="flex justify-center">{iconNode}</div>
+                    )}
+                  </div>
+                )
+              })()}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1">Headline (English)</label>
@@ -2927,7 +3170,7 @@ function ContentStudioInner() {
               setDirtyCount((p) => p + 1)
             }}
             accent="emerald"
-            label="Posters Layout & Frame Size inside This Showcase"
+            label="Hiring Cards Layout & Size (2–3+ Posters Auto-Center & Scale Larger)"
             previewTitle={careerGalleryHeadingEn}
             previewText="Hiring flyers & posters gallery (#open-positions)"
             previewImages={careerGalleryImages}
@@ -3963,11 +4206,30 @@ function ContentStudioInner() {
             const artGallery = resolveGalleryImages(art, { includeHidden: true })
             const artPos = normalizeImagePosition(art.imagePosition, 'bottom')
             const artSize = normalizeImageSize(art.imageSize, 'balanced')
+            const artCount = artGallery.length
+            const artItemWidth =
+              artSize === 'compact'
+                ? 'w-24 sm:w-28'
+                : artSize === 'full'
+                ? artCount === 1
+                  ? 'w-full max-w-[340px]'
+                  : 'w-full sm:w-[47%] min-w-[190px]'
+                : artCount === 1
+                ? 'w-full max-w-[260px]'
+                : artCount <= 3
+                ? 'w-[46%] sm:w-[30%] min-w-[140px]'
+                : 'w-[46%] sm:w-[22%] min-w-[120px]'
             const artThumbRow =
-              artGallery.length > 0 && artPos !== 'none' ? (
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                  {artGallery.slice(0, 5).map((g, gi) => (
-                    <div key={g.id + gi} className="relative aspect-[4/5] rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
+              artCount > 0 && artPos !== 'none' ? (
+                <div className="flex flex-wrap justify-center items-start gap-2.5">
+                  {artGallery.slice(0, 6).map((g, gi) => (
+                    <div
+                      key={g.id + gi}
+                      className={cn(
+                        'relative aspect-[4/5] rounded-lg overflow-hidden border border-slate-200 bg-slate-100',
+                        artItemWidth
+                      )}
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={g.url} alt="" className="w-full h-full object-contain" />
                     </div>

@@ -1,5 +1,6 @@
 import { type ClassValue, clsx } from 'clsx'
 import { extendTailwindMerge } from 'tailwind-merge'
+import { getCanonicalSiteUrl } from '@/lib/seo'
 
 const customTwMerge = extendTailwindMerge({
   extend: {
@@ -111,7 +112,7 @@ export function getEnv(key: string): string {
 
 /** Generate absolute URL */
 export function absoluteUrl(path: string): string {
-  const base = process.env.NEXT_PUBLIC_SERVER_URL ?? 'https://alkhidmatraazi.com'
+  const base = getCanonicalSiteUrl()
   return `${base}${path}`
 }
 

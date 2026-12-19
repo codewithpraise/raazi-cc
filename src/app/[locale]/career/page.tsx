@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { LiveCareerPageContent } from '@/components/cms/LiveStudioWidgets'
 import { setRequestLocale } from 'next-intl/server'
@@ -13,10 +14,11 @@ interface CareerPageProps {
   params: Promise<{ locale: string }>
 }
 
-export async function generateMetadata({ params }: CareerPageProps) {
+export async function generateMetadata({ params }: CareerPageProps): Promise<Metadata> {
   const { locale } = await params
   setRequestLocale(locale === 'ur' ? 'ur' : 'en')
   const isUrdu = locale === 'ur'
+  const canonical = isUrdu ? '/ur/career' : '/career'
   return {
     title: isUrdu
       ? 'کیریئر کے مواقع | الخدمت راضی ہسپتال راولپنڈی'
@@ -24,6 +26,10 @@ export async function generateMetadata({ params }: CareerPageProps) {
     description: isUrdu
       ? 'الخدمت راضی ہسپتال راولپنڈی میں کیریئر اور ملازمت کے مواقع۔'
       : 'Career opportunities and staff vacancies at Alkhidmat Raazi Hospital Rawalpindi.',
+    alternates: {
+      canonical,
+      languages: { en: '/career', ur: '/ur/career' },
+    },
   }
 }
 
@@ -49,7 +55,7 @@ export default async function CareerPage({ params }: CareerPageProps) {
   return (
     <PageLayout>
       <div className="min-h-[70vh] pt-3 pb-16 sm:pt-4 sm:pb-20 bg-neutral-50 dark:bg-[#09090C] text-slate-900 dark:text-slate-100">
-        <div className="container-site max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container-site max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <LiveCareerPageContent
             isUrdu={isUrdu}
             initialCareerData={initialCareerData}

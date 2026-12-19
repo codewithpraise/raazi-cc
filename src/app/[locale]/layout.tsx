@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import type { Viewport } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
+import { getCanonicalSiteUrl } from '@/lib/seo'
 import { getMessages, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { locales, localeConfig, type Locale } from '@/i18n/request'
@@ -28,6 +29,12 @@ export const viewport: Viewport = {
 type Props = {
   children: ReactNode
   params: Promise<{ locale: string }>
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    metadataBase: new URL(getCanonicalSiteUrl()),
+  }
 }
 
 export async function generateStaticParams() {

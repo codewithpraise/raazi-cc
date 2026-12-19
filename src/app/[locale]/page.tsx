@@ -6,6 +6,7 @@ import { FeaturedDoctorsSection } from '@/components/sections/FeaturedDoctorsSec
 import { ImpactSection } from '@/components/sections/ImpactSection'
 import { HomeServicesSection } from '@/components/sections/HomeServicesSection'
 import { localeConfig } from '@/i18n/request'
+import { getCanonicalSiteUrl } from '@/lib/seo'
 
 export const revalidate = 60
 
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     description: t('siteDescription'),
     keywords: t('siteKeywords'),
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL ?? 'https://alkhidmatraazi.com'),
+    metadataBase: new URL(getCanonicalSiteUrl()),
     alternates: {
       canonical: locale === 'ur' ? '/ur' : '/',
       languages: {

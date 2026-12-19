@@ -8,11 +8,15 @@ import {
   DEFAULT_NEWS_SECTIONS,
   MAX_GALLERY_IMAGES,
   normalizeCareerBlockOrder,
+  normalizeCareerHeaderLogoMode,
+  normalizeCareerHeaderLogoPosition,
+  normalizeCareerHeaderLogoSize,
   normalizeImagePosition,
   normalizeImageSize,
   normalizeNewsBlockOrder,
   resolveGalleryImages,
 } from '@/lib/cms/dynamic-sections'
+import { PRODUCTION_SITE_URL, getCanonicalSiteUrl } from '@/lib/seo'
 
 const ROOT = path.resolve(__dirname, '..')
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf-8')
@@ -182,5 +186,102 @@ describe('Appointment Lifecycle Integrity (Static Manage Route, .htaccess & prox
     expect(php).toContain('if ($hasTransientBlockTag && $dStr === $blockedDate) continue;')
     expect(php).toContain('TERMINAL_STATUS')
     expect(php).toContain("strpos($raw, '+') === 0")
+  })
+})
+
+describe('a-v18 & a-v19: Centered Poster Sizing, Career Header Logo Control & Alkhidmatraazi.com SEO', () => {
+  it('centers multi-card hiring and news posters cleanly at larger readable widths across 1..4+ cards', () => {
+    const gallery = read('src/components/cms/StudioGallery.tsx')
+    expect(gallery).not.toContain('lg:grid-cols-4')
+    expect(gallery).toContain('flex flex-wrap justify-center items-start gap-5 sm:gap-6')
+    expect(gallery).toContain('lg:w-[calc(33.333%-1.1rem)]')
+    expect(gallery).toContain('max-w-[450px]')
+    expect(gallery).toContain('max-w-[440px]')
+    expect(gallery).toContain('max-w-xl')
+    expect(gallery).toContain('max-h-[720px]')
+
+    const studio = read('src/components/admin/WebsiteContentStudio.tsx')
+    expect(studio).toContain("artSize === 'compact'")
+    expect(studio).toContain('flex flex-wrap justify-center items-start gap-2.5')
+
+    const careerPage = read('src/app/[locale]/career/page.tsx')
+    expect(careerPage).toContain('max-w-5xl')
+  })
+
+  it('normalizes and exposes complete admin control over Careers header icon/logo (replace, hide, move, resize)', () => {
+    for (const mode of ['default', 'custom', 'hidden'] as const) {
+      expect(normalizeCareerHeaderLogoMode(mode)).toBe(mode)
+    }
+    expect(normalizeCareerHeaderLogoMode('bad', 'default')).toBe('default')
+
+    for (const pos of ['top-center', 'top-left', 'top-right', 'inline', 'below-title'] as const) {
+      expect(normalizeCareerHeaderLogoPosition(pos)).toBe(pos)
+    }
+    expect(normalizeCareerHeaderLogoPosition('bad', 'top-center')).toBe('top-center')
+
+    for (const sz of ['sm', 'md', 'lg'] as const) {
+      expect(normalizeCareerHeaderLogoSize(sz)).toBe(sz)
+    }
+    expect(normalizeCareerHeaderLogoSize('bad', 'md')).toBe('md')
+
+    const studio = read('src/components/admin/WebsiteContentStudio.tsx')
+    expect(studio).toContain('Header Top Icon / Logo')
+    expect(studio).toContain('Use Raazi Hospital Seal')
+    expect(studio).toContain('careerHeaderLogoMode,')
+    expect(studio).toContain('careerHeaderLogoUrl,')
+    expect(studio).toContain('careerHeaderLogoPosition,')
+    expect(studio).toContain('careerHeaderLogoSize,')
+
+    const widgets = read('src/components/cms/LiveStudioWidgets.tsx')
+    expect(widgets).toContain('careerHeaderLogoMode')
+    expect(widgets).toContain('careerHeaderLogoUrl')
+    expect(widgets).toContain('careerHeaderLogoPosition')
+    expect(widgets).toContain('careerHeaderLogoSize')
+
+    const cmsIndex = read('src/lib/cms/index.ts')
+    expect(cmsIndex).toContain('headerLogoMode:')
+    expect(cmsIndex).toContain('headerLogoUrl:')
+    expect(cmsIndex).toContain('headerLogoPosition:')
+    expect(cmsIndex).toContain('headerLogoSize:')
+  })
+
+  it('enforces https://alkhidmatraazi.com across canonicals, sitemap.ts, robots.txt, and cPanel build scripts', () => {
+    const prevServerUrl = process.env.NEXT_PUBLIC_SERVER_URL
+    const prevSiteUrl = process.env.NEXT_PUBLIC_SITE_URL
+    try {
+      process.env.NEXT_PUBLIC_SITE_URL = 'https://alkhidmat-raazi.vercel.app'
+      process.env.NEXT_PUBLIC_SERVER_URL = 'http://localhost:3000'
+      expect(getCanonicalSiteUrl()).toBe(PRODUCTION_SITE_URL)
+      expect(PRODUCTION_SITE_URL).toBe('https://alkhidmatraazi.com')
+    } finally {
+      if (prevServerUrl === undefined) delete process.env.NEXT_PUBLIC_SERVER_URL
+      else process.env.NEXT_PUBLIC_SERVER_URL = prevServerUrl
+      if (prevSiteUrl === undefined) delete process.env.NEXT_PUBLIC_SITE_URL
+      else process.env.NEXT_PUBLIC_SITE_URL = prevSiteUrl
+    }
+
+    const sitemapSrc = read('src/app/sitemap.ts')
+    expect(sitemapSrc).toContain('PRODUCTION_SITE_URL')
+    expect(sitemapSrc).not.toContain('vercel.app')
+
+    const layoutSrc = read('src/app/[locale]/layout.tsx')
+    expect(layoutSrc).toContain('getCanonicalSiteUrl')
+
+    const homeSrc = read('src/app/[locale]/page.tsx')
+    expect(homeSrc).toContain('getCanonicalSiteUrl')
+
+    const robotsTxt = read('public/robots.txt')
+    expect(robotsTxt).toContain('https://alkhidmatraazi.com/sitemap.xml')
+    expect(robotsTxt).not.toContain('vercel.app')
+
+    const syncPy = read('scripts/sync_fresh_build_to_out.py')
+    expect(syncPy).toContain('https://alkhidmatraazi.com')
+    expect(syncPy).toContain('sitemap.xml')
+    expect(syncPy).toContain('robots.txt')
+
+    const packPy = read('scripts/pack_production_zip.py')
+    expect(packPy).toContain('sitemap.xml')
+    expect(packPy).toContain('robots.txt')
+    expect(packPy).toContain('vercel.app')
   })
 })

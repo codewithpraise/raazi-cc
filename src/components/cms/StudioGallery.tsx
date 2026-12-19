@@ -85,19 +85,27 @@ export function StudioGallery({
     layoutMode === 'side'
       ? 'w-full'
       : size === 'compact'
-        ? 'mx-auto w-full max-w-xs'
+        ? 'mx-auto w-full max-w-sm'
         : size === 'full'
-          ? 'w-full'
-          : 'mx-auto w-full max-w-lg'
+          ? 'mx-auto w-full'
+          : 'mx-auto w-full max-w-xl'
 
-  const gridColsClass =
+  const multiCardWidthClass =
     layoutMode === 'side'
-      ? 'grid-cols-2 gap-2.5'
+      ? 'w-full aspect-[4/5]'
       : size === 'compact'
-        ? 'gap-3 max-w-xl mx-auto grid-cols-2 sm:grid-cols-3'
-        : total === 2 && size === 'balanced'
-          ? 'gap-3 sm:gap-4 grid-cols-2 max-w-xl mx-auto'
-          : 'gap-3 sm:gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+        ? total === 2
+          ? 'w-full sm:w-[calc(50%-0.75rem)] max-w-[340px]'
+          : total === 3
+            ? 'w-full sm:w-[calc(50%-0.75rem)] md:w-[calc(33.333%-1.1rem)] max-w-[300px]'
+            : 'w-[calc(50%-0.65rem)] md:w-[calc(33.333%-1.1rem)] lg:w-[calc(25%-1.125rem)] max-w-[260px]'
+        : size === 'full'
+          ? 'w-full sm:w-[calc(50%-0.75rem)]'
+          : total === 2
+            ? 'w-full sm:w-[calc(50%-0.75rem)] max-w-[450px]'
+            : total === 4
+              ? 'w-full sm:w-[calc(50%-0.75rem)] max-w-[440px]'
+              : 'w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1.1rem)]'
 
   return (
     <div className={cn('w-full', className)} data-studio-gallery={isSingle ? 'single' : 'multi'} data-gallery-size={size}>
@@ -106,7 +114,7 @@ export function StudioGallery({
           type="button"
           onClick={() => setOpenIndex(0)}
           className={cn(
-            'group relative block rounded-2xl overflow-hidden border border-neutral-200 dark:border-zinc-800 bg-neutral-100 dark:bg-zinc-900 shadow-xs hover:shadow-md transition-shadow cursor-zoom-in',
+            'group relative block rounded-2xl overflow-hidden border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs hover:shadow-md transition-shadow cursor-zoom-in',
             singleWidthClass
           )}
           aria-label={isUrdu ? 'تصویر بڑی کر کے دیکھیں' : 'View picture full size'}
@@ -128,13 +136,22 @@ export function StudioGallery({
         </button>
       ) : (
         <>
-          <div className={cn('grid', gridColsClass)}>
+          <div
+            className={cn(
+              layoutMode === 'side'
+                ? 'grid grid-cols-2 gap-2.5'
+                : 'flex flex-wrap justify-center items-start gap-5 sm:gap-6'
+            )}
+          >
             {visible.map((img, idx) => (
               <button
                 key={img.id + img.url}
                 type="button"
                 onClick={() => setOpenIndex(idx)}
-                className="group relative aspect-[4/5] rounded-2xl overflow-hidden border border-neutral-200 dark:border-zinc-800 bg-neutral-100 dark:bg-zinc-900 shadow-xs hover:shadow-md transition-all cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4F9E]"
+                className={cn(
+                  'group relative rounded-2xl overflow-hidden border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm hover:shadow-lg transition-all cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4F9E]',
+                  multiCardWidthClass
+                )}
                 aria-label={altOf(img, idx)}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -144,10 +161,14 @@ export function StudioGallery({
                   loading="lazy"
                   decoding="async"
                   onError={() => markFailed(img)}
-                  className="absolute inset-0 h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                  className={cn(
+                    layoutMode === 'side'
+                      ? 'absolute inset-0 h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]'
+                      : 'w-full h-auto max-h-[720px] object-contain block transition-transform duration-300 group-hover:scale-[1.015]'
+                  )}
                 />
                 {captionOf(img) && (
-                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2.5 text-left text-[11px] font-medium text-white line-clamp-2">
+                  <span className="block w-full bg-neutral-900/85 px-3 py-2 text-center text-xs font-medium text-white line-clamp-2">
                     {captionOf(img)}
                   </span>
                 )}

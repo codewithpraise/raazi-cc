@@ -1795,6 +1795,9 @@ export {
   type DynamicCmsSection,
   type StudioImagePosition,
   type StudioImageSize,
+  type CareerHeaderLogoMode,
+  type CareerHeaderLogoPosition,
+  type CareerHeaderLogoSize,
   type CareerPageBlockId,
   type NewsPageBlockId,
   DEFAULT_CAREER_SECTIONS,
@@ -1808,6 +1811,9 @@ import {
   type StudioGalleryImage,
   type StudioImagePosition,
   type StudioImageSize,
+  type CareerHeaderLogoMode,
+  type CareerHeaderLogoPosition,
+  type CareerHeaderLogoSize,
   type CareerPageBlockId,
   type NewsPageBlockId,
   DEFAULT_CAREER_SECTIONS,
@@ -1817,6 +1823,9 @@ import {
   DEFAULT_NEWS_BLOCK_ORDER,
   normalizeImagePosition,
   normalizeImageSize,
+  normalizeCareerHeaderLogoMode,
+  normalizeCareerHeaderLogoPosition,
+  normalizeCareerHeaderLogoSize,
   normalizeCareerBlockOrder,
   normalizeNewsBlockOrder,
 } from './dynamic-sections'
@@ -1859,6 +1868,10 @@ export async function getCmsCareerData(locale: 'en' | 'ur' = 'en'): Promise<{
   title: string
   excerpt: string
   heroImageUrl: string | null
+  headerLogoMode: CareerHeaderLogoMode
+  headerLogoUrl: string | null
+  headerLogoPosition: CareerHeaderLogoPosition
+  headerLogoSize: CareerHeaderLogoSize
   headerImages: StudioGalleryImage[]
   headerImagePosition: StudioImagePosition
   headerImageSize: StudioImageSize
@@ -1886,6 +1899,10 @@ export async function getCmsCareerData(locale: 'en' | 'ur' = 'en'): Promise<{
       ? 'انسانیت کی خدمت اور شاندار طبی ماحول میں شمولیت اختیار کریں۔ پنجاب ہیلتھ کیئر کمیشن سے تصدیق شدہ کیٹگری-۱ ہسپتال میں کیریئر رہنمائی۔'
       : 'Join our mission of compassionate, high-standard patient care. Explore clinical and administrative career opportunities at Alkhidmat Raazi Hospital Rawalpindi.',
     heroImageUrl: null,
+    headerLogoMode: 'default' as CareerHeaderLogoMode,
+    headerLogoUrl: null as string | null,
+    headerLogoPosition: 'top-center' as CareerHeaderLogoPosition,
+    headerLogoSize: 'md' as CareerHeaderLogoSize,
     headerImages: [] as StudioGalleryImage[],
     headerImagePosition: 'bottom' as StudioImagePosition,
     headerImageSize: 'balanced' as StudioImageSize,
@@ -1917,6 +1934,10 @@ export async function getCmsCareerData(locale: 'en' | 'ur' = 'en'): Promise<{
           title: isUrdu ? (studio.careerTitleUr || defaults.title) : (studio.careerTitleEn || defaults.title),
           excerpt: isUrdu ? (studio.careerExcerptUr || defaults.excerpt) : (studio.careerExcerptEn || defaults.excerpt),
           heroImageUrl: studio.careerHeroImage || defaults.heroImageUrl,
+          headerLogoMode: normalizeCareerHeaderLogoMode(studio.careerHeaderLogoMode, defaults.headerLogoMode),
+          headerLogoUrl: typeof studio.careerHeaderLogoUrl === 'string' && studio.careerHeaderLogoUrl.trim() ? studio.careerHeaderLogoUrl.trim() : null,
+          headerLogoPosition: normalizeCareerHeaderLogoPosition(studio.careerHeaderLogoPosition, defaults.headerLogoPosition),
+          headerLogoSize: normalizeCareerHeaderLogoSize(studio.careerHeaderLogoSize, defaults.headerLogoSize),
           headerImages: Array.isArray(studio.careerHeaderImages) ? studio.careerHeaderImages : defaults.headerImages,
           headerImagePosition: normalizeImagePosition(studio.careerHeaderImagePosition, defaults.headerImagePosition),
           headerImageSize: normalizeImageSize(studio.careerHeaderImageSize, defaults.headerImageSize),

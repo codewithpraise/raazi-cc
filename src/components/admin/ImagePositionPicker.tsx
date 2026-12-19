@@ -29,9 +29,9 @@ export const IMAGE_SIZE_OPTIONS: Array<{
   label: string
   hint: string
 }> = [
-  { size: 'compact', label: 'Compact', hint: 'Tidy smaller frame (1/3 side or compact banner)' },
-  { size: 'balanced', label: 'Balanced', hint: 'Recommended 4:5 poster & split width' },
-  { size: 'full', label: 'Full Width', hint: 'Wide edge-to-edge gallery or 50/50 split' },
+  { size: 'compact', label: 'Compact', hint: 'Smaller cards (3–4 across) or 1/3 side split' },
+  { size: 'balanced', label: 'Balanced Posters', hint: 'Large centered auto-fit cards (3 across for hiring/news)' },
+  { size: 'full', label: 'Extra Large', hint: 'Maximum width & height (2 big cards per row / 50-50 split)' },
 ]
 
 function WireframeDiagram({
@@ -214,16 +214,16 @@ export function ImagePositionPicker({
   const thumbsNode = hasImgs ? (
     <div
       className={cn(
-        'flex flex-wrap gap-1.5',
-        currentSize === 'full' ? 'w-full' : currentSize === 'compact' ? 'max-w-[140px]' : ''
+        'flex flex-wrap justify-center gap-2',
+        currentSize === 'full' ? 'w-full' : ''
       )}
     >
       {previewImages!.slice(0, 4).map((img, i) => (
         <div
           key={img.id + i}
           className={cn(
-            'rounded-md overflow-hidden border border-slate-300 bg-slate-100 shrink-0',
-            currentSize === 'compact' ? 'w-10 h-12' : currentSize === 'full' ? 'w-16 h-20' : 'w-12 h-15'
+            'rounded-md overflow-hidden border border-slate-300 bg-white shrink-0',
+            currentSize === 'compact' ? 'w-12 h-15' : currentSize === 'full' ? 'w-20 h-24' : 'w-16 h-20'
           )}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}

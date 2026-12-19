@@ -20,6 +20,37 @@ export interface StudioGalleryImage {
 export type StudioImagePosition = 'top' | 'below-title' | 'left' | 'right' | 'bottom' | 'none'
 export type StudioImageSize = 'compact' | 'balanced' | 'full'
 
+export type CareerHeaderLogoMode = 'default' | 'custom' | 'hidden'
+export type CareerHeaderLogoPosition = 'top-center' | 'top-left' | 'top-right' | 'inline' | 'below-title'
+export type CareerHeaderLogoSize = 'sm' | 'md' | 'lg'
+
+export function normalizeCareerHeaderLogoMode(
+  mode: unknown,
+  fallback: CareerHeaderLogoMode = 'default'
+): CareerHeaderLogoMode {
+  return mode === 'default' || mode === 'custom' || mode === 'hidden' ? mode : fallback
+}
+
+export function normalizeCareerHeaderLogoPosition(
+  pos: unknown,
+  fallback: CareerHeaderLogoPosition = 'top-center'
+): CareerHeaderLogoPosition {
+  return pos === 'top-center' ||
+    pos === 'top-left' ||
+    pos === 'top-right' ||
+    pos === 'inline' ||
+    pos === 'below-title'
+    ? pos
+    : fallback
+}
+
+export function normalizeCareerHeaderLogoSize(
+  sz: unknown,
+  fallback: CareerHeaderLogoSize = 'md'
+): CareerHeaderLogoSize {
+  return sz === 'sm' || sz === 'md' || sz === 'lg' ? sz : fallback
+}
+
 export type CareerPageBlockId =
   | 'header'
   | 'hiring_gallery'

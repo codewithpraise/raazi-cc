@@ -20,11 +20,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   setRequestLocale(locale === 'ur' ? 'ur' : 'en')
   const isUrdu = locale === 'ur'
+  const canonical = isUrdu ? '/ur/news' : '/news'
   return {
     title: `${isUrdu ? 'خبریں، اعلانات اور میڈیکل کیمپس' : 'News & Free Medical Camps'} | ${HOSPITAL_CONFIG.institution.nameEn}`,
     description: isUrdu
       ? 'الخدمت راضی ہسپتال راولپنڈی کی تازہ ترین خبریں، مفت میڈیکل کیمپس اور صحت عامہ کی آگاہی۔'
       : 'Latest news, upcoming free medical camps, community health advisories from Raazi Hospital Rawalpindi.',
+    alternates: {
+      canonical,
+      languages: { en: '/news', ur: '/ur/news' },
+    },
   }
 }
 

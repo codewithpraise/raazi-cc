@@ -217,6 +217,8 @@ with zipfile.ZipFile(platform_zip, 'r') as zf:
 
     critical_checks = [
         ('.htaccess', True),
+        ('sitemap.xml', True),
+        ('robots.txt', True),
         ('index.html', True),
         ('about.html', True),
         ('contact.html', True),
@@ -297,6 +299,20 @@ with zipfile.ZipFile(platform_zip, 'r') as zf:
     file_mode = oct(sample_file.external_attr >> 16)
     print(f"\n  Directory Permission Mode: {dir_mode} (Expected: 0o40755 / rwxr-xr-x)")
     print(f"  File Permission Mode:      {file_mode} (Expected: 0o100644 / rw-r--r--)")
+
+    sitemap_txt = zf.read('sitemap.xml').decode('utf-8', errors='ignore') if 'sitemap.xml' in namelist else ''
+    robots_txt = zf.read('robots.txt').decode('utf-8', errors='ignore') if 'robots.txt' in namelist else ''
+    seo_ok = (
+        '<urlset' in sitemap_txt
+        and 'https://alkhidmatraazi.com' in sitemap_txt
+        and 'vercel.app' not in sitemap_txt.lower()
+        and 'localhost:3000' not in sitemap_txt.lower()
+        and 'https://alkhidmatraazi.com/sitemap.xml' in robots_txt
+        and 'vercel.app' not in robots_txt.lower()
+    )
+    print(f"  [{'PASS' if seo_ok else 'FAIL'}] {'sitemap.xml & robots.txt domain verification':48} (Expected: https://alkhidmatraazi.com only)")
+    if not seo_ok:
+        all_pass = False
 
     if all_pass and has_css and dir_mode == '0o40755' and file_mode == '0o100644':
         print("\n🎉 ALL ARCHIVE INTEGRITY CHECKS PASSED PERFECTLY!")
