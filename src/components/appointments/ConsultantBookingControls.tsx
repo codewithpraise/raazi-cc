@@ -108,7 +108,7 @@ export function ConsultantBookingControls() {
         method: 'POST',
         credentials: 'include',
         headers: getStaffAuthBearerHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ departmentId: dept.id, departmentSlug: dept.slug || '', hidden: nextHidden }),
+        body: JSON.stringify({ departmentId: dept.id, departmentSlug: dept.slug || '', departmentName: dept.name || '', hidden: nextHidden }),
       })
       const data = await res.json()
       if (data.success) {

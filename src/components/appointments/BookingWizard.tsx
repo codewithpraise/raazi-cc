@@ -86,6 +86,9 @@ interface CatalogDoctor {
   active_slots?: number
   fee_display?: string | null
   is_hidden_for_booking?: boolean
+  is_doctor_hidden?: boolean
+  is_department_hidden?: boolean
+  isActive?: boolean
 }
 
 interface CatalogDepartment {
@@ -340,14 +343,23 @@ export function BookingWizard({ locale }: { locale: string }) {
   )
 
   // Visible departments (excludes hidden departments independently)
+  const isDeptHidden = useCallback(
+    (d: { id?: number | string; slug?: string; name_en?: string; name?: string; department_id?: number | string; department_slug?: string; department_name?: string; is_hidden_for_booking?: boolean; is_department_hidden?: boolean }) => {
+      if (d.is_hidden_for_booking || d.is_department_hidden) return true
+      const idStr = String(d.id ?? d.department_id ?? '').toLowerCase()
+      const slugStr = String(d.slug ?? d.department_slug ?? '').toLowerCase()
+      const nameStr = String(d.name_en ?? d.name ?? d.department_name ?? '').toLowerCase()
+      return hiddenDeptKeys.some((raw) => {
+        const k = raw.toLowerCase()
+        return (idStr && k === idStr) || (slugStr && k === slugStr) || (nameStr && k === nameStr)
+      })
+    },
+    [hiddenDeptKeys]
+  )
+
   const visibleDepartments = useMemo(() => {
-    return departments.filter((d) => {
-      if (d.is_hidden_for_booking) return false
-      if (hiddenDeptKeys.includes(String(d.id))) return false
-      if (d.slug && hiddenDeptKeys.includes(d.slug.toLowerCase())) return false
-      return true
-    })
-  }, [departments, hiddenDeptKeys])
+    return departments.filter((d) => !isDeptHidden(d))
+  }, [departments, isDeptHidden])
 
   // Filter doctors for direct doctor-first search (supports name, specialty, symptom, Urdu aliases)
   const filteredDoctors = useMemo(() => {
@@ -361,7 +373,9 @@ export function BookingWizard({ locale }: { locale: string }) {
 
     return doctors
       .filter((doc) => {
-        if (doc.is_hidden_for_booking) return false
+        if (doc.is_hidden_for_booking || doc.is_doctor_hidden || doc.is_department_hidden) return false
+        if (doc.isActive === false) return false
+        if (isDeptHidden(doc)) return false
         if (selectedDept !== 'ALL') {
           const dName = (doc.department_name || '').toLowerCase()
           const dSlug = (doc.department_slug || '').toLowerCase()
@@ -382,7 +396,7 @@ export function BookingWizard({ locale }: { locale: string }) {
         if (b.liveSlots !== a.liveSlots) return b.liveSlots - a.liveSlots
         return (a.name || '').localeCompare(b.name || '')
       })
-  }, [doctors, slots, selectedDept, doctorSearch])
+  }, [doctors, slots, selectedDept, doctorSearch, isDeptHidden])
 
   // Slots for the selected doctor (or department if any)
   const todayPktStr = useMemo(() => {

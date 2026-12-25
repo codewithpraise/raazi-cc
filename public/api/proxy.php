@@ -5758,6 +5758,19 @@ function loadBookingCatalogDoctors($adminBaselineFile, $publicBaselineFile, $see
     return ['doctors' => $activeDocs, 'departments' => array_values($deptById)];
 }
 
+function isDeptHiddenPhp($hiddenDepts, $deptId, $deptSlug, $deptName = '') {
+    if (!is_array($hiddenDepts) || empty($hiddenDepts)) return false;
+    $idStr = trim((string)$deptId);
+    $slugLow = strtolower(trim((string)$deptSlug));
+    $nameLow = strtolower(trim((string)$deptName));
+    $nameSlug = $nameLow !== '' ? trim((string)preg_replace('/[^a-z0-9]+/', '-', $nameLow), '-') : '';
+    if ($idStr !== '' && !empty($hiddenDepts[$idStr])) return true;
+    if ($slugLow !== '' && !empty($hiddenDepts[$slugLow])) return true;
+    if ($nameLow !== '' && !empty($hiddenDepts[$nameLow])) return true;
+    if ($nameSlug !== '' && !empty($hiddenDepts[$nameSlug])) return true;
+    return false;
+}
+
 function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $filters = []) {
     $pktTz = pktTimezonePhp();
     $utcTz = new DateTimeZone('UTC');
@@ -5824,10 +5837,11 @@ function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $f
         $deptObj = is_array($doc['department'] ?? null) ? $doc['department'] : [];
         $deptId = intval($deptObj['id'] ?? 1);
         $deptSlugLow = strtolower(trim((string)($deptObj['slug'] ?? '')));
-        $isDeptHidden = !empty($hiddenDepts[(string)$deptId]) || ($deptSlugLow !== '' && !empty($hiddenDepts[$deptSlugLow]));
-        $isHidden = $isDocHidden || $isDeptHidden;
-        $feeDisplay = trim((string)($verifiedFees['doc_' . $docId] ?? $verifiedFees['dept_' . $deptId] ?? ''));
         $deptName = trim((string)($deptObj['name'] ?? 'General OPD'));
+        $isDeptHidden = isDeptHiddenPhp($hiddenDepts, $deptId, $deptSlugLow, $deptName);
+        $isDocInactive = array_key_exists('isActive', $doc) && $doc['isActive'] === false;
+        $isHidden = $isDocHidden || $isDeptHidden || $isDocInactive;
+        $feeDisplay = trim((string)($verifiedFees['doc_' . $docId] ?? $verifiedFees['dept_' . $deptId] ?? ''));
         $roomNote = trim((string)($doc['appointmentNote'] ?? 'OPD Consultation Room'));
         $facilityName = 'Alkhidmat Raazi Hospital, Rawalpindi';
         if (stripos($roomNote, 'block-2') !== false || stripos($roomNote, 'polyclinic') !== false) {
@@ -6157,8 +6171,8 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             $deptIdNum = intval($deptObj['id'] ?? 1);
             $dDeptSlug = strtolower(trim((string)($deptObj['slug'] ?? 'general')));
             $dDeptName = trim((string)($deptObj['name'] ?? 'General OPD'));
-            $isDeptHidden = !empty($hiddenDepts[(string)$deptIdNum]) || !empty($hiddenDepts[$dDeptSlug]);
-            $isDocHidden = !empty($hiddenDocs[(string)$dId]);
+            $isDeptHidden = isDeptHiddenPhp($hiddenDepts, $deptIdNum, $dDeptSlug, $dDeptName);
+            $isDocHidden = !empty($hiddenDocs[(string)$dId]) || (array_key_exists('isActive', $doc) && $doc['isActive'] === false);
             $isHidden = $isDocHidden || $isDeptHidden;
             if (!$includeHidden && $isHidden) continue;
 
@@ -6197,7 +6211,8 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         foreach ($catalogData['departments'] as $dep) {
             $depId = intval($dep['id'] ?? 0);
             $depSlug = strtolower(trim((string)($dep['slug'] ?? '')));
-            $depHidden = !empty($hiddenDepts[(string)$depId]) || ($depSlug !== '' && !empty($hiddenDepts[$depSlug]));
+            $depName = trim((string)($dep['name_en'] ?? $dep['name'] ?? ''));
+            $depHidden = isDeptHiddenPhp($hiddenDepts, $depId, $depSlug, $depName);
             if (!$includeHidden && $depHidden) continue;
             $dep['is_hidden_for_booking'] = $depHidden;
             $dep['fee_display'] = trim((string)($verifiedFees['dept_' . $depId] ?? '')) ?: null;
@@ -6391,7 +6406,8 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             $snapshotFile, $snapshotVaultFile, $overridesFile,
             $vaultFile, $studioFile, $studioVaultFile
         );
-        $gen = buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, ['includeHidden' => $isStaffBook, 'includePending' => true]);
+        // Strictly prevent booking hidden doctors or hidden departments in both online and walk-in queues
+        $gen = buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, ['includeHidden' => false, 'includePending' => true]);
         $targetSlot = null;
         foreach ($gen['slots'] as $sl) {
             if (intval($sl['slot_id']) === $slotId) {
@@ -7782,9 +7798,13 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
         $deptId = trim((string)($body['departmentId'] ?? ''));
         $deptSlug = strtolower(trim((string)($body['departmentSlug'] ?? '')));
+        $deptName = strtolower(trim((string)($body['departmentName'] ?? '')));
+        $deptNameSlug = $deptName !== '' ? trim((string)preg_replace('/[^a-z0-9]+/', '-', $deptName), '-') : '';
         $hide = !empty($body['hidden']);
         if ($deptId !== '') $consultantsCfg['hiddenDepartments'][$deptId] = $hide;
         if ($deptSlug !== '') $consultantsCfg['hiddenDepartments'][$deptSlug] = $hide;
+        if ($deptName !== '') $consultantsCfg['hiddenDepartments'][$deptName] = $hide;
+        if ($deptNameSlug !== '') $consultantsCfg['hiddenDepartments'][$deptNameSlug] = $hide;
         saveApptSnapshotPhp('dept_visibility', $apptStore, $apptControls, $consultantsCfg, false);
         saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
         appendSecurityAuditPhp($staff, 'department_visibility', $deptSlug ?: $deptId, $hide ? 'Hidden' : 'Visible');

@@ -188,6 +188,16 @@ describe('Hierarchical RBAC, Password Security & Visual CMS Controls', () => {
     expect(hero).toContain('/management')
     expect(hero).toContain('/about')
 
+    const portal = read('src/app/[locale]/portal/appointments/page.tsx')
+    expect(portal).toContain('<StaffWalkInBookingClient')
+    expect(portal).toContain("'walkin_desk'")
+    expect(portal).toContain('Walk-In &amp; Phone Desk')
+
+    const walkinClient = read('src/components/appointments/StaffWalkInBookingClient.tsx')
+    expect(walkinClient).not.toContain('includeHidden=true')
+    expect(walkinClient).toContain('is_department_hidden')
+    expect(walkinClient).toContain('is_doctor_hidden')
+
     const walkinPage = read('src/app/raazi-operations/walkin-booking/page.tsx')
     expect(walkinPage).toContain('AdminAuthGuard')
     expect(walkinPage).toContain('index: false, follow: false')

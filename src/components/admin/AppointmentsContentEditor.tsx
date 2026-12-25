@@ -143,7 +143,7 @@ export function AppointmentsContentEditor({ fields, onChange, onSave, saving }: 
             </div>
           </Link>
           <Link
-            href="/raazi-operations/walkin-booking"
+            href="/clinical-reception-portal?tab=walkin"
             target="_blank"
             className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#090F1C] hover:bg-[#101B30] border border-[#1B2A44] text-xs transition-colors group"
           >

@@ -6488,12 +6488,12 @@ function ContentStudioInner() {
       {
         id: 'act-walkin',
         label: 'Open Staff Walk-In & Phone Booking Desk',
-        subtitle: '/raazi-operations/walkin-booking',
+        subtitle: '/clinical-reception-portal?tab=walkin',
         group: 'Consoles & Live Links',
         icon: Users,
         keywords: ['walk-in', 'walkin', 'phone', 'reception', 'token', 'counter'],
         external: true,
-        onSelect: () => window.open('/raazi-operations/walkin-booking', '_blank', 'noopener,noreferrer'),
+        onSelect: () => window.open('/clinical-reception-portal?tab=walkin', '_blank', 'noopener,noreferrer'),
       },
       {
         id: 'act-reception',
@@ -6652,7 +6652,7 @@ function ContentStudioInner() {
                     <Stethoscope className="h-4 w-4 text-sky-400 shrink-0" />
                     <div><div className="font-bold">Reception & Queue Desk</div><div className="text-[10px] text-slate-400">Live tokens, check-in & PDFs</div></div>
                   </Link>
-                  <Link href="/raazi-operations/walkin-booking" target="_blank" onClick={() => setConsolesMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-200 hover:bg-[#131F36] transition-colors">
+                  <Link href="/clinical-reception-portal?tab=walkin" target="_blank" onClick={() => setConsolesMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-200 hover:bg-[#131F36] transition-colors">
                     <Users className="h-4 w-4 text-emerald-400 shrink-0" />
                     <div><div className="font-bold">Staff Walk-In Booking</div><div className="text-[10px] text-slate-400">Unified queue desk booking</div></div>
                   </Link>

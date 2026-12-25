@@ -56,6 +56,7 @@ import {
 import { PageLayout } from '@/components/layout/PageLayout'
 import { AppointmentAnalyticsView } from '@/components/appointments/AppointmentAnalyticsView'
 import { ConsultantBookingControls } from '@/components/appointments/ConsultantBookingControls'
+import { StaffWalkInBookingClient } from '@/components/appointments/StaffWalkInBookingClient'
 import { AppointmentSettingsPanel } from '@/components/admin/AppointmentSettingsPanel'
 import { AppointmentBackupBar } from '@/components/admin/AppointmentBackupBar'
 import {
@@ -133,7 +134,17 @@ function StaffAppointmentsPortalContent() {
   const [loginLoading, setLoginLoading] = useState(false)
 
   // Operational State (Default: Daily Operational Roster for today in Pakistan Standard Time)
-  const [viewMode, setViewMode] = useState<'daily_roster' | 'pending_queue' | 'history' | 'analytics' | 'consultant_controls' | 'settings_safety'>('daily_roster')
+  const [viewMode, setViewMode] = useState<'daily_roster' | 'pending_queue' | 'walkin_desk' | 'history' | 'analytics' | 'consultant_controls' | 'settings_safety'>('daily_roster')
+
+  // Support deep-linking straight to ?tab=walkin / ?tab=settings / ?tab=doctors inside the Appointment Admin Dashboard
+  useEffect(() => {
+    const tab = searchParams.get('tab')
+    if (tab === 'walkin' || tab === 'walkin_desk') setViewMode('walkin_desk')
+    else if (tab === 'settings' || tab === 'settings_safety') setViewMode('settings_safety')
+    else if (tab === 'doctors' || tab === 'consultant_controls') setViewMode('consultant_controls')
+    else if (tab === 'pending' || tab === 'pending_queue') setViewMode('pending_queue')
+    else if (tab === 'analytics') setViewMode('analytics')
+  }, [searchParams])
   const [date, setDate] = useState<string>(() => {
     try {
       return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date())
@@ -1697,14 +1708,15 @@ function StaffAppointmentsPortalContent() {
                     <span>Doctor Booking & Slots</span>
                   </button>
 
-                  <Link
-                    href="/raazi-operations/walkin-booking"
-                    className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-xs flex items-center gap-1.5"
-                    title="Open Separate Authenticated Staff Walk-In & Phone Booking Desk"
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('walkin_desk')}
+                    className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+                    title="Register Walk-In or Phone Patient in the Unified Fair Queue"
                   >
                     <PlusCircle className="h-4 w-4" />
                     <span>Walk-In Desk</span>
-                  </Link>
+                  </button>
 
                   <button
                     onClick={handleOpenBookModal}
@@ -1863,6 +1875,24 @@ function StaffAppointmentsPortalContent() {
                     )}
                   </button>
 
+                  {/* Tab 3: Walk-In & Phone Booking Desk (Unified Queue) */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setViewMode('walkin_desk')
+                      setStatusFilter('all')
+                    }}
+                    className={cn(
+                      'px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer',
+                      viewMode === 'walkin_desk'
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white'
+                    )}
+                  >
+                    <PlusCircle className="h-4 w-4" />
+                    <span>Walk-In &amp; Phone Desk</span>
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => {
@@ -1943,8 +1973,14 @@ function StaffAppointmentsPortalContent() {
                 <AppointmentBackupBar onRestored={fetchRoster} />
               </div>
 
-              {/* Conditional View: Settings & Backups vs. Consultant Controls vs. Analytics vs. Daily Roster */}
-              {viewMode === 'settings_safety' ? (
+              {/* Conditional View: Walk-In Desk vs. Settings & Backups vs. Consultant Controls vs. Analytics vs. Daily Roster */}
+              {viewMode === 'walkin_desk' ? (
+                <StaffWalkInBookingClient
+                  embedded
+                  onBooked={() => { fetchRoster() }}
+                  onViewRoster={() => { setViewMode('daily_roster'); fetchRoster() }}
+                />
+              ) : viewMode === 'settings_safety' ? (
                 <div className="space-y-5">
                   <AppointmentSettingsPanel theme="light" />
                 </div>
