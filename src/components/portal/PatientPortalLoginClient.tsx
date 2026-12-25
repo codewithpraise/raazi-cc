@@ -110,11 +110,11 @@ export function PatientPortalLoginClient({ locale }: PatientPortalLoginClientPro
             <div className="relative z-10">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-sky-100 text-[11px] font-semibold mb-3">
                 <ShieldCheck className="w-3.5 h-3.5 text-sky-200" />
-                <span>{isUrdu ? 'راضی تصدیق شدہ سکیور پورٹل' : 'Secure Hospital Portal'}</span>
+                <span>{isUrdu ? 'رازی تصدیق شدہ سکیور پورٹل' : 'Secure Hospital Portal'}</span>
               </div>
 
               <h1 className={cn('text-2xl sm:text-3xl font-extrabold tracking-tight', isUrdu ? 'font-urdu-heading text-2xl sm:text-3xl' : 'font-heading')}>
-                {isUrdu ? 'الخدمت راضی پیشنٹ لاگ ان' : 'Raazi Hospital Patient Portal'}
+                {isUrdu ? 'الخدمت رازی پیشنٹ لاگ ان' : 'Raazi Hospital Patient Portal'}
               </h1>
 
               <p className={cn('mt-2 text-xs sm:text-sm text-sky-100/90 leading-relaxed max-w-md mx-auto', isUrdu && 'font-urdu text-xs')}>
@@ -136,7 +136,7 @@ export function PatientPortalLoginClient({ locale }: PatientPortalLoginClientPro
                   </h3>
                   <p className={cn('text-xs text-emerald-700 dark:text-emerald-300/90 mt-0.5', isUrdu && 'font-urdu text-xs')}>
                     {isUrdu
-                      ? 'الخدمت راضی ہسپتال راولپنڈی ہاسپٹل انفارمیشن سسٹم میں آپ کا ریکارڈ فعال ہے۔'
+                      ? 'الخدمت رازی ہسپتال راولپنڈی ہاسپٹل انفارمیشن سسٹم میں آپ کا ریکارڈ فعال ہے۔'
                       : 'Your record is verified and active on Alkhidmat Raazi Hospital HMIS.'}
                   </p>
                 </div>
@@ -392,7 +392,7 @@ export function PatientPortalLoginClient({ locale }: PatientPortalLoginClientPro
         <div className="mt-8 text-center max-w-lg mx-auto">
           <p className="text-[11px] text-slate-400 dark:text-zinc-500 leading-relaxed">
             {isUrdu
-              ? 'الخدمت راضی ہسپتال راولپنڈی کے تمام میڈیکل ریکارڈز، لیب ٹیسٹس اور ڈاکٹر کنسلٹیشنز طبی رازداری اور پنجاب ہیلتھ کیئر کمیشن کے ضوابط کے تحت محفوظ ہیں۔'
+              ? 'الخدمت رازی ہسپتال راولپنڈی کے تمام میڈیکل ریکارڈز، لیب ٹیسٹس اور ڈاکٹر کنسلٹیشنز طبی رازداری اور پنجاب ہیلتھ کیئر کمیشن کے ضوابط کے تحت محفوظ ہیں۔'
               : 'All medical records and test results are confidential and protected under Healthcare Commission privacy standards.'}
           </p>
         </div>

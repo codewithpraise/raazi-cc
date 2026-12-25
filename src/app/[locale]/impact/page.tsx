@@ -22,17 +22,17 @@ export async function generateMetadata({ params }: ImpactPageProps): Promise<Met
 
   return {
     title: isUrdu
-      ? 'سالانہ امپیکٹ رپورٹ ۲۰۲۴-۲۰۲۵ | الخدمت راضی ہسپتال راولپنڈی'
+      ? 'سالانہ امپیکٹ رپورٹ ۲۰۲۴-۲۰۲۵ | الخدمت رازی ہسپتال راولپنڈی'
       : 'Annual Impact Report 2024–2025 | Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
-      ? 'الخدمت راضی ہسپتال کا ۲۰ سالہ شاندار فلاحی و طبی سفر، ۹۰ ہزار سے زائد محفوظ ولادتیں، ۱۱.۸ ارب روپے کی طبی سبسڈی اور ویژن ۲۰۳۰۔'
+      ? 'الخدمت رازی ہسپتال کا ۲۰ سالہ شاندار فلاحی و طبی سفر، ۹۰ ہزار سے زائد محفوظ ولادتیں، ۱۱.۸ ارب روپے کی طبی سبسڈی اور ویژن ۲۰۳۰۔'
       : 'Discover 20 years of lifesaving compassionate care at Alkhidmat Raazi Hospital. Over 90,000 safe births, PKR 11.8B in healthcare subsidies, and our Vision 2030 tertiary expansion.',
     openGraph: {
       title: isUrdu
-        ? 'سالانہ امپیکٹ رپورٹ ۲۰۲۴-۲۰۲۵ | الخدمت راضی ہسپتال'
+        ? 'سالانہ امپیکٹ رپورٹ ۲۰۲۴-۲۰۲۵ | الخدمت رازی ہسپتال'
         : 'Annual Impact Report 2024–2025 | Alkhidmat Raazi Hospital',
       description: isUrdu
-        ? 'الخدمت راضی ہسپتال کا ۲۰ سالہ شاندار فلاحی و طبی سفر۔'
+        ? 'الخدمت رازی ہسپتال کا ۲۰ سالہ شاندار فلاحی و طبی سفر۔'
         : '20 years of clinical relief, PKR 11.8B welfare subsidy, and Vision 2030.',
     },
   }

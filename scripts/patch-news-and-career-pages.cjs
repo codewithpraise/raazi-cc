@@ -16,7 +16,7 @@ newsPage = newsPage.replace(
 );
 
 newsPage = newsPage.replace(
-  `<span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-red-50 dark:bg-red-950/60 text-brand-red-700 dark:text-red-300 mb-3 border border-red-200 dark:border-red-800">\n              <Calendar className="h-3.5 w-3.5" />\n              {isUrdu ? 'کمیونٹی سروسز' : 'Hospital Newsroom & Camps'}\n            </span>\n            <h1 className={isUrdu ? 'font-urdu text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-4' : 'text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-4'}>\n              {isUrdu ? 'ہسپتال کی سرگرمیاں اور مفت طبی کیمپس' : 'Latest News & Medical Initiatives'}\n            </h1>\n            <p className={isUrdu ? 'font-urdu text-base text-neutral-600 dark:text-zinc-300 leading-relaxed' : 'text-base text-neutral-600 dark:text-zinc-300 leading-relaxed'}>\n              {isUrdu\n                ? 'الخدمت راضی ہسپتال راولپنڈی کے زیر اہتمام ہونے والے فلاحی طبی کیمپس، نئی تشخیصی مشینری کی تنصیب اور عوامی صحت کی اہم ہدایات۔'\n                : 'Stay informed on upcoming community welfare medical camps, clinical technology advancements, and seasonal health alerts from Raazi Hospital.'}\n            </p>`,
+  `<span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-red-50 dark:bg-red-950/60 text-brand-red-700 dark:text-red-300 mb-3 border border-red-200 dark:border-red-800">\n              <Calendar className="h-3.5 w-3.5" />\n              {isUrdu ? 'کمیونٹی سروسز' : 'Hospital Newsroom & Camps'}\n            </span>\n            <h1 className={isUrdu ? 'font-urdu text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-4' : 'text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-4'}>\n              {isUrdu ? 'ہسپتال کی سرگرمیاں اور مفت طبی کیمپس' : 'Latest News & Medical Initiatives'}\n            </h1>\n            <p className={isUrdu ? 'font-urdu text-base text-neutral-600 dark:text-zinc-300 leading-relaxed' : 'text-base text-neutral-600 dark:text-zinc-300 leading-relaxed'}>\n              {isUrdu\n                ? 'الخدمت رازی ہسپتال راولپنڈی کے زیر اہتمام ہونے والے فلاحی طبی کیمپس، نئی تشخیصی مشینری کی تنصیب اور عوامی صحت کی اہم ہدایات۔'\n                : 'Stay informed on upcoming community welfare medical camps, clinical technology advancements, and seasonal health alerts from Raazi Hospital.'}\n            </p>`,
   `<span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-red-50 dark:bg-red-950/60 text-brand-red-700 dark:text-red-300 mb-3 border border-red-200 dark:border-red-800">\n              <Calendar className="h-3.5 w-3.5" />\n              {newsHeader.badge}\n            </span>\n            <h1 className={isUrdu ? 'font-urdu text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-4' : 'text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-4'}>\n              {newsHeader.title}\n            </h1>\n            <p className={isUrdu ? 'font-urdu text-base text-neutral-600 dark:text-zinc-300 leading-relaxed' : 'text-base text-neutral-600 dark:text-zinc-300 leading-relaxed'}>\n              {newsHeader.excerpt}\n            </p>`
 );
 
@@ -42,7 +42,7 @@ careerPage = careerPage.replace(
 );
 
 careerPage = careerPage.replace(
-  `{cmsPage?.title || (isUrdu ? 'الخدمت راضی ہسپتال میں کیریئر کے مواقع' : 'Careers at Alkhidmat Raazi Hospital')}`,
+  `{cmsPage?.title || (isUrdu ? 'الخدمت رازی ہسپتال میں کیریئر کے مواقع' : 'Careers at Alkhidmat Raazi Hospital')}`,
   `{careerData.title || cmsPage?.title}`
 );
 
@@ -67,7 +67,7 @@ careerPage = careerPage.replace(
 );
 
 careerPage = careerPage.replace(
-  `{isUrdu\n                ? 'الخدمت راضی ہسپتال میں ڈاکٹرز، نرسنگ اور پیرامیڈیکل اسٹاف کی بھرتی وقتاً فوقتاً کی جاتی ہے۔ اپنا اپڈیٹ شدہ سی وی محکمہ ہیومن ریسورسز کو ارسال کریں۔'\n                : 'Alkhidmat Raazi Hospital continuously accepts qualified applications for medical consultants, nursing officers, and clinical support staff for upcoming departmental rosters.'}`,
+  `{isUrdu\n                ? 'الخدمت رازی ہسپتال میں ڈاکٹرز، نرسنگ اور پیرامیڈیکل اسٹاف کی بھرتی وقتاً فوقتاً کی جاتی ہے۔ اپنا اپڈیٹ شدہ سی وی محکمہ ہیومن ریسورسز کو ارسال کریں۔'\n                : 'Alkhidmat Raazi Hospital continuously accepts qualified applications for medical consultants, nursing officers, and clinical support staff for upcoming departmental rosters.'}`,
   `{careerData.cvBody}`
 );
 

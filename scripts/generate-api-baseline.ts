@@ -84,7 +84,7 @@ const publicDoctors = DOCTORS_DATA.map((doc, idx) => {
     scheduleUr: doc.scheduleUr || doc.displayTimingsUr || '',
     displayLocationCode: doc.displayLocationCode || null,
     displayLocationName: doc.displayLocationName || 'Alkhidmat Raazi Hospital Rawalpindi',
-    displayLocationNameUr: doc.displayLocationNameUr || 'الخدمت راضی ہسپتال راولپنڈی',
+    displayLocationNameUr: doc.displayLocationNameUr || 'الخدمت رازی ہسپتال راولپنڈی',
     contactPhone: '051 111 122 333',
     verified: Boolean(doc.verified),
     portraitUrl: photoUrl,

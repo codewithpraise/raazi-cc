@@ -97,6 +97,12 @@ PROTECTED_DATA_FILES = {
     '.permanent_vault_consultants_cfg.json',
     'master_catalog.json',
     '.permanent_vault_master_catalog.json',
+    'staff_accounts.json',
+    '.permanent_vault_staff_accounts.json',
+    'role_permissions.json',
+    '.permanent_vault_role_permissions.json',
+    'security_audit_log.json',
+    '.permanent_vault_security_audit_log.json',
     '.schedule_io.lock',
     '.appointments_io.lock',
     '.neon_vault_checked.flag',
@@ -104,6 +110,7 @@ PROTECTED_DATA_FILES = {
 
 PROTECTED_DATA_DIRS = {
     '.schedule_backups',
+    '.appointment_backups',
     '.raazi_persistent_vault',
 }
 
@@ -281,6 +288,14 @@ with zipfile.ZipFile(platform_zip, 'r') as zf:
         ('api/data/.permanent_vault_studio.json', False),         # MUST NOT be in zip (protected on cPanel)
         ('api/data/appointments_store.json', False),              # MUST NOT be in zip (protected on cPanel)
         ('api/data/.permanent_vault_appointments.json', False),   # MUST NOT be in zip (protected on cPanel)
+        ('api/data/appointment_controls.json', False),            # MUST NOT be in zip (protected on cPanel)
+        ('api/data/.permanent_vault_appointment_controls.json', False),
+        ('api/data/appointment_consultants_cfg.json', False),
+        ('api/data/.permanent_vault_consultants_cfg.json', False),
+        ('api/data/staff_accounts.json', False),                  # MUST NOT be in zip (hashed passwords on cPanel)
+        ('api/data/.permanent_vault_staff_accounts.json', False),
+        ('api/data/role_permissions.json', False),
+        ('api/data/security_audit_log.json', False),
         ('admin/index.html', False),                              # MUST NOT be in zip (security)
     ]
 

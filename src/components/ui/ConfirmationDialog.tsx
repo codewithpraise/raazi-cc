@@ -49,7 +49,7 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
       titleEn: 'Connect to 24/7 Emergency Dispatch?',
       titleUr: 'چوبیس گھنٹے ایمرجنسی ڈیسک سے فوری رابطہ کریں؟',
       descEn: `You are about to dial the Alkhidmat Raazi Emergency Hotline at ${phoneNumber}. Emergency care, children's emergency, and ambulance dispatch are available 24/7.`,
-      descUr: `آپ الخدمت راضی ہسپتال کی چوبیس گھنٹے ایمرجنسی ہیلپ لائن ${phoneNumber} پر رابطہ کرنے لگے ہیں۔ ایمبولینس اور فوری طبی امداد کے لیے عملہ ہمہ وقت تیار ہے۔`,
+      descUr: `آپ الخدمت رازی ہسپتال کی چوبیس گھنٹے ایمرجنسی ہیلپ لائن ${phoneNumber} پر رابطہ کرنے لگے ہیں۔ ایمبولینس اور فوری طبی امداد کے لیے عملہ ہمہ وقت تیار ہے۔`,
       confirmTextEn: `Call ${phoneNumber} Now`,
       confirmTextUr: `ابھی کال کریں (${phoneNumber})`,
       cancelTextEn: 'Cancel',

@@ -1117,7 +1117,7 @@ function DoctorCardComponent({ doctor, isUrdu = false, priority = false }: Docto
             <div className="min-h-[1.75rem] flex items-start pt-0.5">
               {(() => {
                 const locText = isUrdu
-                  ? (doctor.displayLocationNameUr || doctor.displayLocationName || 'الخدمت راضی ہسپتال')
+                  ? (doctor.displayLocationNameUr || doctor.displayLocationName || 'الخدمت رازی ہسپتال')
                   : (doctor.displayLocationName || 'Al-Khidmat Raazi Hospital')
                 const resolvedDayRoom =
                   schedule.todayLocationCode ||
@@ -1188,7 +1188,7 @@ function DoctorCardComponent({ doctor, isUrdu = false, priority = false }: Docto
               >
                 <Calendar className="w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-110 shrink-0" />
                 <span className="whitespace-nowrap">
-                  {isUrdu ? 'اپائنٹمنٹ' : 'Appointment'}
+                  {isUrdu ? 'اپوائنٹمنٹ' : 'Appointment'}
                 </span>
               </button>
             ) : (

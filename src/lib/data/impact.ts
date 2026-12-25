@@ -233,7 +233,7 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
   {
     year: '2022',
     titleEn: 'Raazi Polyclinic Network (R-2 & R-9)',
-    titleUr: 'راضی پولی کلینک نیٹ ورک (آر ۲ و آر ۹)',
+    titleUr: 'رازی پولی کلینک نیٹ ورک (آر ۲ و آر ۹)',
     descEn: 'Expanded outpatient multi-specialty suites across Murree Road, broadening specialist coverage to over 135 senior consultants.',
     descUr: '۱۳۵ سے زائد سینئر کنسلٹنٹس کے لیے وسیع پولی کلینک اور او پی ڈی نیٹ ورک۔'
   },

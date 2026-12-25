@@ -202,7 +202,7 @@ const PAGES_DIRECTORY: PageItem[] = [
   {
     id: 'p-about',
     titleEn: 'About Alkhidmat Raazi Hospital',
-    titleUr: 'تعارف الخدمت راضی ہسپتال',
+    titleUr: 'تعارف الخدمت رازی ہسپتال',
     descEn: 'Mission, governance, Shariah oversight, community trust',
     descUr: 'تاریخ، مشن، فلاحی منشور اور انتظامیہ کا تعارف',
     href: '/about',
@@ -285,7 +285,7 @@ export function AllPagesSection({ locale, onOpenModal }: AllPagesSectionProps) {
                 isUrdu && 'font-urdu text-xl sm:text-2xl lg:text-3xl leading-snug'
               )}
             >
-              {isUrdu ? 'راضی ہسپتال مکمل ڈائریکٹری و تمام صفحات' : 'Complete Platform Directory & All Hospital Pages'}
+              {isUrdu ? 'رازی ہسپتال مکمل ڈائریکٹری و تمام صفحات' : 'Complete Platform Directory & All Hospital Pages'}
             </h2>
             <p className={cn('mt-2 text-sm text-slate-600 dark:text-zinc-400 leading-relaxed', isUrdu && 'font-urdu text-xs sm:text-sm')}>
               {isUrdu

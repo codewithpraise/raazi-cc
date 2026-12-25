@@ -52,7 +52,7 @@ export function RaaziLocationsSection({ locale }: RaaziLocationsSectionProps) {
           </h2>
           <p className={cn('text-sm text-neutral-600 dark:text-zinc-400 mt-1', isUrdu && 'font-urdu text-xs')}>
             {isUrdu
-              ? 'راولپنڈی میں راضی ہسپتال کے تصدیق شدہ کیمپس، بلاکس، داخلی راستے اور نقشہ جات۔'
+              ? 'راولپنڈی میں رازی ہسپتال کے تصدیق شدہ کیمپس، بلاکس، داخلی راستے اور نقشہ جات۔'
               : 'Verified hospital campuses and clinical blocks in Rawalpindi with exact landmarks and map navigation.'}
           </p>
         </div>
@@ -244,7 +244,7 @@ export function RaaziLocationsSection({ locale }: RaaziLocationsSectionProps) {
               {isUrdu ? 'کیمپس بلاکس کی ڈائریکٹری' : 'Campus Units & Buildings'}
             </span>
             <h3 className={cn('text-xl sm:text-2xl font-bold text-[#0E1626] dark:text-white', isUrdu && 'font-urdu')}>
-              {isUrdu ? 'راضی ہسپتال کے تمام بلاکس (R-1 تا R-10)' : 'Official Campus Blocks (R-1 to R-10)'}
+              {isUrdu ? 'رازی ہسپتال کے تمام بلاکس (R-1 تا R-10)' : 'Official Campus Blocks (R-1 to R-10)'}
             </h3>
             <p className={cn('text-xs text-neutral-500 dark:text-zinc-400 mt-1', isUrdu && 'font-urdu text-xs')}>
               {isUrdu

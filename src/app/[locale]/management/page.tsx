@@ -18,10 +18,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? 'ہماری انتظامیہ — الخدمت راضی ہسپتال راولپنڈی'
+      ? 'ہماری انتظامیہ — الخدمت رازی ہسپتال راولپنڈی'
       : 'Our Management — Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
-      ? 'الخدمت راضی ہسپتال راولپنڈی کی باوقار انتظامی قیادت، بورڈ آف مینجمنٹ اور اراکینِ انتظامی کمیٹی کا تعارف۔'
+      ? 'الخدمت رازی ہسپتال راولپنڈی کی باوقار انتظامی قیادت، بورڈ آف مینجمنٹ اور اراکینِ انتظامی کمیٹی کا تعارف۔'
       : 'Executive governance and hospital leadership at Alkhidmat Raazi Hospital Rawalpindi: Board Of Management And Team, and Members Of The Management Committee.',
   }
 }
@@ -85,7 +85,7 @@ export default async function ManagementPage({
                 )}
               >
                 {cmsPage?.excerpt || (isUrdu
-                  ? 'الخدمت راضی ہسپتال راولپنڈی کی انتظامی اور طبی قیادت دیانتداری، پیشہ ورانہ مہارت اور اسلامی اصولوں کے تحت خلق خدا کی خدمت کے مشن کو عملی جامہ پہناتی ہے۔'
+                  ? 'الخدمت رازی ہسپتال راولپنڈی کی انتظامی اور طبی قیادت دیانتداری، پیشہ ورانہ مہارت اور اسلامی اصولوں کے تحت خلق خدا کی خدمت کے مشن کو عملی جامہ پہناتی ہے۔'
                   : 'Guiding Alkhidmat Raazi Hospital with compassionate leadership, clinical integrity, and an uncompromising commitment to serving humanity.')}
               </p>
             </div>

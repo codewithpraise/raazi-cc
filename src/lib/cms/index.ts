@@ -227,7 +227,7 @@ function mapCmsDoctorToDoctor(doc: any): Doctor {
     scheduleUr: resolvedDisplayScheduleUr || '',
     displayLocationCode: doc.clinicLocation?.locationNote || staticDoc?.displayLocationCode || null,
     displayLocationName: staticDoc?.displayLocationName || 'Alkhidmat Raazi Hospital Rawalpindi',
-    displayLocationNameUr: staticDoc?.displayLocationNameUr || 'الخدمت راضی ہسپتال راولپنڈی',
+    displayLocationNameUr: staticDoc?.displayLocationNameUr || 'الخدمت رازی ہسپتال راولپنڈی',
     contactPhone: '051 111 122 333',
     verified: Boolean(doc.verificationMetadata?.verificationStatus === 'verified_by_hospital' || staticDoc?.verified),
     portraitUrl: photoUrl,
@@ -551,7 +551,7 @@ async function fetchCmsDepartmentsRaw(): Promise<Department[]> {
           timingEn: 'OPD Schedule as per clinic',
           timingUr: 'او پی ڈی شیڈول برائے کلینک',
           locationEn: 'Raazi Hospital Rawalpindi',
-          locationUr: 'الخدمت راضی ہسپتال راولپنڈی',
+          locationUr: 'الخدمت رازی ہسپتال راولپنڈی',
           facilitySlug: 'main-hospital',
           buildingSlug: 'main-building',
           floorSlug: 'ground-floor',
@@ -613,7 +613,7 @@ export async function getCmsDepartmentBySlug(slug: string): Promise<Department |
           timingEn: 'OPD Schedule as per clinic',
           timingUr: 'او پی ڈی شیڈول برائے کلینک',
           locationEn: 'Raazi Hospital Rawalpindi',
-          locationUr: 'الخدمت راضی ہسپتال راولپنڈی',
+          locationUr: 'الخدمت رازی ہسپتال راولپنڈی',
           facilitySlug: 'main-hospital',
           buildingSlug: 'main-building',
           floorSlug: 'ground-floor',
@@ -671,7 +671,7 @@ async function fetchCmsServicesRaw(): Promise<ClinicalService[]> {
             preparationEn: staticService?.preparationEn || '',
             preparationUr: staticService?.preparationUr || '',
             locationEn: staticService?.locationEn || 'Raazi Hospital Rawalpindi',
-            locationUr: staticService?.locationUr || 'الخدمت راضی ہسپتال راولپنڈی',
+            locationUr: staticService?.locationUr || 'الخدمت رازی ہسپتال راولپنڈی',
             facilitySlug: staticService?.facilitySlug || 'main-hospital',
             buildingSlug: staticService?.buildingSlug || 'main-building',
             floorSlug: staticService?.floorSlug || 'ground-floor',
@@ -750,7 +750,7 @@ export async function getCmsServiceBySlug(slug: string): Promise<ClinicalService
           preparationEn: staticService?.preparationEn || '',
           preparationUr: staticService?.preparationUr || '',
           locationEn: staticService?.locationEn || 'Raazi Hospital Rawalpindi',
-          locationUr: staticService?.locationUr || 'الخدمت راضی ہسپتال راولپنڈی',
+          locationUr: staticService?.locationUr || 'الخدمت رازی ہسپتال راولپنڈی',
           facilitySlug: staticService?.facilitySlug || 'main-hospital',
           buildingSlug: staticService?.buildingSlug || 'main-building',
           floorSlug: staticService?.floorSlug || 'ground-floor',
@@ -819,7 +819,7 @@ export function resolvePrimaryColor(preset?: string, customHex?: string): string
 async function fetchCmsSiteSettingsRaw(): Promise<CmsSiteSettings> {
   const defaults: CmsSiteSettings = {
     siteName: 'Alkhidmat Raazi Hospital Rawalpindi',
-    siteNameUrdu: 'الخدمت راضی ہسپتال راولپنڈی',
+    siteNameUrdu: 'الخدمت رازی ہسپتال راولپنڈی',
     emergencyNumber: '051 111 122 333',
     emergencyNumberDialable: '051111122333',
     emergencyBannerActive: false,
@@ -1025,7 +1025,7 @@ export async function getCmsNewsHeader(locale: 'en' | 'ur' = 'en'): Promise<{
     badge: isUrdu ? 'کمیونٹی سروسز' : 'Hospital Newsroom & Camps',
     title: isUrdu ? 'ہسپتال کی سرگرمیاں اور مفت طبی کیمپس' : 'Latest News & Medical Initiatives',
     excerpt: isUrdu
-      ? 'الخدمت راضی ہسپتال راولپنڈی کے زیر اہتمام ہونے والے فلاحی طبی کیمپس، نئی تشخیصی مشینری کی تنصیب اور عوامی صحت کی اہم ہدایات۔'
+      ? 'الخدمت رازی ہسپتال راولپنڈی کے زیر اہتمام ہونے والے فلاحی طبی کیمپس، نئی تشخیصی مشینری کی تنصیب اور عوامی صحت کی اہم ہدایات۔'
       : 'Stay informed on upcoming community welfare medical camps, clinical technology advancements, and seasonal health alerts from Raazi Hospital.',
     bulletinsHeading: isUrdu ? 'شائع شدہ خبریں و بیانات' : 'Published Bulletins & Press Releases',
     headerImages: [] as StudioGalleryImage[],
@@ -1149,7 +1149,7 @@ export async function getCmsNewsArticles(locale: 'en' | 'ur' = 'en'): Promise<Cm
     {
       id: 'fallback-1',
       slug: 'free-specialist-medical-camp-chandni-chowk',
-      title: locale === 'ur' ? 'اتوار کو راضی ہسپتال میں مفت شوگر و امراض چشم کا میگا کیمپ' : 'Free Mega Diabetes & Eye Screening Camp This Sunday',
+      title: locale === 'ur' ? 'اتوار کو رازی ہسپتال میں مفت شوگر و امراض چشم کا میگا کیمپ' : 'Free Mega Diabetes & Eye Screening Camp This Sunday',
       excerpt: locale === 'ur' ? 'مفت شوگر ٹیسٹ، بینائی کا معائنہ، اور ڈاکٹروں کے مشورے کے ساتھ مفت ادویات کی فراہمی۔' : 'Free fasting blood sugar, HbA1c screening, fundoscopy eye check-ups, and complimentary medications for deserving patients.',
       publishedAt: '2026-10-12T00:00:00.000Z',
       category: 'community',
@@ -1172,7 +1172,7 @@ export async function getCmsNewsArticles(locale: 'en' | 'ur' = 'en'): Promise<Cm
       id: 'fallback-3',
       slug: 'expanded-mother-child-care-wing',
       title: locale === 'ur' ? 'ڈینگی وائرس سے بچاؤ اور ۲۴ گھنٹے سی بی سی و پلیٹ لیٹس مانیٹرنگ' : 'Seasonal Dengue Prevention & 24/7 Platelet Testing',
-      excerpt: locale === 'ur' ? 'راضی لیب میں ڈینگی این ایس ۱ اور پلیٹ لیٹس کے فوری ٹیسٹ کی چوبیس گھنٹے خصوصی سہولت۔' : 'Emergency fever desk activated with automated cell counters and subsidized dengue testing.',
+      excerpt: locale === 'ur' ? 'رازی لیب میں ڈینگی این ایس ۱ اور پلیٹ لیٹس کے فوری ٹیسٹ کی چوبیس گھنٹے خصوصی سہولت۔' : 'Emergency fever desk activated with automated cell counters and subsidized dengue testing.',
       publishedAt: '2026-09-15T00:00:00.000Z',
       category: 'health_tips',
       categoryLabelEn: 'Health Advisory',
@@ -1894,7 +1894,7 @@ export async function getCmsCareerData(locale: 'en' | 'ur' = 'en'): Promise<{
 }> {
   const isUrdu = locale === 'ur'
   const defaults = {
-    title: isUrdu ? 'الخدمت راضی ہسپتال میں کیریئر کے مواقع' : 'Careers at Alkhidmat Raazi Hospital',
+    title: isUrdu ? 'الخدمت رازی ہسپتال میں کیریئر کے مواقع' : 'Careers at Alkhidmat Raazi Hospital',
     excerpt: isUrdu
       ? 'انسانیت کی خدمت اور شاندار طبی ماحول میں شمولیت اختیار کریں۔ پنجاب ہیلتھ کیئر کمیشن سے تصدیق شدہ کیٹگری-۱ ہسپتال میں کیریئر رہنمائی۔'
       : 'Join our mission of compassionate, high-standard patient care. Explore clinical and administrative career opportunities at Alkhidmat Raazi Hospital Rawalpindi.',
@@ -1912,7 +1912,7 @@ export async function getCmsCareerData(locale: 'en' | 'ur' = 'en'): Promise<{
     galleryImageSize: 'balanced' as StudioImageSize,
     cvHeading: isUrdu ? 'مستقبل کے مواقع کے لیے سی وی ارسال کریں' : 'Submit Your CV for Upcoming Opportunities',
     cvBody: isUrdu
-      ? 'الخدمت راضی ہسپتال میں ڈاکٹرز، نرسنگ اور پیرامیڈیکل اسٹاف کی بھرتی وقتاً فوقتاً کی جاتی ہے۔ اپنا اپڈیٹ شدہ سی وی محکمہ ہیومن ریسورسز کو ارسال کریں۔'
+      ? 'الخدمت رازی ہسپتال میں ڈاکٹرز، نرسنگ اور پیرامیڈیکل اسٹاف کی بھرتی وقتاً فوقتاً کی جاتی ہے۔ اپنا اپڈیٹ شدہ سی وی محکمہ ہیومن ریسورسز کو ارسال کریں۔'
       : 'Alkhidmat Raazi Hospital continuously accepts qualified applications for medical consultants, nursing officers, and clinical support staff for upcoming departmental rosters.',
     cvImages: [] as StudioGalleryImage[],
     cvImagePosition: 'bottom' as StudioImagePosition,
@@ -2036,9 +2036,9 @@ export async function getCmsAboutPageData(): Promise<{
 }> {
   const defaults = {
     titleEn: 'Alkhidmat Raazi Hospital Rawalpindi — At a glance',
-    titleUr: 'الخدمت راضی ہسپتال راولپنڈی — ایک نظر میں',
+    titleUr: 'الخدمت رازی ہسپتال راولپنڈی — ایک نظر میں',
     introEn: 'Alkhidmat Raazi Hospital began its journey in 2006 with nothing more than a small OPD and a big dream to serve humanity. By the grace of Allah and the selfless support of generous donors, that humble beginning has today transformed into a 250-Bed healthcare institution, trusted and respected by all communities far and wide. At Raazi Hospital, healthcare is not a business — it is a service. Every medical facility is offered on a strictly cost-only, non-profit basis, ensuring that quality treatment remains within reach for all. The true soul of Raazi Hospital lies in its compassion: those who cannot afford treatment are never turned away. Instead, they are cared for Fi Sabeelillah, with dignity, mercy, and hope.',
-    introUr: 'الخدمت راضی ہسپتال نے ۲۰۰۶ میں ایک چھوٹے او پی ڈی اور انسانیت کی خدمت کے بڑے عزم کے ساتھ اپنے سفر کا آغاز کیا۔ اللہ تعالیٰ کے فضل و کرم اور مخیر حضرات کے بے لوث تعاون سے، یہ عاجزانہ شروعات آج ۲۵۰ بستروں کے ایک ایسے جدید ہسپتال میں تبدیل ہو چکی ہے جس پر دور و نزدیک کی تمام برادریاں بھرپور اعتماد کرتی ہیں۔ راضی ہسپتال میں علاج کوئی کاروبار نہیں بلکہ ایک خدمت ہے۔ ہر طبی سہولت بلا منافع، محض لاگت کی بنیاد پر فراہم کی جاتی ہے تاکہ معیاری علاج ہر خاص و عام کی پہنچ میں رہے۔ راضی ہسپتال کی اصل روح اس کے جذبۂ ہمدردی میں پنہاں ہے: علاج کے اخراجات برداشت نہ کر سکنے والوں کو کبھی مایوس نہیں لوٹایا جاتا، بلکہ انہیں فی سبیل اللہ عزت، شفقت اور امید کے ساتھ مکمل طبی نگہداشت فراہم کی جاتی ہے۔',
+    introUr: 'الخدمت رازی ہسپتال نے ۲۰۰۶ میں ایک چھوٹے او پی ڈی اور انسانیت کی خدمت کے بڑے عزم کے ساتھ اپنے سفر کا آغاز کیا۔ اللہ تعالیٰ کے فضل و کرم اور مخیر حضرات کے بے لوث تعاون سے، یہ عاجزانہ شروعات آج ۲۵۰ بستروں کے ایک ایسے جدید ہسپتال میں تبدیل ہو چکی ہے جس پر دور و نزدیک کی تمام برادریاں بھرپور اعتماد کرتی ہیں۔ رازی ہسپتال میں علاج کوئی کاروبار نہیں بلکہ ایک خدمت ہے۔ ہر طبی سہولت بلا منافع، محض لاگت کی بنیاد پر فراہم کی جاتی ہے تاکہ معیاری علاج ہر خاص و عام کی پہنچ میں رہے۔ رازی ہسپتال کی اصل روح اس کے جذبۂ ہمدردی میں پنہاں ہے: علاج کے اخراجات برداشت نہ کر سکنے والوں کو کبھی مایوس نہیں لوٹایا جاتا، بلکہ انہیں فی سبیل اللہ عزت، شفقت اور امید کے ساتھ مکمل طبی نگہداشت فراہم کی جاتی ہے۔',
     missionEn: 'To provide comprehensive, compassionate, and high-standard medical treatment to all segments of society without discrimination.',
     missionUr: 'بغیر کسی تفریق کے معاشرے کے تمام طبقات کو اعلیٰ ترین، معیاری اور ہمدردانہ طبی علاج فراہم کرنا۔',
     visionEn: 'To become the most trusted not-for-profit teaching and tertiary healthcare network in Pakistan.',
@@ -2046,7 +2046,7 @@ export async function getCmsAboutPageData(): Promise<{
     heritageHeadingEn: 'Two Decades of Healing in the Twin Cities',
     heritageHeadingUr: 'راولپنڈی و اسلام آباد کے لاکھوں شہریوں کا قابل اعتماد شفا خانہ',
     heritageBodyEn: 'Named after the legendary physician Abu Bakr Muhammad ibn Zakariyya al-Razi, pioneer of clinical medicine and medical ethics, Raazi Hospital upholds the standard that medicine is a noble trust. Equipped with digital radiology, fully licensed pathology laboratories, modern surgical suites, pediatric incubators, and round-the-clock emergency medical teams, we ensure patients receive care without delay.',
-    heritageBodyUr: 'راضی ہسپتال کا نام نامور مسلم طبیب ابو بکر محمد بن زکریا الرازی کے نام پر رکھا گیا ہے جنہوں نے طب اور اخلاقیات میں انقلابی خدمات انجام دیں۔ ہم اسی جذبے کے تحت راولپنڈی اور ملحقہ علاقوں کے مریضوں کو ہمہ وقت طبی نگہداشت پیش کرتے ہیں۔',
+    heritageBodyUr: 'رازی ہسپتال کا نام نامور مسلم طبیب ابو بکر محمد بن زکریا الرازی کے نام پر رکھا گیا ہے جنہوں نے طب اور اخلاقیات میں انقلابی خدمات انجام دیں۔ ہم اسی جذبے کے تحت راولپنڈی اور ملحقہ علاقوں کے مریضوں کو ہمہ وقت طبی نگہداشت پیش کرتے ہیں۔',
     phcHeadingEn: 'Punjab Healthcare Commission Certified',
     phcHeadingUr: 'پنجاب ہیلتھ کیئر کمیشن سے منظور شدہ',
     phcLicense: 'PHC Licensed, Regular Category-I License 2025',

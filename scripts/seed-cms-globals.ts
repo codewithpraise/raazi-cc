@@ -75,7 +75,7 @@ async function run() {
         emergency_number, emergency_number_dialable, emergency_banner_active,
         robots_index, updated_at, created_at
       ) VALUES (
-        1, 'Alkhidmat Raazi Hospital', 'الخدمت راضی ہسپتال',
+        1, 'Alkhidmat Raazi Hospital', 'الخدمت رازی ہسپتال',
         'Your Health. Our Purpose.', 'آپ کی صحت۔ ہمارا مقصد۔',
         '051 111 122 333', '051111122333', false,
         true, NOW(), NOW()
@@ -103,7 +103,7 @@ async function run() {
         _locale, _parent_id, meta_description, emergency_banner_text
       ) VALUES (
         'ur', 1,
-        'الخدمت راضی ہسپتال راولپنڈی — چوبیس گھنٹے ایمرجنسی، ماہر کنسلٹنٹس او پی ڈی، ڈائلیسز، تشخیصی لیبارٹری اور ان ڈور سہولیات۔',
+        'الخدمت رازی ہسپتال راولپنڈی — چوبیس گھنٹے ایمرجنسی، ماہر کنسلٹنٹس او پی ڈی، ڈائلیسز، تشخیصی لیبارٹری اور ان ڈور سہولیات۔',
         '۲۴ گھنٹے ایمرجنسی اور حادثاتی شعبہ مکمل فعال ہے۔'
       )
     `)

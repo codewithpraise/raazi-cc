@@ -172,7 +172,7 @@ export const DEFAULT_CAREER_SECTIONS: DynamicCmsSection[] = [
   {
     id: 'career-culture',
     titleEn: 'Work at Raazi Hospital',
-    titleUr: 'الخدمت راضی ہسپتال میں کیریئر',
+    titleUr: 'الخدمت رازی ہسپتال میں کیریئر',
     subtitleEn: 'Professional Excellence in Patient-Centered Healthcare',
     subtitleUr: 'مریضوں کی خدمت اور پیشہ ورانہ مہارت',
     badgeEn: 'Our Culture',
@@ -180,7 +180,7 @@ export const DEFAULT_CAREER_SECTIONS: DynamicCmsSection[] = [
     contentEn:
       'Join our team of dedicated healthcare professionals serving the twin cities. At Alkhidmat Raazi Hospital, we provide clinical training, merit-based career progression, and an ethical, collaborative hospital environment.',
     contentUr:
-      'راولپنڈی و اسلام آباد کے عوام کی خدمت کے لیے ہماری پرعزم میڈیکل ٹیم کا حصہ بنیں۔ الخدمت راضی ہسپتال میں ہم کلینیکل تربیت، میرٹ کی بنیاد پر ترقی اور اسلامی اقدار پر مبنی بہترین ماحول فراہم کرتے ہیں۔',
+      'راولپنڈی و اسلام آباد کے عوام کی خدمت کے لیے ہماری پرعزم میڈیکل ٹیم کا حصہ بنیں۔ الخدمت رازی ہسپتال میں ہم کلینیکل تربیت، میرٹ کی بنیاد پر ترقی اور اسلامی اقدار پر مبنی بہترین ماحول فراہم کرتے ہیں۔',
     imageUrl: null,
     imagePosition: 'none',
     ctaTextEn: 'Explore Open Positions',
@@ -220,7 +220,7 @@ export const DEFAULT_NEWS_SECTIONS: DynamicCmsSection[] = [
     contentEn:
       'Stay informed on new clinical services, visiting consultant schedules, free community medical camps, and health advisories directly from Alkhidmat Raazi Hospital administration.',
     contentUr:
-      'الخدمت راضی ہسپتال کے نئے کلینیکل شعبہ جات، وزٹنگ کنسلٹنٹس، مفت طبی کیمپس اور صحت سے متعلق اہم رہنمائی سے باخبر رہیں۔',
+      'الخدمت رازی ہسپتال کے نئے کلینیکل شعبہ جات، وزٹنگ کنسلٹنٹس، مفت طبی کیمپس اور صحت سے متعلق اہم رہنمائی سے باخبر رہیں۔',
     imageUrl: null,
     imagePosition: 'none',
     order: 1,
@@ -240,7 +240,7 @@ export const DEFAULT_ABOUT_SECTIONS: DynamicCmsSection[] = [
     contentEn:
       'Named after the legendary physician Abu Bakr Muhammad ibn Zakariyya al-Razi, pioneer of clinical medicine and medical ethics, Raazi Hospital upholds the standard that medicine is a noble trust. Equipped with digital radiology, fully licensed pathology laboratories, modern surgical suites, pediatric incubators, and round-the-clock emergency medical teams, we ensure patients receive care without delay.',
     contentUr:
-      'راضی ہسپتال کا نام نامور مسلم طبیب ابو بکر محمد بن زکریا الرازی کے نام پر رکھا گیا ہے جنہوں نے طب اور اخلاقیات میں انقلابی خدمات انجام دیں۔ ہم اسی جذبے کے تحت راولپنڈی اور ملحقہ علاقوں کے مریضوں کو ہمہ وقت طبی نگہداشت پیش کرتے ہیں۔',
+      'رازی ہسپتال کا نام نامور مسلم طبیب ابو بکر محمد بن زکریا الرازی کے نام پر رکھا گیا ہے جنہوں نے طب اور اخلاقیات میں انقلابی خدمات انجام دیں۔ ہم اسی جذبے کے تحت راولپنڈی اور ملحقہ علاقوں کے مریضوں کو ہمہ وقت طبی نگہداشت پیش کرتے ہیں۔',
     imageUrl: '/media/gallery/raazi-hospital-main-entry.webp',
     imagePosition: 'right',
     order: 1,

@@ -20,7 +20,7 @@ async function revertHomepage() {
     slug: 'homepage',
     locale: 'ur',
     data: {
-      welcomeBadge: 'الخدمت راضی ہسپتال راولپنڈی میں خوش آمدید',
+      welcomeBadge: 'الخدمت رازی ہسپتال راولپنڈی میں خوش آمدید',
       heroHeadline: 'معیاری طبی خدمات مناسب اور بلا منافع لاگت پر فراہم کرنا',
       heroSubheadline: 'اصولِ اسلام کے عین مطابق معاشرے کو بہترین پیشہ ورانہ طبی سہولیات فراہم کرنے والا ہسپتال۔',
     } as any,

@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${isUrdu ? 'رابطہ و معلومات' : 'Contact & Helpline'} | ${HOSPITAL_CONFIG.institution.nameEn}`,
     description: isUrdu
-      ? 'الخدمت راضی ہسپتال راولپنڈی سے رابطہ کریں۔ ۲۴ گھنٹے ایمرجنسی ہیلپ لائن، او پی ڈی تقرری اور ہسپتال کا پتہ۔'
+      ? 'الخدمت رازی ہسپتال راولپنڈی سے رابطہ کریں۔ ۲۴ گھنٹے ایمرجنسی ہیلپ لائن، او پی ڈی تقرری اور ہسپتال کا پتہ۔'
       : 'Contact Alkhidmat Raazi Hospital Rawalpindi. 24/7 Emergency Helpline, OPD appointments, telephone extensions, and location map.',
   }
 }
@@ -79,7 +79,7 @@ export default async function ContactPage({ params }: Props) {
     {
       key: 'diagnostics' as const,
       nameEn: 'Raazi Diagnostic Center Desk',
-      nameUr: 'راضی تشخیصی مرکز ڈیسک',
+      nameUr: 'رازی تشخیصی مرکز ڈیسک',
       phone: HOSPITAL_CONFIG.contacts.diagnostics.displayNumber,
       dial: HOSPITAL_CONFIG.contacts.diagnostics.dialableNumber,
       timingEn: 'Lab Sampling: 24/7 • Imaging: 8 AM - 10 PM',
@@ -91,7 +91,7 @@ export default async function ContactPage({ params }: Props) {
     {
       key: 'elab' as const,
       nameEn: 'Raazi E-Lab & E-Pharmacy',
-      nameUr: 'راضی ای لیب و ای فارمیسی',
+      nameUr: 'رازی ای لیب و ای فارمیسی',
       phone: HOSPITAL_CONFIG.contacts.eLabPharmacy.displayNumber,
       dial: HOSPITAL_CONFIG.contacts.eLabPharmacy.dialableNumber,
       timingEn: 'Home Sampling & Medicine Delivery: 24/7',
@@ -103,7 +103,7 @@ export default async function ContactPage({ params }: Props) {
     {
       key: 'welfare' as const,
       nameEn: 'Raazi Mareez Fund (Zakat & Welfare)',
-      nameUr: 'راضی مریض فنڈ (زکوٰۃ و ویلفیئر ڈیسک)',
+      nameUr: 'رازی مریض فنڈ (زکوٰۃ و ویلفیئر ڈیسک)',
       phone: HOSPITAL_CONFIG.contacts.reception.displayNumber,
       dial: HOSPITAL_CONFIG.contacts.reception.dialableNumber,
       timingEn: 'Mon – Sat: 8:00 AM – 4:00 PM',
@@ -139,7 +139,7 @@ export default async function ContactPage({ params }: Props) {
               </h1>
               <p className={isUrdu ? 'font-urdu text-base text-neutral-600 dark:text-zinc-300 leading-relaxed' : 'text-base sm:text-lg text-neutral-600 dark:text-zinc-300 leading-relaxed'}>
                 {isUrdu
-                  ? 'الخدمت راضی ہسپتال راولپنڈی سے فوری رابطہ کریں۔ ایمرجنسی، ڈاکٹرز کے اوقات، لیب رپورٹس یا زکوٰۃ ویلفیئر فنڈ سے متعلق ہماری ٹیم چوبیس گھنٹے رہنمائی کے لیے تیار ہے۔'
+                  ? 'الخدمت رازی ہسپتال راولپنڈی سے فوری رابطہ کریں۔ ایمرجنسی، ڈاکٹرز کے اوقات، لیب رپورٹس یا زکوٰۃ ویلفیئر فنڈ سے متعلق ہماری ٹیم چوبیس گھنٹے رہنمائی کے لیے تیار ہے۔'
                   : 'Connect with Alkhidmat Raazi Hospital Rawalpindi. Round-the-clock emergency desk, OPD schedule desk, laboratory reporting, and welfare admissions.'}
               </p>
             </div>
@@ -216,7 +216,7 @@ export default async function ContactPage({ params }: Props) {
                   {isUrdu ? 'مرکزی ہسپتال مقام' : 'Main Hospital Campus'}
                 </span>
                 <h3 className={isUrdu ? 'font-urdu text-2xl font-bold text-neutral-900 dark:text-white mb-3' : 'text-2xl font-bold text-neutral-900 dark:text-white mb-3'}>
-                  {isUrdu ? 'الخدمت راضی ہسپتال — چاندنی چوک' : 'Alkhidmat Raazi Hospital — Chandni Chowk'}
+                  {isUrdu ? 'الخدمت رازی ہسپتال — چاندنی چوک' : 'Alkhidmat Raazi Hospital — Chandni Chowk'}
                 </h3>
                 <p className={isUrdu ? 'font-urdu text-sm text-neutral-600 dark:text-zinc-300 mb-6' : 'text-sm text-neutral-600 dark:text-zinc-300 mb-6'}>
                   <LiveStudioText

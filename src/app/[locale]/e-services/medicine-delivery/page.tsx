@@ -16,10 +16,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? 'ادویات کی ہوم ڈلیوری | الخدمت راضی ہسپتال راولپنڈی'
+      ? 'ادویات کی ہوم ڈلیوری | الخدمت رازی ہسپتال راولپنڈی'
       : 'Medicine Home Delivery | Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
-      ? 'راضی ای-فارمیسی گھر پر ادویات کی ترسیل کی سہولت فراہم کرتی ہے۔ آرڈر کے لیے رابطہ کریں۔'
+      ? 'رازی ای-فارمیسی گھر پر ادویات کی ترسیل کی سہولت فراہم کرتی ہے۔ آرڈر کے لیے رابطہ کریں۔'
       : 'Raazi E-Pharmacy provides medicine delivery to your home. Contact UAN 051-111-122-333 or WhatsApp 0301-1106666 to order.',
   }
 }
@@ -58,7 +58,7 @@ export default async function MedicineDeliveryPage({ params }: PageProps) {
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 text-xs font-bold text-emerald-700 dark:text-emerald-300 mb-6 select-none">
               <FileText className="w-3.5 h-3.5" />
               <span>
-                <LiveDoorstepCardText cardId="pharmacy" field="tag" isUrdu={isUrdu} fallback={isUrdu ? 'راضی ای-فارمیسی' : 'Raazi E-Pharmacy'} />
+                <LiveDoorstepCardText cardId="pharmacy" field="tag" isUrdu={isUrdu} fallback={isUrdu ? 'رازی ای-فارمیسی' : 'Raazi E-Pharmacy'} />
               </span>
             </div>
 
@@ -80,7 +80,7 @@ export default async function MedicineDeliveryPage({ params }: PageProps) {
                 field="desc"
                 isUrdu={isUrdu}
                 fallback={isUrdu
-                  ? 'راضی ای-فارمیسی گھر پر ادویات کی ترسیل کی سہولت فراہم کرتی ہے۔'
+                  ? 'رازی ای-فارمیسی گھر پر ادویات کی ترسیل کی سہولت فراہم کرتی ہے۔'
                   : 'Raazi E-Pharmacy provides medicine delivery to your home.'}
               />
             </p>

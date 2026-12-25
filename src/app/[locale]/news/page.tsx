@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${isUrdu ? 'خبریں، اعلانات اور میڈیکل کیمپس' : 'News & Free Medical Camps'} | ${HOSPITAL_CONFIG.institution.nameEn}`,
     description: isUrdu
-      ? 'الخدمت راضی ہسپتال راولپنڈی کی تازہ ترین خبریں، مفت میڈیکل کیمپس اور صحت عامہ کی آگاہی۔'
+      ? 'الخدمت رازی ہسپتال راولپنڈی کی تازہ ترین خبریں، مفت میڈیکل کیمپس اور صحت عامہ کی آگاہی۔'
       : 'Latest news, upcoming free medical camps, community health advisories from Raazi Hospital Rawalpindi.',
     alternates: {
       canonical,

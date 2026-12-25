@@ -227,7 +227,7 @@ const PLATFORM_PAGES: SearchResultItem[] = [
   {
     id: 'page-about',
     titleEn: 'About Alkhidmat Raazi Hospital',
-    titleUr: 'الخدمت راضی ہسپتال کا تعارف و تاریخ',
+    titleUr: 'الخدمت رازی ہسپتال کا تعارف و تاریخ',
     subtitleEn: '250-Bed Non-Profit Tertiary Care Hospital · Mission, History & Foundation Leadership',
     subtitleUr: '۲۵۰ بستروں پر مشتمل فلاحی تدریسی و تشخیصی ہسپتال کا قیام و تاریخ',
     type: 'page',

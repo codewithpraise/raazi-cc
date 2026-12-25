@@ -50,7 +50,7 @@ export const DEFAULT_STUDIO_NEWS_ARTICLES: StudioNewsArticle[] = [
     titleEn: 'Installation of Advanced Automated Clinical Chemistry Analyzer at Main Campus',
     titleUr: 'مرکزی لیبارٹری میں جدید ترین خودکار کلینیکل کیمسٹری اینالائزر کی تنصیب',
     excerptEn: 'Alkhidmat Raazi Hospital has upgraded its central diagnostic laboratory with high-throughput analyzers, reducing reporting turnaround times for acute cardiac and renal profiles.',
-    excerptUr: 'راضی ہسپتال کی تشخیصی لیب میں خودکار جاپانی مشینری کی تنصیب سے دل اور گردوں کے اہم ٹیسٹس کی رپورٹس کم ترین وقت میں دستیاب ہوں گی۔',
+    excerptUr: 'رازی ہسپتال کی تشخیصی لیب میں خودکار جاپانی مشینری کی تنصیب سے دل اور گردوں کے اہم ٹیسٹس کی رپورٹس کم ترین وقت میں دستیاب ہوں گی۔',
     category: 'hospital_news',
     categoryLabelEn: 'Hospital News',
     categoryLabelUr: 'ہسپتال کی خبریں',
@@ -75,7 +75,7 @@ if (!content.includes('const [newsArticles, setNewsArticles]')) {
   const [careerCvHeadingEn, setCareerCvHeadingEn] = useState('Submit Your CV for Upcoming Opportunities')
   const [careerCvHeadingUr, setCareerCvHeadingUr] = useState('مستقبل کے مواقع کے لیے سی وی ارسال کریں')
   const [careerCvBodyEn, setCareerCvBodyEn] = useState('Alkhidmat Raazi Hospital continuously accepts qualified applications for medical consultants, nursing officers, and clinical support staff for upcoming departmental rosters.')
-  const [careerCvBodyUr, setCareerCvBodyUr] = useState('الخدمت راضی ہسپتال میں ڈاکٹرز، نرسنگ اور پیرامیڈیکل اسٹاف کی بھرتی وقتاً فوقتاً کی جاتی ہے۔ اپنا اپڈیٹ شدہ سی وی محکمہ ہیومن ریسورسز کو ارسال کریں۔')
+  const [careerCvBodyUr, setCareerCvBodyUr] = useState('الخدمت رازی ہسپتال میں ڈاکٹرز، نرسنگ اور پیرامیڈیکل اسٹاف کی بھرتی وقتاً فوقتاً کی جاتی ہے۔ اپنا اپڈیٹ شدہ سی وی محکمہ ہیومن ریسورسز کو ارسال کریں۔')
   const [careerHrHeadingEn, setCareerHrHeadingEn] = useState('Connect with Human Resources')
   const [careerHrHeadingUr, setCareerHrHeadingUr] = useState('محکمہ ہیومن ریسورسز سے رابطہ')
 `;

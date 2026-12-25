@@ -57,7 +57,7 @@ export const ACCREDITATIONS_DATA: LicenseItem[] = [
   {
     id: 'phc-raazi-9-polyclinic',
     titleEn: 'PHC Polyclinic License — Raazi 9 Daniyal Plaza',
-    titleUr: 'پی ایچ سی پولی کلینک لائسنس — راضی ۹ دانیال پلازہ',
+    titleUr: 'پی ایچ سی پولی کلینک لائسنس — رازی ۹ دانیال پلازہ',
     issuingAuthorityEn: 'Punjab Healthcare Commission (Licensing & Accreditation)',
     issuingAuthorityUr: 'پنجاب ہیلتھ کیئر کمیشن',
     licenseNumber: 'PHC Licensed, Regular Category-I License 2025',
@@ -120,7 +120,7 @@ export const ACCREDITATIONS_DATA: LicenseItem[] = [
     validityEn: 'Active Certified Standard',
     validityUr: 'فعال تصدیق شدہ معیار',
     addressEn: 'Alkhidmat Raazi Hospital, Chandni Chowk, Rawalpindi',
-    addressUr: 'الخدمت راضی ہسپتال، چاندنی چوک، راولپنڈی',
+    addressUr: 'الخدمت رازی ہسپتال، چاندنی چوک، راولپنڈی',
     pdfDownloadUrl: '/documents/licenses/Main Lab PHC Provisional License.pdf',
     status: 'certified',
     descriptionEn: 'International certification validating standardized patient care processes, automated analytical precision in pathology, and institutional quality governance.',
@@ -138,7 +138,7 @@ export const ACCREDITATIONS_DATA: LicenseItem[] = [
     validityEn: 'Recognized Residency Institute',
     validityUr: 'تسلیم شدہ تدریسی ہسپتال',
     addressEn: 'Alkhidmat Raazi Hospital, Rawalpindi',
-    addressUr: 'الخدمت راضی ہسپتال، راولپنڈی',
+    addressUr: 'الخدمت رازی ہسپتال، راولپنڈی',
     status: 'certified',
     descriptionEn: 'Accredited post-graduate residency center for FCPS in Paediatrics and FCPS in Obstetrics & Gynaecology with PM&DC recognized faculty.',
     descriptionUr: 'شعبہ امراض اطفال (پیڈیاٹرکس) اور شعبہ گائنی و زچگی میں ایف سی پی ایس پوسٹ گریجویٹ ٹریننگ کی باقاعدہ منظوری۔'

@@ -110,7 +110,7 @@ export function ImpactSection({ locale, titleEn, titleUr, className, cmsData }: 
           <div className={cn('max-w-2xl', isRTL ? 'text-right' : 'text-left')}>
             <div className="inline-flex items-center gap-2 py-1 px-3 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-bold mb-3">
               <Heart className="w-3.5 h-3.5 fill-current" />
-              <span>{cmsData?.impactBadge || (isUrdu ? 'راضی امپیکٹ رپورٹ ۲۰۲۴-۲۰۲۵' : 'Raazi Hospital Impact Report 2024–2025')}</span>
+              <span>{cmsData?.impactBadge || (isUrdu ? 'رازی امپیکٹ رپورٹ ۲۰۲۴-۲۰۲۵' : 'Raazi Hospital Impact Report 2024–2025')}</span>
             </div>
             <h2 className={cn('text-3xl sm:text-5xl font-extrabold text-ink dark:text-white tracking-tight', isUrdu && 'font-urdu leading-[2.1]')}>
               {heading}

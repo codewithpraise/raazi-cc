@@ -160,7 +160,7 @@ export default async function LocaleLayout({ children, params }: Props) {
                   '@id': 'https://alkhidmatraazi.com/#hospital',
                   name: 'Alkhidmat Raazi Hospital Rawalpindi',
                   alternateName: [
-                    'الخدمت راضی ہسپتال راولپنڈی',
+                    'الخدمت رازی ہسپتال راولپنڈی',
                     'Raazi Hospital',
                     'Alkhidmat Hospital Rawalpindi',
                     'Alkhidmat Raazi Hospital',

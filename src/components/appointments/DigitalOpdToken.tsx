@@ -1,46 +1,61 @@
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react'
-import Image from 'next/image'
 import QRCode from 'qrcode'
 import {
   Printer,
   Copy,
-  Clock,
+  Download,
   MapPin,
-  User,
-  ShieldCheck,
-  Stethoscope,
-  QrCode,
+  Clock,
+  Phone,
   Radio,
   AlertTriangle,
   CheckCircle2,
-  Phone,
-  Bell,
-  Volume2,
   Trash2,
   Smartphone,
-  Shield,
-  ArrowRight,
+  ShieldCheck,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getClientTelemetryInsights, purgeDeviceVault } from '@/lib/appointments/device-vault'
+import {
+  DEFAULT_PDF_RECEIPT_CONFIG,
+  exportHospitalReceiptSlipsPdf,
+  type PdfReceiptConfig,
+} from '@/lib/appointments/appointment-pdf'
 
 export interface OpdPassData {
   public_reference: string
+  queue_seq?: number | null
   token_number?: string
+  token_code?: string
+  receipt_number?: string | null
+  visit_number?: string | null
+  mr_number?: string | null
+  patient_title?: string | null
   patient_name: string
+  guardian_relation?: string | null
+  guardian_name?: string | null
+  age_display?: string | null
+  gender?: string | null
+  cnic?: string | null
+  is_guardian_cnic?: boolean
   patient_phone?: string
+  patient_phone_e164?: string
+  patient_type?: string | null
+  address?: string | null
   doctor_name: string
   department_name: string
   facility_name?: string
   room_number?: string
+  fee_display?: string | null
   appointment_date: string
   start_time: string
   end_time?: string
   status: string
+  booking_source?: string
+  created_by_user?: string | null
   is_minor?: boolean
-  guardian_name?: string | null
   cancellation_reason?: string | null
   operational_notes?: string | null
   created_at?: string
@@ -50,36 +65,36 @@ interface DigitalOpdTokenProps {
   data: OpdPassData
   locale?: string
   showActions?: boolean
+  receiptConfig?: Partial<PdfReceiptConfig>
+  /** Staff/print view displays full unmasked phone & CNIC; public shared views can mask slightly. */
+  isStaffView?: boolean
 }
 
 export function DigitalOpdToken({
   data,
   locale = 'en',
   showActions = true,
+  receiptConfig,
+  isStaffView = false,
 }: DigitalOpdTokenProps) {
-  const [copied, setCopied] = useState<boolean>(false)
+  const cfg: PdfReceiptConfig = { ...DEFAULT_PDF_RECEIPT_CONFIG, ...(receiptConfig || {}) }
+  const [copied, setCopied] = useState(false)
+  const [downloadingPdf, setDownloadingPdf] = useState(false)
   const isUrdu = locale === 'ur'
 
-  // Two-Way Channel & Live Polling State
   const [liveData, setLiveData] = useState<{
     disruptionReason?: string | null
-    advisories?: Array<{
-      id: string
-      action: string
-      sender: string
-      type: string | null
-      message: string | null
-      timestamp: string
-    }>
+    advisories?: Array<{ id: string; action: string; sender: string; type: string | null; message: string | null; timestamp: string }>
     roomNumber?: string
     status?: string
+    tokenNumber?: string
   } | null>(null)
-  const [lastAdvisoryCount, setLastAdvisoryCount] = useState<number>(0)
+  const [lastAdvisoryCount, setLastAdvisoryCount] = useState(0)
   const [signalSending, setSignalSending] = useState<string | null>(null)
   const [signalSuccess, setSignalSuccess] = useState<string | null>(null)
-  const [isPurged, setIsPurged] = useState<boolean>(false)
+  const [isPurged, setIsPurged] = useState(false)
+  const [qrDataUrl, setQrDataUrl] = useState('')
 
-  // Gentle Web Audio Chime on advisory notice
   const playChime = useCallback(() => {
     if (typeof window === 'undefined') return
     try {
@@ -89,49 +104,59 @@ export function DigitalOpdToken({
       const osc = ctx.createOscillator()
       const gain = ctx.createGain()
       osc.type = 'sine'
-      osc.frequency.setValueAtTime(587.33, ctx.currentTime) // D5
-      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15) // A5
-      gain.gain.setValueAtTime(0.12, ctx.currentTime)
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5)
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime)
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15)
+      gain.gain.setValueAtTime(0.1, ctx.currentTime)
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45)
       osc.connect(gain)
       gain.connect(ctx.destination)
       osc.start()
-      osc.stop(ctx.currentTime + 0.5)
+      osc.stop(ctx.currentTime + 0.45)
     } catch {}
   }, [])
 
-  // Poll live reception channel
   useEffect(() => {
     let isMounted = true
     async function syncChannel() {
       try {
-        const res = await fetch(`/api/appointments/live-channel?ref=${encodeURIComponent(data.public_reference)}`, {
-          cache: 'no-store',
-        })
+        const res = await fetch(`/api/appointments/live-channel?ref=${encodeURIComponent(data.public_reference)}`, { cache: 'no-store' })
         const json = await res.json()
         if (isMounted && json.success) {
           setLiveData(json)
           if (json.advisories && json.advisories.length > lastAdvisoryCount && lastAdvisoryCount > 0) {
             playChime()
           }
-          if (json.advisories) {
-            setLastAdvisoryCount(json.advisories.length)
-          }
+          if (json.advisories) setLastAdvisoryCount(json.advisories.length)
         }
-      } catch (err) {
-        // Silent network retry
-      }
+      } catch {}
     }
-
     syncChannel()
-    const interval = setInterval(syncChannel, 10000)
+    const interval = setInterval(syncChannel, 12000)
     return () => {
       isMounted = false
       clearInterval(interval)
     }
   }, [data.public_reference, lastAdvisoryCount, playChime])
 
-  // Dispatch Patient Signal
+  useEffect(() => {
+    let isMounted = true
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://alkhidmatraazi.com'
+    const qrPayload = `${origin}/clinical-reception-portal?scanRef=${encodeURIComponent(data.public_reference)}`
+    QRCode.toDataURL(qrPayload, {
+      width: 148,
+      margin: 1,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#000000', light: '#FFFFFF' },
+    })
+      .then((url) => {
+        if (isMounted) setQrDataUrl(url)
+      })
+      .catch(() => {})
+    return () => {
+      isMounted = false
+    }
+  }, [data.public_reference])
+
   async function handleSendPatientSignal(
     signalType: 'arrived_at_hospital' | 'running_late' | 'request_callback',
     clientNotes?: string
@@ -154,538 +179,485 @@ export function DigitalOpdToken({
       if (result.success) {
         setSignalSuccess(isUrdu ? result.message_ur : result.message_en)
         setTimeout(() => setSignalSuccess(null), 6000)
-      } else {
-        alert(result.error || 'Failed to transmit signal')
       }
-    } catch (err: any) {
-      alert(err?.message || 'Failed to transmit signal')
-    } finally {
+    } catch {} finally {
       setSignalSending(null)
     }
   }
 
   function handlePurgeVault() {
-    if (
-      confirm(
-        isUrdu
-          ? 'کیا آپ اس ڈیوائس سے اپنا او پی ڈی پاس ہٹانا چاہتے ہیں؟'
-          : 'Remove this appointment pass from this device?'
-      )
-    ) {
+    if (confirm(isUrdu ? 'کیا آپ اس ڈیوائس سے اپنا او پی ڈی پاس ہٹانا چاہتے ہیں؟' : 'Remove this appointment pass from this device?')) {
       purgeDeviceVault()
       setIsPurged(true)
     }
   }
 
-  // Current Effective Status (incorporating live channel polling)
-  const currentStatus = liveData?.status || data.status || 'pending_confirmation'
-
-  // Format Token # deterministically
-  const deptShort = (data.department_name || 'OPD')
-    .replace(/[^A-Za-z]/g, '')
-    .slice(0, 4)
-    .toUpperCase() || 'OPD'
-  const refSuffix = (data.public_reference || '')
-    .replace(/[^A-Za-z0-9]/g, '')
-    .slice(-4)
-    .toUpperCase()
-  const tokenNumber = data.token_number || `OPD-${deptShort}-${refSuffix}`
-
-  // Generate Legitimate Scannable QR Code Data URL
-  const [qrDataUrl, setQrDataUrl] = useState<string>('')
-
-  useEffect(() => {
-    let isMounted = true
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://alkhidmatraazi.com'
-    const verificationPayload = `${origin}/clinical-reception-portal?scanRef=${encodeURIComponent(data.public_reference)}`
-
-    QRCode.toDataURL(verificationPayload, {
-      width: 168,
-      margin: 1,
-      errorCorrectionLevel: 'M',
-      color: {
-        dark: '#000000',
-        light: '#FFFFFF',
-      },
-    })
-      .then((url) => {
-        if (isMounted) setQrDataUrl(url)
-      })
-      .catch((err) => {
-        console.error('Failed to generate token QR:', err)
-      })
-
-    return () => {
-      isMounted = false
+  async function handleDownloadPdf() {
+    setDownloadingPdf(true)
+    try {
+      await exportHospitalReceiptSlipsPdf(
+        [
+          {
+            public_reference: data.public_reference,
+            token_number: tokenDisplay,
+            receipt_number: data.receipt_number || data.public_reference,
+            visit_number: data.visit_number || data.public_reference,
+            mr_number: data.mr_number || 'New Patient',
+            patient_title: data.patient_title || '',
+            patient_name: data.patient_name,
+            guardian_relation: data.guardian_relation || 'S/O',
+            guardian_name: data.guardian_name || '',
+            age_display: data.age_display || '—',
+            gender: data.gender || '—',
+            cnic: data.cnic || '—',
+            patient_phone_e164: rawPhone,
+            patient_type: data.patient_type || 'General',
+            address: data.address || '',
+            department_name_snapshot: data.department_name,
+            doctor_name_snapshot: data.doctor_name,
+            room_number: clinicRoom,
+            fee_display: data.fee_display || cfg.defaultFeeLabel,
+            appointment_date: data.appointment_date,
+            start_time: data.start_time,
+            status: currentStatus,
+            created_by_user: data.created_by_user || 'Online Booking Portal',
+          },
+        ],
+        cfg,
+        `raazi-receipt-${data.public_reference}.pdf`
+      )
+    } finally {
+      setDownloadingPdf(false)
     }
-  }, [data.public_reference])
+  }
 
-  // Format date cleanly avoiding raw UTC timestamp strings
-  function formatFriendlyDate(dateVal: any) {
-    if (!dateVal) return ''
-    const str = String(dateVal).trim()
-    const clean = str.includes('T') ? str.split('T')[0]! : str
-    const parts = clean.split('-')
-    if (parts.length === 3) {
-      const year = parseInt(parts[0]!, 10)
-      const month = parseInt(parts[1]!, 10) - 1
-      const day = parseInt(parts[2]!, 10)
-      const d = new Date(year, month, day)
-      if (!isNaN(d.getTime())) {
-        return d.toLocaleDateString(isUrdu ? 'ur-PK' : 'en-US', {
-          weekday: 'short',
+  const currentStatus = liveData?.status || data.status || 'pending_confirmation'
+  const tokenDisplay =
+    liveData?.tokenNumber ||
+    data.token_number ||
+    (data.queue_seq ? String(data.queue_seq).padStart(2, '0') : data.public_reference.slice(-4))
+  const rawPhone = data.patient_phone_e164 || data.patient_phone || ''
+  const clinicRoom = liveData?.roomNumber || data.room_number || ''
+  const displayFee = data.fee_display || cfg.defaultFeeLabel
+
+  function formatDateTime(dateStr: string, timeStr: string) {
+    let dLabel = dateStr
+    try {
+      const clean = dateStr.includes('T') ? dateStr.split('T')[0]! : dateStr
+      const [y, m, d] = clean.split('-').map(Number)
+      if (y && m && d) {
+        dLabel = new Date(y, m - 1, d).toLocaleDateString('en-US', {
           month: 'short',
           day: 'numeric',
           year: 'numeric',
         })
       }
-    }
-    const d = new Date(str)
-    if (!isNaN(d.getTime())) {
-      return d.toLocaleDateString(isUrdu ? 'ur-PK' : 'en-US', {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      })
-    }
-    return str
-  }
-
-  // Format exact times
-  function formatExactTime(timeStr: string) {
+    } catch {}
+    let tLabel = timeStr
     try {
-      const d = new Date(timeStr)
-      if (isNaN(d.getTime())) return timeStr
-      return d.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true,
-        timeZone: 'Asia/Karachi',
-      })
-    } catch {
-      return timeStr
-    }
+      const dt = new Date(timeStr)
+      if (!isNaN(dt.getTime())) {
+        tLabel = dt.toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+          timeZone: 'Asia/Karachi',
+        })
+      }
+    } catch {}
+    return `${dLabel} , ${tLabel}`
   }
 
-  const startTimeFormatted = formatExactTime(data.start_time)
-  const endTimeFormatted = data.end_time ? formatExactTime(data.end_time) : null
+  const fullNameLine = [
+    data.patient_title || '',
+    data.patient_name,
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const guardianSuffix = data.guardian_name
+    ? `  ${data.guardian_relation || 'S/O'} ${data.guardian_name}`
+    : ''
 
-  // Mask Phone for Healthcare Privacy
-  function maskPhone(phone?: string) {
-    if (!phone) return '0300-***-****'
-    const clean = phone.replace(/[^0-9+]/g, '')
-    if (clean.length >= 10) {
-      return `${clean.slice(0, 4)}-***-${clean.slice(-4)}`
-    }
-    return phone
-  }
+  const maskedPhone = isStaffView || !rawPhone
+    ? rawPhone || '—'
+    : rawPhone.length >= 10
+      ? `${rawPhone.slice(0, 6)} ••• ${rawPhone.slice(-4)}`
+      : rawPhone
 
-  function handleCopy() {
-    navigator.clipboard.writeText(data.public_reference)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
+  const maskedCnic = isStaffView || !data.cnic
+    ? data.cnic || '—'
+    : data.cnic.length >= 13
+      ? `${data.cnic.slice(0, 6)}•••••••${data.cnic.slice(-2)}`
+      : data.cnic
 
-  function handlePrint() {
-    window.print()
-  }
+  const statusTone =
+    currentStatus === 'confirmed' || currentStatus === 'checked_in'
+      ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800'
+      : currentStatus === 'rejected'
+        ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800'
+        : currentStatus === 'completed'
+          ? 'bg-neutral-100 text-neutral-700 border-neutral-300 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700'
+          : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800'
 
-  const clinicRoom = data.room_number || 'Room 104 (OPD Block, 1st Floor)'
+  const statusText =
+    currentStatus === 'confirmed'
+      ? isUrdu ? 'تصدیق شدہ' : 'Confirmed'
+      : currentStatus === 'checked_in'
+        ? isUrdu ? 'حاضر' : 'Checked In'
+        : currentStatus === 'rejected'
+          ? isUrdu ? 'مسترد' : 'Declined'
+          : currentStatus === 'completed'
+            ? isUrdu ? 'مکمل' : 'Completed'
+            : isUrdu ? 'زیرِ جائزہ' : 'Pending Review'
 
   return (
-    <div className="w-full max-w-xl mx-auto font-sans">
-      {/* Action Buttons for Screen (Hidden on Print) */}
+    <div className="w-full max-w-3xl mx-auto font-sans">
+      {/* Compact Screen Actions Bar */}
       {showActions && (
-        <div className="flex items-center justify-between gap-3 mb-4 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3 print:hidden">
           <div className="flex items-center gap-2">
-            <span className={cn(
-              "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border",
-              currentStatus === 'confirmed' || currentStatus === 'checked_in'
-                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
-                : currentStatus === 'rejected'
-                ? "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20"
-                : currentStatus === 'completed'
-                ? "bg-neutral-500/10 text-neutral-700 dark:text-neutral-400 border-neutral-500/20"
-                : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
-            )}>
-              <ShieldCheck className="h-4 w-4" />
-              <span>
-                {currentStatus === 'confirmed'
-                  ? 'Verified Hospital Pass (Confirmed)'
-                  : currentStatus === 'checked_in'
-                  ? 'Patient Checked In (OPD Active)'
-                  : currentStatus === 'rejected'
-                  ? 'Appointment Request Declined'
-                  : currentStatus === 'completed'
-                  ? 'Consultation Concluded'
-                  : 'Pass Pending Hospital Review'}
-              </span>
+            <span className={cn('inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border', statusTone)}>
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>{statusText}</span>
             </span>
+            <span className="text-xs font-mono text-neutral-500 dark:text-zinc-400">
+              Ref: {data.public_reference}
+            </span>
+            {data.booking_source && (
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-zinc-800 text-neutral-600 dark:text-zinc-300 border border-neutral-200 dark:border-zinc-700">
+                {data.booking_source === 'reception_walkin'
+                  ? 'Walk-In'
+                  : data.booking_source === 'reception_phone'
+                    ? 'Phone Desk'
+                    : 'Online'}
+              </span>
+            )}
           </div>
+
           <div className="flex items-center gap-2">
             <button
-              onClick={handleCopy}
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-xl border border-neutral-300 dark:border-zinc-700 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-neutral-700 dark:text-zinc-300 transition-colors flex items-center gap-1.5 cursor-pointer"
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(data.public_reference)
+                setCopied(true)
+                setTimeout(() => setCopied(false), 1800)
+              }}
+              className="px-3 py-1.5 text-xs font-semibold rounded-full border border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-200 hover:bg-neutral-100 dark:hover:bg-zinc-800 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Copy className="h-3.5 w-3.5" />
               <span>{copied ? 'Copied' : 'Copy Ref'}</span>
             </button>
             <button
-              onClick={handlePrint}
-              className="px-4 py-1.5 text-xs font-bold rounded-xl bg-[#0B4F9E] text-white hover:bg-[#083c78] shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer"
+              type="button"
+              disabled={downloadingPdf}
+              onClick={handleDownloadPdf}
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-full border border-[#0B4F9E] text-[#0B4F9E] dark:border-sky-500 dark:text-sky-300 hover:bg-[#0B4F9E]/5 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>{downloadingPdf ? 'Generating...' : 'PDF Slip'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="px-4 py-1.5 text-xs font-bold rounded-full bg-[#121215] text-white hover:bg-[#0B4F9E] transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Printer className="h-3.5 w-3.5" />
-              <span>Print Slip</span>
+              <span>Print</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* The Printable Pass Ticket */}
+      {/* ════════════════════════════════════════════════════════════════════ */}
+      {/* OFFICIAL ALKHIDMAT RAAZI HOSPITAL RECEIPT / TOKEN SLIP (HALF-A4)     */}
+      {/* ════════════════════════════════════════════════════════════════════ */}
       <div
         id="printable-opd-pass"
-        className={cn(
-          'relative rounded-3xl bg-white text-neutral-900 border-2 border-neutral-300 shadow-xl overflow-hidden text-start',
-          'dark:bg-[#121215] dark:text-zinc-100 dark:border-zinc-800',
-          'print:border-2 print:border-neutral-900 print:shadow-none print:m-0 print:w-full print:bg-white print:text-black'
-        )}
+        dir="ltr"
+        className="bg-white text-neutral-950 border border-neutral-300 shadow-sm print:border-0 print:shadow-none print:m-0 print:w-full rounded-xl overflow-hidden text-left font-serif"
       >
-        {/* Top Header Bar */}
-        <div className="bg-[#0B4F9E] text-white px-6 py-4 flex items-center justify-between border-b-2 border-[#083c78] print:bg-[#0B4F9E] print:text-white">
-          <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-md">
-              <Image
+        {/* Top Letterhead: Red Raazi Logo | Center Address | Blue Alkhidmat Emblem */}
+        <div className="px-5 sm:px-7 pt-4 pb-2 flex items-center justify-between gap-3">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center">
+            {cfg.showLeftLogo && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
                 src="/media/branding/alkhidmat-raazi-hospital-logo.png"
-                alt="Alkhidmat Raazi Logo"
-                width={40}
-                height={40}
-                className="object-contain"
+                alt="Alkhidmat Raazi Hospital"
+                className="w-full h-full object-contain"
               />
+            )}
+          </div>
+
+          <div className="text-center font-sans flex-1 min-w-0">
+            <h2 className="text-base sm:text-xl font-extrabold tracking-tight text-neutral-950 leading-tight">
+              {cfg.hospitalName}
+            </h2>
+            <p className="text-xs sm:text-sm text-neutral-800 mt-0.5">{cfg.address}</p>
+            <p className="text-[11px] sm:text-xs text-neutral-700">{cfg.websiteAndSocial}</p>
+            <p className="text-xs sm:text-sm font-medium text-neutral-900 tabular-nums">{cfg.uan}</p>
+          </div>
+
+          <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center">
+            {cfg.showRightLogo && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src="/media/branding/alkhidmat-foundation-logo.png"
+                alt="Alkhidmat Foundation Pakistan"
+                className="w-full h-full object-contain"
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Status banner only when declined or concluded */}
+        {(currentStatus === 'rejected' || currentStatus === 'completed') && (
+          <div className={cn(
+            'mx-5 sm:mx-7 mb-2 px-3 py-1.5 text-xs font-sans font-semibold flex items-center gap-2 rounded border',
+            currentStatus === 'rejected' ? 'bg-rose-50 text-rose-800 border-rose-300' : 'bg-neutral-100 text-neutral-700 border-neutral-300'
+          )}>
+            {currentStatus === 'rejected' ? <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> : <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
+            <span>
+              {currentStatus === 'rejected'
+                ? `Request declined: ${data.cancellation_reason || 'Please contact reception desk.'}`
+                : 'Consultation concluded — token expired.'}
+            </span>
+          </div>
+        )}
+
+        {/* Token # / Hospital Receipt / Receipt # / Fee Strip */}
+        <div className="px-5 sm:px-7 pt-2 pb-1.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b-2 border-neutral-900 font-serif">
+          <div className="text-lg sm:text-2xl font-bold tracking-tight tabular-nums">
+            Token # <span className="inline-block w-3" />: <span className="font-black">{tokenDisplay}</span>
+          </div>
+          <div className="text-sm sm:text-base font-bold">Hospital Receipt</div>
+          <div className="text-xs sm:text-sm tabular-nums">
+            Receipt # : <span className="font-semibold">{data.receipt_number || data.public_reference}</span>
+          </div>
+          <div className="text-sm sm:text-base font-bold tabular-nums">
+            Fee :{displayFee}
+          </div>
+        </div>
+
+        {/* 2-Column Clinical & Patient Metadata */}
+        <div className="px-5 sm:px-7 py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-x-6 gap-y-1 text-xs sm:text-[13px] leading-snug border-b-2 border-neutral-900">
+          {/* Left Column */}
+          <div className="sm:col-span-7 space-y-1">
+            <div className="grid grid-cols-[100px_10px_1fr]">
+              <span>Patient Name</span>
+              <span>:</span>
+              <span className="font-bold">
+                {fullNameLine}
+                {guardianSuffix && <span className="font-normal">{guardianSuffix}</span>}
+              </span>
             </div>
-            <div>
-              <div className="text-xs uppercase tracking-widest text-sky-200 font-bold">
-                Alkhidmat Raazi Hospital Rawalpindi
-              </div>
-              <div className="text-base font-extrabold tracking-tight">
-                CLINICAL OPD TOKEN PASS
-              </div>
+            <div className="grid grid-cols-[100px_10px_1fr] tabular-nums">
+              <span>Age</span>
+              <span>:</span>
+              <span className="flex flex-wrap gap-x-5">
+                <span>{data.age_display || '—'}</span>
+                <span>Gender :<span className="font-medium ml-1">{data.gender || '—'}</span></span>
+              </span>
+            </div>
+            <div className="grid grid-cols-[100px_10px_1fr] tabular-nums">
+              <span>Date time</span>
+              <span>:</span>
+              <span>{formatDateTime(data.appointment_date, data.start_time)}</span>
+            </div>
+            <div className="grid grid-cols-[100px_10px_1fr] tabular-nums">
+              <span>Mobile #</span>
+              <span>:</span>
+              <span>{maskedPhone}</span>
+            </div>
+            <div className="grid grid-cols-[100px_10px_1fr]">
+              <span>Patient Type</span>
+              <span>:</span>
+              <span>{data.patient_type || 'General'}</span>
+            </div>
+            <div className="grid grid-cols-[100px_10px_1fr]">
+              <span>Address</span>
+              <span>:</span>
+              <span className="min-h-[1em]">{data.address || ''}</span>
             </div>
           </div>
 
-          <div className="text-end">
-            <div className="text-[10px] uppercase font-mono tracking-wider text-sky-200">
-              Shift Pass Status
+          {/* Right Column */}
+          <div className="sm:col-span-5 space-y-1">
+            <div className="grid grid-cols-[88px_10px_1fr] tabular-nums">
+              <span>MR #</span>
+              <span>:</span>
+              <span>{data.mr_number || 'New Patient'}</span>
             </div>
-            <div className={cn(
-              "text-xs font-bold font-mono px-2.5 py-0.5 rounded-md backdrop-blur-xs",
-              currentStatus === 'confirmed' && "bg-emerald-500/30 text-emerald-100 border border-emerald-400/50",
-              currentStatus === 'checked_in' && "bg-teal-500/30 text-teal-100 border border-teal-400/50",
-              currentStatus === 'pending_confirmation' && "bg-amber-500/30 text-amber-100 border border-amber-400/50",
-              currentStatus === 'completed' && "bg-neutral-500/30 text-neutral-200 border border-neutral-400/50",
-              currentStatus === 'rejected' && "bg-rose-500/30 text-rose-100 border border-rose-400/50",
-              !['confirmed', 'checked_in', 'pending_confirmation', 'completed', 'rejected'].includes(currentStatus) && "bg-white/20 text-white"
-            )}>
-              {currentStatus === 'confirmed'
-                ? 'CONFIRMED'
-                : currentStatus === 'checked_in'
-                ? 'CHECKED IN'
-                : currentStatus === 'pending_confirmation'
-                ? 'PENDING'
-                : currentStatus === 'completed'
-                ? 'CONCLUDED'
-                : currentStatus === 'rejected'
-                ? 'DECLINED'
-                : currentStatus.toUpperCase().replace(/_/g, ' ')}
+            <div className="grid grid-cols-[88px_10px_1fr] tabular-nums">
+              <span>Visit #</span>
+              <span>:</span>
+              <span>{data.visit_number || data.public_reference}</span>
+            </div>
+            <div className="grid grid-cols-[88px_10px_1fr] tabular-nums">
+              <span>CNIC #</span>
+              <span>:</span>
+              <span>
+                {maskedCnic}
+                {data.is_guardian_cnic && <span className="text-[10px] font-sans text-neutral-600 ml-1">(Guardian)</span>}
+              </span>
+            </div>
+            <div className="grid grid-cols-[88px_10px_1fr]">
+              <span>Department</span>
+              <span>:</span>
+              <span>{data.department_name}</span>
+            </div>
+            <div className="grid grid-cols-[88px_10px_1fr]">
+              <span>Consultant</span>
+              <span>:</span>
+              <span className="font-bold">{data.doctor_name}</span>
+            </div>
+            <div className="grid grid-cols-[88px_10px_1fr]">
+              <span>Room #</span>
+              <span>:</span>
+              <span className="min-h-[1em]">{clinicRoom}</span>
             </div>
           </div>
         </div>
 
-        {/* Concluded / Rejected Notice Banner */}
-        {currentStatus === 'completed' && (
-          <div className="bg-neutral-800 text-neutral-100 px-6 py-2.5 text-xs text-center font-bold flex items-center justify-center gap-2 border-b border-neutral-700">
-            <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-            <span>This consultation has concluded. The OPD shift token has expired.</span>
-          </div>
-        )}
-        {currentStatus === 'rejected' && (
-          <div className="bg-rose-900/90 text-rose-100 px-6 py-2.5 text-xs text-center font-bold flex items-center justify-center gap-2 border-b border-rose-800">
-            <AlertTriangle className="h-4 w-4 text-rose-300 shrink-0" />
-            <span>
-              Request declined: {data.cancellation_reason || 'Could not be scheduled at this time.'}
-            </span>
-          </div>
-        )}
-
-        {/* Token # Callout Banner */}
-        <div className="bg-neutral-50 dark:bg-zinc-900/80 px-6 py-4 border-b border-dashed border-neutral-300 dark:border-zinc-800 flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 block">
-              Patient Queue Token Number
-            </span>
-            <div className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-[#0B4F9E] dark:text-sky-400">
-              {tokenNumber}
+        {/* Nurse Vitals & Prescription Open Body + QR Code */}
+        <div className="px-5 sm:px-7 py-4 flex items-start justify-between gap-4 min-h-[168px]">
+          {cfg.showVitals ? (
+            <div className="space-y-3 text-xs sm:text-[13px] font-bold font-serif">
+              <div className="grid grid-cols-[62px_10px_1fr] items-center">
+                <span>Time</span><span>:</span><span className="h-4" />
+              </div>
+              <div className="grid grid-cols-[62px_10px_1fr] items-center">
+                <span>VCO</span><span>:</span>
+                <span className="inline-block w-4 h-4 border-2 border-neutral-900" aria-hidden="true" />
+              </div>
+              <div className="pt-2 space-y-2.5 tabular-nums">
+                <div>Pulse &nbsp;&nbsp;&nbsp;: _______________</div>
+                <div>BP &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ______ / ______</div>
+                <div>Temp &nbsp;&nbsp;&nbsp;: _______________</div>
+                <div>Weight &nbsp;: _______________</div>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="text-xs font-sans text-neutral-400">Clinical Notes</div>
+          )}
 
-          <div className="text-end">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 block">
-              Booking Ref Code
-            </span>
-            <div className="font-mono text-sm sm:text-base font-bold text-neutral-800 dark:text-zinc-200">
+          <div className="text-center shrink-0">
+            <div className="p-1.5 border border-neutral-300 rounded-md bg-white">
+              {qrDataUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={qrDataUrl}
+                  alt={`QR verification code for ${data.public_reference}`}
+                  className="w-20 h-20 object-contain block"
+                />
+              ) : (
+                <div className="w-20 h-20 bg-neutral-100 flex items-center justify-center text-[10px] font-mono text-neutral-500">QR</div>
+              )}
+            </div>
+            <div className="font-mono text-[10px] text-neutral-600 mt-1 tabular-nums">
               {data.public_reference}
             </div>
           </div>
         </div>
 
-        {/* Clinical & Patient Information Grid */}
-        <div className="p-6 space-y-5">
-          <div className="grid grid-cols-2 gap-4">
-            {/* Patient Details */}
-            <div className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-                <User className="h-3.5 w-3.5 text-[#0B4F9E]" />
-                <span>Patient</span>
-              </div>
-              <div className="text-sm font-extrabold text-neutral-900 dark:text-zinc-100">
-                {data.patient_name}
-              </div>
-              <div className="text-xs font-mono text-neutral-500 mt-0.5">
-                {maskPhone(data.patient_phone)}
-              </div>
-              {data.is_minor && data.guardian_name && (
-                <div className="text-[10px] text-amber-600 dark:text-amber-400 mt-1">
-                  Minor (Guardian: {data.guardian_name})
-                </div>
+        {/* Receipt Footer Matching Image 2 */}
+        <div className="px-5 sm:px-7 pt-2 pb-4 border-t border-neutral-200 space-y-2">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="flex-1 min-w-0">
+              {cfg.showUrduNote && (
+                <p dir="rtl" className="font-urdu text-sm sm:text-base text-neutral-950 leading-loose text-right sm:text-left">
+                  {cfg.urduNote}
+                </p>
               )}
             </div>
-
-            {/* Doctor & Specialty */}
-            <div className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-                <Stethoscope className="h-3.5 w-3.5 text-[#0B4F9E]" />
-                <span>Consultant</span>
-              </div>
-              <div className="text-sm font-extrabold text-neutral-900 dark:text-zinc-100">
-                {data.doctor_name}
-              </div>
-              <div className="text-xs text-neutral-500 mt-0.5 font-medium">
-                {data.department_name}
-              </div>
-              <div className="inline-flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mt-1">
-                <ShieldCheck className="h-3 w-3" />
-                <span>PM&DC Verified</span>
-              </div>
+            <div className="flex items-center gap-6 shrink-0 font-serif text-xs font-bold text-neutral-950">
+              <div className="w-36 border-t border-dashed border-neutral-900 pt-1">Doctor&apos;s signature</div>
+              <div className="w-28 border-t border-dashed border-neutral-900 pt-1">Stamp</div>
             </div>
           </div>
 
-          {/* Date, Timing & Clinic Room Strip */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="p-3.5 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/60">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-sky-900 dark:text-sky-300 uppercase tracking-wider mb-1">
-                <Clock className="h-3.5 w-3.5 text-[#0B4F9E]" />
-                <span>Shift & Minutes</span>
-              </div>
-              <div className="text-xs font-bold text-neutral-800 dark:text-zinc-200">
-                {formatFriendlyDate(data.appointment_date)}
-              </div>
-              <div className="text-sm font-extrabold text-[#0B4F9E] dark:text-sky-300 mt-0.5">
-                {startTimeFormatted}
-                {endTimeFormatted && ` – ${endTimeFormatted}`}
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
-                <MapPin className="h-3.5 w-3.5 text-[#0B4F9E]" />
-                <span>Clinic Room</span>
-              </div>
-              <div className="text-xs font-bold text-neutral-900 dark:text-zinc-100">
-                {clinicRoom}
-              </div>
-              <div className="text-[11px] text-neutral-500 mt-0.5">
-                Main Building, Alkhidmat Raazi
-              </div>
-            </div>
+          <div className="text-xs font-sans font-bold text-neutral-950">
+            User : <span className="font-normal">{data.created_by_user || 'Online Booking Portal'}</span>
           </div>
 
-          {/* Security Verification & QR Code */}
-          <div className="p-4 rounded-2xl bg-neutral-100/70 dark:bg-zinc-900/60 border border-neutral-200 dark:border-zinc-800 flex items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-800 dark:text-zinc-200">
-                <QrCode className="h-4 w-4 text-[#0B4F9E]" />
-                <span>Digital Verification Code</span>
-              </div>
-              <p className="text-[11px] text-neutral-500 dark:text-zinc-400 leading-relaxed max-w-xs">
-                Reception staff will scan this code upon arrival to issue your physical OPD chart.
-              </p>
-              <div className="font-mono text-[10px] text-neutral-400 pt-0.5">
-                HASH: {data.public_reference.split('-').join('')}99AF
-              </div>
+          {cfg.showHomeServicesFooter && (
+            <div className="pt-1 pb-1 border-b-2 border-neutral-900 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-[13px] font-bold font-serif tabular-nums">
+              <span>For Home Sampling: {cfg.homeSamplingHotline}</span>
+              <span>For Medicine Home Delivery: {cfg.medicineDeliveryHotline}</span>
             </div>
-
-            {/* Real Standards-Compliant Scannable QR Code */}
-            <div className="p-2 bg-white rounded-xl shadow-xs border border-neutral-300 shrink-0 flex items-center justify-center">
-              {qrDataUrl ? (
-                <img
-                  src={qrDataUrl}
-                  alt={`Scannable OPD Verification QR for ${data.public_reference}`}
-                  className="w-[84px] h-[84px] object-contain rounded-md"
-                />
-              ) : (
-                <div className="w-[84px] h-[84px] bg-neutral-100 flex items-center justify-center text-[9px] text-neutral-400 font-mono">
-                  OPD QR
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Hospital Instructions */}
-          <div className="border-t border-neutral-200 dark:border-zinc-800 pt-4 space-y-1.5 text-[11px] text-neutral-600 dark:text-zinc-400">
-            <div className="font-bold text-neutral-800 dark:text-zinc-200 text-xs">
-              Important Hospital Instructions:
-            </div>
-            <ul className="list-disc pl-4 space-y-0.5">
-              <li>Arrive 15 minutes prior to scheduled slot for initial vitals screening.</li>
-              <li>Please bring CNIC / B-Form and any previous medical / lab records.</li>
-              <li>Consultation fee is payable directly at the Ground Floor Reception.</li>
-              <li>For emergency assistance, 24/7 ER entrance is accessible via Gate 1.</li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Footer Bar */}
-        <div className="bg-neutral-100 dark:bg-zinc-900 border-t border-neutral-200 dark:border-zinc-800 px-6 py-3 text-center text-[10px] text-neutral-500 font-mono">
-          Alkhidmat Raazi Hospital Rawalpindi · UAN: 051-111-122-333
+          )}
         </div>
       </div>
 
-      {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* TWO-WAY LIVE RECEPTION CHANNEL & ARRIVAL ACTION BAR (SCREEN ONLY)    */}
-      {/* ═══════════════════════════════════════════════════════════════════ */}
-      <div className="mt-6 space-y-4 print:hidden">
-        {/* Live Reception Alert Banner (if doctor is delayed or room is called) */}
+      {/* Live Two-Way Reception Channel (Screen Only, Zero Clutter) */}
+      <div className="mt-5 space-y-3 print:hidden">
         {(liveData?.disruptionReason || (liveData?.advisories && liveData.advisories.length > 0)) && (
-          <div className="p-4 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-300 dark:border-purple-800 shadow-sm animate-in fade-in duration-200">
-            <div className="flex items-center gap-2 text-xs font-bold text-purple-900 dark:text-purple-300 mb-1.5">
-              <Radio className="h-4 w-4 text-purple-600 animate-pulse shrink-0" />
-              <span>Live Advisory from OPD Reception Desk</span>
+          <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs text-amber-950 dark:text-amber-100 space-y-1">
+            <div className="flex items-center gap-2 font-bold">
+              <Radio className="h-3.5 w-3.5 text-amber-600 animate-pulse" />
+              <span>{isUrdu ? 'او پی ڈی استقبالیہ کی تازہ اطلاع' : 'Live OPD Reception Update'}</span>
             </div>
-            {liveData?.disruptionReason && (
-              <p className="text-xs text-purple-800 dark:text-purple-200 leading-relaxed font-medium">
-                {liveData.disruptionReason}
-              </p>
-            )}
-            {liveData?.advisories && liveData.advisories.length > 0 && (
-              <div className="mt-2 pt-2 border-t border-purple-200/60 dark:border-purple-800/60 space-y-1">
-                {liveData.advisories.slice(-2).map((adv) => (
-                  <div key={adv.id} className="text-[11px] text-purple-700 dark:text-purple-300 flex items-start gap-1.5">
-                    <span className="font-semibold">{adv.sender}:</span>
-                    <span>{adv.message}</span>
-                  </div>
-                ))}
-              </div>
-            )}
+            {liveData.disruptionReason && <p>{liveData.disruptionReason}</p>}
+            {liveData.advisories?.slice(-2).map((adv) => (
+              <p key={adv.id} className="text-[11px] opacity-90"><strong>{adv.sender}:</strong> {adv.message}</p>
+            ))}
           </div>
         )}
 
-        {/* Signal Feedback Toast */}
         {signalSuccess && (
-          <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-semibold flex items-center gap-2 animate-in zoom-in-95">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+          <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{signalSuccess}</span>
           </div>
         )}
 
-        {/* Two-Way Patient Action Controls */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-zinc-800 shadow-sm space-y-3.5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <h3 className="font-bold text-xs uppercase tracking-wider text-neutral-800 dark:text-zinc-200">
-                {isUrdu ? 'استقبالیہ کے ساتھ براہ راست رابطہ' : 'Two-Way Reception Communication Desk'}
-              </h3>
-            </div>
-          </div>
-
-          <p className="text-xs text-neutral-500 dark:text-zinc-400 leading-relaxed">
-            {isUrdu
-              ? 'ہسپتال آمد پر نیچے دیے گئے بٹن کو دبائیں۔ استقبالیہ عملہ فوری طور پر آپ کی موجودگی سے باخبر ہو جائے گا۔'
-              : 'Signal your arrival or transit status directly to OPD Reception Counter 1 (Gate 2).'}
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-            {/* Arrived Button */}
+        <div className="p-4 rounded-2xl border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-[#121215] flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-neutral-700 dark:text-zinc-300">
+            {isUrdu ? 'استقبالیہ کو مطلع کریں:' : 'Quick desk update:'}
+          </span>
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               disabled={signalSending !== null}
               onClick={() => handleSendPatientSignal('arrived_at_hospital')}
-              className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              {signalSending === 'arrived_at_hospital' ? (
-                <Clock className="h-4 w-4 animate-spin" />
-              ) : (
-                <MapPin className="h-4 w-4" />
-              )}
-              <span>{isUrdu ? 'میں ہسپتال پہنچ چکا ہوں' : 'I Have Arrived at Gate 2'}</span>
+              <MapPin className="h-3.5 w-3.5" />
+              <span>{isUrdu ? 'ہسپتال پہنچ گیا' : "I've Arrived"}</span>
             </button>
-
-            {/* Running Late Button */}
             <button
               type="button"
               disabled={signalSending !== null}
-              onClick={() => handleSendPatientSignal('running_late', 'Patient notified running 10-15 minutes late.')}
-              className="py-2.5 px-3 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 text-amber-800 dark:text-amber-300 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              onClick={() => handleSendPatientSignal('running_late', 'Running 10-15 minutes late.')}
+              className="px-3.5 py-2 rounded-full border border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-200 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              {signalSending === 'running_late' ? (
-                <Clock className="h-4 w-4 animate-spin" />
-              ) : (
-                <Clock className="h-4 w-4" />
-              )}
-              <span>{isUrdu ? '۱۰-۱۵ منٹ تاخیر' : 'Running 10m Late'}</span>
+              <Clock className="h-3.5 w-3.5" />
+              <span>{isUrdu ? '۱۵ منٹ تاخیر' : 'Running Late'}</span>
             </button>
-
-            {/* Assistance Button */}
             <button
               type="button"
               disabled={signalSending !== null}
-              onClick={() => handleSendPatientSignal('request_callback', 'Assistance / guidance requested.')}
-              className="py-2.5 px-3 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-neutral-50 dark:bg-zinc-800 hover:bg-neutral-100 text-neutral-700 dark:text-zinc-300 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              onClick={() => handleSendPatientSignal('request_callback', 'Patient needs assistance.')}
+              className="px-3.5 py-2 rounded-full border border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-200 hover:bg-neutral-100 dark:hover:bg-zinc-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              {signalSending === 'request_callback' ? (
-                <Clock className="h-4 w-4 animate-spin" />
-              ) : (
-                <Phone className="h-4 w-4" />
-              )}
-              <span>{isUrdu ? 'رہنمائی درکار ہے' : 'Need Assistance'}</span>
+              <Phone className="h-3.5 w-3.5" />
+              <span>{isUrdu ? 'رہنمائی' : 'Need Help'}</span>
             </button>
           </div>
         </div>
 
-        {/* Device Privacy Notice */}
-        <div className="p-4 rounded-2xl bg-neutral-100/70 dark:bg-zinc-900/60 border border-neutral-200/80 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-500 dark:text-zinc-400">
-          <div className="flex items-center gap-2">
-            <Smartphone className="h-4 w-4 text-[#0B4F9E] dark:text-sky-400 shrink-0" />
-            <span>
-              {isUrdu
-                ? 'یہ پاس آپ کی ڈیوائس پر محفوظ ہے تاکہ ہسپتال آمد پر ٹوکن باآسانی پیش کیا جا سکے۔'
-                : 'This OPD pass is saved on your device for quick check-in upon hospital arrival.'}
-            </span>
-          </div>
-
+        <div className="flex items-center justify-between text-[11px] text-neutral-500 px-1">
+          <span className="inline-flex items-center gap-1.5">
+            <Smartphone className="h-3.5 w-3.5 text-[#0B4F9E]" />
+            <span>{isUrdu ? 'یہ پاس اس ڈیوائس پر محفوظ ہے۔' : 'Saved on this device for easy check-in.'}</span>
+          </span>
           {!isPurged ? (
-            <button
-              type="button"
-              onClick={handlePurgeVault}
-              className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1 cursor-pointer"
-            >
+            <button type="button" onClick={handlePurgeVault} className="text-rose-600 hover:underline inline-flex items-center gap-1 cursor-pointer">
               <Trash2 className="h-3 w-3" />
-              <span>{isUrdu ? 'اس ڈیوائس سے ہٹائیں' : 'Remove from This Device'}</span>
+              <span>{isUrdu ? 'ہٹائیں' : 'Remove'}</span>
             </button>
           ) : (
-            <span className="text-[11px] font-bold text-neutral-400">
-              {isUrdu ? 'ریکارڈ مٹا دیا گیا' : 'Pass Removed'}
-            </span>
+            <span>Removed</span>
           )}
         </div>
       </div>

@@ -206,7 +206,7 @@ export function SearchResultsClient({
     if (isLocationQuery) {
       rows.push({
         facilityNameEn: 'Alkhidmat Raazi Hospital',
-        facilityNameUr: 'الخدمت راضی ہسپتال',
+        facilityNameUr: 'الخدمت رازی ہسپتال',
         unitNameEn: 'Campus & Locations Directory (All 10 Blocks R-1 to R-10)',
         unitNameUr: 'کیمپس اور تمام ۱۰ بلاکس (R-1 تا R-10)',
         floorEn: 'Central Campus Directory',
@@ -229,7 +229,7 @@ export function SearchResultsClient({
       ) {
         rows.push({
           facilityNameEn: 'Alkhidmat Raazi Hospital',
-          facilityNameUr: 'الخدمت راضی ہسپتال',
+          facilityNameUr: 'الخدمت رازی ہسپتال',
           unitNameEn: b.nameEn,
           unitNameUr: b.nameUr,
           floorEn: b.categoryEn,
@@ -269,7 +269,7 @@ export function SearchResultsClient({
       <div className="container-site">
         <div className="max-w-3xl mb-5 sm:mb-6">
           <span className={cn('text-xs font-bold uppercase tracking-wider text-brand-blue-900 block mb-1', isUrdu && 'font-urdu')}>
-            {isUrdu ? 'راضی پلیٹ فارم تلاش' : 'Structured Hospital Search'}
+            {isUrdu ? 'رازی پلیٹ فارم تلاش' : 'Structured Hospital Search'}
           </span>
           <h1 className={cn('text-2xl sm:text-4xl font-bold text-ink tracking-tight mb-4', isUrdu && 'font-urdu text-2xl sm:text-3xl leading-[2.1] text-right')}>
             {isUrdu ? 'ڈاکٹرز، خدمات اور ہسپتال کے مقامات تلاش کریں' : 'Search Doctors, Services & Locations'}
@@ -392,7 +392,7 @@ export function SearchResultsClient({
                     {isUrdu ? '۲۴ گھنٹے ایمرجنسی خدمات' : '24/7 Round-the-Clock Critical Care'}
                   </span>
                   <h3 className={cn('text-xl sm:text-2xl font-bold', isUrdu && 'font-urdu')}>
-                    {isUrdu ? 'راضی ہسپتال راولپنڈی — فوری اور ہنگامی نگہداشت' : 'Alkhidmat Raazi Hospital — Emergency & Trauma Centre'}
+                    {isUrdu ? 'رازی ہسپتال راولپنڈی — فوری اور ہنگامی نگہداشت' : 'Alkhidmat Raazi Hospital — Emergency & Trauma Centre'}
                   </h3>
                   <p className={cn('text-xs sm:text-sm text-white/80 mt-1 max-w-2xl', isUrdu && 'font-urdu text-xs')}>
                     {isUrdu

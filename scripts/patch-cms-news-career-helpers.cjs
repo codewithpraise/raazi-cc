@@ -16,7 +16,7 @@ const newsFuncsReplacement = `export async function getCmsNewsHeader(locale: 'en
     badge: isUrdu ? 'کمیونٹی سروسز' : 'Hospital Newsroom & Camps',
     title: isUrdu ? 'ہسپتال کی سرگرمیاں اور مفت طبی کیمپس' : 'Latest News & Medical Initiatives',
     excerpt: isUrdu
-      ? 'الخدمت راضی ہسپتال راولپنڈی کے زیر اہتمام ہونے والے فلاحی طبی کیمپس، نئی تشخیصی مشینری کی تنصیب اور عوامی صحت کی اہم ہدایات۔'
+      ? 'الخدمت رازی ہسپتال راولپنڈی کے زیر اہتمام ہونے والے فلاحی طبی کیمپس، نئی تشخیصی مشینری کی تنصیب اور عوامی صحت کی اہم ہدایات۔'
       : 'Stay informed on upcoming community welfare medical camps, clinical technology advancements, and seasonal health alerts from Raazi Hospital.',
     bulletinsHeading: isUrdu ? 'شائع شدہ خبریں و بیانات' : 'Published Bulletins & Press Releases',
   }
@@ -100,14 +100,14 @@ const careerDataReplacement = `export async function getCmsCareerData(locale: 'e
 }> {
   const isUrdu = locale === 'ur'
   const defaults = {
-    title: isUrdu ? 'الخدمت راضی ہسپتال میں کیریئر کے مواقع' : 'Careers at Alkhidmat Raazi Hospital',
+    title: isUrdu ? 'الخدمت رازی ہسپتال میں کیریئر کے مواقع' : 'Careers at Alkhidmat Raazi Hospital',
     excerpt: isUrdu
       ? 'انسانیت کی خدمت اور شاندار طبی ماحول میں شمولیت اختیار کریں۔ پنجاب ہیلتھ کیئر کمیشن سے تصدیق شدہ کیٹگری-۱ ہسپتال میں کیریئر رہنمائی۔'
       : 'Join our mission of compassionate, high-standard patient care. Explore clinical and administrative career opportunities at Alkhidmat Raazi Hospital Rawalpindi.',
     heroImageUrl: null,
     cvHeading: isUrdu ? 'مستقبل کے مواقع کے لیے سی وی ارسال کریں' : 'Submit Your CV for Upcoming Opportunities',
     cvBody: isUrdu
-      ? 'الخدمت راضی ہسپتال میں ڈاکٹرز، نرسنگ اور پیرامیڈیکل اسٹاف کی بھرتی وقتاً فوقتاً کی جاتی ہے۔ اپنا اپڈیٹ شدہ سی وی محکمہ ہیومن ریسورسز کو ارسال کریں۔'
+      ? 'الخدمت رازی ہسپتال میں ڈاکٹرز، نرسنگ اور پیرامیڈیکل اسٹاف کی بھرتی وقتاً فوقتاً کی جاتی ہے۔ اپنا اپڈیٹ شدہ سی وی محکمہ ہیومن ریسورسز کو ارسال کریں۔'
       : 'Alkhidmat Raazi Hospital continuously accepts qualified applications for medical consultants, nursing officers, and clinical support staff for upcoming departmental rosters.',
     hrHeading: isUrdu ? 'محکمہ ہیومن ریسورسز سے رابطہ' : 'Connect with Human Resources',
     phone: '051 4906611',

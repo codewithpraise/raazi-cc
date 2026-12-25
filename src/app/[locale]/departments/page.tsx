@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? 'طبی شعبہ جات — الخدمت راضی ہسپتال راولپنڈی'
+      ? 'طبی شعبہ جات — الخدمت رازی ہسپتال راولپنڈی'
       : 'Clinical Departments Directory — Alkhidmat Raazi Hospital',
     description: isUrdu
       ? 'راولپنڈی میں مستند طبی و جراحی شعبہ جات۔ امراض قلب، اطفال، گائنی، سرجری اور جدید آئی سی یو۔'
@@ -66,7 +66,7 @@ export default async function DepartmentsPage({
             </h1>
             <p className={isUrdu ? 'font-urdu text-sm sm:text-base text-neutral-600 leading-relaxed max-w-3xl mb-3' : 'text-sm sm:text-base text-neutral-600 leading-relaxed max-w-3xl mb-3'}>
               {isUrdu
-                ? 'الخدمت راضی ہسپتال راولپنڈی کے تمام فعال طبی شعبہ جات، ان کے سربراہان، کلینیکل سروسز اور ہسپتال میں ان کے درست مقامات کی تصدیق شدہ فہرست۔'
+                ? 'الخدمت رازی ہسپتال راولپنڈی کے تمام فعال طبی شعبہ جات، ان کے سربراہان، کلینیکل سروسز اور ہسپتال میں ان کے درست مقامات کی تصدیق شدہ فہرست۔'
                 : 'Raazi Hospital organizes patient care into dedicated clinical divisions led by certified consultants. Find department scope, clinical heads, timings, and exact floor locations.'}
             </p>
           </div>

@@ -26,7 +26,7 @@ const ASSETS_TO_SEED: MediaItem[] = [
   {
     relPath: 'building/raazi-facade-main.webp',
     alt: 'Alkhidmat Raazi Hospital Main Facility Facade',
-    altUrdu: 'الخدمت راضی ہسپتال کی مرکزی عمارت کا منظر',
+    altUrdu: 'الخدمت رازی ہسپتال کی مرکزی عمارت کا منظر',
     caption: 'Front facade of Alkhidmat Raazi Hospital Rawalpindi on Murree Road',
   },
   {
@@ -75,7 +75,7 @@ const ASSETS_TO_SEED: MediaItem[] = [
   {
     relPath: 'hero/hero-doctors-panel.webp',
     alt: 'Raazi Hospital Senior Consultant Panel',
-    altUrdu: 'الخدمت راضی ہسپتال کا سینئر کنسلٹنٹ میڈیکل پینل',
+    altUrdu: 'الخدمت رازی ہسپتال کا سینئر کنسلٹنٹ میڈیکل پینل',
     caption: 'Experienced healthcare specialists providing tertiary medical consultations',
   },
   {
@@ -94,7 +94,7 @@ const ASSETS_TO_SEED: MediaItem[] = [
   {
     relPath: 'locations/campus-overview-map.webp',
     alt: 'Alkhidmat Raazi Hospital Campus Overview Map',
-    altUrdu: 'الخدمت راضی ہسپتال کیمپس کا نقشہ',
+    altUrdu: 'الخدمت رازی ہسپتال کیمپس کا نقشہ',
     caption: 'Building orientation, clinical blocks, and emergency navigation',
   },
   {
@@ -289,7 +289,7 @@ async function seedMedia() {
               filesize, width, height, focal_x, focal_y,
               prefix, created_at, updated_at
             ) VALUES (
-              $1, 'الخدمت راضی ہسپتال راولپنڈی', $1, 'Alkhidmat Raazi Hospital', true,
+              $1, 'الخدمت رازی ہسپتال راولپنڈی', $1, 'Alkhidmat Raazi Hospital', true,
               $2, $2, $3, 'image/webp',
               $4, $5, $6, 50, 50,
               'media', NOW(), NOW()

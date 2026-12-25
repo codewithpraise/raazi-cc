@@ -1285,7 +1285,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "site_settings" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"site_name" varchar DEFAULT 'Raazi Hospital',
-  	"site_name_urdu" varchar DEFAULT 'راضی ہسپتال',
+  	"site_name_urdu" varchar DEFAULT 'رازی ہسپتال',
   	"tagline" varchar DEFAULT 'Your Health. Our Purpose.',
   	"tagline_urdu" varchar DEFAULT 'آپ کی صحت۔ ہمارا مقصد۔',
   	"logo_id" integer,

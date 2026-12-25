@@ -4121,7 +4121,7 @@ export const site_settings = pgTable(
   {
     id: serial("id").primaryKey(),
     siteName: varchar("site_name").default("Raazi Hospital"),
-    siteNameUrdu: varchar("site_name_urdu").default("راضی ہسپتال"),
+    siteNameUrdu: varchar("site_name_urdu").default("رازی ہسپتال"),
     tagline: varchar("tagline").default("Your Health. Our Purpose."),
     taglineUrdu: varchar("tagline_urdu").default("آپ کی صحت۔ ہمارا مقصد۔"),
     logo: integer("logo_id").references(() => media.id, {

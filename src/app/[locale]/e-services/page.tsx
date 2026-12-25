@@ -16,10 +16,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? 'ہوم سروسز | الخدمت راضی ہسپتال راولپنڈی'
+      ? 'ہوم سروسز | الخدمت رازی ہسپتال راولپنڈی'
       : 'Home Services | Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
-      ? 'الخدمت راضی ہسپتال کی ہوم سروسز: ہوم سیمپلنگ اور ادویات کی ہوم ڈلیوری۔'
+      ? 'الخدمت رازی ہسپتال کی ہوم سروسز: ہوم سیمپلنگ اور ادویات کی ہوم ڈلیوری۔'
       : 'Direct home healthcare services from Alkhidmat Raazi Hospital: Home Sampling and Medicine Home Delivery.',
   }
 }
@@ -51,7 +51,7 @@ export default async function EServicesIndexPage({ params }: PageProps) {
           <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 dark:bg-sky-950/60 border border-blue-200/80 dark:border-sky-800 text-xs font-bold text-[#0061af] dark:text-sky-300 mb-4 select-none">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{isUrdu ? 'الخدمت راضی ہوم سروسز' : 'Raazi Home Healthcare Services'}</span>
+              <span>{isUrdu ? 'الخدمت رازی ہوم سروسز' : 'Raazi Home Healthcare Services'}</span>
             </div>
 
             <h1 className={cn(
@@ -66,7 +66,7 @@ export default async function EServicesIndexPage({ params }: PageProps) {
               isUrdu && 'font-urdu text-sm'
             )}>
               {isUrdu
-                ? 'الخدمت راضی ہسپتال راولپنڈی کی جانب سے مریضوں کی سہولت کے لیے گھر پر فراہم کی جانے والی طبی خدمات۔'
+                ? 'الخدمت رازی ہسپتال راولپنڈی کی جانب سے مریضوں کی سہولت کے لیے گھر پر فراہم کی جانے والی طبی خدمات۔'
                 : 'Direct home healthcare and support services provided by Alkhidmat Raazi Hospital Rawalpindi.'}
             </p>
           </div>
@@ -82,7 +82,7 @@ export default async function EServicesIndexPage({ params }: PageProps) {
                 </div>
                 
                 <div className="text-[11px] font-bold text-[#0061af] dark:text-sky-400 tracking-wider uppercase mb-1">
-                  <LiveDoorstepCardText cardId="elab" field="tag" isUrdu={isUrdu} fallback={isUrdu ? 'راضی ای-لیب' : 'Raazi E-Lab'} />
+                  <LiveDoorstepCardText cardId="elab" field="tag" isUrdu={isUrdu} fallback={isUrdu ? 'رازی ای-لیب' : 'Raazi E-Lab'} />
                 </div>
 
                 <h2 className={cn(
@@ -101,7 +101,7 @@ export default async function EServicesIndexPage({ params }: PageProps) {
                     field="desc"
                     isUrdu={isUrdu}
                     fallback={isUrdu
-                      ? 'راضی ای-لیب آپ کے گھر سے لیب نمونے (سیمپلز) حاصل کرنے کی سہولت فراہم کرتی ہے۔'
+                      ? 'رازی ای-لیب آپ کے گھر سے لیب نمونے (سیمپلز) حاصل کرنے کی سہولت فراہم کرتی ہے۔'
                       : 'Raazi E-Lab collects lab samples from your home.'}
                   />
                 </p>
@@ -154,7 +154,7 @@ export default async function EServicesIndexPage({ params }: PageProps) {
                 </div>
                 
                 <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 tracking-wider uppercase mb-1">
-                  <LiveDoorstepCardText cardId="pharmacy" field="tag" isUrdu={isUrdu} fallback={isUrdu ? 'راضی ای-فارمیسی' : 'Raazi E-Pharmacy'} />
+                  <LiveDoorstepCardText cardId="pharmacy" field="tag" isUrdu={isUrdu} fallback={isUrdu ? 'رازی ای-فارمیسی' : 'Raazi E-Pharmacy'} />
                 </div>
 
                 <h2 className={cn(
@@ -173,7 +173,7 @@ export default async function EServicesIndexPage({ params }: PageProps) {
                     field="desc"
                     isUrdu={isUrdu}
                     fallback={isUrdu
-                      ? 'راضی ای-فارمیسی مریضوں کے گھر تک ادویات پہنچانے کی سہولت فراہم کرتی ہے۔'
+                      ? 'رازی ای-فارمیسی مریضوں کے گھر تک ادویات پہنچانے کی سہولت فراہم کرتی ہے۔'
                       : 'Raazi E-Pharmacy provides medicine delivery to your home.'}
                   />
                 </p>

@@ -34,10 +34,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? `${doctor.nameUr} — ${doctor.specialtyUr} | الخدمت راضی ہسپتال`
+      ? `${doctor.nameUr} — ${doctor.specialtyUr} | الخدمت رازی ہسپتال`
       : `${doctor.nameEn} — ${doctor.specialtyEn} | Raazi Hospital Rawalpindi`,
     description: isUrdu
-      ? `${doctor.nameUr}، ${doctor.designationUr}۔ تعلیمی قابلیت: ${doctor.qualifications}۔ الخدمت راضی ہسپتال راولپنڈی۔`
+      ? `${doctor.nameUr}، ${doctor.designationUr}۔ تعلیمی قابلیت: ${doctor.qualifications}۔ الخدمت رازی ہسپتال راولپنڈی۔`
       : `${doctor.nameEn}, ${doctor.designationEn} at Alkhidmat Raazi Hospital Rawalpindi. ${doctor.qualifications}.`,
   }
 }

@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${isUrdu ? 'رازداری اور نجی معلومات کی پالیسی' : 'Privacy & Confidentiality Policy'} | ${HOSPITAL_CONFIG.institution.nameEn}`,
     description: isUrdu
-      ? 'طبی ریکارڈ کے تحفظ، رازداری اور پنجاب ہیلتھ کیئر کمیشن کے قواعد کے تحت راضی ہسپتال کی پرائیویسی پالیسی۔'
+      ? 'طبی ریکارڈ کے تحفظ، رازداری اور پنجاب ہیلتھ کیئر کمیشن کے قواعد کے تحت رازی ہسپتال کی پرائیویسی پالیسی۔'
       : 'Patient medical record confidentiality, digital data protection, and privacy policy at Raazi Hospital.',
   }
 }
@@ -56,7 +56,7 @@ export default async function PrivacyPage({ params }: Props) {
       titleEn: '5. Private Device Vault & Zero-Invasive Architecture',
       titleUr: '۵. پرائیویٹ ڈیوائس والٹ اور نان انویسو ٹیکنالوجی',
       descEn: 'Outpatient appointment bookings and digital consultation passes are stored strictly inside your local browser vault via deterministic Web Crypto identifiers (UUIDv4). Raazi Hospital does not employ intrusive canvas drawing, audio context perturbation, cross-site tracking cookies, or persistent profiling databases. You retain full autonomy to permanently purge your local consultation history at any time from your token pass or booking portal.',
-      descUr: 'آن لائن اپوائنٹمنٹس اور ڈیجیٹل او پی ڈی پاسز صرف آپ کی ذاتی ڈیوائس کے براؤزر والٹ میں محفوظ رہتے ہیں۔ راضی ہسپتال کسی بھی قسم کی خفیہ ٹریکنگ، کینوس فنگر پرنٹنگ یا تجارتی پروفائلنگ کا استعمال نہیں کرتا۔ مریض جب چاہے اپنی ڈیوائس سے یہ تمام ریکارڈز ایک کلک پر مکمل طور پر ختم کر سکتا ہے۔',
+      descUr: 'آن لائن اپوائنٹمنٹس اور ڈیجیٹل او پی ڈی پاسز صرف آپ کی ذاتی ڈیوائس کے براؤزر والٹ میں محفوظ رہتے ہیں۔ رازی ہسپتال کسی بھی قسم کی خفیہ ٹریکنگ، کینوس فنگر پرنٹنگ یا تجارتی پروفائلنگ کا استعمال نہیں کرتا۔ مریض جب چاہے اپنی ڈیوائس سے یہ تمام ریکارڈز ایک کلک پر مکمل طور پر ختم کر سکتا ہے۔',
     },
     {
       titleEn: '6. Two-Way Operational Signals & Ethical Telemetry Purpose',
@@ -88,7 +88,7 @@ export default async function PrivacyPage({ params }: Props) {
             </h1>
             <p className={isUrdu ? 'font-urdu text-base text-neutral-600 leading-relaxed' : 'text-base text-neutral-600 leading-relaxed'}>
               {isUrdu
-                ? 'الخدمت راضی ہسپتال پاکستان میڈیکل اینڈ ڈینٹل کونسل (PMDC) اور پنجاب ہیلتھ کیئر کمیشن (PHC) کے اخلاقی اور قانونی ضوابط کے تحت مریضوں کے ڈیٹا کے مکمل تحفظ کا پابند ہے۔'
+                ? 'الخدمت رازی ہسپتال پاکستان میڈیکل اینڈ ڈینٹل کونسل (PMDC) اور پنجاب ہیلتھ کیئر کمیشن (PHC) کے اخلاقی اور قانونی ضوابط کے تحت مریضوں کے ڈیٹا کے مکمل تحفظ کا پابند ہے۔'
                 : 'Alkhidmat Raazi Hospital adheres to the highest statutory and clinical confidentiality standards established by the Punjab Healthcare Commission (PHC) and PMDC.'}
             </p>
           </div>
@@ -108,7 +108,7 @@ export default async function PrivacyPage({ params }: Props) {
 
           <div className="mt-8 text-xs text-neutral-500 text-center">
             {isUrdu
-              ? 'آخری تجدید: اکتوبر ۲۰۲۶ • الخدمت راضی ہسپتال راولپنڈی'
+              ? 'آخری تجدید: اکتوبر ۲۰۲۶ • الخدمت رازی ہسپتال راولپنڈی'
               : 'Last Updated: October 2026 • Alkhidmat Raazi Hospital Rawalpindi'}
           </div>
         </div>

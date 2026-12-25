@@ -24,15 +24,16 @@ export function WhatsAppFloatingWidget({ locale = 'en' }: WhatsAppFloatingWidget
         className={cn(
           'raazi-direct-hotline-btn floating-whatsapp-btn floating-whatsapp-beacon print:hidden select-none cursor-pointer',
           'flex items-center justify-center',
-          'w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white',
+          'w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white',
           'shadow-[0_4px_24px_rgba(37,211,102,0.55)] hover:shadow-[0_6px_32px_rgba(37,211,102,0.85)]',
           'transition-all duration-200 hover:scale-110 active:scale-95'
         )}
         style={{
           position: 'fixed',
-          right: 'clamp(1rem, 3vw, 2rem)',
-          left: 'auto',
-          bottom: 'var(--raazi-hotline-bottom, 24px)',
+          ...(isUrdu
+            ? { left: 'clamp(0.75rem, 2.5vw, 2rem)', right: 'auto' }
+            : { right: 'clamp(0.75rem, 2.5vw, 2rem)', left: 'auto' }),
+          bottom: 'var(--raazi-hotline-bottom, 20px)',
           zIndex: 2147483647,
           display: 'flex',
           visibility: 'visible',

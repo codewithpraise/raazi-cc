@@ -35,7 +35,7 @@ export default async function EmergencyDisclaimerPage({ params }: Props) {
       titleEn: 'Clinical Triage & Life-Threatening Prioritization',
       titleUr: 'طبی ٹریج اور فوری جان بچانے کے اقدامات کی ترجیح',
       bodyEn: 'Raazi Emergency operates strictly under international clinical triage protocols (Red, Yellow, Green) mandated by the Punjab Healthcare Commission (PHC). Patients presenting with unstable vitals, acute cardiac events, active hemorrhage, or respiratory arrest are treated immediately, regardless of token order or arrival sequence. Non-emergent cases will experience triage waiting intervals.',
-      bodyUr: 'راضی ہسپتال کا ایمرجنسی ڈیپارٹمنٹ پنجاب ہیلتھ کیئر کمیشن کے لازمی ٹریج نظام کے تحت کام کرتا ہے۔ شدید خطرے کے شکار مریضوں (جیسے دل کا دورہ، شدید خون کا اخراج یا سانس کی بندش) کو آمد کی ترتیب کے بغیر فوری طبی امداد دی جاتی ہے۔ غیر ہنگامی مریضوں کو ٹریج کے مطابق انتظار کرنا پڑ سکتا ہے۔',
+      bodyUr: 'رازی ہسپتال کا ایمرجنسی ڈیپارٹمنٹ پنجاب ہیلتھ کیئر کمیشن کے لازمی ٹریج نظام کے تحت کام کرتا ہے۔ شدید خطرے کے شکار مریضوں (جیسے دل کا دورہ، شدید خون کا اخراج یا سانس کی بندش) کو آمد کی ترتیب کے بغیر فوری طبی امداد دی جاتی ہے۔ غیر ہنگامی مریضوں کو ٹریج کے مطابق انتظار کرنا پڑ سکتا ہے۔',
     },
     {
       num: '02',
@@ -112,7 +112,7 @@ export default async function EmergencyDisclaimerPage({ params }: Props) {
               isUrdu ? 'font-urdu text-sm sm:text-base leading-relaxed' : ''
             )}>
               {isUrdu
-                ? 'یہ دستاویز راضی ہسپتال چاندنی چوک راولپنڈی کے چوبیس گھنٹے ایمرجنسی وارڈ میں علاج کے طبی اصولوں، ٹریج کی ترجیحات اور قانونی تحفظ کی تفصیل فراہم کرتی ہے۔'
+                ? 'یہ دستاویز رازی ہسپتال چاندنی چوک راولپنڈی کے چوبیس گھنٹے ایمرجنسی وارڈ میں علاج کے طبی اصولوں، ٹریج کی ترجیحات اور قانونی تحفظ کی تفصیل فراہم کرتی ہے۔'
                 : 'This document sets forth the clinical operating procedures, triage classifications, life-saving resuscitation standards, and statutory liability boundaries for 24/7 emergency operations.'}
             </p>
 
@@ -175,7 +175,7 @@ export default async function EmergencyDisclaimerPage({ params }: Props) {
               </span>
               <p className={cn('text-sm text-red-100 max-w-xl', isUrdu && 'font-urdu text-xs leading-relaxed')}>
                 {isUrdu
-                  ? 'راضی ہسپتال چاندنی چوک راولپنڈی میں چوبیس گھنٹے ایمرجنسی ڈاکٹرز، ٹراما سرجنز اور لائف سپورٹ سہولیات ہمہ وقت تیار ہیں۔'
+                  ? 'رازی ہسپتال چاندنی چوک راولپنڈی میں چوبیس گھنٹے ایمرجنسی ڈاکٹرز، ٹراما سرجنز اور لائف سپورٹ سہولیات ہمہ وقت تیار ہیں۔'
                   : 'Fully equipped trauma resuscitation bays, cardiac monitoring units, and emergency pharmacy operational 24/7 at Chandni Chowk, Rawalpindi.'}
               </p>
             </div>

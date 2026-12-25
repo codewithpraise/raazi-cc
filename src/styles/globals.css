@@ -2891,22 +2891,22 @@ header.sticky {
 /* ── Ubiquitous Floating Action Widgets (WhatsApp & Donate Now) ────────── */
 :root {
   /* On mobile/tablet (< 1024px): sit comfortably above MobileBottomNav (50px + safe area) */
-  --raazi-hotline-bottom: calc(52px + env(safe-area-inset-bottom, 0px) + 14px);
-  --raazi-support-bottom: calc(52px + env(safe-area-inset-bottom, 0px) + 14px + 56px + 10px);
+  --raazi-hotline-bottom: calc(52px + env(safe-area-inset-bottom, 0px) + 12px);
+  --raazi-support-bottom: calc(52px + env(safe-area-inset-bottom, 0px) + 12px + 48px + 10px);
 }
 
 @media (min-width: 1024px) {
   :root {
     /* On desktop (>= 1024px): mobile bottom nav is hidden */
     --raazi-hotline-bottom: 24px;
-    --raazi-support-bottom: 92px; /* 24px + 56px + 12px gap */
+    --raazi-support-bottom: 88px; /* 24px + 56px + 8px gap */
   }
 }
 
 .raazi-direct-hotline-btn,
 .floating-whatsapp-btn {
   position: fixed !important;
-  right: clamp(1rem, 3vw, 2rem) !important;
+  right: clamp(0.75rem, 2.5vw, 2rem) !important;
   left: auto !important;
   bottom: var(--raazi-hotline-bottom, 24px) !important;
   z-index: 2147483647 !important;
@@ -2919,14 +2919,22 @@ header.sticky {
 .raazi-direct-support-btn,
 .floating-donate-btn {
   position: fixed !important;
-  right: clamp(1rem, 3vw, 2rem) !important;
+  right: clamp(0.75rem, 2.5vw, 2rem) !important;
   left: auto !important;
-  bottom: var(--raazi-support-bottom, 92px) !important;
+  bottom: var(--raazi-support-bottom, 88px) !important;
   z-index: 2147483647 !important;
   display: flex !important;
   visibility: visible !important;
   opacity: 1 !important;
   pointer-events: auto !important;
+}
+
+html[dir="rtl"] .raazi-direct-hotline-btn,
+html[dir="rtl"] .floating-whatsapp-btn,
+html[dir="rtl"] .raazi-direct-support-btn,
+html[dir="rtl"] .floating-donate-btn {
+  left: clamp(0.75rem, 2.5vw, 2rem) !important;
+  right: auto !important;
 }
 
 /* ── Universal Urdu Typography: Enforce Noto Nastaliq Urdu Across All Urdu Elements ── */

@@ -260,7 +260,7 @@ export function FeaturedDoctorsSection({ locale, initialDoctors, cmsData }: Feat
                     ? `آپ کے منتخب کردہ فلٹر کے مطابق نتائج درج ذیل ہیں`
                     : `Filtered clinical specialists matching your search criteria.`)
                 : (cmsData?.featuredDoctorsSubheading || (isUrdu
-                    ? 'الخدمت راضی ہسپتال راولپنڈی کے مستند کنسلٹنٹس و ماہر معالجین'
+                    ? 'الخدمت رازی ہسپتال راولپنڈی کے مستند کنسلٹنٹس و ماہر معالجین'
                     : 'Verified clinical specialists and consultant physicians at Alkhidmat Raazi Hospital.'))}
             </p>
           </div>

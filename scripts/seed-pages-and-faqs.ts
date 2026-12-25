@@ -12,16 +12,16 @@ async function run() {
     {
       slug: 'about',
       titleEn: 'About Us — Alkhidmat Raazi Hospital',
-      titleUr: 'ہمارے بارے میں — الخدمت راضی ہسپتال',
+      titleUr: 'ہمارے بارے میں — الخدمت رازی ہسپتال',
       excerptEn: 'Established in 2006, Alkhidmat Raazi Hospital is a 250-bed non-profit teaching healthcare institution serving Rawalpindi and surrounding regions.',
-      excerptUr: '۲۰۰۶ سے قائم شدہ، الخدمت راضی ہسپتال راولپنڈی میں ۲۵۰ بستروں پر مشتمل ایک معیاری فلاحی ہسپتال ہے۔',
+      excerptUr: '۲۰۰۶ سے قائم شدہ، الخدمت رازی ہسپتال راولپنڈی میں ۲۵۰ بستروں پر مشتمل ایک معیاری فلاحی ہسپتال ہے۔',
     },
     {
       slug: 'management',
       titleEn: 'Our Management & Governance',
       titleUr: 'ہمارا نظم و نسق و بورڈ',
       excerptEn: 'Board of Governors, institutional leadership, and clinical administration governing Alkhidmat Raazi Hospital Rawalpindi.',
-      excerptUr: 'الخدمت راضی ہسپتال راولپنڈی کی انتظامیہ، بورڈ آف گورنرز اور میڈیکل سپرنٹنڈنٹ۔',
+      excerptUr: 'الخدمت رازی ہسپتال راولپنڈی کی انتظامیہ، بورڈ آف گورنرز اور میڈیکل سپرنٹنڈنٹ۔',
     },
     {
       slug: 'contact',
@@ -42,7 +42,7 @@ async function run() {
       titleEn: 'Careers & Faculty Opportunities',
       titleUr: 'ملازمت کے مواقع و فیکلٹی',
       excerptEn: 'Professional medical, nursing, allied health, and administrative employment opportunities at Raazi Hospital.',
-      excerptUr: 'الخدمت راضی ہسپتال راولپنڈی میں ڈاکٹرز، نرسنگ اور انتظامی عملے کے لیے ملازمت کے مواقع۔',
+      excerptUr: 'الخدمت رازی ہسپتال راولپنڈی میں ڈاکٹرز، نرسنگ اور انتظامی عملے کے لیے ملازمت کے مواقع۔',
     },
     {
       slug: 'e-services',
@@ -83,7 +83,7 @@ async function run() {
     {
       category: 'appointments',
       qEn: 'How can I consult a specialist doctor at Raazi Hospital?',
-      qUr: 'راضی ہسپتال میں ماہر ڈاکٹر کو کیسے دکھایا جا سکتا ہے؟',
+      qUr: 'رازی ہسپتال میں ماہر ڈاکٹر کو کیسے دکھایا جا سکتا ہے؟',
       aEn: 'Walk into our Outpatient Clinics (OPD) during the doctor scheduled consulting hours or call our central helpline 051-111-122-333 for desk assistance.',
       aUr: 'ڈاکٹر کے مقررہ او پی ڈی اوقات میں ہسپتال تشریف لائیں یا ہیلپ لائن 122-333-111-051 پر رابطہ کریں۔',
       order: 1,

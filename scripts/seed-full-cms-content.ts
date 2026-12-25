@@ -82,7 +82,7 @@ async function seedMasterContent() {
   const facilitiesList = [
     {
       name: 'Alkhidmat Raazi Hospital Rawalpindi (Main Campus)',
-      nameUrdu: 'الخدمت راضی ہسپتال راولپنڈی (مرکزی کیمپس)',
+      nameUrdu: 'الخدمت رازی ہسپتال راولپنڈی (مرکزی کیمپس)',
       shortName: 'Main Hospital',
       slug: 'main-hospital',
       facilityType: 'main_hospital',
@@ -104,7 +104,7 @@ async function seedMasterContent() {
     },
     {
       name: 'Alkhidmat Raazi Polyclinic II',
-      nameUrdu: 'الخدمت راضی پولی کلینک ۲',
+      nameUrdu: 'الخدمت رازی پولی کلینک ۲',
       shortName: 'Polyclinic II',
       slug: 'polyclinic-2',
       facilityType: 'clinic',
@@ -126,7 +126,7 @@ async function seedMasterContent() {
     },
     {
       name: 'Alkhidmat Raazi Children Hospital',
-      nameUrdu: 'الخدمت راضی اطفال ہسپتال',
+      nameUrdu: 'الخدمت رازی اطفال ہسپتال',
       shortName: 'Children Hospital',
       slug: 'children-hospital',
       facilityType: 'childrens_hospital',
@@ -148,7 +148,7 @@ async function seedMasterContent() {
     },
     {
       name: 'Alkhidmat Raazi Eye Clinic & Dialysis Center',
-      nameUrdu: 'الخدمت راضی آئی کلینک و ڈائیلاسز سینٹر',
+      nameUrdu: 'الخدمت رازی آئی کلینک و ڈائیلاسز سینٹر',
       shortName: 'Eye & Dialysis Center',
       slug: 'eye-dialysis-center',
       facilityType: 'diagnostic_centre',
@@ -979,7 +979,7 @@ async function seedMasterContent() {
     slug: 'site-settings',
     data: {
       siteName: 'Alkhidmat Raazi Hospital Rawalpindi',
-      siteNameUrdu: 'الخدمت راضی ہسپتال راولپنڈی',
+      siteNameUrdu: 'الخدمت رازی ہسپتال راولپنڈی',
       tagline: 'Your Health. Our Purpose.',
       taglineUrdu: 'آپ کی صحت۔ ہمارا مقصد۔',
       emergencyNumber: '051 111 122 333',

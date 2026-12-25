@@ -19,7 +19,7 @@ export const DEFAULT_DOORSTEP_CARDS: DoorstepServiceCard[] = [
   {
     id: 'elab',
     tagEn: 'Raazi E-Lab',
-    tagUr: 'راضی ای-لیب',
+    tagUr: 'رازی ای-لیب',
     titleEn: 'Home Sampling',
     titleUr: 'ہوم سیمپلنگ',
     descEn: 'Certified phlebotomists collect lab samples from your residence with sterile hospital cold-chain standards.',
@@ -30,7 +30,7 @@ export const DEFAULT_DOORSTEP_CARDS: DoorstepServiceCard[] = [
   {
     id: 'pharmacy',
     tagEn: 'Raazi E-Pharmacy',
-    tagUr: 'راضی ای-فارمیسی',
+    tagUr: 'رازی ای-فارمیسی',
     titleEn: 'Medicine Home Delivery',
     titleUr: 'ادویات کی ہوم ڈلیوری',
     descEn: 'Genuine, temperature-controlled medications dispensed by licensed clinical pharmacists directly to your home.',
@@ -41,7 +41,7 @@ export const DEFAULT_DOORSTEP_CARDS: DoorstepServiceCard[] = [
   {
     id: 'diagnostic',
     tagEn: 'Raazi Diagnostics',
-    tagUr: 'راضی ڈائیگنوسٹکس',
+    tagUr: 'رازی ڈائیگنوسٹکس',
     titleEn: 'Diagnostic Tele-Assistance',
     titleUr: 'تشخیصی رہنمائی و رابطہ',
     descEn: 'Clinical triage, test preparation guidance, and diagnostic appointment coordination.',

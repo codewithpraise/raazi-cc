@@ -56,12 +56,32 @@ import {
 import { PageLayout } from '@/components/layout/PageLayout'
 import { AppointmentAnalyticsView } from '@/components/appointments/AppointmentAnalyticsView'
 import { ConsultantBookingControls } from '@/components/appointments/ConsultantBookingControls'
+import { AppointmentSettingsPanel } from '@/components/admin/AppointmentSettingsPanel'
+import { AppointmentBackupBar } from '@/components/admin/AppointmentBackupBar'
+import {
+  exportAppointmentsManifestPdf,
+  exportHospitalReceiptSlipsPdf,
+  exportAppointmentsCsv,
+} from '@/lib/appointments/appointment-pdf'
 import { cn } from '@/lib/utils'
 import { safeApiFetch, getStaffAuthBearerHeaders } from '@/lib/api-client'
 
 interface RosterAppointment {
   id: string
   public_reference: string
+  queue_seq?: number
+  receipt_number?: string | null
+  mr_number?: string | null
+  visit_number?: string | null
+  cnic?: string | null
+  patient_title?: string | null
+  guardian_relation?: string | null
+  age_display?: string | null
+  gender?: string | null
+  patient_type?: string | null
+  address?: string | null
+  fee_display?: string | null
+  created_by_user?: string | null
   appointment_date: string
   start_time: string
   end_time: string
@@ -113,7 +133,7 @@ function StaffAppointmentsPortalContent() {
   const [loginLoading, setLoginLoading] = useState(false)
 
   // Operational State (Default: Daily Operational Roster for today in Pakistan Standard Time)
-  const [viewMode, setViewMode] = useState<'daily_roster' | 'pending_queue' | 'history' | 'analytics' | 'consultant_controls'>('daily_roster')
+  const [viewMode, setViewMode] = useState<'daily_roster' | 'pending_queue' | 'history' | 'analytics' | 'consultant_controls' | 'settings_safety'>('daily_roster')
   const [date, setDate] = useState<string>(() => {
     try {
       return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date())
@@ -1446,15 +1466,26 @@ function StaffAppointmentsPortalContent() {
       const matchesStatus = statusFilter === 'all' || appt.status === statusFilter
       const matchesDoctor = doctorFilter === 'all' || appt.doctor_name_snapshot === doctorFilter
       const matchesDept = departmentFilter === 'all' || appt.department_name_snapshot === departmentFilter
+      const qLow = searchQuery.toLowerCase()
       const matchesQuery =
         searchQuery.trim() === '' ||
-        appt.public_reference.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        appt.patient_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        appt.public_reference.toLowerCase().includes(qLow) ||
+        appt.patient_name.toLowerCase().includes(qLow) ||
         appt.patient_phone_e164.includes(searchQuery) ||
-        appt.doctor_name_snapshot.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (appt.token_number && appt.token_number.toLowerCase().includes(searchQuery.toLowerCase()))
+        appt.doctor_name_snapshot.toLowerCase().includes(qLow) ||
+        (appt.token_number && appt.token_number.toLowerCase().includes(qLow)) ||
+        (appt.receipt_number && appt.receipt_number.toLowerCase().includes(qLow)) ||
+        (appt.mr_number && appt.mr_number.toLowerCase().includes(qLow)) ||
+        (appt.cnic && appt.cnic.toLowerCase().includes(qLow))
 
       return matchesStatus && matchesDoctor && matchesDept && matchesQuery
+    }).sort((a, b) => {
+      // Unified fair ordering: Walk-in, Phone, and Online interleaved by slot time, then registration time, then queue_seq
+      const cmpTime = (a.start_time || '').localeCompare(b.start_time || '')
+      if (cmpTime !== 0) return cmpTime
+      const cmpCreated = (a.created_at || '').localeCompare(b.created_at || '')
+      if (cmpCreated !== 0) return cmpCreated
+      return (a.queue_seq || 0) - (b.queue_seq || 0)
     })
   }, [roster, viewMode, statusFilter, doctorFilter, departmentFilter, searchQuery])
 
@@ -1666,21 +1697,88 @@ function StaffAppointmentsPortalContent() {
                     <span>Doctor Booking & Slots</span>
                   </button>
 
+                  <Link
+                    href="/raazi-operations/walkin-booking"
+                    className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-xs flex items-center gap-1.5"
+                    title="Open Separate Authenticated Staff Walk-In & Phone Booking Desk"
+                  >
+                    <PlusCircle className="h-4 w-4" />
+                    <span>Walk-In Desk</span>
+                  </Link>
+
                   <button
                     onClick={handleOpenBookModal}
                     className="px-3.5 py-2 rounded-xl bg-[#0B4F9E] text-white text-xs font-bold hover:bg-[#083c78] transition-colors shadow-xs flex items-center gap-2"
                   >
                     <PlusCircle className="h-4 w-4" />
-                    <span>New Reception Booking (Wizard)</span>
+                    <span>Quick Book</span>
                   </button>
 
                   <button
-                    onClick={handleExportCsv}
-                    className="px-3 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-neutral-700 dark:text-zinc-300 text-xs font-bold hover:bg-neutral-50 dark:hover:bg-zinc-700 transition-colors shadow-xs flex items-center gap-1.5"
-                    title="Export Today's Operational Roster to CSV Spreadsheet"
+                    type="button"
+                    onClick={() =>
+                      exportAppointmentsManifestPdf(
+                        upcomingPending.length > 0 ? upcomingPending : roster.filter((r) => r.status === 'pending_confirmation'),
+                        {
+                          title: 'Pending Appointments Manifest',
+                          dateLabel: date,
+                          operatorName: currentUser?.name,
+                          filename: `raazi-pending-appointments-${date}.pdf`,
+                        }
+                      )
+                    }
+                    className="px-3 py-2 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-xs font-bold hover:bg-amber-100 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+                    title="Download PDF of all Pending appointments with tokens"
+                  >
+                    <FileText className="h-4 w-4 text-amber-600" />
+                    <span className="hidden xl:inline">Pending PDF</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      exportAppointmentsManifestPdf(
+                        roster.filter((r) => r.status === 'confirmed' || r.status === 'checked_in' || r.status === 'in_consultation'),
+                        {
+                          title: 'Confirmed Appointments Manifest',
+                          dateLabel: date,
+                          operatorName: currentUser?.name,
+                          filename: `raazi-confirmed-appointments-${date}.pdf`,
+                          includeIndividualSlips: false,
+                        }
+                      )
+                    }
+                    className="px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-xs font-bold hover:bg-emerald-100 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+                    title="Download PDF of Confirmed appointments with tokens"
+                  >
+                    <FileText className="h-4 w-4 text-emerald-600" />
+                    <span className="hidden xl:inline">Confirmed PDF</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      exportHospitalReceiptSlipsPdf(
+                        roster.filter((r) => ['pending_confirmation', 'confirmed', 'checked_in'].includes(r.status)),
+                        {},
+                        `raazi-token-slips-${date}.pdf`
+                      )
+                    }
+                    className="px-3 py-2 rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-[#0B4F9E] dark:text-sky-200 text-xs font-bold hover:bg-sky-100 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+                    title="Download full printable Half-A4 Hospital Receipt Slips PDF"
+                  >
+                    <Download className="h-4 w-4 text-[#0B4F9E]" />
+                    <span className="hidden xl:inline">All Slips PDF</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => exportAppointmentsCsv(roster, `raazi-appointments-${date}.csv`)}
+                    className="px-3 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-neutral-700 dark:text-zinc-300 text-xs font-bold hover:bg-neutral-50 dark:hover:bg-zinc-700 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+                    title="Export Full Roster to CSV Spreadsheet"
                   >
                     <Download className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                    <span className="hidden sm:inline">Export CSV</span>
+                    <span className="hidden sm:inline">CSV</span>
                   </button>
 
                   <button
@@ -1813,7 +1911,24 @@ function StaffAppointmentsPortalContent() {
                     )}
                   >
                     <Sliders className="h-4 w-4" />
-                    <span>Consultant Booking & Slot Controls</span>
+                    <span>Doctors & Depts</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setViewMode('settings_safety')
+                      setStatusFilter('all')
+                    }}
+                    className={cn(
+                      'px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer',
+                      viewMode === 'settings_safety'
+                        ? 'bg-[#121215] text-white dark:bg-white dark:text-[#121215] shadow-sm'
+                        : 'text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white'
+                    )}
+                  >
+                    <ShieldCheck className="h-4 w-4" />
+                    <span>Settings & Backups</span>
                   </button>
                 </div>
 
@@ -1823,8 +1938,17 @@ function StaffAppointmentsPortalContent() {
                 </div>
               </div>
 
-              {/* Conditional View: Consultant Controls vs. Analytics vs. Daily Roster */}
-              {viewMode === 'consultant_controls' ? (
+              {/* Compact Always-Visible Safety Health Bar */}
+              <div className="mb-5 print:hidden">
+                <AppointmentBackupBar onRestored={fetchRoster} />
+              </div>
+
+              {/* Conditional View: Settings & Backups vs. Consultant Controls vs. Analytics vs. Daily Roster */}
+              {viewMode === 'settings_safety' ? (
+                <div className="space-y-5">
+                  <AppointmentSettingsPanel theme="light" />
+                </div>
+              ) : viewMode === 'consultant_controls' ? (
                 <ConsultantBookingControls />
               ) : viewMode === 'analytics' ? (
                 <AppointmentAnalyticsView isUrdu={isUrdu} />

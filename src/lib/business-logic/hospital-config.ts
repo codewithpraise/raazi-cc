@@ -38,7 +38,7 @@ export interface FacilityOperationalConfig {
 export const HOSPITAL_CONFIG = {
   institution: {
     nameEn: 'Alkhidmat Raazi Hospital',
-    nameUr: 'الخدمت راضی ہسپتال',
+    nameUr: 'الخدمت رازی ہسپتال',
     networkEn: 'Alkhidmat Foundation Pakistan',
     networkUr: 'الخدمت فاؤنڈیشن پاکستان',
     taglineEn: 'Quality Healthcare at Affordable Cost — Not for Profit',
@@ -86,7 +86,7 @@ export const HOSPITAL_CONFIG = {
     },
     diagnostics: {
       labelEn: 'Raazi Diagnostic Center Desk',
-      labelUr: 'راضی تشخیصی مرکز ڈیسک',
+      labelUr: 'رازی تشخیصی مرکز ڈیسک',
       displayNumber: '03111 1100330',
       dialableNumber: '031111100330',
       isEmergency: false,
@@ -96,7 +96,7 @@ export const HOSPITAL_CONFIG = {
     },
     eLabPharmacy: {
       labelEn: 'Raazi E-Lab & E-Pharmacy',
-      labelUr: 'راضی ای لیب و ای فارمیسی',
+      labelUr: 'رازی ای لیب و ای فارمیسی',
       displayNumber: '0301-1106666',
       dialableNumber: '03011106666',
       whatsappUrl: 'https://wa.me/923011106666',
@@ -141,7 +141,7 @@ export const HOSPITAL_CONFIG = {
     {
       code: 'R-1',
       nameEn: 'Alkhidmat Raazi Admin Block',
-      nameUr: 'الخدمت راضی ایڈمن بلاک',
+      nameUr: 'الخدمت رازی ایڈمن بلاک',
       descEn: 'Hospital executive administration, human resources, donor relations, and medical directorate.',
       descUr: 'ہسپتال انتظامیہ، ہیومن ریسورس، اور میڈیکل ڈائریکٹوریٹ۔',
       mapsUrl: 'https://maps.app.goo.gl/WBGone1R8hA2ZFCJ7',
@@ -149,7 +149,7 @@ export const HOSPITAL_CONFIG = {
     {
       code: 'R-2',
       nameEn: 'Alkhidmat Raazi Polyclinic II',
-      nameUr: 'الخدمت راضی پولی کلینک ۲',
+      nameUr: 'الخدمت رازی پولی کلینک ۲',
       descEn: 'Consultant outpatient clinics across medicine, cardiology, dermatology, dental, and allied specialties.',
       descUr: 'کارڈیالوجی، میڈیسن، ڈرماتولوجی اور ڈینٹل سپیشلسٹ او پی ڈی کلینکس۔',
       mapsUrl: 'https://maps.app.goo.gl/DWWbaXn71ARS9cET6',
@@ -157,7 +157,7 @@ export const HOSPITAL_CONFIG = {
     {
       code: 'R-3',
       nameEn: 'Al-Khidmat Raazi Eye & Dialysis Clinic',
-      nameUr: 'الخدمت راضی آئی کلینک و ڈائیلاسز سنٹر',
+      nameUr: 'الخدمت رازی آئی کلینک و ڈائیلاسز سنٹر',
       descEn: 'Specialized ophthalmic surgical diagnostics, phacoemulsification, and renal dialysis center.',
       descUr: 'آنکھوں کی فیکو سرجری، لیزر اور سنٹرلائزڈ ڈائیلاسز یونٹ۔',
       mapsUrl: 'https://maps.app.goo.gl/AaBzR4J8hvcwEkup9',
@@ -165,7 +165,7 @@ export const HOSPITAL_CONFIG = {
     {
       code: 'R-4',
       nameEn: 'Al Khidmat Raazi Diagnostic Center',
-      nameUr: 'الخدمت راضی تشخیصی مرکز',
+      nameUr: 'الخدمت رازی تشخیصی مرکز',
       descEn: '24/7 automated pathology laboratory, digital X-Ray, ultrasound sonography, and molecular diagnostics.',
       descUr: 'چوبیس گھنٹے خودکار پیتھالوجی لیب، الٹراساؤنڈ اور ڈیجیٹل ایکسرے۔',
       mapsUrl: 'https://maps.app.goo.gl/MRR3fybKRixMeDNf6',
@@ -173,7 +173,7 @@ export const HOSPITAL_CONFIG = {
     {
       code: 'R-5',
       nameEn: 'Alkhidmat Raazi Gyne Block',
-      nameUr: 'الخدمت راضی گائنی بلاک',
+      nameUr: 'الخدمت رازی گائنی بلاک',
       descEn: 'Dedicated maternal health facility with labor suites, high-risk delivery wards, and antenatal clinics.',
       descUr: 'مخصوص زچگی بلاک، لیبر روم، اور ۲۴ گھنٹے گائنی ایمرجنسی۔',
       mapsUrl: 'https://maps.app.goo.gl/6p3aNUvxty5GaCPUA',
@@ -181,7 +181,7 @@ export const HOSPITAL_CONFIG = {
     {
       code: 'R-6',
       nameEn: 'Al-Khidmat Raazi Hospital Surgical Block',
-      nameUr: 'الخدمت راضی سرجیکل بلاک',
+      nameUr: 'الخدمت رازی سرجیکل بلاک',
       descEn: 'Modern operating theatres, laparoscopy towers, surgical ICU, and urology/orthopedics recovery suites.',
       descUr: 'جدید لیمینار فلو آپریشن تھیٹرز، سرجیکل آئی سی یو اور ریکوری وارڈز۔',
       mapsUrl: 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27',
@@ -189,7 +189,7 @@ export const HOSPITAL_CONFIG = {
     {
       code: 'R-9',
       nameEn: 'Al Khidmat Raazi Polyclinic & Collection Center',
-      nameUr: 'الخدمت راضی پولی کلینک و کلیکشن سنٹر',
+      nameUr: 'الخدمت رازی پولی کلینک و کلیکشن سنٹر',
       descEn: 'Outpatient consultant chambers and computerized blood collection point at Daniyal Plaza.',
       descUr: 'دانیال پلازہ میں سپیشلسٹ او پی ڈی کلینکس اور لیب کلیکشن پوائنٹ۔',
       mapsUrl: 'https://maps.app.goo.gl/Lkq2Vwf9GNY4zKgH9',
@@ -197,7 +197,7 @@ export const HOSPITAL_CONFIG = {
     {
       code: 'R-10',
       nameEn: 'Alkhidmat Raazi Children Hospital',
-      nameUr: 'الخدمت راضی اطفال ہسپتال',
+      nameUr: 'الخدمت رازی اطفال ہسپتال',
       descEn: 'All types of peadiatric emergencies managed, 24/7 under care of dedicated peadiatric doctors',
       descUr: 'چوبیس گھنٹے اطفال ایمرجنسی، ماہر چائلڈ سپیشلسٹ ڈاکٹرز کی زیر نگرانی تمام ایمرجنسیز کا مکمل علاج۔',
       mapsUrl: 'https://maps.app.goo.gl/LjqDb9KhNEmRjM377',
@@ -209,7 +209,7 @@ export const HOSPITAL_CONFIG = {
       id: 'main-hospital',
       slug: 'main-hospital',
       nameEn: 'Alkhidmat Raazi Hospital (Main Campus)',
-      nameUr: 'الخدمت راضی ہسپتال (مرکزی کیمپس)',
+      nameUr: 'الخدمت رازی ہسپتال (مرکزی کیمپس)',
       typeEn: 'Tertiary Care Hospital & 24/7 Emergency',
       typeUr: 'جامع نگہداشت ہسپتال و ۲۴/۷ ایمرجنسی',
       addressEn: '25/24-B-1, Chandni Chowk, Satellite Town, Rawalpindi',

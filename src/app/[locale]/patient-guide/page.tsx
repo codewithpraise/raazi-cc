@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? 'مریض رہنما و ہدایات — الخدمت راضی ہسپتال راولپنڈی'
+      ? 'مریض رہنما و ہدایات — الخدمت رازی ہسپتال راولپنڈی'
       : 'Patient & Visitor Guide — Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'ہسپتال آمد سے قبل ضروری ہدایات، دستاویزات کی فہرست، داخلہ و ڈسچارج کا طریقہ کار اور مستحقین کے لیے زکوٰۃ فنڈ۔'
@@ -138,7 +138,7 @@ export default async function PatientGuidePage({
               isUrdu && 'font-urdu text-base sm:text-lg leading-[2.1]'
             )}>
               {isUrdu
-                ? 'راضی ہسپتال راولپنڈی آمد پر آپ کی آسانی کے لیے او پی ڈی پرچی، داخلہ، ٹیسٹ اور نادار مریضوں کے لیے زکوٰۃ فنڈ سے متعلق تمام ضروری ہدایات یہاں یکجا ہیں۔'
+                ? 'رازی ہسپتال راولپنڈی آمد پر آپ کی آسانی کے لیے او پی ڈی پرچی، داخلہ، ٹیسٹ اور نادار مریضوں کے لیے زکوٰۃ فنڈ سے متعلق تمام ضروری ہدایات یہاں یکجا ہیں۔'
                 : 'Clear, compassionate guidelines to help patients and families navigate outpatient clinics, hospital admissions, diagnostic tests, and welfare support.'}
             </p>
           </div>
@@ -226,7 +226,7 @@ export default async function PatientGuidePage({
 
             <p className={cn('text-sm text-neutral-600 mb-6 leading-relaxed', isUrdu && 'font-urdu text-urdu-sm leading-[1.8]')}>
               {isUrdu
-                ? 'الخدمت فاؤنڈیشن پاکستان کے تعاون سے راضی ہسپتال میں نادار اور سفید پوش مریضوں کا مکمل یا جزوی علاج بلا معاوضہ کیا جاتا ہے۔'
+                ? 'الخدمت فاؤنڈیشن پاکستان کے تعاون سے رازی ہسپتال میں نادار اور سفید پوش مریضوں کا مکمل یا جزوی علاج بلا معاوضہ کیا جاتا ہے۔'
                 : 'Through the Alkhidmat Foundation Healthcare Welfare Program, deserving patients receive subsidized or fully covered medical care.'}
             </p>
 

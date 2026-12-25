@@ -24,7 +24,7 @@ describe('DoctorCard OPD Schedule Presentation & Dynamic Sync', () => {
     qualification: 'MBBS, FCPS',
     displayQualification: 'MBBS, FCPS',
     displayLocationName: 'Al-Khidmat Raazi Hospital Surgical Block',
-    displayLocationNameUr: 'الخدمت راضی ہسپتال سرجیکل بلاک',
+    displayLocationNameUr: 'الخدمت رازی ہسپتال سرجیکل بلاک',
     displayLocationCode: 'R-6',
     mapUrl: null,
     hasImage: true,

@@ -16,10 +16,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? 'ہوم سیمپلنگ | الخدمت راضی ہسپتال راولپنڈی'
+      ? 'ہوم سیمپلنگ | الخدمت رازی ہسپتال راولپنڈی'
       : 'Home Sampling | Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
-      ? 'راضی ای-لیب آپ کے گھر سے لیب نمونے حاصل کرنے کی سہولت فراہم کرتی ہے۔ بکنگ کے لیے رابطہ کریں۔'
+      ? 'رازی ای-لیب آپ کے گھر سے لیب نمونے حاصل کرنے کی سہولت فراہم کرتی ہے۔ بکنگ کے لیے رابطہ کریں۔'
       : 'Raazi E-Lab collects lab samples from your home. Contact 0301-1106666 to book a home visit.',
   }
 }
@@ -58,7 +58,7 @@ export default async function HomeSamplingPage({ params }: PageProps) {
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 dark:bg-sky-950/60 border border-blue-200/80 dark:border-sky-800 text-xs font-bold text-[#0061af] dark:text-sky-300 mb-6 select-none">
               <Clock className="w-3.5 h-3.5" />
               <span>
-                <LiveDoorstepCardText cardId="elab" field="tag" isUrdu={isUrdu} fallback={isUrdu ? 'راضی ای-لیب' : 'Raazi E-Lab'} />
+                <LiveDoorstepCardText cardId="elab" field="tag" isUrdu={isUrdu} fallback={isUrdu ? 'رازی ای-لیب' : 'Raazi E-Lab'} />
               </span>
             </div>
 
@@ -80,7 +80,7 @@ export default async function HomeSamplingPage({ params }: PageProps) {
                 field="desc"
                 isUrdu={isUrdu}
                 fallback={isUrdu
-                  ? 'راضی ای-لیب آپ کے گھر سے لیب نمونے (سیمپلز) حاصل کرنے کی سہولت فراہم کرتی ہے۔'
+                  ? 'رازی ای-لیب آپ کے گھر سے لیب نمونے (سیمپلز) حاصل کرنے کی سہولت فراہم کرتی ہے۔'
                   : 'Raazi E-Lab collects lab samples from your home.'}
               />
             </p>

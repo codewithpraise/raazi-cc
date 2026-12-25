@@ -19,7 +19,7 @@ export const SiteSettings: GlobalConfig = {
           label: 'Identity',
           fields: [
             { name: 'siteName', type: 'text', label: 'Site Name', defaultValue: 'Raazi Hospital' },
-            { name: 'siteNameUrdu', type: 'text', label: 'Site Name (اردو)', defaultValue: 'راضی ہسپتال' },
+            { name: 'siteNameUrdu', type: 'text', label: 'Site Name (اردو)', defaultValue: 'رازی ہسپتال' },
             { name: 'tagline', type: 'text', label: 'Tagline (English)', defaultValue: 'Your Health. Our Purpose.' },
             { name: 'taglineUrdu', type: 'text', label: 'Tagline (اردو)', defaultValue: 'آپ کی صحت۔ ہمارا مقصد۔' },
             { name: 'logo', type: 'upload', relationTo: 'media', label: 'Official Logo' },

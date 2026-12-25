@@ -75,7 +75,7 @@ export function LabInstrumentsShowcase({ locale }: LabInstrumentsShowcaseProps) 
 
           <p className={cn('text-sm text-neutral-600 dark:text-zinc-400 mt-2 leading-relaxed', isUrdu && 'font-urdu text-sm')}>
             {isUrdu
-              ? 'الخدمت راضی ڈائگنوسٹکس ۹-بی-۱ سیٹلائٹ ٹاؤن راولپنڈی میں زیر استعمال ۱۵ جدید ترین خودکار اینالائزرز۔ روش، ایبٹ، مائنڈرے اور اسٹیگو کے عالمی معیار کے آلات۔'
+              ? 'الخدمت رازی ڈائگنوسٹکس ۹-بی-۱ سیٹلائٹ ٹاؤن راولپنڈی میں زیر استعمال ۱۵ جدید ترین خودکار اینالائزرز۔ روش، ایبٹ، مائنڈرے اور اسٹیگو کے عالمی معیار کے آلات۔'
               : 'Official inventory of 15 advanced clinical diagnostic analyzers operating at Al-Khidmat Raazi Diagnostics (9-B-1 Satellite Town Rawalpindi). Automated barcoding, multi-level QC calibration, and zero manual mix-up error.'}
           </p>
         </div>

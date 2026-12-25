@@ -178,7 +178,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-blue-700 hover:bg-brand-blue-800 text-white text-xs font-semibold shadow-xs hover:shadow-sm transition-all active:scale-95 group w-fit"
-                        aria-label={isUrdu ? 'گوگل میپ پر الخدمت راضی تشخیصی مرکز کی لوکیشن کھولیں' : 'Open Al-Khidmat Raazi Diagnostics in Google Maps'}
+                        aria-label={isUrdu ? 'گوگل میپ پر الخدمت رازی تشخیصی مرکز کی لوکیشن کھولیں' : 'Open Al-Khidmat Raazi Diagnostics in Google Maps'}
                       >
                         <Navigation className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform shrink-0" />
                         <span>{isUrdu ? 'گوگل میپ پر لوکیشن دیکھیں' : 'Open in Google Maps'}</span>
@@ -203,7 +203,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                 </h2>
                 <p className={isUrdu ? 'font-urdu text-xs sm:text-sm text-slate-200 max-w-xl' : 'text-xs sm:text-sm text-slate-200 max-w-xl'}>
                   {isUrdu
-                    ? 'الخدمت راضی ہسپتال کے تصدیق شدہ پورٹل پر اپنا ٹوکن / رپورٹ آئی ڈی درج کر کے پی ڈی ایف رپورٹ حاصل کریں۔'
+                    ? 'الخدمت رازی ہسپتال کے تصدیق شدہ پورٹل پر اپنا ٹوکن / رپورٹ آئی ڈی درج کر کے پی ڈی ایف رپورٹ حاصل کریں۔'
                     : 'Access and download verified laboratory investigation reports directly from the official portal with your Report ID.'}
                 </p>
               </div>
@@ -333,7 +333,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                           </span>
                         </div>
                         <h3 className={cn('font-bold text-base text-neutral-900', isUrdu && 'font-urdu text-urdu-base')}>
-                          {isUrdu ? 'الخدمت راضی تشخیصی مرکز' : 'Al Khidmat Raazi Diagnostic Center'}
+                          {isUrdu ? 'الخدمت رازی تشخیصی مرکز' : 'Al Khidmat Raazi Diagnostic Center'}
                         </h3>
                         <p className={cn('text-xs text-neutral-600 mt-1.5 leading-relaxed', isUrdu && 'font-urdu text-[12px]')}>
                           {isUrdu
@@ -367,7 +367,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                           </span>
                         </div>
                         <h3 className={cn('font-bold text-base text-neutral-900', isUrdu && 'font-urdu text-urdu-base')}>
-                          {isUrdu ? 'الخدمت راضی گائنی بلاک' : 'Alkhidmat Raazi Gyne Block'}
+                          {isUrdu ? 'الخدمت رازی گائنی بلاک' : 'Alkhidmat Raazi Gyne Block'}
                         </h3>
                         <p className={cn('text-xs text-neutral-600 mt-1.5 leading-relaxed', isUrdu && 'font-urdu text-[12px]')}>
                           {isUrdu
@@ -401,7 +401,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                           </span>
                         </div>
                         <h3 className={cn('font-bold text-base text-neutral-900', isUrdu && 'font-urdu text-urdu-base')}>
-                          {isUrdu ? 'الخدمت راضی ہسپتال سرجیکل بلاک' : 'Al-Khidmat Raazi Hospital Surgical Block'}
+                          {isUrdu ? 'الخدمت رازی ہسپتال سرجیکل بلاک' : 'Al-Khidmat Raazi Hospital Surgical Block'}
                         </h3>
                         <p className={cn('text-xs text-neutral-600 mt-1.5 leading-relaxed', isUrdu && 'font-urdu text-[12px]')}>
                           {isUrdu

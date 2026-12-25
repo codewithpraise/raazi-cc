@@ -183,7 +183,7 @@ export function ContactInquiryForm({ locale }: ContactInquiryFormProps) {
         >
           <option>{isUrdu ? 'او پی ڈی ڈاکٹر اپائنٹمنٹ' : 'OPD Doctor Appointment'}</option>
           <option>{isUrdu ? 'لیبارٹری و ٹیسٹ رپورٹس' : 'Laboratory & Diagnostics'}</option>
-          <option>{isUrdu ? 'راضی مریض فنڈ (زکوٰۃ ویلفیئر)' : 'Raazi Patient Fund (Zakat/Welfare)'}</option>
+          <option>{isUrdu ? 'رازی مریض فنڈ (زکوٰۃ ویلفیئر)' : 'Raazi Patient Fund (Zakat/Welfare)'}</option>
           <option>{isUrdu ? 'عمومی معلومات یا شکایت' : 'General Inquiry or Feedback'}</option>
         </select>
       </div>

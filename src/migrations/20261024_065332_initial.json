@@ -15079,7 +15079,7 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'راضی ہسپتال'"
+          "default": "'رازی ہسپتال'"
         },
         "tagline": {
           "name": "tagline",

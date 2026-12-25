@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /raazi-operations/
+Disallow: /clinical-reception-portal
 Disallow: /api/
 Disallow: /_next/
 

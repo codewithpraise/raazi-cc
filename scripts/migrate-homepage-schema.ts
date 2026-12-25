@@ -36,10 +36,10 @@ async function run() {
   // Update Urdu locale with default texts
   await pool.query(`
     UPDATE homepage_locales SET
-      welcome_badge = 'الخدمت راضی ہسپتال راولپنڈی میں خوش آمدید',
-      featured_doctors_subheading = 'الخدمت راضی ہسپتال راولپنڈی کے مستند کنسلٹنٹس و ماہر معالجین',
+      welcome_badge = 'الخدمت رازی ہسپتال راولپنڈی میں خوش آمدید',
+      featured_doctors_subheading = 'الخدمت رازی ہسپتال راولپنڈی کے مستند کنسلٹنٹس و ماہر معالجین',
       featured_services_subheading = 'چوبیس گھنٹے ایمرجنسی، ماہرین او پی ڈی، ڈائگنوسٹکس اور ان ڈور علاج کی سہولیات۔',
-      impact_badge = 'راضی امپیکٹ رپورٹ ۲۰۲۴-۲۰۲۵',
+      impact_badge = 'رازی امپیکٹ رپورٹ ۲۰۲۴-۲۰۲۵',
       home_services_badge = 'طبی سہولیات آپ کی دہلیز پر',
       home_services_heading = 'ہوم سروسز',
       home_services_subheading = 'گھر بیٹھے لیب ٹیسٹ سیمپلنگ، مستند ادویات کی فراہمی اور تشخیصی رہنمائی کی سہولت'

@@ -59,7 +59,7 @@ const RED_FLAG_RULES: RedFlagRule[] = [
     symptomNameEn: 'Chest Pain / Possible Cardiac Event',
     symptomNameUr: 'سینے میں درد / ممکنہ دل کا دورہ',
     guidanceEn: 'Immediate medical evaluation required. Do not drive yourself. Call emergency now or proceed directly to Raazi Emergency.',
-    guidanceUr: 'فوری طبی معائنہ لازمی ہے۔ خود گاڑی نہ چلائیں۔ ابھی ایمرجنسی ملائیں یا فوراً راضی ایمرجنسی تشریف لائیں۔',
+    guidanceUr: 'فوری طبی معائنہ لازمی ہے۔ خود گاڑی نہ چلائیں۔ ابھی ایمرجنسی ملائیں یا فوراً رازی ایمرجنسی تشریف لائیں۔',
   },
   {
     category: 'respiratory',
@@ -98,7 +98,7 @@ const RED_FLAG_RULES: RedFlagRule[] = [
     symptomNameEn: 'Acute Trauma / Uncontrolled Bleeding',
     symptomNameUr: 'شدید چوٹ / خون کا زیادہ بہاؤ',
     guidanceEn: 'Apply direct pressure to bleeding with clean cloth. Proceed immediately to Raazi Trauma & Emergency unit.',
-    guidanceUr: 'صاف کپڑے سے خون کے مقام پر دباؤ ڈالیں۔ راضی ٹراما و ایمرجنسی یونٹ میں فوری پہنچیں۔',
+    guidanceUr: 'صاف کپڑے سے خون کے مقام پر دباؤ ڈالیں۔ رازی ٹراما و ایمرجنسی یونٹ میں فوری پہنچیں۔',
   },
   {
     category: 'pediatric',
@@ -111,7 +111,7 @@ const RED_FLAG_RULES: RedFlagRule[] = [
     symptomNameEn: 'Acute Pediatric Emergency',
     symptomNameUr: 'بچوں کی ہنگامی طبی حالت',
     guidanceEn: 'Children deteriorate rapidly when severely unwell. Raazi Children’s Emergency provides 24/7 specialized pediatric emergency care.',
-    guidanceUr: 'بچے تیزی سے نڈھال ہو سکتے ہیں۔ راضی چلڈرن ایمرجنسی چوبیس گھنٹے بچوں کے ماہر ڈاکٹروں کے ساتھ تیار ہے۔',
+    guidanceUr: 'بچے تیزی سے نڈھال ہو سکتے ہیں۔ رازی چلڈرن ایمرجنسی چوبیس گھنٹے بچوں کے ماہر ڈاکٹروں کے ساتھ تیار ہے۔',
   },
   {
     category: 'toxicology',

@@ -24,19 +24,19 @@ export const NEWS_DATA: NewsArticle[] = [
     categoryUr: 'ہسپتال اپ ڈیٹس',
     date: 'September 24, 2026',
     excerptEn: 'Alkhidmat Raazi Hospital has upgraded its central diagnostic laboratory with high-throughput analyzers, reducing reporting turnaround times for acute cardiac and renal profiles.',
-    excerptUr: 'الخدمت راضی ہسپتال نے تشخیصی لیبارٹری میں جدید خودکار مشینیں نصب کر دی ہیں جن سے دل اور گردوں کے ہنگامی ٹیسٹس کی رپورٹس مزید تیزی اور درستگی سے فراہم ہوں گی۔',
+    excerptUr: 'الخدمت رازی ہسپتال نے تشخیصی لیبارٹری میں جدید خودکار مشینیں نصب کر دی ہیں جن سے دل اور گردوں کے ہنگامی ٹیسٹس کی رپورٹس مزید تیزی اور درستگی سے فراہم ہوں گی۔',
     bodyEn: [
       'As part of ongoing patient care enhancements, Alkhidmat Raazi Hospital has completed the installation and validation of advanced automated diagnostic equipment at the Chandni Chowk main campus laboratory.',
       'The newly integrated analytical platform expands testing capacity to over 800 tests per hour while adhering to strict internal quality controls. Routine renal, hepatic, and cardiac biomarker results are now processed within verified same-day turnarounds.',
       'Patients may collect printed reports from the ground floor delivery desk or view verified digital reports through our SMS notification link.'
     ],
     bodyUr: [
-      'مریضوں کی سہولت کے پیش نظر الخدمت راضی ہسپتال کے چاندنی چوک کیمپس میں جدید تشخیصی آلات کی تنصیب مکمل کر لی گئی ہے۔',
+      'مریضوں کی سہولت کے پیش نظر الخدمت رازی ہسپتال کے چاندنی چوک کیمپس میں جدید تشخیصی آلات کی تنصیب مکمل کر لی گئی ہے۔',
       'اس نئے سسٹم سے فی گھنٹہ ۸۰۰ سے زائد ٹیسٹ مکمل درستگی اور کوالٹی کنٹرول کے ساتھ ممکن ہو گئے ہیں۔ گردے، جگر اور دل کے ہنگامی ٹیسٹس کی رپورٹس اسی روز دستیاب ہوتی ہیں۔',
       'مریض اپنی پرنٹ شدہ رپورٹس گراؤنڈ فلور کاؤنٹر سے حاصل کر سکتے ہیں یا موبائل ایس ایم ایس کے ذریعے ڈیجیٹل طور پر دیکھ سکتے ہیں۔'
     ],
     authorEn: 'Raazi Hospital Laboratory Services',
-    authorUr: 'راضی ہسپتال شعبہ تشخیصی لیبارٹری',
+    authorUr: 'رازی ہسپتال شعبہ تشخیصی لیبارٹری',
   },
   {
     id: 'news-maternal-child-expansion',
@@ -54,7 +54,7 @@ export const NEWS_DATA: NewsArticle[] = [
       'All services remain staffed by licensed female obstetricians, pediatricians, and certified mid-wives around the clock.'
     ],
     bodyUr: [
-      'الخدمت فاؤنڈیشن کے زیر انتظام راضی ہسپتال راولپنڈی میں زچگی و نومولود نگہداشت کے شعبے کو وسعت دی گئی ہے۔',
+      'الخدمت فاؤنڈیشن کے زیر انتظام رازی ہسپتال راولپنڈی میں زچگی و نومولود نگہداشت کے شعبے کو وسعت دی گئی ہے۔',
       'اس نئے یونٹ میں جدید لیبر رومز، فیٹل مانیٹرنگ اور متصل این آئی سی یو شامل ہیں جہاں نوزائیدہ بچوں کے لیے انکیوبیٹرز میسر ہیں۔',
       'خواتین مریضوں کے لیے لیڈی ڈاکٹرز اور نرسنگ اسٹاف چوبیس گھنٹے تعینات رہتا ہے۔'
     ],
@@ -77,9 +77,9 @@ export const NEWS_DATA: NewsArticle[] = [
       'Patients requiring advanced surgical care were registered for Zakat welfare fund support.'
     ],
     bodyUr: [
-      'سب کے لیے صحت کے مشن کے تحت راضی ہسپتال میں ایک روزہ مفت طبی کیمپ کا انعقاد کیا گیا۔',
+      'سب کے لیے صحت کے مشن کے تحت رازی ہسپتال میں ایک روزہ مفت طبی کیمپ کا انعقاد کیا گیا۔',
       'امراض قلب، آنکھوں، بچوں اور ہڈی و جوڑ کے کنسلٹنٹس نے مریضوں کا معائنہ کیا۔ مفت شوگر ٹیسٹ اور ادویات فراہم کی گئیں۔',
-      'آپریشن کے مستحق مریضوں کو راضی زکوٰۃ ویلفیئر فنڈ میں مفت سرجری کے لیے رجسٹر کیا گیا۔'
+      'آپریشن کے مستحق مریضوں کو رازی زکوٰۃ ویلفیئر فنڈ میں مفت سرجری کے لیے رجسٹر کیا گیا۔'
     ],
     authorEn: 'Alkhidmat Patient Welfare Division',
     authorUr: 'الخدمت مریض فلاحی شعبہ',

@@ -136,7 +136,7 @@ export function ImmediatePatientPathways({ locale }: ImmediatePatientPathwaysPro
           </h2>
           <p className={cn('text-[0.9375rem] text-neutral-500 dark:text-zinc-400 mt-3 leading-relaxed', isUrdu && 'font-urdu text-sm leading-relaxed')}>
             {isUrdu
-              ? 'چاہے ہنگامی امداد درکار ہو، ماہر ڈاکٹر سے مشورہ، ٹیسٹ کروانا ہو یا مالی معاونت — راضی ہسپتال ہر قدم پر آپ کے ساتھ ہے۔'
+              ? 'چاہے ہنگامی امداد درکار ہو، ماہر ڈاکٹر سے مشورہ، ٹیسٹ کروانا ہو یا مالی معاونت — رازی ہسپتال ہر قدم پر آپ کے ساتھ ہے۔'
               : 'Clear, direct access to the care you need: 24/7 emergency, specialist clinics, diagnostics, or patient welfare.'}
           </p>
         </div>

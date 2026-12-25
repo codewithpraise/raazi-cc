@@ -111,7 +111,7 @@ export const DEPARTMENTS_DATA: Department[] = [
         qEn: 'Is pediatric emergency care available at night?',
         qUr: 'کیا رات کے وقت بچوں کے لیے ایمرجنسی دستیاب ہے؟',
         aEn: 'Yes, Raazi Hospital maintains round-the-clock emergency medical officer coverage and on-call pediatric consultants.',
-        aUr: 'جی ہاں، راضی ہسپتال میں چوبیس گھنٹے ایمرجنسی میڈیکل آفیسرز اور آن کال ماہرین اطفال موجود رہتے ہیں۔',
+        aUr: 'جی ہاں، رازی ہسپتال میں چوبیس گھنٹے ایمرجنسی میڈیکل آفیسرز اور آن کال ماہرین اطفال موجود رہتے ہیں۔',
       },
     ],
   },
@@ -295,7 +295,7 @@ export const DEPARTMENTS_DATA: Department[] = [
     subEn: 'Cardiovascular diagnostics, hypertension, and acute coronary care',
     subUr: 'دل کے امراض، بلڈ پریشر اور فوری امراض قلب نگہداشت',
     descEn: 'The Cardiology Department at Raazi Hospital provides rapid acute cardiac resuscitation, non-invasive diagnostic evaluations (ECG, Echocardiography, Holter), hypertension clinics, and dedicated Coronary Care Unit (CCU) continuous cardiac rhythm monitoring.',
-    descUr: 'راضی ہسپتال کا شعبہ امراض قلب دل کے دورے کی صورت میں فوری ایمرجنسی امداد، ایکو کارڈیوگرافی، ای سی جی، بلڈ پریشر کلینک اور چوبیس گھنٹے سی سی یو مانیٹرنگ کی جدید سہولیات فراہم کرتا ہے۔',
+    descUr: 'رازی ہسپتال کا شعبہ امراض قلب دل کے دورے کی صورت میں فوری ایمرجنسی امداد، ایکو کارڈیوگرافی، ای سی جی، بلڈ پریشر کلینک اور چوبیس گھنٹے سی سی یو مانیٹرنگ کی جدید سہولیات فراہم کرتا ہے۔',
     clinicalServicesEn: [
       '24/7 Acute Coronary Resuscitation',
       'Echocardiography (2D & Color Doppler)',

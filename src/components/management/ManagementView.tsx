@@ -405,7 +405,7 @@ export function ManagementView({ data, locale }: ManagementViewProps) {
 
                   <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                     {isUrdu
-                      ? 'الخدمت راضی ہسپتال راولپنڈی — امپیکٹ رپورٹ 2024'
+                      ? 'الخدمت رازی ہسپتال راولپنڈی — امپیکٹ رپورٹ 2024'
                       : 'Alkhidmat Raazi Hospital Rawalpindi · Official Impact Report Message'}
                   </p>
                 </div>
@@ -468,7 +468,7 @@ export function ManagementView({ data, locale }: ManagementViewProps) {
                   </div>
                 )}
                 <div className="text-xs text-slate-500 dark:text-zinc-400">
-                  {isUrdu ? 'الخدمت راضی ہسپتال راولپنڈی' : 'Alkhidmat Raazi Hospital, Rawalpindi'}
+                  {isUrdu ? 'الخدمت رازی ہسپتال راولپنڈی' : 'Alkhidmat Raazi Hospital, Rawalpindi'}
                 </div>
               </div>
             </div>

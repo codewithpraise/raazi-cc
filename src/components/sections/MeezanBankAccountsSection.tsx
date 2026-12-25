@@ -46,11 +46,11 @@ export function MeezanBankAccountsSection({ locale = 'en' }: MeezanBankAccountsS
                 <span>{isUrdu ? 'شفافیت اور شریعہ کمپلائنٹ فنڈنگ' : 'Transparent Shariah-Compliant Patient Welfare'}</span>
               </div>
               <h3 className={cn('text-2xl sm:text-3xl font-bold tracking-tight text-white', isUrdu ? 'font-urdu-heading text-2xl sm:text-3xl' : 'font-heading')}>
-                {isUrdu ? 'میزان بینک میں راضی ہسپتال کے تصدیق شدہ اکاؤنٹس' : 'Official Meezan Bank Zakat & Sadaqah Accounts'}
+                {isUrdu ? 'میزان بینک میں رازی ہسپتال کے تصدیق شدہ اکاؤنٹس' : 'Official Meezan Bank Zakat & Sadaqah Accounts'}
               </h3>
               <p className={cn('text-xs sm:text-sm text-slate-200/85 mt-2 max-w-2xl leading-relaxed', isUrdu && 'font-urdu')}>
                 {isUrdu
-                  ? 'الخدمت راضی ہسپتال کا بنیادی منشور: "مالی تنگی کے باعث کسی بھی ضرورت مند مریض کو علاج سے محروم نہیں رکھا جاتا"۔ آپ کی زکوٰۃ براہ راست مستحقین کے علاج کے لیے مخصوص ہے۔'
+                  ? 'الخدمت رازی ہسپتال کا بنیادی منشور: "مالی تنگی کے باعث کسی بھی ضرورت مند مریض کو علاج سے محروم نہیں رکھا جاتا"۔ آپ کی زکوٰۃ براہ راست مستحقین کے علاج کے لیے مخصوص ہے۔'
                   : 'Guided by our motto: "No one is sent back because they cannot afford treatment." All Zakat is segregated and dedicated directly to deserving patients.'}
               </p>
             </div>

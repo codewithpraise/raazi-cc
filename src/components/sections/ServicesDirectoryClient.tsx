@@ -108,7 +108,7 @@ function ServicesDirectoryInner({ locale, services }: ServicesDirectoryClientPro
                 : 'text-2xl sm:text-4xl font-bold text-neutral-900 dark:text-white mb-2'
             }
           >
-            {isUrdu ? 'راضی ہسپتال کی جامع طبی خدمات' : 'Hospital Services & Clinical Care'}
+            {isUrdu ? 'رازی ہسپتال کی جامع طبی خدمات' : 'Hospital Services & Clinical Care'}
           </h1>
           <p
             className={
@@ -118,7 +118,7 @@ function ServicesDirectoryInner({ locale, services }: ServicesDirectoryClientPro
             }
           >
             {isUrdu
-              ? 'الخدمت راضی ہسپتال راولپنڈی میں چوبیس گھنٹے ایمرجنسی، تشخیصی لیبارٹری، ریڈیالوجی اور ماہر کنسلٹنٹس ایک ہی چھت تلے خدمت کے لیے تیار ہیں۔'
+              ? 'الخدمت رازی ہسپتال راولپنڈی میں چوبیس گھنٹے ایمرجنسی، تشخیصی لیبارٹری، ریڈیالوجی اور ماہر کنسلٹنٹس ایک ہی چھت تلے خدمت کے لیے تیار ہیں۔'
               : 'Browse verified hospital departments and support services. Find locations, opening hours, test preparation steps, and direct contact desk guidance.'}
           </p>
 
@@ -255,7 +255,7 @@ function ServicesDirectoryInner({ locale, services }: ServicesDirectoryClientPro
             </h2>
             <p className={cn('text-xs sm:text-sm text-sky-100/90 mt-1.5 leading-relaxed', isUrdu && 'font-urdu text-xs')}>
               {isUrdu
-                ? 'الخدمت راضی ڈائگنوسٹکس (۹-بی-۱ سیٹلائٹ ٹاؤن) میں روش، ایبٹ اور مائنڈرے کی ۱۵ خودکار مشینوں سے لیس تشخیصی لیب کے تمام ٹیسٹ اور فیس دیکھیں۔'
+                ? 'الخدمت رازی ڈائگنوسٹکس (۹-بی-۱ سیٹلائٹ ٹاؤن) میں روش، ایبٹ اور مائنڈرے کی ۱۵ خودکار مشینوں سے لیس تشخیصی لیب کے تمام ٹیسٹ اور فیس دیکھیں۔'
                 : 'Powered by 15 high-tech automated analyzers (Roche Cobas, Abbott Architect, Mindray 7-part, Stago Satellite MAX) at 9-B-1 Satellite Town Rawalpindi.'}
             </p>
           </div>

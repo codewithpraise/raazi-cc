@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? 'ہمارے بارے میں — الخدمت راضی ہسپتال راولپنڈی'
+      ? 'ہمارے بارے میں — الخدمت رازی ہسپتال راولپنڈی'
       : 'About Us — Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? '۲۰۰۶ سے راولپنڈی میں معیاری اور نادار مریضوں کے لیے فلاحی طبی خدمات۔ ۲۵۰ بستر اور ۱۳۰ سے زائد ماہر معالجین۔'
@@ -111,7 +111,7 @@ export default async function AboutPage({
             {/* Small eyebrow tag/badge above heading */}
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-red-50 border border-brand-red-100 text-brand-red-700 text-xs font-semibold mb-4">
               <Building2 className="h-3.5 w-3.5" aria-hidden />
-              <span>{isUrdu ? 'الخدمت راضی ہسپتال راولپنڈی' : 'Alkhidmat Raazi Hospital Rawalpindi'}</span>
+              <span>{isUrdu ? 'الخدمت رازی ہسپتال راولپنڈی' : 'Alkhidmat Raazi Hospital Rawalpindi'}</span>
             </div>
 
             {/* Heading (Q.1) */}
@@ -274,7 +274,7 @@ export default async function AboutPage({
               'font-bold text-neutral-950 mt-2',
               isUrdu ? 'font-urdu text-2xl sm:text-3xl leading-[1.8]' : 'text-3xl'
             )}>
-              {isUrdu ? 'جس پر راضی ہسپتال کی بنیاد ہے' : 'Standards That Govern Our Care'}
+              {isUrdu ? 'جس پر رازی ہسپتال کی بنیاد ہے' : 'Standards That Govern Our Care'}
             </h2>
           </div>
 

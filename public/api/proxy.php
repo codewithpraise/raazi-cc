@@ -159,6 +159,414 @@ $apptConsultantsCfgFile = $dataDir . '/appointment_consultants_cfg.json';
 $apptConsultantsCfgVaultFile = $dataDir . '/.permanent_vault_consultants_cfg.json';
 $masterCatalogFile      = $dataDir . '/master_catalog.json';
 $masterCatalogVaultFile = $dataDir . '/.permanent_vault_master_catalog.json';
+$apptBackupDir          = $dataDir . '/.appointment_backups';
+$staffAccountsFile      = $dataDir . '/staff_accounts.json';
+$staffAccountsVaultFile = $dataDir . '/.permanent_vault_staff_accounts.json';
+$rolePermsFile          = $dataDir . '/role_permissions.json';
+$rolePermsVaultFile     = $dataDir . '/.permanent_vault_role_permissions.json';
+$auditLogFile           = $dataDir . '/security_audit_log.json';
+$auditLogVaultFile      = $dataDir . '/.permanent_vault_security_audit_log.json';
+
+function getDefaultApptControlsPhp() {
+    return [
+        'publicBookingState' => 'enabled',
+        'reason' => 'Online OPD appointment booking is active.',
+        'pauseHeadlineEn' => 'Online Appointments Are Temporarily Unavailable',
+        'pauseHeadlineUr' => 'آن لائن اپوائنٹمنٹس عارضی طور پر بند ہیں',
+        'pauseReasonEn' => 'Online appointment booking is paused for now. Please visit Alkhidmat Raazi Hospital OPD Reception Desk directly for consultation tokens, or call our UAN helpline for assistance.',
+        'pauseReasonUr' => 'آن لائن اپوائنٹمنٹ سسٹم عارضی طور پر دستیاب نہیں ہے۔ براہ کرم معائنہ اور ٹوکن کے لیے الخدمت رازی ہسپتال کے او پی ڈی استقبالیہ پر تشریف لائیں یا ہماری ہیلپ لائن پر کال کریں۔',
+        'pauseReturnEta' => null,
+        'allowStaffWalkinWhenPaused' => true,
+        'hideDepartmentStep' => true,
+        'maintenanceBannerEnabled' => false,
+        'maintenanceBannerTextEn' => '',
+        'maintenanceBannerTextUr' => '',
+        'antiScamBannerEnabled' => true,
+        'slotHoldSeconds' => 180,
+        'sectionToggles' => [
+            'showLiveScheduleTab' => true,
+            'showSavedConsultationsTab' => true,
+            'showEmergencyStrip' => true,
+            'showHowItWorks' => true,
+            'showSpecialtyDirectory' => true,
+            'showEmailField' => true,
+            'showMrnLookup' => true,
+            'showRequestorField' => true,
+            'showAddressField' => true,
+            'requireAddress' => false,
+            'requireCnicForAdults' => true,
+            'requireGuardianForAdults' => false,
+            'showPatientType' => true,
+            'showVitalsOnReceipt' => true,
+            'showUrduNoteOnReceipt' => true,
+            'showHomeServicesFooter' => true,
+            'receiptShowLeftLogo' => true,
+            'receiptShowRightLogo' => true,
+        ],
+        'receiptConfig' => [
+            'hospitalName' => 'Alkhidmat Raazi Hospital Rawalpindi',
+            'address' => '24 B-1, Satellite Town, Rawalpindi',
+            'websiteAndSocial' => 'www.alkhidmatraazi.com | Fb: AlkhidmatRaazi',
+            'uan' => 'UAN: 051-111 122 333',
+            'urduNote' => 'اس نسخے پر تجویز کردہ ٹیسٹ سات دن کے اندر اسی پرچی پر دکھائے جا سکتے ہیں۔',
+            'homeSamplingHotline' => '0301-110 66 66',
+            'medicineDeliveryHotline' => '0301-110 66 66',
+            'defaultFeeLabel' => 'Payable at Counter',
+            'showLeftLogo' => true,
+            'showRightLogo' => true,
+            'showVitals' => true,
+            'showUrduNote' => true,
+            'showHomeServicesFooter' => true,
+        ],
+        'updatedAt' => date('c'),
+        'updatedBy' => 'System',
+    ];
+}
+
+function normalizeApptControlsPhp($raw) {
+    $def = getDefaultApptControlsPhp();
+    if (!is_array($raw)) return $def;
+    $out = array_merge($def, $raw);
+    $out['publicBookingState'] = (($raw['publicBookingState'] ?? 'enabled') === 'paused') ? 'paused' : 'enabled';
+    $out['hideDepartmentStep'] = array_key_exists('hideDepartmentStep', $raw) ? (bool)$raw['hideDepartmentStep'] : true;
+    $out['allowStaffWalkinWhenPaused'] = array_key_exists('allowStaffWalkinWhenPaused', $raw) ? (bool)$raw['allowStaffWalkinWhenPaused'] : true;
+    $out['maintenanceBannerEnabled'] = !empty($raw['maintenanceBannerEnabled']);
+    $out['antiScamBannerEnabled'] = array_key_exists('antiScamBannerEnabled', $raw) ? (bool)$raw['antiScamBannerEnabled'] : true;
+    $hold = intval($raw['slotHoldSeconds'] ?? 180);
+    $out['slotHoldSeconds'] = ($hold >= 60 && $hold <= 600) ? $hold : 180;
+    $st = is_array($raw['sectionToggles'] ?? null) ? $raw['sectionToggles'] : [];
+    foreach ($def['sectionToggles'] as $k => $dv) {
+        $out['sectionToggles'][$k] = array_key_exists($k, $st) ? (bool)$st[$k] : $dv;
+    }
+    $rc = is_array($raw['receiptConfig'] ?? null) ? $raw['receiptConfig'] : [];
+    foreach ($def['receiptConfig'] as $k => $dv) {
+        if (is_bool($dv)) {
+            $out['receiptConfig'][$k] = array_key_exists($k, $rc) ? (bool)$rc[$k] : $dv;
+        } else {
+            $val = isset($rc[$k]) ? trim((string)$rc[$k]) : '';
+            $out['receiptConfig'][$k] = $val !== '' ? $val : $dv;
+        }
+    }
+    $out['receiptConfig']['showLeftLogo'] = $out['sectionToggles']['receiptShowLeftLogo'];
+    $out['receiptConfig']['showRightLogo'] = $out['sectionToggles']['receiptShowRightLogo'];
+    $out['receiptConfig']['showVitals'] = $out['sectionToggles']['showVitalsOnReceipt'];
+    $out['receiptConfig']['showUrduNote'] = $out['sectionToggles']['showUrduNoteOnReceipt'];
+    $out['receiptConfig']['showHomeServicesFooter'] = $out['sectionToggles']['showHomeServicesFooter'];
+    return $out;
+}
+
+function getAllPermissionKeysPhp() {
+    return [
+        'appointments.view', 'appointments.book_walkin', 'appointments.manage_status',
+        'appointments.bulk_actions', 'appointments.delay_broadcast', 'appointments.export_pdf',
+        'appointments.toggle_global_pause', 'appointments.toggle_department_step',
+        'appointments.hide_doctors', 'appointments.hide_departments', 'appointments.edit_sections',
+        'appointments.edit_receipt_config', 'appointments.edit_fees',
+        'appointments.backup_download', 'appointments.backup_restore',
+        'schedule.edit', 'cms.edit',
+        'staff.manage_users', 'staff.manage_permissions', 'staff.reset_passwords', 'security.view_audit',
+    ];
+}
+
+function getDefaultRolePermissionsPhp() {
+    return [
+        'super_admin' => getAllPermissionKeysPhp(),
+        'appointment_manager' => [
+            'appointments.view', 'appointments.book_walkin', 'appointments.manage_status',
+            'appointments.bulk_actions', 'appointments.delay_broadcast', 'appointments.export_pdf',
+            'appointments.toggle_global_pause', 'appointments.toggle_department_step',
+            'appointments.hide_doctors', 'appointments.hide_departments', 'appointments.edit_sections',
+            'appointments.edit_receipt_config', 'appointments.edit_fees',
+            'appointments.backup_download', 'appointments.backup_restore', 'schedule.edit',
+        ],
+        'content_admin' => [
+            'cms.edit', 'appointments.view', 'appointments.edit_sections', 'appointments.edit_receipt_config',
+        ],
+        'schedule_manager' => [
+            'schedule.edit', 'appointments.view', 'appointments.hide_doctors',
+            'appointments.hide_departments', 'appointments.delay_broadcast', 'appointments.export_pdf',
+        ],
+        'editor' => ['cms.edit'],
+        'reception' => [
+            'appointments.view', 'appointments.book_walkin', 'appointments.manage_status',
+            'appointments.bulk_actions', 'appointments.delay_broadcast', 'appointments.export_pdf',
+        ],
+        'viewer' => ['appointments.view'],
+    ];
+}
+
+function getDefaultRoleDefinitionsPhp() {
+    return [
+        ['key' => 'super_admin', 'label' => 'Super Administrator', 'short' => 'Super Admin', 'rank' => 100, 'description' => 'Full access to all controls, accounts, passwords, permissions, and backups.', 'isBuiltIn' => true],
+        ['key' => 'appointment_manager', 'label' => 'Appointment Manager', 'short' => 'Appt Manager', 'rank' => 80, 'description' => 'Manages booking pause, department step, receipts, fees, PDFs, and backups.', 'isBuiltIn' => true],
+        ['key' => 'content_admin', 'label' => 'Content Administrator', 'short' => 'Content Admin', 'rank' => 75, 'description' => 'Edits website pages, banners, headers, careers, and news.', 'isBuiltIn' => true],
+        ['key' => 'schedule_manager', 'label' => 'Schedule Manager', 'short' => 'Schedule Mgr', 'rank' => 60, 'description' => 'Updates consultant OPD rosters, timings, rooms, and daily sheets.', 'isBuiltIn' => true],
+        ['key' => 'editor', 'label' => 'Content Editor', 'short' => 'Editor', 'rank' => 50, 'description' => 'Updates routine text and galleries without changing system settings.', 'isBuiltIn' => true],
+        ['key' => 'reception', 'label' => 'Reception Desk', 'short' => 'Reception', 'rank' => 40, 'description' => 'Walk-ins, check-ins, confirmations, delays, and printed slips.', 'isBuiltIn' => true],
+        ['key' => 'viewer', 'label' => 'Read-Only Viewer', 'short' => 'Viewer', 'rank' => 10, 'description' => 'View-only access for oversight or audits.', 'isBuiltIn' => true],
+    ];
+}
+
+function loadRoleStorePhp() {
+    $defMatrix = getDefaultRolePermissionsPhp();
+    $defRoles = getDefaultRoleDefinitionsPhp();
+    $saved = loadProtectedJson($GLOBALS['rolePermsFile'], $GLOBALS['rolePermsVaultFile'], null);
+    $allP = getAllPermissionKeysPhp();
+
+    // Support both legacy flat matrix and new { matrix, roles } shape
+    $savedMatrix = (is_array($saved) && isset($saved['matrix']) && is_array($saved['matrix'])) ? $saved['matrix'] : (is_array($saved) ? $saved : []);
+    $savedRoles = (is_array($saved) && isset($saved['roles']) && is_array($saved['roles'])) ? $saved['roles'] : [];
+
+    $rolesByKey = [];
+    foreach ($defRoles as $dr) $rolesByKey[$dr['key']] = $dr;
+    foreach ($savedRoles as $sr) {
+        if (!is_array($sr) || empty($sr['key'])) continue;
+        $k = strtolower(preg_replace('/[^a-z0-9_]/', '_', (string)$sr['key']));
+        if ($k === '') continue;
+        $isBuiltIn = isset($rolesByKey[$k]) && !empty($rolesByKey[$k]['isBuiltIn']);
+        $rank = intval($sr['rank'] ?? ($rolesByKey[$k]['rank'] ?? 30));
+        if ($k === 'super_admin') $rank = 100;
+        else $rank = max(5, min(99, $rank));
+        $rolesByKey[$k] = [
+            'key' => $k,
+            'label' => trim(strip_tags((string)($sr['label'] ?? ($rolesByKey[$k]['label'] ?? $k)))),
+            'short' => trim(strip_tags((string)($sr['short'] ?? ($rolesByKey[$k]['short'] ?? $k)))),
+            'rank' => $rank,
+            'description' => trim(strip_tags((string)($sr['description'] ?? ($rolesByKey[$k]['description'] ?? '')))),
+            'isBuiltIn' => $isBuiltIn,
+        ];
+    }
+
+    $matrix = [];
+    foreach ($rolesByKey as $rk => $_) {
+        if ($rk === 'super_admin') { $matrix[$rk] = $allP; continue; }
+        $rawPerms = isset($savedMatrix[$rk]) && is_array($savedMatrix[$rk]) ? $savedMatrix[$rk] : ($defMatrix[$rk] ?? ['appointments.view']);
+        $valid = array_values(array_intersect($allP, array_map('strval', $rawPerms)));
+        if ($rk === 'viewer') $valid = array_values(array_intersect($valid, ['appointments.view', 'security.view_audit']));
+        $matrix[$rk] = $valid;
+    }
+
+    $rolesList = array_values($rolesByKey);
+    usort($rolesList, function($a, $b) { return intval($b['rank']) - intval($a['rank']); });
+    return ['roles' => $rolesList, 'matrix' => $matrix];
+}
+
+function loadRolePermissionsPhp() {
+    $store = loadRoleStorePhp();
+    return $store['matrix'];
+}
+
+function saveRoleStorePhp($rolesList, $matrix) {
+    return saveProtectedJson($GLOBALS['rolePermsFile'], $GLOBALS['rolePermsVaultFile'], ['roles' => array_values($rolesList), 'matrix' => $matrix]);
+}
+
+function getEffectivePermsPhp($role, $customPerms = null, $matrix = null) {
+    $all = getAllPermissionKeysPhp();
+    if ($role === 'super_admin' || $role === 'admin') return $all;
+    if ($matrix === null) $matrix = loadRolePermissionsPhp();
+    $set = [];
+    foreach (($matrix[$role] ?? []) as $p) {
+        if (in_array($p, $all, true)) $set[$p] = true;
+    }
+    if (is_array($customPerms)) {
+        foreach (($customPerms['grant'] ?? []) as $g) {
+            if (!in_array($g, $all, true)) continue;
+            if (strpos($g, 'staff.') === 0) continue;
+            if ($role === 'viewer' && !in_array($g, ['appointments.view', 'security.view_audit'], true)) continue;
+            $set[$g] = true;
+        }
+        foreach (($customPerms['revoke'] ?? []) as $r) {
+            unset($set[$r]);
+        }
+    }
+    return array_keys($set);
+}
+
+function staffHasPermPhp($staff, $perm) {
+    if (!$staff || !is_array($staff)) return false;
+    $role = (string)($staff['role'] ?? 'viewer');
+    if ($role === 'super_admin' || $role === 'admin') return true;
+    if ($role === 'viewer' && !in_array($perm, ['appointments.view', 'security.view_audit'], true)) return false;
+    $perms = $staff['permissions'] ?? null;
+    if (!is_array($perms)) {
+        $perms = getEffectivePermsPhp($role, $staff['customPermissions'] ?? null);
+    }
+    return in_array($perm, $perms, true);
+}
+
+function appendSecurityAuditPhp($actor, $action, $target, $details = '') {
+    $log = loadProtectedJson($GLOBALS['auditLogFile'], $GLOBALS['auditLogVaultFile'], ['entries' => []]);
+    if (!isset($log['entries']) || !is_array($log['entries'])) $log['entries'] = [];
+    $log['entries'][] = [
+        'id' => uniqid('aud_', true),
+        'timestamp' => date('c'),
+        'actorId' => (string)($actor['id'] ?? 'system'),
+        'actorName' => (string)($actor['name'] ?? 'System'),
+        'actorRole' => (string)($actor['role'] ?? 'system'),
+        'action' => (string)$action,
+        'target' => (string)$target,
+        'details' => substr((string)$details, 0, 500),
+        'ip' => substr((string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'), 0, 64),
+    ];
+    if (count($log['entries']) > 500) {
+        $log['entries'] = array_slice($log['entries'], -500);
+    }
+    saveProtectedJson($GLOBALS['auditLogFile'], $GLOBALS['auditLogVaultFile'], $log);
+}
+
+function loadStaffAccountsPhp() {
+    $data = loadProtectedJson($GLOBALS['staffAccountsFile'], $GLOBALS['staffAccountsVaultFile'], ['accounts' => []]);
+    if (!isset($data['accounts']) || !is_array($data['accounts'])) $data['accounts'] = [];
+    if (empty($data['accounts'])) {
+        // Bootstrap hashed accounts from .env.php on very first boot (never stores plaintext!)
+        $seedDefs = [
+            ['id' => '1', 'username' => 'admin', 'email' => 'admin@alkhidmatraazi.com', 'name' => 'Super Administrator', 'role' => 'super_admin', 'envKeys' => ['SUPER_ADMIN_PASSWORD', 'STAGING_ADMIN_PASSWORD', 'TEST_STAFF_PASSWORD']],
+            ['id' => '5', 'username' => 'schedule-manager', 'email' => 'schedule-manager@alkhidmatraazi.com', 'name' => 'Consultant Schedule Manager', 'role' => 'schedule_manager', 'envKeys' => ['SCHEDULE_MANAGER_PASSWORD', 'SCHEDULE_MANAGER_PASSWORDS']],
+            ['id' => '3', 'username' => 'reception', 'email' => 'reception@alkhidmatraazi.com', 'name' => 'Clinical Reception Desk', 'role' => 'reception', 'envKeys' => ['RECEPTION_PASSWORD', 'RECEPTION_PASSWORDS', 'STAFF_TEST_KEY']],
+        ];
+        $seeded = [];
+        foreach ($seedDefs as $sd) {
+            $firstPass = '';
+            foreach ($sd['envKeys'] as $ek) {
+                $v = getenv($ek);
+                if ($v === false && isset($_ENV[$ek])) $v = $_ENV[$ek];
+                if ($v !== false && trim((string)$v) !== '') {
+                    $parts = array_filter(array_map('trim', explode(',', (string)$v)));
+                    if (!empty($parts)) { $firstPass = reset($parts); break; }
+                }
+            }
+            if ($firstPass === '') continue;
+            $seeded[] = [
+                'id' => $sd['id'],
+                'username' => $sd['username'],
+                'email' => $sd['email'],
+                'name' => $sd['name'],
+                'role' => $sd['role'],
+                'passwordHash' => password_hash($firstPass, PASSWORD_BCRYPT),
+                'isActive' => true,
+                'tokenVersion' => 1,
+                'customPermissions' => ['grant' => [], 'revoke' => []],
+                'lastLoginAt' => null,
+                'createdAt' => date('c'),
+                'updatedAt' => date('c'),
+            ];
+        }
+        if (!empty($seeded)) {
+            $data['accounts'] = $seeded;
+            saveProtectedJson($GLOBALS['staffAccountsFile'], $GLOBALS['staffAccountsVaultFile'], $data);
+        }
+    }
+    return $data;
+}
+
+function findStaffAccountByIdPhp($id) {
+    $store = loadStaffAccountsPhp();
+    foreach ($store['accounts'] as $acc) {
+        if ((string)($acc['id'] ?? '') === (string)$id) return $acc;
+    }
+    return null;
+}
+
+function validatePasswordStrengthPhp($pass) {
+    $p = (string)$pass;
+    if (strlen($p) < 12) return 'Password must be at least 12 characters.';
+    if (!preg_match('/[a-z]/', $p)) return 'Add at least one lowercase letter.';
+    if (!preg_match('/[A-Z]/', $p)) return 'Add at least one uppercase letter.';
+    if (!preg_match('/\d/', $p)) return 'Add at least one number.';
+    if (!preg_match('/[^A-Za-z0-9]/', $p)) return 'Add at least one symbol (e.g. !@#$%).';
+    return null;
+}
+
+function ensureApptBackupDirPhp($dir) {
+    if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    $ht = $dir . '/.htaccess';
+    if (!file_exists($ht)) @file_put_contents($ht, "Order Deny,Allow\nDeny from all\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n", LOCK_EX);
+    $idx = $dir . '/index.php';
+    if (!file_exists($idx)) @file_put_contents($idx, "<?php http_response_code(403); exit;\n", LOCK_EX);
+}
+
+function syncApptToNeonVaultPhp($store, $controls, $cfg) {
+    if (!function_exists('getNeonPdo')) return;
+    $pdo = @getNeonPdo();
+    if (!$pdo) return;
+    try {
+        $bundle = [
+            'updatedAt' => date('c'),
+            'appointmentsStore' => $store,
+            'controls' => $controls,
+            'consultantsCfg' => $cfg,
+        ];
+        $stmt = $pdo->prepare("
+            INSERT INTO payload_kv (key, data)
+            VALUES ('raazi_appointments_vault_v1', CAST(:data AS jsonb))
+            ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data;
+        ");
+        $stmt->execute([':data' => json_encode($bundle, JSON_UNESCAPED_UNICODE)]);
+    } catch (\Throwable $e) {}
+}
+
+function saveApptSnapshotPhp($reason, $store, $controls, $cfg, $forceWrite = false) {
+    $dir = $GLOBALS['apptBackupDir'];
+    if (empty($dir)) return null;
+    ensureApptBackupDirPhp($dir);
+    $existing = glob($dir . '/appt_*.json') ?: [];
+    rsort($existing);
+    if (!$forceWrite && !empty($existing)) {
+        $age = time() - @filemtime($existing[0]);
+        if ($age < 900) { // Throttle routine snapshots to 15 min
+            return null;
+        }
+    }
+    $bundle = [
+        'schemaVersion' => 2,
+        'reason' => (string)$reason,
+        'createdAt' => date('c'),
+        'appointmentCount' => count($store['appointments'] ?? []),
+        'appointmentsStore' => $store,
+        'controls' => $controls,
+        'consultantsCfg' => $cfg,
+    ];
+    $payload = json_encode($bundle, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    if ($payload === false) return null;
+    $bundle['sha256'] = hash('sha256', $payload);
+    $finalJson = json_encode($bundle, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    $safeReason = preg_replace('/[^a-z0-9_\-]/i', '_', (string)$reason);
+    $stamp = gmdate('Ymd_His', time() + 18000);
+    $fname = "appt_{$stamp}_" . substr(md5(uniqid('', true)), 0, 6) . "_{$safeReason}.json";
+    $target = $dir . '/' . $fname;
+    if (atomicWriteJsonFile($target, $finalJson)) {
+        $all = glob($dir . '/appt_*.json') ?: [];
+        rsort($all);
+        if (count($all) > 50) {
+            foreach (array_slice($all, 50) as $old) @unlink($old);
+        }
+        syncApptToNeonVaultPhp($store, $controls, $cfg);
+        return $fname;
+    }
+    return null;
+}
+
+function validatePakCnicPhp($raw) {
+    $digits = preg_replace('/\D/', '', (string)$raw);
+    if (strlen($digits) !== 13) return ['valid' => false, 'formatted' => $raw, 'error' => 'Enter a valid 13-digit CNIC / B-Form (XXXXX-XXXXXXX-X).'];
+    if (!in_array($digits[0], ['1','2','3','4','5','6','7'], true)) return ['valid' => false, 'formatted' => $raw, 'error' => 'Invalid NADRA region code (first digit must be 1–7).'];
+    if (preg_match('/^(\d)\1{12}$/', $digits) || preg_match('/(\d)\1{6,}/', $digits)) return ['valid' => false, 'formatted' => $raw, 'error' => 'Invalid CNIC repeated digit sequence.'];
+    $fmt = substr($digits, 0, 5) . '-' . substr($digits, 5, 7) . '-' . substr($digits, 12, 1);
+    return ['valid' => true, 'digits' => $digits, 'formatted' => $fmt];
+}
+
+function validatePakMobileStrictPhp($raw) {
+    $e164 = normalizePakistanPhonePhp($raw);
+    if ($e164 === '') return '';
+    if (strpos($e164, '+92') === 0) {
+        $sub = substr($e164, 3);
+        if (!preg_match('/^3\d{9}$/', $sub)) return '';
+        if (preg_match('/^3(\d)\1{8}$/', $sub) || preg_match('/^3\d(\d)\1{7}$/', $sub)) return '';
+        $pref = intval(substr($sub, 0, 2));
+        if ($pref < 30 || $pref > 37) return '';
+    }
+    return $e164;
+}
 
 function mirrorProtectedJson($primaryFile, $vaultFile, $encodedJson) {
     if (!is_string($encodedJson) || $encodedJson === '') return false;
@@ -1527,11 +1935,24 @@ function verifyStaffAuth() {
             if (hash_equals($expectedSig, $sig)) {
                 $json = json_decode(base64_decode(strtr($payloadB64, '-_', '+/')), true);
                 if ($json && (!isset($json['exp']) || $json['exp'] > time())) {
+                    $subId = (string)($json['sub'] ?? '1');
+                    $role = (string)($json['role'] ?? 'viewer');
+                    $customPerms = null;
+                    $acc = findStaffAccountByIdPhp($subId);
+                    if ($acc) {
+                        if (empty($acc['isActive'])) return null; // Immediately revoke deactivated accounts
+                        if (isset($json['tv']) && intval($json['tv']) !== intval($acc['tokenVersion'] ?? 1)) return null; // Immediately revoke after password reset
+                        $role = (string)($acc['role'] ?? $role);
+                        $customPerms = $acc['customPermissions'] ?? null;
+                    }
+                    $matrix = loadRolePermissionsPhp();
                     return [
-                        'id' => (string)($json['sub'] ?? '1'),
-                        'name' => (string)($json['name'] ?? 'Hospital Staff'),
-                        'email' => (string)($json['email'] ?? 'staff@alkhidmatraazi.com'),
-                        'role' => (string)($json['role'] ?? 'viewer'),
+                        'id' => $subId,
+                        'name' => (string)($acc['name'] ?? $json['name'] ?? 'Hospital Staff'),
+                        'email' => (string)($acc['email'] ?? $json['email'] ?? 'staff@alkhidmatraazi.com'),
+                        'role' => $role,
+                        'customPermissions' => $customPerms,
+                        'permissions' => getEffectivePermsPhp($role, $customPerms, $matrix),
                     ];
                 }
             }
@@ -1584,15 +2005,16 @@ if ($routeNoQuery === 'admin/schedule/login' || $routeNoQuery === 'appointments/
     $inputData = json_decode($inputBody, true) ?: [];
     $pass = trim($inputData['password'] ?? '');
     $email = trim($inputData['email'] ?? $inputData['staffId'] ?? '');
+    $emailLower = strtolower($email);
 
-    $matchedRole = matchConfiguredStaffPass($pass);
     $authenticated = false;
+    $subId = '1';
+    $tokenVersion = 1;
     $role = 'super_admin';
     $name = 'Hospital Operations Administrator';
     $finalEmail = $email ?: 'admin@alkhidmatraazi.com';
+    $customPerms = null;
     $redirect = '/raazi-operations/schedule-manager';
-
-    $isScheduleInput = (stripos($email, 'schedule') !== false);
 
     $reqRedirect = trim($inputData['redirect'] ?? '');
     if (!empty($reqRedirect)) {
@@ -1601,44 +2023,49 @@ if ($routeNoQuery === 'admin/schedule/login' || $routeNoQuery === 'appointments/
         $reqRedirect = preg_replace('#^/admin/#', '/raazi-operations/', $reqRedirect);
     }
 
-    if ($matchedRole === 'super_admin') {
-        $authenticated = true;
-        if (!empty($reqRedirect) && stripos($reqRedirect, 'content-studio') !== false) {
-            $role = 'super_admin';
-            $name = 'Hospital Operations Administrator';
-            $finalEmail = $email ?: 'admin@alkhidmatraazi.com';
-            $redirect = '/raazi-operations/content-studio';
-        } elseif (!empty($reqRedirect) && stripos($reqRedirect, 'schedule-manager') !== false) {
-            $role = 'super_admin';
-            $name = 'Hospital Operations Administrator';
-            $finalEmail = $email ?: 'admin@alkhidmatraazi.com';
-            $redirect = '/raazi-operations/schedule-manager';
-        } elseif ($isScheduleInput) {
-            $role = 'schedule_manager';
-            $name = 'Consultant Schedule Manager';
-            $finalEmail = $email ?: 'schedule-manager@alkhidmatraazi.com';
-            $redirect = '/raazi-operations/schedule-manager';
-        } else {
-            $role = 'super_admin';
-            $name = 'Hospital Operations Administrator';
-            $finalEmail = $email ?: 'admin@alkhidmatraazi.com';
-            $redirect = '/raazi-operations/schedule-manager';
+    // 1. Primary check: Hashed staff_accounts.json store (password changes in Visual CMS take effect instantly)
+    $acctStore = loadStaffAccountsPhp();
+    $hasActiveSuperAdmin = false;
+    foreach ($acctStore['accounts'] as $idx => $acc) {
+        if (($acc['role'] ?? '') === 'super_admin' && !empty($acc['isActive'])) $hasActiveSuperAdmin = true;
+        if (empty($acc['isActive'])) continue;
+        $accUser = strtolower((string)($acc['username'] ?? ''));
+        $accEmail = strtolower((string)($acc['email'] ?? ''));
+        $idMatch = ($emailLower === '' || $emailLower === $accUser || $emailLower === $accEmail || strpos($accEmail, $emailLower . '@') === 0);
+        if (!$idMatch) continue;
+        if (!empty($acc['passwordHash']) && password_verify($pass, $acc['passwordHash'])) {
+            $authenticated = true;
+            $subId = (string)($acc['id'] ?? '1');
+            $tokenVersion = intval($acc['tokenVersion'] ?? 1);
+            $role = (string)($acc['role'] ?? 'viewer');
+            $name = (string)($acc['name'] ?? 'Hospital Staff');
+            $finalEmail = (string)($acc['email'] ?? $finalEmail);
+            $customPerms = $acc['customPermissions'] ?? null;
+            $acctStore['accounts'][$idx]['lastLoginAt'] = date('c');
+            saveProtectedJson($staffAccountsFile, $staffAccountsVaultFile, $acctStore);
+            break;
         }
-    } elseif ($matchedRole === 'schedule_manager') {
-        $authenticated = true;
-        $role = 'schedule_manager';
-        $name = 'Consultant Schedule Manager';
-        $finalEmail = $email ?: 'schedule-manager@alkhidmatraazi.com';
-        $redirect = '/raazi-operations/schedule-manager';
-    } elseif ($matchedRole === 'reception') {
-        $authenticated = true;
-        $role = 'reception';
-        $name = 'Clinical Reception Desk';
-        $finalEmail = $email ?: 'reception@alkhidmatraazi.com';
-        $redirect = '/clinical-reception-portal';
+    }
+
+    // 2. Break-glass fallback ONLY if store has zero active super_admin accounts or initial legacy match with no email conflict
+    if (!$authenticated && !$hasActiveSuperAdmin) {
+        $matchedRole = matchConfiguredStaffPass($pass);
+        if ($matchedRole === 'super_admin') {
+            $authenticated = true;
+            $role = 'super_admin';
+            $subId = '1';
+            $name = 'Hospital Operations Administrator';
+            $finalEmail = $email ?: 'admin@alkhidmatraazi.com';
+        }
     }
 
     if ($authenticated) {
+        if (!empty($reqRedirect) && stripos($reqRedirect, 'content-studio') !== false) $redirect = '/raazi-operations/content-studio';
+        elseif (!empty($reqRedirect) && stripos($reqRedirect, 'schedule-manager') !== false) $redirect = '/raazi-operations/schedule-manager';
+        elseif ($role === 'reception') $redirect = '/clinical-reception-portal';
+        elseif ($role === 'content_admin' || $role === 'editor') $redirect = '/raazi-operations/content-studio';
+        else $redirect = '/raazi-operations/schedule-manager';
+
         $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '') == 443);
         $secret = getStaffSigningSecret();
         if ($secret === '') {
@@ -1647,11 +2074,14 @@ if ($routeNoQuery === 'admin/schedule/login' || $routeNoQuery === 'appointments/
             echo json_encode(['success' => false, 'error' => 'Server signing secret is not configured in environment.']);
             exit;
         }
+        $matrix = loadRolePermissionsPhp();
+        $perms = getEffectivePermsPhp($role, $customPerms, $matrix);
         $payloadData = [
-            'sub' => ($role === 'schedule_manager' ? '5' : ($role === 'reception' ? '3' : '1')),
+            'sub' => $subId,
             'name' => $name,
             'email' => $finalEmail,
             'role' => $role,
+            'tv' => $tokenVersion,
             'exp' => time() + 86400
         ];
         $payloadB64 = rtrim(strtr(base64_encode(json_encode($payloadData)), '+/', '-_'), '=');
@@ -1667,12 +2097,14 @@ if ($routeNoQuery === 'admin/schedule/login' || $routeNoQuery === 'appointments/
         ]);
 
         $staffUser = [
-            'id' => ($role === 'schedule_manager' ? '5' : ($role === 'reception' ? '3' : '1')),
-            'staffId' => $email ?: ($role === 'reception' ? 'reception' : 'admin'),
+            'id' => $subId,
+            'staffId' => $email ?: $role,
             'name' => $name,
             'email' => $finalEmail,
-            'role' => $role
+            'role' => $role,
+            'permissions' => $perms,
         ];
+        appendSecurityAuditPhp($staffUser, 'login_success', $finalEmail, 'Authenticated via staff portal');
 
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
@@ -1684,6 +2116,7 @@ if ($routeNoQuery === 'admin/schedule/login' || $routeNoQuery === 'appointments/
         ]);
         exit;
     } else {
+        appendSecurityAuditPhp(['id' => 'anon', 'name' => $email ?: 'Unknown', 'role' => 'unauthenticated'], 'login_failed', $email ?: 'unknown', 'Invalid credentials');
         http_response_code(401);
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
@@ -1723,6 +2156,372 @@ if ($routeNoQuery === 'appointments/staff/me') {
             'authenticated' => false,
             'error' => 'Session expired or not authorized.'
         ]);
+        exit;
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROUTE 3.5: Staff Accounts, Role Hierarchy Matrix & Password Management (RBAC)
+// ─────────────────────────────────────────────────────────────────────────────
+if ($routeNoQuery === 'admin/staff-rbac') {
+    $staff = verifyStaffAuth();
+    if (!$staff) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'error' => 'Authentication required.']);
+        exit;
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $canManageUsers = staffHasPermPhp($staff, 'staff.manage_users') || staffHasPermPhp($staff, 'staff.manage_permissions');
+        $canAudit = staffHasPermPhp($staff, 'security.view_audit');
+        $acctStore = loadStaffAccountsPhp();
+        $roleStore = loadRoleStorePhp();
+        $matrix = $roleStore['matrix'];
+        $sanitized = [];
+        if ($canManageUsers) {
+            foreach ($acctStore['accounts'] as $acc) {
+                $sanitized[] = [
+                    'id' => (string)($acc['id'] ?? ''),
+                    'username' => (string)($acc['username'] ?? ''),
+                    'email' => (string)($acc['email'] ?? ''),
+                    'name' => (string)($acc['name'] ?? ''),
+                    'role' => (string)($acc['role'] ?? 'viewer'),
+                    'isActive' => !empty($acc['isActive']),
+                    'tokenVersion' => intval($acc['tokenVersion'] ?? 1),
+                    'customPermissions' => $acc['customPermissions'] ?? ['grant' => [], 'revoke' => []],
+                    'effectivePermissions' => getEffectivePermsPhp((string)($acc['role'] ?? 'viewer'), $acc['customPermissions'] ?? null, $matrix),
+                    'lastLoginAt' => $acc['lastLoginAt'] ?? null,
+                    'createdAt' => $acc['createdAt'] ?? null,
+                    'updatedAt' => $acc['updatedAt'] ?? null,
+                ];
+            }
+        }
+        $auditEntries = [];
+        if ($canAudit) {
+            $log = loadProtectedJson($auditLogFile, $auditLogVaultFile, ['entries' => []]);
+            $auditEntries = array_slice(array_reverse($log['entries'] ?? []), 0, 150);
+        }
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => true,
+            'currentStaff' => $staff,
+            'canManageUsers' => $canManageUsers,
+            'canManagePermissions' => staffHasPermPhp($staff, 'staff.manage_permissions'),
+            'canResetPasswords' => staffHasPermPhp($staff, 'staff.reset_passwords'),
+            'canViewAudit' => $canAudit,
+            'accounts' => $sanitized,
+            'roles' => $roleStore['roles'],
+            'roleMatrix' => $matrix,
+            'auditLog' => $auditEntries,
+        ]);
+        exit;
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        $action = trim((string)($body['action'] ?? ''));
+        $acctStore = loadStaffAccountsPhp();
+
+        if ($action === 'self_change_password') {
+            $currentPass = (string)($body['currentPassword'] ?? '');
+            $newPass = (string)($body['newPassword'] ?? '');
+            $err = validatePasswordStrengthPhp($newPass);
+            if ($err !== null) {
+                http_response_code(400);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => $err]);
+                exit;
+            }
+            $foundIdx = null;
+            foreach ($acctStore['accounts'] as $i => $a) {
+                if ((string)($a['id'] ?? '') === (string)$staff['id']) { $foundIdx = $i; break; }
+            }
+            if ($foundIdx === null || !password_verify($currentPass, (string)($acctStore['accounts'][$foundIdx]['passwordHash'] ?? ''))) {
+                http_response_code(403);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Current password is incorrect.']);
+                exit;
+            }
+            $acctStore['accounts'][$foundIdx]['passwordHash'] = password_hash($newPass, PASSWORD_BCRYPT);
+            $acctStore['accounts'][$foundIdx]['tokenVersion'] = intval($acctStore['accounts'][$foundIdx]['tokenVersion'] ?? 1) + 1;
+            $acctStore['accounts'][$foundIdx]['updatedAt'] = date('c');
+            saveProtectedJson($staffAccountsFile, $staffAccountsVaultFile, $acctStore);
+            appendSecurityAuditPhp($staff, 'self_change_password', $staff['email'], 'Changed own password; prior sessions revoked.');
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'message' => 'Password updated. Please sign in again with your new password.', 'reauthRequired' => true]);
+            exit;
+        }
+
+        if ($action === 'create_user') {
+            if (!staffHasPermPhp($staff, 'staff.manage_users')) {
+                http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Permission denied: staff.manage_users required.']); exit;
+            }
+            $name = trim(strip_tags((string)($body['name'] ?? '')));
+            $username = strtolower(preg_replace('/[^a-z0-9._\-]/i', '', trim((string)($body['username'] ?? ''))));
+            $email = strtolower(trim((string)($body['email'] ?? ($username ? $username . '@alkhidmatraazi.com' : ''))));
+            $role = trim((string)($body['role'] ?? 'reception'));
+            $newPass = (string)($body['password'] ?? '');
+            $validRoles = array_keys(loadRolePermissionsPhp());
+            if ($name === '' || $username === '' || !in_array($role, $validRoles, true)) {
+                http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Valid name, username, and role are required.']); exit;
+            }
+            if ($role === 'super_admin' && ($staff['role'] ?? '') !== 'super_admin') {
+                http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Only a Super Administrator can create another Super Administrator.']); exit;
+            }
+            $pwErr = validatePasswordStrengthPhp($newPass);
+            if ($pwErr !== null) {
+                http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => $pwErr]); exit;
+            }
+            foreach ($acctStore['accounts'] as $ex) {
+                if (strtolower($ex['username'] ?? '') === $username || strtolower($ex['email'] ?? '') === $email) {
+                    http_response_code(409); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'A staff account with that username or email already exists.']); exit;
+                }
+            }
+            $newId = 'u_' . bin2hex(random_bytes(4));
+            $acctStore['accounts'][] = [
+                'id' => $newId,
+                'username' => $username,
+                'email' => $email,
+                'name' => $name,
+                'role' => $role,
+                'passwordHash' => password_hash($newPass, PASSWORD_BCRYPT),
+                'isActive' => true,
+                'tokenVersion' => 1,
+                'customPermissions' => ['grant' => [], 'revoke' => []],
+                'lastLoginAt' => null,
+                'createdAt' => date('c'),
+                'updatedAt' => date('c'),
+            ];
+            saveProtectedJson($staffAccountsFile, $staffAccountsVaultFile, $acctStore);
+            appendSecurityAuditPhp($staff, 'create_user', $email, "Role: {$role}");
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'id' => $newId, 'message' => "Created staff account '{$username}' ({$role})."]);
+            exit;
+        }
+
+        if (in_array($action, ['update_user', 'reset_password', 'toggle_active'], true)) {
+            $targetId = trim((string)($body['userId'] ?? ''));
+            $foundIdx = null;
+            foreach ($acctStore['accounts'] as $i => $a) {
+                if ((string)($a['id'] ?? '') === $targetId) { $foundIdx = $i; break; }
+            }
+            if ($foundIdx === null) {
+                http_response_code(404); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Staff account not found.']); exit;
+            }
+            $target = $acctStore['accounts'][$foundIdx];
+            if (($target['role'] ?? '') === 'super_admin' && ($staff['role'] ?? '') !== 'super_admin') {
+                http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Only a Super Administrator can modify a Super Administrator account.']); exit;
+            }
+
+            if ($action === 'reset_password') {
+                if (!staffHasPermPhp($staff, 'staff.reset_passwords')) {
+                    http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Permission denied: staff.reset_passwords required.']); exit;
+                }
+                $pwErr = validatePasswordStrengthPhp((string)($body['newPassword'] ?? ''));
+                if ($pwErr !== null) {
+                    http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => $pwErr]); exit;
+                }
+                $acctStore['accounts'][$foundIdx]['passwordHash'] = password_hash((string)$body['newPassword'], PASSWORD_BCRYPT);
+                $acctStore['accounts'][$foundIdx]['tokenVersion'] = intval($target['tokenVersion'] ?? 1) + 1;
+                $acctStore['accounts'][$foundIdx]['updatedAt'] = date('c');
+                saveProtectedJson($staffAccountsFile, $staffAccountsVaultFile, $acctStore);
+                appendSecurityAuditPhp($staff, 'reset_password', $target['email'] ?? $targetId, 'Password reset; all sessions revoked.');
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => true, 'message' => 'Password reset and all active sessions revoked immediately.']);
+                exit;
+            }
+
+            if (!staffHasPermPhp($staff, 'staff.manage_users')) {
+                http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Permission denied: staff.manage_users required.']); exit;
+            }
+
+            if ($action === 'toggle_active') {
+                $nextActive = !empty($body['isActive']);
+                if (!$nextActive && ($target['role'] ?? '') === 'super_admin') {
+                    $activeSAs = 0;
+                    foreach ($acctStore['accounts'] as $x) if (($x['role'] ?? '') === 'super_admin' && !empty($x['isActive'])) $activeSAs++;
+                    if ($activeSAs <= 1) {
+                        http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+                        echo json_encode(['success' => false, 'error' => 'Cannot deactivate the last active Super Administrator.']); exit;
+                    }
+                }
+                $acctStore['accounts'][$foundIdx]['isActive'] = $nextActive;
+                $acctStore['accounts'][$foundIdx]['tokenVersion'] = intval($target['tokenVersion'] ?? 1) + 1;
+                $acctStore['accounts'][$foundIdx]['updatedAt'] = date('c');
+                saveProtectedJson($staffAccountsFile, $staffAccountsVaultFile, $acctStore);
+                appendSecurityAuditPhp($staff, $nextActive ? 'activate_user' : 'deactivate_user', $target['email'] ?? $targetId, 'Session token bumped');
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => true, 'message' => $nextActive ? 'Account reactivated.' : 'Account deactivated and logged out.']);
+                exit;
+            }
+
+            // update_user (name, role, customPermissions)
+            $newName = trim(strip_tags((string)($body['name'] ?? $target['name'] ?? '')));
+            $newRole = trim((string)($body['role'] ?? $target['role'] ?? 'reception'));
+            $validRoles = array_keys(loadRolePermissionsPhp());
+            if (!in_array($newRole, $validRoles, true)) {
+                http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Invalid role selected.']); exit;
+            }
+            if ($newRole === 'super_admin' && ($staff['role'] ?? '') !== 'super_admin') {
+                http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Only a Super Administrator can promote to Super Administrator.']); exit;
+            }
+            if ($newName !== '') $acctStore['accounts'][$foundIdx]['name'] = $newName;
+            if (($target['role'] ?? '') === 'super_admin' && $newRole !== 'super_admin') {
+                $activeSAs = 0;
+                foreach ($acctStore['accounts'] as $x) if (($x['role'] ?? '') === 'super_admin' && !empty($x['isActive'])) $activeSAs++;
+                if ($activeSAs <= 1) {
+                    http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Cannot demote the last active Super Administrator.']); exit;
+                }
+            }
+            $acctStore['accounts'][$foundIdx]['role'] = $newRole;
+            if (is_array($body['customPermissions'] ?? null)) {
+                $allP = getAllPermissionKeysPhp();
+                $grants = array_values(array_filter(array_intersect($allP, array_map('strval', $body['customPermissions']['grant'] ?? [])), function($p) { return strpos($p, 'staff.') !== 0; }));
+                $revokes = array_values(array_intersect($allP, array_map('strval', $body['customPermissions']['revoke'] ?? [])));
+                $acctStore['accounts'][$foundIdx]['customPermissions'] = ['grant' => $grants, 'revoke' => $revokes];
+            }
+            $acctStore['accounts'][$foundIdx]['tokenVersion'] = intval($target['tokenVersion'] ?? 1) + 1;
+            $acctStore['accounts'][$foundIdx]['updatedAt'] = date('c');
+            saveProtectedJson($staffAccountsFile, $staffAccountsVaultFile, $acctStore);
+            appendSecurityAuditPhp($staff, 'update_user', $target['email'] ?? $targetId, "Updated role={$newRole}");
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'message' => 'Staff account & permissions updated.']);
+            exit;
+        }
+
+        if (in_array($action, ['create_role', 'update_role', 'delete_role'], true)) {
+            if (!staffHasPermPhp($staff, 'staff.manage_permissions')) {
+                http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Permission denied: staff.manage_permissions required.']); exit;
+            }
+            $rs = loadRoleStorePhp();
+            $rolesList = $rs['roles'];
+            $matrix = $rs['matrix'];
+            $allP = getAllPermissionKeysPhp();
+
+            if ($action === 'create_role') {
+                $label = trim(strip_tags((string)($body['label'] ?? '')));
+                $key = strtolower(trim(preg_replace('/[^a-z0-9]+/', '_', strtolower($body['key'] ?? $label)), '_'));
+                $short = trim(strip_tags((string)($body['short'] ?? substr($label, 0, 16))));
+                $rank = max(5, min(99, intval($body['rank'] ?? 35)));
+                $desc = trim(strip_tags((string)($body['description'] ?? 'Custom hospital staff role')));
+                if ($key === '' || $label === '') {
+                    http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Role name is required.']); exit;
+                }
+                foreach ($rolesList as $er) {
+                    if ($er['key'] === $key) {
+                        http_response_code(409); header('Content-Type: application/json; charset=utf-8');
+                        echo json_encode(['success' => false, 'error' => "Role '{$key}' already exists."]); exit;
+                    }
+                }
+                $permsIn = is_array($body['permissions'] ?? null) ? array_values(array_intersect($allP, array_map('strval', $body['permissions']))) : ['appointments.view'];
+                $rolesList[] = ['key' => $key, 'label' => $label, 'short' => $short ?: $label, 'rank' => $rank, 'description' => $desc, 'isBuiltIn' => false];
+                $matrix[$key] = $permsIn;
+                saveRoleStorePhp($rolesList, $matrix);
+                appendSecurityAuditPhp($staff, 'create_role', $key, "Rank {$rank}, label={$label}");
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => true, 'roleKey' => $key, 'message' => "Created custom role '{$label}' (Rank {$rank})."]);
+                exit;
+            }
+
+            if ($action === 'update_role') {
+                $key = strtolower(trim((string)($body['key'] ?? '')));
+                $foundR = null;
+                foreach ($rolesList as $i => $er) { if ($er['key'] === $key) { $foundR = $i; break; } }
+                if ($foundR === null) {
+                    http_response_code(404); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Role not found.']); exit;
+                }
+                if (isset($body['label']) && trim((string)$body['label']) !== '') $rolesList[$foundR]['label'] = trim(strip_tags((string)$body['label']));
+                if (isset($body['short']) && trim((string)$body['short']) !== '') $rolesList[$foundR]['short'] = trim(strip_tags((string)$body['short']));
+                if (isset($body['description'])) $rolesList[$foundR]['description'] = trim(strip_tags((string)$body['description']));
+                if (isset($body['rank']) && $key !== 'super_admin') $rolesList[$foundR]['rank'] = max(5, min(99, intval($body['rank'])));
+                saveRoleStorePhp($rolesList, $matrix);
+                appendSecurityAuditPhp($staff, 'update_role', $key, "Updated rank={$rolesList[$foundR]['rank']}");
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => true, 'message' => "Updated role '{$rolesList[$foundR]['label']}'."]);
+                exit;
+            }
+
+            if ($action === 'delete_role') {
+                $key = strtolower(trim((string)($body['key'] ?? '')));
+                $foundR = null;
+                foreach ($rolesList as $i => $er) { if ($er['key'] === $key) { $foundR = $i; break; } }
+                if ($foundR === null) {
+                    http_response_code(404); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Role not found.']); exit;
+                }
+                if (!empty($rolesList[$foundR]['isBuiltIn'])) {
+                    http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Built-in hospital roles cannot be deleted.']); exit;
+                }
+                foreach ($acctStore['accounts'] as $ac) {
+                    if (($ac['role'] ?? '') === $key) {
+                        http_response_code(409); header('Content-Type: application/json; charset=utf-8');
+                        echo json_encode(['success' => false, 'error' => 'Reassign staff accounts holding this role before deleting it.']); exit;
+                    }
+                }
+                array_splice($rolesList, $foundR, 1);
+                unset($matrix[$key]);
+                saveRoleStorePhp($rolesList, $matrix);
+                appendSecurityAuditPhp($staff, 'delete_role', $key, 'Removed custom role');
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => true, 'message' => "Deleted custom role '{$key}'."]);
+                exit;
+            }
+        }
+
+        if ($action === 'update_role_matrix' || $action === 'reset_role_matrix') {
+            if (!staffHasPermPhp($staff, 'staff.manage_permissions')) {
+                http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Permission denied: staff.manage_permissions required.']); exit;
+            }
+            if ($action === 'reset_role_matrix') {
+                $def = getDefaultRolePermissionsPhp();
+                $defRoles = getDefaultRoleDefinitionsPhp();
+                saveRoleStorePhp($defRoles, $def);
+                appendSecurityAuditPhp($staff, 'reset_role_matrix', 'role_permissions', 'Restored default hierarchy matrix');
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => true, 'roles' => $defRoles, 'roleMatrix' => $def, 'message' => 'Role hierarchy restored to hospital defaults.']);
+                exit;
+            }
+            $incoming = is_array($body['roleMatrix'] ?? null) ? $body['roleMatrix'] : [];
+            $rs = loadRoleStorePhp();
+            $allP = getAllPermissionKeysPhp();
+            $clean = $rs['matrix'];
+            foreach ($rs['roles'] as $rDef) {
+                $rk = $rDef['key'];
+                if ($rk === 'super_admin') { $clean[$rk] = $allP; continue; }
+                if (isset($incoming[$rk]) && is_array($incoming[$rk])) {
+                    $valid = array_values(array_intersect($allP, array_map('strval', $incoming[$rk])));
+                    if ($rk === 'viewer') $valid = array_values(array_intersect($valid, ['appointments.view', 'security.view_audit']));
+                    $clean[$rk] = $valid;
+                }
+            }
+            saveRoleStorePhp($rs['roles'], $clean);
+            appendSecurityAuditPhp($staff, 'update_role_matrix', 'role_permissions', 'Updated role hierarchy permissions');
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'roleMatrix' => $clean, 'message' => 'Role hierarchy permissions saved.']);
+            exit;
+        }
+
+        http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'error' => 'Unknown RBAC action.']);
         exit;
     }
 }
@@ -2184,7 +2983,7 @@ if ($routeNoQuery === 'public/doctors') {
             $cleanDoc['displayLocationName'] = 'Al-Khidmat Raazi Hospital';
         }
         if (empty($cleanDoc['displayLocationNameUr'])) {
-            $cleanDoc['displayLocationNameUr'] = 'الخدمت راضی ہسپتال';
+            $cleanDoc['displayLocationNameUr'] = 'الخدمت رازی ہسپتال';
         }
         if (empty($cleanDoc['mapUrl'])) {
             $cleanDoc['mapUrl'] = 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27?g_st=aw';
@@ -4975,10 +5774,13 @@ function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $f
     }
 
     $hiddenDocs = $consultantsCfg['hiddenDoctors'] ?? [];
+    $hiddenDepts = $consultantsCfg['hiddenDepartments'] ?? [];
+    $verifiedFees = $consultantsCfg['verifiedFees'] ?? [];
     $slotDurations = $consultantsCfg['slotDurations'] ?? [];
     $urgentClosures = $consultantsCfg['urgentClosures'] ?? [];
     $exceptions = $consultantsCfg['exceptions'] ?? [];
     $customSessions = $consultantsCfg['customSessions'] ?? [];
+    $slotHolds = is_array($apptStore['slotHolds'] ?? null) ? $apptStore['slotHolds'] : [];
 
     $allSlots = [];
     $allSessions = [];
@@ -4989,9 +5791,13 @@ function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $f
 
     foreach ($catalogData['doctors'] as $doc) {
         $docId = intval($doc['id']);
-        $isHidden = !empty($hiddenDocs[(string)$docId]);
+        $isDocHidden = !empty($hiddenDocs[(string)$docId]);
         $deptObj = is_array($doc['department'] ?? null) ? $doc['department'] : [];
         $deptId = intval($deptObj['id'] ?? 1);
+        $deptSlugLow = strtolower(trim((string)($deptObj['slug'] ?? '')));
+        $isDeptHidden = !empty($hiddenDepts[(string)$deptId]) || ($deptSlugLow !== '' && !empty($hiddenDepts[$deptSlugLow]));
+        $isHidden = $isDocHidden || $isDeptHidden;
+        $feeDisplay = trim((string)($verifiedFees['doc_' . $docId] ?? $verifiedFees['dept_' . $deptId] ?? ''));
         $deptName = trim((string)($deptObj['name'] ?? 'General OPD'));
         $roomNote = trim((string)($doc['appointmentNote'] ?? 'OPD Consultation Room'));
         $facilityName = 'Alkhidmat Raazi Hospital, Rawalpindi';
@@ -5119,6 +5925,8 @@ function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $f
                     $startTs = $startDtPkt->getTimestamp();
 
                     $bookedCount = intval($slotBookings[(string)$slotId] ?? 0);
+                    $holdInfo = $slotHolds[(string)$slotId] ?? null;
+                    $isHeld = is_array($holdInfo) && intval($holdInfo['expiresAt'] ?? 0) > $nowTs;
                     $isPast = ($startTs <= $nowTs);
                     $isBooked = (!$isPast && $bookedCount >= $capacity);
                     $isAvail = (!$isPast && !$isBooked);
@@ -5145,10 +5953,12 @@ function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $f
                         'department_name' => $deptName,
                         'facility_name' => $facilityName,
                         'room_number' => $roomNote ?: 'OPD Consultation Room',
+                        'fee_display' => $feeDisplay !== '' ? $feeDisplay : null,
                         'booking_mode' => 'request_to_confirm',
                         'available_capacity' => $availCap,
                         'is_past' => $isPast,
                         'is_booked' => $isBooked,
+                        'is_held' => $isHeld,
                         'is_available' => $isAvail,
                         'status' => $isPast ? 'past' : ($isBooked ? 'booked' : 'available'),
                     ];
@@ -5186,6 +5996,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         && in_array($routeNoQuery, [
             'appointments/book',
             'appointments/staff/book',
+            'appointments/hold-slot',
             'appointments/manage',
             'appointments/signal',
             'appointments/staff/action',
@@ -5194,6 +6005,9 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'appointments/staff/consultants/toggle-visibility',
             'appointments/staff/consultants/batch-visibility',
             'appointments/staff/consultants/update-slot-duration',
+            'appointments/staff/departments/toggle-visibility',
+            'appointments/staff/fees',
+            'appointments/staff/backups',
             'appointments/staff/schedule/create',
             'appointments/staff/schedule/urgent-closure',
             'appointments/staff/schedule/exception',
@@ -5217,20 +6031,69 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
     if (!isset($apptStore['appointments']) || !is_array($apptStore['appointments'])) $apptStore['appointments'] = [];
     if (!isset($apptStore['events']) || !is_array($apptStore['events'])) $apptStore['events'] = [];
 
-    $apptControls = loadProtectedJson($apptControlsFile, $apptControlsVaultFile, [
-        'publicBookingState' => 'enabled',
-        'reason' => 'Live clinical appointment scheduling active on cPanel',
-        'updatedAt' => date('c'),
-        'updatedBy' => 'System',
-    ]);
+    $apptControls = normalizeApptControlsPhp(loadProtectedJson($apptControlsFile, $apptControlsVaultFile, getDefaultApptControlsPhp()));
     $consultantsCfg = loadProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, [
         'hiddenDoctors' => [],
+        'hiddenDepartments' => [],
+        'verifiedFees' => [],
         'slotDurations' => [],
         'customSessions' => [],
         'exceptions' => [],
         'revisions' => [],
         'urgentClosures' => [],
     ]);
+    if (!isset($consultantsCfg['hiddenDepartments']) || !is_array($consultantsCfg['hiddenDepartments'])) $consultantsCfg['hiddenDepartments'] = [];
+    if (!isset($consultantsCfg['verifiedFees']) || !is_array($consultantsCfg['verifiedFees'])) $consultantsCfg['verifiedFees'] = [];
+    if (!isset($apptStore['slotHolds']) || !is_array($apptStore['slotHolds'])) $apptStore['slotHolds'] = [];
+
+    // 0. Public Non-PII Controls & Receipt Configuration (GET /api/appointments/controls)
+    if ($routeNoQuery === 'appointments/controls') {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, max-age=0');
+        echo json_encode([
+            'success' => true,
+            'controls' => $apptControls,
+            'hiddenDepartments' => array_keys(array_filter($consultantsCfg['hiddenDepartments'])),
+        ]);
+        exit;
+    }
+
+    // 0.5 Soft Checkout Slot Hold (POST /api/appointments/hold-slot)
+    if ($routeNoQuery === 'appointments/hold-slot') {
+        $input = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        $slotId = intval($input['slot_id'] ?? 0);
+        $holdToken = trim((string)($input['hold_token'] ?? ''));
+        $release = !empty($input['release']);
+        $nowTs = time();
+        // Garbage-collect expired holds
+        foreach ($apptStore['slotHolds'] as $k => $h) {
+            if (!is_array($h) || intval($h['expiresAt'] ?? 0) <= $nowTs) unset($apptStore['slotHolds'][$k]);
+        }
+        if ($release && $slotId > 0) {
+            $cur = $apptStore['slotHolds'][(string)$slotId] ?? null;
+            if (!$cur || ($cur['holdToken'] ?? '') === $holdToken) unset($apptStore['slotHolds'][(string)$slotId]);
+            saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'released' => true]);
+            exit;
+        }
+        if ($slotId <= 0 || strlen($holdToken) < 8) {
+            http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Valid slot_id and hold_token required.']); exit;
+        }
+        $cur = $apptStore['slotHolds'][(string)$slotId] ?? null;
+        if (is_array($cur) && intval($cur['expiresAt'] ?? 0) > $nowTs && ($cur['holdToken'] ?? '') !== $holdToken) {
+            http_response_code(409); header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'code' => 'SLOT_HELD', 'error' => 'Another patient is completing checkout for this slot. Please wait or pick another time.']); exit;
+        }
+        $ttl = intval($apptControls['slotHoldSeconds'] ?? 180);
+        $expiresAt = $nowTs + $ttl;
+        $apptStore['slotHolds'][(string)$slotId] = ['holdToken' => $holdToken, 'expiresAt' => $expiresAt];
+        saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'slot_id' => $slotId, 'expiresAt' => $expiresAt, 'holdSeconds' => $ttl]);
+        exit;
+    }
 
     // 1. SSE Events Stream
     if ($routeNoQuery === 'appointments/events/stream') {
@@ -5255,16 +6118,21 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         $gen = buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, ['includeHidden' => $includeHidden]);
         $activeSlotsByDoc = $gen['activeSlotsByDoc'];
         $hiddenDocs = $consultantsCfg['hiddenDoctors'] ?? [];
+        $hiddenDepts = $consultantsCfg['hiddenDepartments'] ?? [];
+        $verifiedFees = $consultantsCfg['verifiedFees'] ?? [];
 
         $outDocs = [];
         foreach ($catalogData['doctors'] as $doc) {
             $dId = intval($doc['id']);
-            $isHidden = !empty($hiddenDocs[(string)$dId]);
-            if (!$includeHidden && $isHidden) continue;
-
             $deptObj = is_array($doc['department'] ?? null) ? $doc['department'] : [];
+            $deptIdNum = intval($deptObj['id'] ?? 1);
             $dDeptSlug = strtolower(trim((string)($deptObj['slug'] ?? 'general')));
             $dDeptName = trim((string)($deptObj['name'] ?? 'General OPD'));
+            $isDeptHidden = !empty($hiddenDepts[(string)$deptIdNum]) || !empty($hiddenDepts[$dDeptSlug]);
+            $isDocHidden = !empty($hiddenDocs[(string)$dId]);
+            $isHidden = $isDocHidden || $isDeptHidden;
+            if (!$includeHidden && $isHidden) continue;
+
             if ($departmentSlug !== '') {
                 if (strpos($departmentSlug, 'ortho') !== false && strpos($dDeptSlug, 'ortho') === false) continue;
                 elseif (strpos($departmentSlug, 'gyn') !== false && strpos($dDeptSlug, 'gyn') === false) continue;
@@ -5279,11 +6147,14 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 'designation' => $doc['designation'] ?? 'Consultant',
                 'pmdc' => $doc['pmdc'] ?? '',
                 'image_url' => $doc['imageUrl'] ?? null,
-                'department_id' => intval($deptObj['id'] ?? 1),
+                'department_id' => $deptIdNum,
                 'department_slug' => $dDeptSlug,
                 'department_name' => $dDeptName,
                 'active_slots' => intval($activeSlotsByDoc[$dId] ?? 0),
+                'fee_display' => trim((string)($verifiedFees['doc_' . $dId] ?? $verifiedFees['dept_' . $deptIdNum] ?? '')) ?: null,
                 'is_hidden_for_booking' => $isHidden,
+                'is_doctor_hidden' => $isDocHidden,
+                'is_department_hidden' => $isDeptHidden,
                 'has_configured_schedule' => !empty($doc['opdSchedule']),
             ];
         }
@@ -5293,12 +6164,24 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             return strcasecmp($a['name'], $b['name']);
         });
 
+        $outDepts = [];
+        foreach ($catalogData['departments'] as $dep) {
+            $depId = intval($dep['id'] ?? 0);
+            $depSlug = strtolower(trim((string)($dep['slug'] ?? '')));
+            $depHidden = !empty($hiddenDepts[(string)$depId]) || ($depSlug !== '' && !empty($hiddenDepts[$depSlug]));
+            if (!$includeHidden && $depHidden) continue;
+            $dep['is_hidden_for_booking'] = $depHidden;
+            $dep['fee_display'] = trim((string)($verifiedFees['dept_' . $depId] ?? '')) ?: null;
+            $outDepts[] = $dep;
+        }
+
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'success' => true,
             'count' => count($outDocs),
             'doctors' => $outDocs,
-            'departments' => $catalogData['departments'],
+            'departments' => $outDepts,
+            'controls' => $apptControls,
         ]);
         exit;
     }
@@ -5312,7 +6195,8 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             echo json_encode([
                 'success' => true,
                 'bookingEnabled' => false,
-                'reason' => $apptControls['reason'] ?? 'Online booking is temporarily paused by hospital administration.',
+                'controls' => $apptControls,
+                'reason' => $apptControls['pauseReasonEn'] ?? $apptControls['reason'] ?? 'Online booking is temporarily paused by hospital administration.',
                 'count' => 0,
                 'slots' => [],
             ]);
@@ -5355,10 +6239,16 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 echo json_encode(['success' => false, 'error' => 'Unauthorized staff access']);
                 exit;
             }
-            if (($staff['role'] ?? '') === 'viewer') {
+            if (!staffHasPermPhp($staff, 'appointments.book_walkin')) {
                 http_response_code(403);
                 header('Content-Type: application/json; charset=utf-8');
-                echo json_encode(['success' => false, 'error' => 'Compliance viewers have read-only access']);
+                echo json_encode(['success' => false, 'error' => 'Permission denied: appointments.book_walkin required.']);
+                exit;
+            }
+            if (empty($apptControls['allowStaffWalkinWhenPaused']) && ($apptControls['publicBookingState'] ?? 'enabled') !== 'enabled') {
+                http_response_code(503);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'code' => 'PUBLIC_BOOKING_DISABLED', 'error' => 'Both online and walk-in desk bookings are currently paused by administration.']);
                 exit;
             }
         } elseif (($apptControls['publicBookingState'] ?? 'enabled') !== 'enabled' && !$staff) {
@@ -5367,7 +6257,8 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             echo json_encode([
                 'success' => false,
                 'code' => 'PUBLIC_BOOKING_DISABLED',
-                'error' => 'Online appointment booking is temporarily paused. Please call 051-111-122-333.',
+                'controls' => $apptControls,
+                'error' => $apptControls['pauseReasonEn'] ?? 'Online appointment booking is temporarily paused. Please visit OPD Reception or call 051-111-122-333.',
             ]);
             exit;
         }
@@ -5381,17 +6272,29 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         }
 
         $slotId = intval($input['slot_id'] ?? 0);
+        $patientTitle = trim(strip_tags((string)($input['patient_title'] ?? '')));
         $patientName = trim(strip_tags((string)($input['patient_name'] ?? $input['patientName'] ?? '')));
+        $guardianRelation = in_array($input['guardian_relation'] ?? 'S/O', ['S/O', 'D/O', 'W/O'], true) ? $input['guardian_relation'] : 'S/O';
+        $guardianName = trim(strip_tags((string)($input['guardian_name'] ?? '')));
+        $ageDisplay = trim(strip_tags((string)($input['age_display'] ?? '')));
+        $dob = trim(strip_tags((string)($input['dob'] ?? '')));
+        $gender = in_array($input['gender'] ?? '', ['Male', 'Female', 'Other'], true) ? $input['gender'] : '';
+        $cnicRaw = trim((string)($input['cnic'] ?? ''));
+        $isGuardianCnic = !empty($input['is_guardian_cnic']);
+        $mrNumber = strtoupper(trim(strip_tags((string)($input['mr_number'] ?? ''))));
+        $patientType = in_array($input['patient_type'] ?? 'General', ['General', 'Follow-Up', 'Panel / Corporate', 'Zakat / Welfare', 'Staff'], true) ? $input['patient_type'] : 'General';
+        $address = trim(strip_tags((string)($input['address'] ?? '')));
+        $requestorName = trim(strip_tags((string)($input['requestor_name'] ?? '')));
         $patientPhoneRaw = trim((string)($input['patient_phone'] ?? $input['patientPhone'] ?? ''));
         $patientEmail = trim((string)($input['patient_email'] ?? ''));
         $isMinor = !empty($input['is_minor']);
-        $guardianName = trim(strip_tags((string)($input['guardian_name'] ?? '')));
         $preferredLocale = (($input['preferred_locale'] ?? 'en') === 'ur') ? 'ur' : 'en';
         $preferredChannel = in_array($input['preferred_channel'] ?? 'sms', ['sms', 'whatsapp', 'phone'], true) ? $input['preferred_channel'] : 'sms';
         $bookingSource = $isStaffBook
             ? (($input['booking_source'] ?? '') === 'reception_walkin' ? 'reception_walkin' : 'reception_phone')
             : 'online_guest';
         $idempotencyKey = trim((string)($input['idempotency_key'] ?? ''));
+        $holdToken = trim((string)($input['hold_token'] ?? ''));
         $consentGiven = $isStaffBook ? true : !empty($input['consent_given']);
 
         if (!$slotId || strlen($patientName) < 2 || !$consentGiven) {
@@ -5400,12 +6303,33 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             echo json_encode(['success' => false, 'code' => 'VALIDATION_ERROR', 'error' => 'Please select a valid slot, enter full patient name, and accept terms.']);
             exit;
         }
-        $normalizedPhone = normalizePakistanPhonePhp($patientPhoneRaw);
+        $normalizedPhone = validatePakMobileStrictPhp($patientPhoneRaw);
         if ($normalizedPhone === '') {
             http_response_code(400);
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['success' => false, 'code' => 'INVALID_PHONE', 'error' => 'Please provide a valid mobile phone number (e.g. 0300-1234567).']);
+            echo json_encode(['success' => false, 'code' => 'INVALID_PHONE', 'error' => 'Please provide a valid Pakistani mobile phone number (e.g. 0300-1234567).']);
             exit;
+        }
+        $cnicFormatted = '';
+        $cnicRequiredNow = !$isStaffBook && !empty($apptControls['sectionToggles']['requireCnicForAdults']);
+        if ($cnicRaw !== '') {
+            $cnicCheck = validatePakCnicPhp($cnicRaw);
+            if (!$cnicCheck['valid']) {
+                http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'code' => 'INVALID_CNIC', 'error' => $cnicCheck['error']]); exit;
+            }
+            $cnicFormatted = $cnicCheck['formatted'];
+        } elseif ($cnicRequiredNow) {
+            http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'code' => 'CNIC_REQUIRED', 'error' => 'CNIC / B-Form number (XXXXX-XXXXXXX-X) is required.']); exit;
+        }
+        if (!$isStaffBook && !empty($apptControls['sectionToggles']['requireAddress']) && strlen($address) < 5) {
+            http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'code' => 'ADDRESS_REQUIRED', 'error' => 'Complete residential address is required.']); exit;
+        }
+        if ($isMinor && strlen($guardianName) < 2 && !$isStaffBook) {
+            http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'code' => 'GUARDIAN_REQUIRED', 'error' => 'Parent / Guardian name is required for minor patients.']); exit;
         }
 
         if ($idempotencyKey !== '') {
@@ -5471,7 +6395,8 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             if (!empty($existingAp['public_reference'])) $existingRefs[$existingAp['public_reference']] = true;
             // Time conflict check for active bookings with same phone & exact start_time
             if (in_array($existingAp['status'] ?? '', ['pending_confirmation', 'confirmed', 'checked_in', 'in_consultation'], true)
-                && ($existingAp['patient_phone_e164'] ?? '') === $normalizedPhone
+                && (($existingAp['patient_phone_e164'] ?? '') === $normalizedPhone
+                    || ($cnicFormatted !== '' && ($existingAp['cnic'] ?? '') === $cnicFormatted))
                 && ($existingAp['start_time'] ?? '') === $targetSlot['start_time']) {
                 http_response_code(409);
                 header('Content-Type: application/json; charset=utf-8');
@@ -5500,9 +6425,30 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         $publicRef = generatePublicReferencePhp($existingRefs);
         $mgmtToken = bin2hex(random_bytes(16));
         $tokenHash = hashManagementTokenPhp($mgmtToken);
-        $tokenNumber = formatOpdTokenPhp($targetSlot['department_name'], $publicRef);
+        // Unified fair queue numbering per doctor + date across BOTH walk-in and online bookings
+        $maxSeqForDocDate = 0;
+        foreach ($apptStore['appointments'] ?? [] as $qAp) {
+            if (intval($qAp['doctor_id'] ?? 0) === intval($targetSlot['doctor_id'])
+                && ($qAp['appointment_date'] ?? '') === $targetSlot['slot_date']) {
+                $qs = intval($qAp['queue_seq'] ?? 0);
+                if ($qs > $maxSeqForDocDate) $maxSeqForDocDate = $qs;
+            }
+        }
+        $queueSeq = $maxSeqForDocDate + 1;
+        $tokenNumber = str_pad((string)$queueSeq, 2, '0', STR_PAD_LEFT);
+        $legacyTokenCode = formatOpdTokenPhp($targetSlot['department_name'], $publicRef);
+        $receiptSeq = count($apptStore['appointments']) + 1;
+        $receiptNumber = 'RC-' . gmdate('ymd', time() + 18000) . '-' . str_pad((string)$receiptSeq, 4, '0', STR_PAD_LEFT);
+        $visitNumber = 'V-' . str_pad((string)$receiptSeq, 6, '0', STR_PAD_LEFT);
+        $feeDisplay = trim((string)($targetSlot['fee_display'] ?? ''));
+        if ($feeDisplay === '') $feeDisplay = $apptControls['receiptConfig']['defaultFeeLabel'] ?? 'Payable at Counter';
         $initialStatus = $isStaffBook ? 'confirmed' : 'pending_confirmation';
         $nowIso = date('c');
+
+        // Release checkout hold if held
+        if (isset($apptStore['slotHolds'][(string)$slotId])) {
+            unset($apptStore['slotHolds'][(string)$slotId]);
+        }
 
         $customOpNotes = trim((string)($input['operational_notes'] ?? ''));
         $staffNoteLine = $isStaffBook
@@ -5512,7 +6458,12 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         $newAppt = [
             'id' => $apptId,
             'public_reference' => $publicRef,
+            'queue_seq' => $queueSeq,
             'token_number' => $tokenNumber,
+            'token_code' => $legacyTokenCode,
+            'receipt_number' => $receiptNumber,
+            'visit_number' => $visitNumber,
+            'mr_number' => $mrNumber ?: null,
             'slot_id' => $slotId,
             'session_id' => $targetSlot['session_id'],
             'doctor_id' => $targetSlot['doctor_id'],
@@ -5521,19 +6472,31 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'department_name_snapshot' => $targetSlot['department_name'],
             'facility_name_snapshot' => $targetSlot['facility_name'],
             'room_number' => $targetSlot['room_number'],
+            'fee_display' => $feeDisplay,
             'appointment_date' => $targetSlot['slot_date'],
             'start_time' => $targetSlot['start_time'],
             'end_time' => $targetSlot['end_time'],
             'booking_mode' => $targetSlot['booking_mode'],
             'status' => $initialStatus,
+            'patient_title' => $patientTitle ?: null,
             'patient_name' => $patientName,
+            'guardian_relation' => $guardianName ? $guardianRelation : null,
+            'guardian_name' => $guardianName ?: null,
+            'dob' => $dob ?: null,
+            'age_display' => $ageDisplay ?: null,
+            'gender' => $gender ?: null,
+            'cnic' => $cnicFormatted ?: null,
+            'is_guardian_cnic' => $isGuardianCnic,
+            'patient_type' => $patientType,
+            'address' => $address ?: null,
+            'requestor_name' => $requestorName ?: null,
             'patient_phone_e164' => $normalizedPhone,
             'patient_email' => $patientEmail ?: null,
             'preferred_locale' => $preferredLocale,
             'preferred_channel' => $preferredChannel,
             'is_minor' => $isMinor,
-            'guardian_name' => $isMinor ? $guardianName : null,
             'booking_source' => $bookingSource,
+            'created_by_user' => $isStaffBook ? ($staff['name'] ?? 'Reception Desk') : 'Online Booking Portal',
             'idempotency_key' => $idempotencyKey ?: null,
             'management_token_hash' => $tokenHash,
             'disruption_reason' => null,
@@ -5553,10 +6516,11 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'actor_id' => $isStaffBook ? ($staff['name'] ?? 'Reception') : $patientName,
             'reason_code' => $bookingSource,
             'reason_text' => $isStaffBook ? 'Appointment confirmed by reception desk' : 'Online booking request submitted',
-            'metadata' => ['source' => $bookingSource],
+            'metadata' => ['source' => $bookingSource, 'patientType' => $patientType],
             'created_at' => $nowIso,
         ];
         saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+        saveApptSnapshotPhp($isStaffBook ? 'staff_book' : 'online_book', $apptStore, $apptControls, $consultantsCfg, false);
 
         http_response_code(201);
         header('Content-Type: application/json; charset=utf-8');
@@ -5565,6 +6529,9 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'appointment_id' => $apptId,
             'public_reference' => $publicRef,
             'token_number' => $tokenNumber,
+            'receipt_number' => $receiptNumber,
+            'visit_number' => $visitNumber,
+            'fee_display' => $feeDisplay,
             'booking_mode' => $targetSlot['booking_mode'],
             'status' => $initialStatus,
             'management_token' => $mgmtToken,
@@ -6152,13 +7119,33 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             if ($date !== 'all' && ($ap['appointment_date'] ?? '') !== $date) continue;
             if ($doctorId && intval($ap['doctor_id'] ?? 0) !== $doctorId) continue;
             if ($search !== '') {
-                $hay = strtolower(($ap['public_reference'] ?? '') . ' ' . ($ap['patient_name'] ?? '') . ' ' . ($ap['patient_phone_e164'] ?? '') . ' ' . ($ap['doctor_name_snapshot'] ?? ''));
+                $hay = strtolower(
+                    ($ap['public_reference'] ?? '') . ' ' .
+                    ($ap['token_number'] ?? '') . ' ' .
+                    ($ap['receipt_number'] ?? '') . ' ' .
+                    ($ap['mr_number'] ?? '') . ' ' .
+                    ($ap['cnic'] ?? '') . ' ' .
+                    ($ap['patient_name'] ?? '') . ' ' .
+                    ($ap['patient_phone_e164'] ?? '') . ' ' .
+                    ($ap['doctor_name_snapshot'] ?? '') . ' ' .
+                    ($ap['department_name_snapshot'] ?? '')
+                );
                 if (strpos($hay, $search) === false) continue;
             }
             $roster[] = $ap;
         }
 
-        usort($roster, function($a, $b) { return strcmp($a['start_time'] ?? '', $b['start_time'] ?? ''); });
+        usort($roster, function($a, $b) {
+            // Fair unified order combining walk-in, phone, and online patients:
+            // 1. Scheduled slot time ascending
+            $cmp = strcmp($a['start_time'] ?? '', $b['start_time'] ?? '');
+            if ($cmp !== 0) return $cmp;
+            // 2. Registration timestamp ascending (first-come first-served tie-breaker)
+            $cmp2 = strcmp($a['created_at'] ?? '', $b['created_at'] ?? '');
+            if ($cmp2 !== 0) return $cmp2;
+            // 3. Monotonic queue_seq ascending
+            return intval($a['queue_seq'] ?? 0) - intval($b['queue_seq'] ?? 0);
+        });
         $countSt = function($arr, $st) {
             $c = 0;
             foreach ($arr as $x) if (($x['status'] ?? '') === $st) $c++;
@@ -6173,6 +7160,8 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'pendingTotal' => $pendingTotal,
             'roster' => $roster,
             'upcomingPending' => $upcomingPending,
+            'events' => array_slice(array_reverse($apptStore['events'] ?? []), 0, 200),
+            'controls' => $apptControls,
             'dayStats' => [
                 'total' => count($dayAll),
                 'checkedIn' => $countSt($dayAll, 'checked_in'),
@@ -6184,6 +7173,50 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 'completed' => $countSt($dayAll, 'completed'),
             ],
         ]);
+        exit;
+    }
+
+    // 10.5 Express Returning-Patient Lookup (GET|POST /api/appointments/lookup-patient, staff-only)
+    if ($routeNoQuery === 'appointments/lookup-patient') {
+        $qInput = $_SERVER['REQUEST_METHOD'] === 'POST'
+            ? (json_decode(file_get_contents('php://input') ?: '', true) ?: [])
+            : $_GET;
+        $rawQ = trim((string)($qInput['q'] ?? $qInput['mr'] ?? $qInput['cnic'] ?? $qInput['phone'] ?? ''));
+        $qDigits = preg_replace('/\D/', '', $rawQ);
+        $qLower = strtolower($rawQ);
+        if ($rawQ === '' || (strlen($qLower) < 4 && strlen($qDigits) < 6)) {
+            http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Enter MR #, CNIC, or phone number (min 4 characters).']); exit;
+        }
+        $matches = [];
+        foreach (array_reverse($apptStore['appointments'] ?? []) as $ap) {
+            $mr = strtolower((string)($ap['mr_number'] ?? ''));
+            $cnicD = preg_replace('/\D/', '', (string)($ap['cnic'] ?? ''));
+            $phD = preg_replace('/\D/', '', (string)($ap['patient_phone_e164'] ?? ''));
+            $hit = ($mr !== '' && $mr === $qLower)
+                || ($qDigits !== '' && strlen($qDigits) >= 7 && ($cnicD === $qDigits || strpos($phD, substr($qDigits, -9)) !== false));
+            if ($hit) {
+                $matches[] = [
+                    'patient_title' => $ap['patient_title'] ?? 'Mr.',
+                    'patient_name' => $ap['patient_name'] ?? '',
+                    'guardian_relation' => $ap['guardian_relation'] ?? 'S/O',
+                    'guardian_name' => $ap['guardian_name'] ?? '',
+                    'dob' => $ap['dob'] ?? '',
+                    'age_display' => $ap['age_display'] ?? '',
+                    'gender' => $ap['gender'] ?? '',
+                    'cnic' => $ap['cnic'] ?? '',
+                    'is_guardian_cnic' => !empty($ap['is_guardian_cnic']),
+                    'patient_phone_e164' => $ap['patient_phone_e164'] ?? '',
+                    'mr_number' => $ap['mr_number'] ?? '',
+                    'patient_type' => $ap['patient_type'] ?? 'General',
+                    'address' => $ap['address'] ?? '',
+                    'last_visit_date' => $ap['appointment_date'] ?? '',
+                ];
+                if (count($matches) >= 5) break;
+            }
+        }
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'matches' => $matches]);
         exit;
     }
 
@@ -6374,33 +7407,228 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         exit;
     }
 
-    // 13. Staff Runtime Control (GET|POST /api/appointments/staff/runtime-control)
+    // 13. Staff Runtime Control & Section Toggles (GET|POST /api/appointments/staff/runtime-control)
     if ($routeNoQuery === 'appointments/staff/runtime-control') {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
-            $st = $body['state'] ?? '';
-            if (!in_array($st, ['enabled', 'paused'], true)) {
-                http_response_code(400);
-                header('Content-Type: application/json; charset=utf-8');
-                echo json_encode(['success' => false, 'error' => "Invalid state. Must be 'enabled' or 'paused'."]);
-                exit;
+            $next = $apptControls;
+            // Toggle global online booking pause
+            if (isset($body['state']) || isset($body['publicBookingState'])) {
+                if (!staffHasPermPhp($staff, 'appointments.toggle_global_pause')) {
+                    http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Insufficient permissions to pause/resume public booking.']); exit;
+                }
+                $st = $body['state'] ?? $body['publicBookingState'];
+                if (!in_array($st, ['enabled', 'paused'], true)) {
+                    http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => "Invalid state. Must be 'enabled' or 'paused'."]); exit;
+                }
+                $next['publicBookingState'] = $st;
+                if (isset($body['reason'])) $next['reason'] = trim((string)$body['reason']);
             }
-            $apptControls = [
-                'publicBookingState' => $st,
-                'reason' => trim((string)($body['reason'] ?? 'Updated by ' . ($staff['name'] ?? 'Staff'))),
-                'updatedAt' => date('c'),
-                'updatedBy' => $staff['name'] ?? 'Staff',
-            ];
+            if (array_key_exists('hideDepartmentStep', $body)) {
+                if (!staffHasPermPhp($staff, 'appointments.toggle_department_step')) {
+                    http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Insufficient permissions to toggle the department selection step.']); exit;
+                }
+                $next['hideDepartmentStep'] = (bool)$body['hideDepartmentStep'];
+            }
+            if (isset($body['sectionToggles']) && is_array($body['sectionToggles'])) {
+                if (!staffHasPermPhp($staff, 'appointments.edit_sections')) {
+                    http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Insufficient permissions to edit section toggles.']); exit;
+                }
+                foreach ($body['sectionToggles'] as $sk => $sv) {
+                    if (array_key_exists($sk, $next['sectionToggles'])) {
+                        $next['sectionToggles'][$sk] = (bool)$sv;
+                    }
+                }
+            }
+            if (isset($body['receiptConfig']) && is_array($body['receiptConfig'])) {
+                if (!staffHasPermPhp($staff, 'appointments.edit_receipt_config')) {
+                    http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Insufficient permissions to edit receipt configuration.']); exit;
+                }
+                foreach ($body['receiptConfig'] as $rk => $rv) {
+                    if (array_key_exists($rk, $next['receiptConfig'])) {
+                        $next['receiptConfig'][$rk] = is_bool($next['receiptConfig'][$rk]) ? (bool)$rv : trim((string)$rv);
+                    }
+                }
+            }
+            foreach (['pauseHeadlineEn', 'pauseHeadlineUr', 'pauseReasonEn', 'pauseReasonUr', 'pauseReturnEta', 'allowStaffWalkinWhenPaused', 'maintenanceBannerEnabled', 'maintenanceBannerTextEn', 'maintenanceBannerTextUr', 'antiScamBannerEnabled', 'slotHoldSeconds'] as $fk) {
+                if (array_key_exists($fk, $body)) {
+                    $permNeeded = in_array($fk, ['maintenanceBannerEnabled', 'maintenanceBannerTextEn', 'maintenanceBannerTextUr', 'antiScamBannerEnabled', 'slotHoldSeconds'], true)
+                        ? 'appointments.edit_sections'
+                        : 'appointments.toggle_global_pause';
+                    if (!staffHasPermPhp($staff, $permNeeded)) {
+                        http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                        echo json_encode(['success' => false, 'error' => "Insufficient permissions to modify {$fk}."]); exit;
+                    }
+                    $next[$fk] = $body[$fk];
+                }
+            }
+            saveApptSnapshotPhp('before_control_change', $apptStore, $apptControls, $consultantsCfg, true);
+            $next['updatedAt'] = date('c');
+            $next['updatedBy'] = $staff['name'] ?? 'Staff';
+            $apptControls = normalizeApptControlsPhp($next);
             saveProtectedJson($apptControlsFile, $apptControlsVaultFile, $apptControls);
+            appendSecurityAuditPhp($staff, 'update_appointment_controls', 'appointment_controls', 'state=' . $apptControls['publicBookingState'] . ' hideDept=' . ($apptControls['hideDepartmentStep'] ? '1' : '0'));
         }
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'success' => true,
             'permission' => ['allowed' => ($apptControls['publicBookingState'] ?? 'enabled') === 'enabled', 'envEnabled' => true, 'runtimeStatus' => $apptControls['publicBookingState'] ?? 'enabled'],
             'runtime' => $apptControls,
+            'controls' => $apptControls,
             'timestamp' => date('c'),
         ]);
         exit;
+    }
+
+    // 13.5 Appointment Data Safety Health Check (GET /api/appointments/staff/health)
+    if ($routeNoQuery === 'appointments/staff/health') {
+        ensureApptBackupDirPhp($apptBackupDir);
+        $primaryRaw = file_exists($apptStoreFile) ? (@file_get_contents($apptStoreFile) ?: '') : '';
+        $vaultRaw = file_exists($apptVaultFile) ? (@file_get_contents($apptVaultFile) ?: '') : '';
+        $decoded = json_decode($primaryRaw, true);
+        $primaryOk = ($primaryRaw !== '' && json_last_error() === JSON_ERROR_NONE && is_array($decoded));
+        $vaultSynced = ($primaryOk && $vaultRaw !== '' && hash('sha256', $primaryRaw) === hash('sha256', $vaultRaw));
+        $files = glob($apptBackupDir . '/appt_*.json') ?: [];
+        rsort($files);
+        $lastBackupAt = !empty($files) ? date('c', @filemtime($files[0])) : null;
+        $ageMin = !empty($files) ? round((time() - @filemtime($files[0])) / 60, 1) : null;
+        $freeBytes = @disk_free_space($dataDir);
+        $diskFreeMb = ($freeBytes !== false) ? round($freeBytes / 1048576, 1) : null;
+        $pending = 0; $confirmed = 0;
+        foreach ($apptStore['appointments'] ?? [] as $ap) {
+            if (($ap['status'] ?? '') === 'pending_confirmation') $pending++;
+            elseif (($ap['status'] ?? '') === 'confirmed') $confirmed++;
+        }
+        $warnings = [];
+        if (!$primaryOk) $warnings[] = 'Primary appointments store is unreadable or corrupt.';
+        if (!$vaultSynced) $warnings[] = 'Vault mirror differs from primary store — create a snapshot.';
+        if (count($files) === 0) $warnings[] = 'No rolling backup snapshot created yet.';
+        elseif ($ageMin !== null && $ageMin > 1440) $warnings[] = 'Newest backup snapshot is over 24 hours old.';
+        if ($diskFreeMb !== null && $diskFreeMb < 100) $warnings[] = 'Low server disk space (<100 MB).';
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => true,
+            'health' => [
+                'healthy' => empty($warnings),
+                'primaryOk' => $primaryOk,
+                'vaultSynced' => $vaultSynced,
+                'checksumValid' => $primaryOk,
+                'appointmentCount' => count($apptStore['appointments'] ?? []),
+                'pendingCount' => $pending,
+                'confirmedCount' => $confirmed,
+                'backupCount' => count($files),
+                'lastBackupAt' => $lastBackupAt,
+                'lastBackupAgeMinutes' => $ageMin,
+                'diskFreeMb' => $diskFreeMb,
+                'checkedAt' => date('c'),
+                'warnings' => $warnings,
+            ],
+        ]);
+        exit;
+    }
+
+    // 13.6 Appointment Backup Snapshots & Restore (GET|POST /api/appointments/staff/backups)
+    if ($routeNoQuery === 'appointments/staff/backups') {
+        ensureApptBackupDirPhp($apptBackupDir);
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            if (!staffHasPermPhp($staff, 'appointments.backup_download')) {
+                http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Insufficient permissions for appointment backups.']); exit;
+            }
+            $dl = trim((string)($_GET['download'] ?? ''));
+            if ($dl === 'current') {
+                $bundle = [
+                    'schemaVersion' => 2, 'reason' => 'manual_download', 'createdAt' => date('c'),
+                    'appointmentCount' => count($apptStore['appointments'] ?? []),
+                    'appointmentsStore' => $apptStore, 'controls' => $apptControls, 'consultantsCfg' => $consultantsCfg,
+                ];
+                $fname = 'raazi-appointments-backup-' . gmdate('Y-m-d-Hi', time() + 18000) . 'PKT.json';
+                header('Content-Type: application/json; charset=utf-8');
+                header('Content-Disposition: attachment; filename="' . $fname . '"');
+                echo json_encode($bundle, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+            if ($dl !== '') {
+                if (!preg_match('/^appt_[A-Za-z0-9_\-]+\.json$/', $dl)) {
+                    http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Invalid backup ID.']); exit;
+                }
+                $tp = $apptBackupDir . '/' . $dl;
+                if (!file_exists($tp)) {
+                    http_response_code(404); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Snapshot not found.']); exit;
+                }
+                header('Content-Type: application/json; charset=utf-8');
+                header('Content-Disposition: attachment; filename="' . $dl . '"');
+                readfile($tp); exit;
+            }
+            $files = glob($apptBackupDir . '/appt_*.json') ?: [];
+            rsort($files);
+            $list = [];
+            foreach (array_slice($files, 0, 50) as $fp) {
+                $bn = basename($fp);
+                $raw = @file_get_contents($fp);
+                $j = json_decode($raw ?: '', true) ?: [];
+                $list[] = [
+                    'id' => $bn, 'filename' => $bn,
+                    'reason' => $j['reason'] ?? 'snapshot',
+                    'createdAt' => $j['createdAt'] ?? date('c', @filemtime($fp)),
+                    'sizeBytes' => @filesize($fp) ?: 0,
+                    'appointmentCount' => intval($j['appointmentCount'] ?? count($j['appointmentsStore']['appointments'] ?? [])),
+                    'sha256' => $j['sha256'] ?? hash('sha256', $raw ?: ''),
+                ];
+            }
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'backups' => $list, 'total' => count($list)]);
+            exit;
+        }
+        $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        $op = trim((string)($body['action'] ?? 'snapshot'));
+        if ($op === 'snapshot') {
+            if (!staffHasPermPhp($staff, 'appointments.backup_download')) {
+                http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Permission denied: backup_download required.']); exit;
+            }
+            $created = saveApptSnapshotPhp('manual_snapshot', $apptStore, $apptControls, $consultantsCfg, true);
+            appendSecurityAuditPhp($staff, 'appointment_snapshot_created', $created ?: 'snapshot', 'Manual safety snapshot');
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'backupId' => $created, 'message' => 'Verified backup snapshot saved on server & cloud vault.']);
+            exit;
+        }
+        if ($op === 'restore') {
+            if (!staffHasPermPhp($staff, 'appointments.backup_restore')) {
+                http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Permission denied: backup_restore required.']); exit;
+            }
+            $bundle = null;
+            $bid = trim((string)($body['backupId'] ?? ''));
+            if ($bid !== '') {
+                if (!preg_match('/^appt_[A-Za-z0-9_\-]+\.json$/', $bid) || !file_exists($apptBackupDir . '/' . $bid)) {
+                    http_response_code(404); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Selected snapshot does not exist.']); exit;
+                }
+                $bundle = json_decode(@file_get_contents($apptBackupDir . '/' . $bid) ?: '', true);
+            } elseif (is_array($body['backupData'] ?? null)) {
+                $bundle = $body['backupData'];
+            }
+            if (!is_array($bundle) || !is_array($bundle['appointmentsStore']['appointments'] ?? null)) {
+                http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Invalid appointment backup structure. Restore aborted safely.']); exit;
+            }
+            saveApptSnapshotPhp('before_restore', $apptStore, $apptControls, $consultantsCfg, true);
+            saveProtectedJson($apptStoreFile, $apptVaultFile, $bundle['appointmentsStore']);
+            if (is_array($bundle['controls'] ?? null)) saveProtectedJson($apptControlsFile, $apptControlsVaultFile, normalizeApptControlsPhp($bundle['controls']));
+            if (is_array($bundle['consultantsCfg'] ?? null)) saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $bundle['consultantsCfg']);
+            appendSecurityAuditPhp($staff, 'appointment_restore', $bid ?: 'uploaded_json', 'Restored ' . count($bundle['appointmentsStore']['appointments']) . ' appointment(s)');
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'message' => 'Backup restored safely (previous state saved as before_restore snapshot).', 'restoredCount' => count($bundle['appointmentsStore']['appointments'])]);
+            exit;
+        }
     }
 
     // 14. Staff Analytics (GET /api/appointments/staff/analytics)
@@ -6478,11 +7706,14 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         );
         $gen = buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, ['includeHidden' => true]);
         $hiddenDocs = $consultantsCfg['hiddenDoctors'] ?? [];
+        $hiddenDepts = $consultantsCfg['hiddenDepartments'] ?? [];
+        $verifiedFees = $consultantsCfg['verifiedFees'] ?? [];
         $outDocs = [];
         foreach ($catalogData['doctors'] as $doc) {
             $dId = intval($doc['id']);
             $deptObj = is_array($doc['department'] ?? null) ? $doc['department'] : [];
             $deptId = intval($deptObj['id'] ?? 1);
+            $deptSlugLow = strtolower(trim((string)($deptObj['slug'] ?? '')));
             if ($deptFilter !== 'all' && $deptId !== intval($deptFilter)) continue;
             if ($search !== '' && strpos(strtolower($doc['name'] ?? ''), $search) === false) continue;
             $outDocs[] = [
@@ -6496,26 +7727,87 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 'departmentId' => $deptId,
                 'departmentName' => $deptObj['name'] ?? 'General OPD',
                 'isHiddenForBooking' => !empty($hiddenDocs[(string)$dId]),
+                'isDepartmentHidden' => !empty($hiddenDepts[(string)$deptId]) || ($deptSlugLow !== '' && !empty($hiddenDepts[$deptSlugLow])),
+                'feeDisplay' => trim((string)($verifiedFees['doc_' . $dId] ?? $verifiedFees['dept_' . $deptId] ?? '')) ?: null,
                 'sessions' => $gen['sessionsByDoc'][$dId] ?? [],
             ];
         }
+        $outDepts = [];
+        foreach ($catalogData['departments'] as $dep) {
+            $depId = intval($dep['id'] ?? 0);
+            $depSlug = strtolower(trim((string)($dep['slug'] ?? '')));
+            $dep['isHiddenForBooking'] = !empty($hiddenDepts[(string)$depId]) || ($depSlug !== '' && !empty($hiddenDepts[$depSlug]));
+            $dep['feeDisplay'] = trim((string)($verifiedFees['dept_' . $depId] ?? '')) ?: null;
+            $outDepts[] = $dep;
+        }
         header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(['success' => true, 'count' => count($outDocs), 'doctors' => $outDocs, 'departments' => $catalogData['departments']]);
+        echo json_encode(['success' => true, 'count' => count($outDocs), 'doctors' => $outDocs, 'departments' => $outDepts]);
+        exit;
+    }
+
+    if ($routeNoQuery === 'appointments/staff/departments/toggle-visibility') {
+        if (!staffHasPermPhp($staff, 'appointments.hide_departments')) {
+            http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Permission denied: appointments.hide_departments required.']); exit;
+        }
+        $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        $deptId = trim((string)($body['departmentId'] ?? ''));
+        $deptSlug = strtolower(trim((string)($body['departmentSlug'] ?? '')));
+        $hide = !empty($body['hidden']);
+        if ($deptId !== '') $consultantsCfg['hiddenDepartments'][$deptId] = $hide;
+        if ($deptSlug !== '') $consultantsCfg['hiddenDepartments'][$deptSlug] = $hide;
+        saveApptSnapshotPhp('dept_visibility', $apptStore, $apptControls, $consultantsCfg, false);
+        saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
+        appendSecurityAuditPhp($staff, 'department_visibility', $deptSlug ?: $deptId, $hide ? 'Hidden' : 'Visible');
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'departmentId' => $deptId, 'isHiddenForBooking' => $hide, 'message' => $hide ? 'Department hidden from public online booking.' : 'Department enabled for public online booking.']);
+        exit;
+    }
+
+    if ($routeNoQuery === 'appointments/staff/fees') {
+        if (!staffHasPermPhp($staff, 'appointments.edit_fees')) {
+            http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Permission denied: appointments.edit_fees required.']); exit;
+        }
+        $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        $scope = ($body['scope'] ?? 'doc') === 'dept' ? 'dept' : 'doc';
+        $id = intval($body['id'] ?? 0);
+        $fee = trim(strip_tags((string)($body['feeDisplay'] ?? '')));
+        if ($id <= 0) {
+            http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Valid doctor or department ID required.']); exit;
+        }
+        $key = $scope . '_' . $id;
+        if ($fee === '') unset($consultantsCfg['verifiedFees'][$key]);
+        else $consultantsCfg['verifiedFees'][$key] = substr($fee, 0, 40);
+        saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
+        appendSecurityAuditPhp($staff, 'edit_verified_fee', $key, $fee === '' ? 'Cleared (Payable at Counter)' : $fee);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'key' => $key, 'feeDisplay' => $fee !== '' ? $fee : null]);
         exit;
     }
 
     if ($routeNoQuery === 'appointments/staff/consultants/toggle-visibility') {
+        if (!staffHasPermPhp($staff, 'appointments.hide_doctors')) {
+            http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Permission denied: appointments.hide_doctors required.']); exit;
+        }
         $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
         $docId = intval($body['doctorId'] ?? 0);
         $hide = !empty($body['hidden']);
         $consultantsCfg['hiddenDoctors'][(string)$docId] = $hide;
         saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $consultantsCfg);
+        appendSecurityAuditPhp($staff, 'doctor_visibility', (string)$docId, $hide ? 'Hidden' : 'Visible');
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode(['success' => true, 'doctorId' => $docId, 'isHiddenForBooking' => $hide, 'affectedSessions' => 1, 'message' => $hide ? 'Consultant hidden from public online booking.' : 'Consultant enabled for public online booking.']);
         exit;
     }
 
     if ($routeNoQuery === 'appointments/staff/consultants/batch-visibility') {
+        if (!staffHasPermPhp($staff, 'appointments.hide_doctors')) {
+            http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Permission denied: appointments.hide_doctors required.']); exit;
+        }
         $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
         $hide = !empty($body['hidden']);
         $deptRaw = $body['departmentId'] ?? 'all';

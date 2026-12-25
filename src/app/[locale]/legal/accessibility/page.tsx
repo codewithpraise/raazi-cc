@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${isUrdu ? 'رسائی اور معذور افراد کی سہولیات' : 'Accessibility Statement'} | ${HOSPITAL_CONFIG.institution.nameEn}`,
     description: isUrdu
-      ? 'الخدمت راضی ہسپتال میں جسمانی اور ڈیجیٹل رسائی کے لیے اٹھائے گئے اقدامات۔'
+      ? 'الخدمت رازی ہسپتال میں جسمانی اور ڈیجیٹل رسائی کے لیے اٹھائے گئے اقدامات۔'
       : 'Raazi Hospital commitment to physical barrier-free access and WCAG 2.1 AA digital accessibility.',
   }
 }
@@ -85,7 +85,7 @@ export default async function AccessibilityPage({ params }: Props) {
             </h1>
             <p className={isUrdu ? 'font-urdu text-base text-neutral-600 leading-relaxed' : 'text-base text-neutral-600 leading-relaxed'}>
               {isUrdu
-                ? 'الخدمت راضی ہسپتال معذور افراد، بزرگوں اور خصوصی ضروریات کے حامل مریضوں کے لیے رکاوٹ سے پاک ماحول فراہم کرنے کے لیے پرعزم ہے۔'
+                ? 'الخدمت رازی ہسپتال معذور افراد، بزرگوں اور خصوصی ضروریات کے حامل مریضوں کے لیے رکاوٹ سے پاک ماحول فراہم کرنے کے لیے پرعزم ہے۔'
                 : 'Healthcare is a fundamental human right. Raazi Hospital is architected physically and digitally to ensure barrier-free healing for persons with disabilities and elderly citizens.'}
             </p>
           </div>

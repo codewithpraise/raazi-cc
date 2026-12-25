@@ -94,7 +94,7 @@ async function main() {
     const folder = path.relative(mediaRoot, path.dirname(filePath)).split(path.sep)[0] || 'general';
     const title = cleanTitle(filename);
     const alt = `Alkhidmat Raazi Hospital — ${folder.toUpperCase()} — ${title}`;
-    const altUrdu = `الخدمت راضی ہسپتال — ${title}`;
+    const altUrdu = `الخدمت رازی ہسپتال — ${title}`;
 
     await pool.query(
       `INSERT INTO media (

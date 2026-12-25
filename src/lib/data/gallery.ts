@@ -312,7 +312,7 @@ export const GALLERY_DATA: GalleryItem[] = [
   {
     id: 'r6-surgical-block',
     titleEn: 'Alkhidmat Raazi Surgical Block (R-6)',
-    titleUr: 'الخدمت راضی سرجیکل بلاک (آر ۶)',
+    titleUr: 'الخدمت رازی سرجیکل بلاک (آر ۶)',
     category: 'exterior',
     categoryLabelEn: 'Campus & Facilities',
     categoryLabelUr: 'کیمپس اور عمارات',
@@ -329,7 +329,7 @@ export const GALLERY_DATA: GalleryItem[] = [
   {
     id: 'exterior-facade-main',
     titleEn: 'Raazi Hospital Main Daylight Campus Facade',
-    titleUr: 'راضی ہسپتال مین ڈے لائٹ کیمپس عمارت',
+    titleUr: 'رازی ہسپتال مین ڈے لائٹ کیمپس عمارت',
     category: 'exterior',
     categoryLabelEn: 'Campus & Facilities',
     categoryLabelUr: 'کیمپس اور عمارات',
@@ -363,7 +363,7 @@ export const GALLERY_DATA: GalleryItem[] = [
   {
     id: 'exterior-campus-facade',
     titleEn: 'Raazi Satellite Town Hospital Facade',
-    titleUr: 'راضی ہسپتال سیٹلائٹ ٹاؤن فرنٹ بلڈنگ',
+    titleUr: 'رازی ہسپتال سیٹلائٹ ٹاؤن فرنٹ بلڈنگ',
     category: 'exterior',
     categoryLabelEn: 'Campus & Facilities',
     categoryLabelUr: 'کیمپس اور عمارات',
@@ -415,7 +415,7 @@ export const GALLERY_DATA: GalleryItem[] = [
   {
     id: 'future-surgical-tower',
     titleEn: 'Vision 2030: Raazi Multi-Storey Surgical Tower',
-    titleUr: 'ویژن ۲۰۳۰: راضی کثیر المنزلہ سرجیکل ٹاور',
+    titleUr: 'ویژن ۲۰۳۰: رازی کثیر المنزلہ سرجیکل ٹاور',
     category: 'future',
     categoryLabelEn: 'Vision 2030',
     categoryLabelUr: 'ویژن ۲۰۳۰',

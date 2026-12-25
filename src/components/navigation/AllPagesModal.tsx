@@ -106,7 +106,7 @@ export const ALL_SITE_PAGES: SitePage[] = [
     titleEn: 'Online Lab Reports Portal',
     titleUr: 'آن لائن لیب رپورٹ پورٹل',
     descEn: 'Official digital portal to check and download laboratory test reports',
-    descUr: 'راضی ہسپتال کے باضابطہ پورٹل پر لیب ٹیسٹ رپورٹ دیکھیں',
+    descUr: 'رازی ہسپتال کے باضابطہ پورٹل پر لیب ٹیسٹ رپورٹ دیکھیں',
     href: 'http://124.109.36.27/HMIS/pathology/Patient_Search_Final_Report.aspx',
     category: 'clinical',
     icon: FileText,
@@ -175,7 +175,7 @@ export const ALL_SITE_PAGES: SitePage[] = [
   {
     id: 'page-children-hospital',
     titleEn: 'Alkhidmat Children’s Hospital',
-    titleUr: 'الخدمت راضی چلڈرن ہسپتال',
+    titleUr: 'الخدمت رازی چلڈرن ہسپتال',
     descEn: 'Dedicated pediatric facility with Neonatal Intensive Care (NICU)',
     descUr: 'نوزائیدہ بچوں کا انتہائی نگہداشت وارڈ اور اطفال او پی ڈی',
     href: '/locations/children-hospital',
@@ -187,7 +187,7 @@ export const ALL_SITE_PAGES: SitePage[] = [
   {
     id: 'page-medical-centre',
     titleEn: 'Raazi Satellite Medical Centre',
-    titleUr: 'راضی میڈیکل سینٹر (سیٹلائٹ ٹاؤن)',
+    titleUr: 'رازی میڈیکل سینٹر (سیٹلائٹ ٹاؤن)',
     descEn: 'High-frequency outpatient clinic and morning/evening consultant OPD',
     descUr: 'سیٹلائٹ کلینک اور صبح و شام کنسلٹنٹ او پی ڈی',
     href: '/locations/polyclinic-2',
@@ -400,7 +400,7 @@ export function AllPagesModal({ isOpen, onClose, locale }: AllPagesModalProps) {
             className="relative w-full max-w-4xl max-h-[88vh] bg-white dark:bg-[#121215] rounded-3xl shadow-2xl border border-slate-200/90 dark:border-zinc-800 flex flex-col z-10 overflow-hidden"
             role="dialog"
             aria-modal="true"
-            aria-label={isUrdu ? 'الخدمت راضی سائٹ ڈائریکٹری' : 'Alkhidmat Raazi Site Directory'}
+            aria-label={isUrdu ? 'الخدمت رازی سائٹ ڈائریکٹری' : 'Alkhidmat Raazi Site Directory'}
           >
             {/* Header */}
             <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-4 bg-slate-50/70 dark:bg-zinc-900/80 shrink-0">
@@ -410,7 +410,7 @@ export function AllPagesModal({ isOpen, onClose, locale }: AllPagesModalProps) {
                 </div>
                 <div>
                   <h2 className={cn('text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight', isUrdu && 'font-urdu text-sm sm:text-base')}>
-                    {isUrdu ? 'الخدمت راضی ہسپتال — تمام صفحات و خدمات' : 'Alkhidmat Raazi — All Hospital Pages & Services'}
+                    {isUrdu ? 'الخدمت رازی ہسپتال — تمام صفحات و خدمات' : 'Alkhidmat Raazi — All Hospital Pages & Services'}
                   </h2>
                   <p className={cn('text-xs text-slate-500 dark:text-zinc-400 mt-0.5', isUrdu && 'font-urdu text-[11px]')}>
                     {isUrdu

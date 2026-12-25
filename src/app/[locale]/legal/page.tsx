@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${isUrdu ? 'قانونی و ریگولیٹری مرکز' : 'Legal & Regulatory Center'} | ${HOSPITAL_CONFIG.institution.nameEn}`,
     description: isUrdu
-      ? 'راضی ہسپتال راولپنڈی کا قانونی و ریگولیٹری فریم ورک، پرائیویسی پالیسی، حقوق مریضاں، اور شکایات کے باضابطہ ذرائع۔'
+      ? 'رازی ہسپتال راولپنڈی کا قانونی و ریگولیٹری فریم ورک، پرائیویسی پالیسی، حقوق مریضاں، اور شکایات کے باضابطہ ذرائع۔'
       : 'Official legal governance, regulatory disclosures, patient rights under PHC guidelines, and privacy policies for Raazi Hospital Rawalpindi.',
   }
 }
@@ -133,7 +133,7 @@ export default async function LegalCenterPage({ params }: Props) {
       titleEn: 'Donations, Zakat Governance & Financial Transparency Charter',
       titleUr: 'عطیات، زکوٰۃ اور مالی شفافیت کی باضابطہ پالیسی',
       descEn: 'Statutory governance under Punjab Charity Commission Act 2018, Shariah-supervised Zakat segregation (tamleek), Section 61 FBR tax credits, and annual CA audits.',
-      descUr: 'پنجاب چیریٹی کمیشن ایکٹ ۲۰۱۸، شریعہ کونسل نگرانی، اور انکم ٹیکس آرڈیننس ۲۰۰۱ کے تحت راضی ہسپتال کے فلاحی فنڈز کے ضوابط۔',
+      descUr: 'پنجاب چیریٹی کمیشن ایکٹ ۲۰۱۸، شریعہ کونسل نگرانی، اور انکم ٹیکس آرڈیننس ۲۰۰۱ کے تحت رازی ہسپتال کے فلاحی فنڈز کے ضوابط۔',
       badgeEn: 'PCC & Shariah Certified',
       badgeUr: 'پی سی سی و شریعہ تصدیق شدہ',
       icon: <HeartHandshake className="h-5 w-5 text-emerald-700" />,
@@ -169,7 +169,7 @@ export default async function LegalCenterPage({ params }: Props) {
                 'text-2xl sm:text-4xl font-bold tracking-tight mb-4',
                 isUrdu && 'font-urdu text-2xl sm:text-3xl leading-[2.1]'
               )}>
-                {isUrdu ? 'الخدمت راضی ہسپتال — قانونی و ریگولیٹری دستاویزات' : 'Raazi Hospital Legal, Ethical & Regulatory Framework'}
+                {isUrdu ? 'الخدمت رازی ہسپتال — قانونی و ریگولیٹری دستاویزات' : 'Raazi Hospital Legal, Ethical & Regulatory Framework'}
               </h1>
 
               <p className={cn(

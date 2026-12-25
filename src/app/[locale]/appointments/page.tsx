@@ -27,10 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? 'اپوائنٹمنٹ بک کریں | الخدمت راضی ہسپتال راولپنڈی'
+      ? 'اپوائنٹمنٹ بک کریں | الخدمت رازی ہسپتال راولپنڈی'
       : 'Book OPD Appointment | Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
-      ? 'الخدمت راضی ہسپتال راولپنڈی میں ماہر معالجین سے او پی ڈی اپوائنٹمنٹ آن لائن حاصل کریں۔ محفوظ اور تیز رفتار سروس۔'
+      ? 'الخدمت رازی ہسپتال راولپنڈی میں ماہر معالجین سے او پی ڈی اپوائنٹمنٹ آن لائن حاصل کریں۔ محفوظ اور تیز رفتار سروس۔'
       : 'Schedule an OPD consultation with verified specialist consultants at Alkhidmat Raazi Hospital, Rawalpindi. Real-time capacity and safe request coordination.',
   }
 }
@@ -49,7 +49,7 @@ export default async function AppointmentsPage({ params }: Props) {
     { en: 'Gynecology', ur: 'امراض نسواں', floorEn: 'Floor 2 · Women Complex', floorUr: 'دوسری منزل' },
     { en: 'Neurology', ur: 'اعصاب و دماغ', floorEn: 'Floor 1 · Clinic 110', floorUr: 'پہلی منزل · کلینک ۱۱۰' },
     { en: 'General Surgery', ur: 'جنرل سرجری', floorEn: 'Floor 1 · Suite 102', floorUr: 'پہلی منزل · سوٹ ۱۰۲' },
-    { en: 'Ophthalmology', ur: 'امراض چشم', floorEn: 'Raazi Medical Centre', floorUr: 'راضی میڈیکل سینٹر' },
+    { en: 'Ophthalmology', ur: 'امراض چشم', floorEn: 'Raazi Medical Centre', floorUr: 'رازی میڈیکل سینٹر' },
     { en: 'Dermatology', ur: 'امراض جلد', floorEn: 'Floor 2 · Clinic 207', floorUr: 'دوسری منزل · کلینک ۲۰۷' },
   ]
 
@@ -120,7 +120,7 @@ export default async function AppointmentsPage({ params }: Props) {
                 )}
               >
                 {isUrdu
-                  ? 'الخدمت راضی ہسپتال راولپنڈی میں ماہر معالجین سے معائنہ کے لیے آن لائن وقت حاصل کریں۔ محفوظ، شفاف اور آسان طریقہ کار۔'
+                  ? 'الخدمت رازی ہسپتال راولپنڈی میں ماہر معالجین سے معائنہ کے لیے آن لائن وقت حاصل کریں۔ محفوظ، شفاف اور آسان طریقہ کار۔'
                   : 'Coordinate an outpatient consultation with verified PMDC specialists. Book directly online as a guest or contact our 24/7 reception desk.'}
               </p>
 
@@ -296,11 +296,11 @@ export default async function AppointmentsPage({ params }: Props) {
               >
                 <div className="flex items-center gap-2 mb-4">
                   <Calendar className="h-4 w-4 text-white/70" />
-                  <h3 className={cn('font-bold text-sm', isUrdu && 'font-urdu text-xs')}>
+                  <h3 className={cn('font-bold text-sm', isUrdu && 'font-urdu text-sm leading-loose')}>
                     {isUrdu ? 'او پی ڈی اور تشخیصی اوقات' : 'OPD & Diagnostic Center Timings'}
                   </h3>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                <div className={cn('grid grid-cols-1 sm:grid-cols-2 text-xs', isUrdu ? 'gap-4.5' : 'gap-3.5')}>
                   {[
                     {
                       dayEn: 'Consultant OPD',
@@ -333,15 +333,15 @@ export default async function AppointmentsPage({ params }: Props) {
                         <div
                           className={cn(
                             'font-bold text-white',
-                            isUrdu && 'font-urdu text-[11px]'
+                            isUrdu && 'font-urdu text-xs leading-loose'
                           )}
                         >
                           {isUrdu ? row.dayUr : row.dayEn}
                         </div>
                         <div
                           className={cn(
-                            'text-white/70',
-                            isUrdu && 'font-urdu text-[10px]'
+                            'text-white/80',
+                            isUrdu && 'font-urdu text-[11px] leading-loose'
                           )}
                         >
                           {isUrdu ? row.timeUr : row.timeEn}

@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? 'طبی سہولیات و شعبہ جات — الخدمت راضی ہسپتال راولپنڈی'
+      ? 'طبی سہولیات و شعبہ جات — الخدمت رازی ہسپتال راولپنڈی'
       : 'Clinical Services Directory — Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'چوبیس گھنٹے ایمرجنسی، ڈیجیٹل ریڈیالوجی، خودکار پیتھالوجی لیب اور فارمیسی۔'

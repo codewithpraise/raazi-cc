@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${isUrdu ? 'شرائط و ضوابط' : 'Terms & Conditions of Care'} | ${HOSPITAL_CONFIG.institution.nameEn}`,
     description: isUrdu
-      ? 'راضی ہسپتال میں داخلے، او پی ڈی معائنے، ادویات اور ہسپتال کے ضوابط۔'
+      ? 'رازی ہسپتال میں داخلے، او پی ڈی معائنے، ادویات اور ہسپتال کے ضوابط۔'
       : 'Terms and conditions governing clinical care, inpatient admissions, and billing at Raazi Hospital.',
   }
 }

@@ -39,14 +39,14 @@ export function FacilitiesSection({ locale }: FacilitiesSectionProps) {
               isUrdu && 'font-urdu text-urdu-2xl md:text-urdu-3xl leading-[3]'
             )}
           >
-            {isUrdu ? 'راضی کی سہولتیں تلاش کریں' : 'Find your nearest Raazi facility'}
+            {isUrdu ? 'رازی کی سہولتیں تلاش کریں' : 'Find your nearest Raazi facility'}
           </h2>
           <p className={cn(
             'mt-3 max-w-xl text-neutral-500',
             isUrdu ? 'font-urdu text-urdu-base leading-[2.4]' : 'text-base'
           )}>
             {isUrdu
-              ? 'راضی نیٹ ورک میں متعدد سہولتیں راولپنڈی کی خدمت کر رہی ہیں، جہاں او پی ڈی اور چوبیس گھنٹے ایمرجنسی سروسز میسر ہیں۔'
+              ? 'رازی نیٹ ورک میں متعدد سہولتیں راولپنڈی کی خدمت کر رہی ہیں، جہاں او پی ڈی اور چوبیس گھنٹے ایمرجنسی سروسز میسر ہیں۔'
               : 'Multiple specialized Raazi facilities serve Rawalpindi with integrated OPD clinics and round-the-clock emergency support.'
             }
           </p>

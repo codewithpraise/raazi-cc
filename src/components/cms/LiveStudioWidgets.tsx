@@ -470,7 +470,7 @@ export function LiveCareerHiringGallery({
       imagePosition={position === 'top' || position === 'below-title' || position === 'bottom' || position === 'left' || position === 'right' ? position : 'below-title'}
       imageSize={size}
       isUrdu={isUrdu}
-      altBase={isUrdu ? 'الخدمت راضی ہسپتال ملازمت کا اشتہار' : 'Alkhidmat Raazi Hospital Hiring Announcement'}
+      altBase={isUrdu ? 'الخدمت رازی ہسپتال ملازمت کا اشتہار' : 'Alkhidmat Raazi Hospital Hiring Announcement'}
       cardClassName="mb-10 bg-white dark:bg-[#121216] rounded-3xl border border-line dark:border-zinc-800 overflow-hidden shadow-xs"
       contentPaddingClassName="p-5 sm:p-7"
       headerSlot={
@@ -769,7 +769,7 @@ export function LiveCareerPageContent({
               <StudioGallery
                 images={payloadGalleryImages}
                 isUrdu={isUrdu}
-                altBase={isUrdu ? 'الخدمت راضی ہسپتال کیمپس' : 'Alkhidmat Raazi Hospital Campus'}
+                altBase={isUrdu ? 'الخدمت رازی ہسپتال کیمپس' : 'Alkhidmat Raazi Hospital Campus'}
               />
             </div>
           )}

@@ -188,7 +188,7 @@ export function ScheduleLoginClient({ redirectTarget }: ScheduleLoginClientProps
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1.5 flex items-center justify-between">
+              <label htmlFor="staff-login-email" className="block text-xs font-semibold text-zinc-300 mb-1.5 flex items-center justify-between">
                 <span>Staff Email Address</span>
                 <span className="text-[10px] text-zinc-500 font-normal">ای میل ایڈریس</span>
               </label>
@@ -197,6 +197,8 @@ export function ScheduleLoginClient({ redirectTarget }: ScheduleLoginClientProps
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
+                  id="staff-login-email"
+                  name="email"
                   type="text"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -209,7 +211,7 @@ export function ScheduleLoginClient({ redirectTarget }: ScheduleLoginClientProps
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1.5 flex items-center justify-between">
+              <label htmlFor="staff-login-password" className="block text-xs font-semibold text-zinc-300 mb-1.5 flex items-center justify-between">
                 <span>Password</span>
                 <span className="text-[10px] text-zinc-500 font-normal">پاس ورڈ</span>
               </label>
@@ -218,6 +220,8 @@ export function ScheduleLoginClient({ redirectTarget }: ScheduleLoginClientProps
                   <Lock className="w-4 h-4" />
                 </div>
                 <input
+                  id="staff-login-password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -276,7 +280,8 @@ export function ScheduleLoginClient({ redirectTarget }: ScheduleLoginClientProps
           {/* Full Administrator Link */}
           <div className="mt-4 text-center">
             <Link
-              href="/admin/login"
+              href="/raazi-operations/login?redirect=%2Fraazi-operations%2Fcontent-studio"
+              prefetch={false}
               className="text-xs text-zinc-400 hover:text-zinc-200 transition-colors inline-flex items-center gap-1.5"
             >
               <span>Hospital IT Director or Content Admin?</span>

@@ -37,7 +37,7 @@ export function Vision2030Section({ locale }: Vision2030SectionProps) {
             isUrdu && 'font-urdu'
           )}>
             {isUrdu
-              ? 'الخدمت راضی ہسپتال کا توسیعی منصوبہ جس کے تحت راولپنڈی میں بین الاقوامی معیار کی جدید ترین ٹرشری کیئر سہولیات فراہم کی جائیں گی۔'
+              ? 'الخدمت رازی ہسپتال کا توسیعی منصوبہ جس کے تحت راولپنڈی میں بین الاقوامی معیار کی جدید ترین ٹرشری کیئر سہولیات فراہم کی جائیں گی۔'
               : 'Our strategic development milestones expanding clinical capacity, cutting-edge surgical suites, and specialized tertiary care for North Punjab.'}
           </p>
         </div>

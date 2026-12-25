@@ -63,7 +63,7 @@ export function PatientPortalClient({ locale }: PatientPortalClientProps) {
         <div className={cn('mb-5 sm:mb-6 text-center max-w-2xl mx-auto', isRTL && 'text-center')}>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B4F9E]/10 dark:bg-sky-950/60 border border-[#0B4F9E]/20 text-[#0B4F9E] dark:text-sky-300 text-xs font-semibold mb-3">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>{isUrdu ? 'راضی تصدیق شدہ ای سروسز' : 'Verified Raazi E-Services'}</span>
+            <span>{isUrdu ? 'رازی تصدیق شدہ ای سروسز' : 'Verified Raazi E-Services'}</span>
           </div>
 
           <h1 className={cn('text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight', isUrdu ? 'font-urdu-heading text-3xl sm:text-4xl leading-[1.6]' : 'font-heading')}>
@@ -72,7 +72,7 @@ export function PatientPortalClient({ locale }: PatientPortalClientProps) {
 
           <p className={cn('mt-3 text-slate-600 dark:text-zinc-400 text-xs sm:text-sm sm:leading-relaxed', isUrdu && 'font-urdu text-xs leading-relaxed')}>
             {isUrdu
-              ? 'اپنے ٹوکن یا ایم آر نمبر کے ذریعے الخدمت راضی ہسپتال کے تصدیق شدہ تشخیصی نظام سے لیب رپورٹس حاصل کریں اور گھر بیٹھے ہسپتال سہولیات سے استفادہ کریں۔'
+              ? 'اپنے ٹوکن یا ایم آر نمبر کے ذریعے الخدمت رازی ہسپتال کے تصدیق شدہ تشخیصی نظام سے لیب رپورٹس حاصل کریں اور گھر بیٹھے ہسپتال سہولیات سے استفادہ کریں۔'
               : 'Access your official pathology test reports and diagnostic results directly through our secure online system.'}
           </p>
         </div>
@@ -193,7 +193,7 @@ export function PatientPortalClient({ locale }: PatientPortalClientProps) {
                   <Pill className="w-5 h-5" />
                 </div>
                 <h4 className={cn('font-bold text-sm text-slate-900 dark:text-white whitespace-nowrap overflow-hidden text-ellipsis', isUrdu && 'font-urdu text-sm')}>
-                  {isUrdu ? 'راضی ای فارمیسی اور ای لیب' : 'Raazi E-Pharmacy & E-Lab'}
+                  {isUrdu ? 'رازی ای فارمیسی اور ای لیب' : 'Raazi E-Pharmacy & E-Lab'}
                 </h4>
                 <p className={cn('text-xs text-slate-500 dark:text-zinc-400 mt-1', isUrdu && 'font-urdu text-xs')}>
                   {isUrdu ? 'گھر پر تصدیق شدہ ادویات کی فوری ترسیل' : 'Door-to-door delivery for genuine medicines across Rawalpindi.'}
@@ -217,7 +217,7 @@ export function PatientPortalClient({ locale }: PatientPortalClientProps) {
                   <Microscope className="w-5 h-5" />
                 </div>
                 <h4 className={cn('font-bold text-sm text-slate-900 dark:text-white', isUrdu && 'font-urdu text-sm')}>
-                  {isUrdu ? (diagCard?.titleUr || 'راضی ڈائیگنوسٹکس') : (diagCard?.titleEn || 'Raazi Diagnostics')}
+                  {isUrdu ? (diagCard?.titleUr || 'رازی ڈائیگنوسٹکس') : (diagCard?.titleEn || 'Raazi Diagnostics')}
                 </h4>
                 <p className={cn('text-xs text-slate-500 dark:text-zinc-400 mt-1', isUrdu && 'font-urdu text-xs')}>
                   {isUrdu

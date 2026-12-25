@@ -56,7 +56,10 @@ const DURATION_PRESETS = [10, 15, 20, 30, 45, 60]
 
 export function ConsultantBookingControls() {
   const [consultants, setConsultants] = useState<ConsultantData[]>([])
-  const [departments, setDepartments] = useState<{ id: number; name: string }[]>([])
+  const [departments, setDepartments] = useState<{ id: number; name: string; slug?: string; isHiddenForBooking?: boolean; feeDisplay?: string | null }[]>([])
+  const [showDeptStrip, setShowDeptStrip] = useState(true)
+  const [updatingDeptId, setUpdatingDeptId] = useState<number | null>(null)
+  const [feeDrafts, setFeeDrafts] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedDept, setSelectedDept] = useState('all')
@@ -95,6 +98,53 @@ export function ConsultantBookingControls() {
   useEffect(() => {
     fetchConsultants()
   }, [fetchConsultants])
+
+  // Handle Toggle Separate Department Visibility
+  async function handleToggleDeptVisibility(dept: { id: number; name: string; slug?: string; isHiddenForBooking?: boolean }) {
+    setUpdatingDeptId(dept.id)
+    const nextHidden = !dept.isHiddenForBooking
+    try {
+      const res = await fetch('/api/appointments/staff/departments/toggle-visibility', {
+        method: 'POST',
+        credentials: 'include',
+        headers: getStaffAuthBearerHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ departmentId: dept.id, departmentSlug: dept.slug || '', hidden: nextHidden }),
+      })
+      const data = await res.json()
+      if (data.success) {
+        setDepartments((prev) => prev.map((d) => (d.id === dept.id ? { ...d, isHiddenForBooking: nextHidden } : d)))
+        showToast(nextHidden ? `${dept.name} hidden from online booking.` : `${dept.name} visible in online booking.`)
+      } else {
+        showToast(data.error || 'Permission denied or update failed.', 'error')
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Network error updating department visibility', 'error')
+    } finally {
+      setUpdatingDeptId(null)
+    }
+  }
+
+  // Handle Verified Fee Save (blank clears to Payable at Counter)
+  async function handleSaveDeptFee(deptId: number) {
+    const val = (feeDrafts[`dept_${deptId}`] ?? '').trim()
+    try {
+      const res = await fetch('/api/appointments/staff/fees', {
+        method: 'POST',
+        credentials: 'include',
+        headers: getStaffAuthBearerHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ scope: 'dept', id: deptId, feeDisplay: val }),
+      })
+      const data = await res.json()
+      if (data.success) {
+        setDepartments((prev) => prev.map((d) => (d.id === deptId ? { ...d, feeDisplay: data.feeDisplay } : d)))
+        showToast(data.feeDisplay ? `Fee saved: ${data.feeDisplay}` : 'Fee reset to Payable at Counter.')
+      } else {
+        showToast(data.error || 'Permission denied or failed saving fee.', 'error')
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Error saving fee', 'error')
+    }
+  }
 
   // Handle Toggle Consultant Visibility
   async function handleToggleVisibility(doctorId: number, currentHidden: boolean) {
@@ -263,6 +313,74 @@ export function ConsultantBookingControls() {
           <span>Refresh Data</span>
         </button>
       </div>
+
+      {/* Separate Department Visibility & Fee Controls */}
+      {departments.length > 0 && (
+        <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 shadow-xs overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowDeptStrip((v) => !v)}
+            className="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-neutral-800 dark:text-zinc-200 hover:bg-neutral-50 dark:hover:bg-zinc-800/60 cursor-pointer"
+          >
+            <span className="flex items-center gap-2">
+              <Building2 className="h-4 w-4 text-[#0B4F9E] dark:text-sky-400" />
+              <span>Department Visibility & Fees (Independent from Doctors)</span>
+            </span>
+            <span className="text-[11px] font-medium text-neutral-500">
+              {showDeptStrip ? 'Hide' : 'Show'} ({departments.filter((d) => d.isHiddenForBooking).length} hidden)
+            </span>
+          </button>
+
+          {showDeptStrip && (
+            <div className="px-4 pb-4 pt-2 border-t border-neutral-100 dark:border-zinc-800 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {departments.map((d) => (
+                <div
+                  key={d.id}
+                  className={cn(
+                    'p-3 rounded-xl border flex flex-col gap-2 text-xs',
+                    d.isHiddenForBooking
+                      ? 'bg-rose-50/40 dark:bg-rose-950/15 border-rose-200 dark:border-rose-900/50'
+                      : 'bg-neutral-50/50 dark:bg-zinc-900 border-neutral-200 dark:border-zinc-800'
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-neutral-900 dark:text-zinc-100 truncate">{d.name}</span>
+                    <button
+                      type="button"
+                      disabled={updatingDeptId === d.id}
+                      onClick={() => handleToggleDeptVisibility(d)}
+                      className={cn(
+                        'px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 cursor-pointer',
+                        d.isHiddenForBooking
+                          ? 'bg-rose-600 text-white border-rose-600'
+                          : 'bg-emerald-600 text-white border-emerald-600'
+                      )}
+                    >
+                      {d.isHiddenForBooking ? 'Hidden' : 'Visible'}
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={feeDrafts[`dept_${d.id}`] ?? d.feeDisplay ?? ''}
+                      onChange={(e) => setFeeDrafts((prev) => ({ ...prev, [`dept_${d.id}`]: e.target.value }))}
+                      placeholder="Fee (blank = Counter)"
+                      className="flex-1 min-w-0 px-2 py-1 rounded-lg border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-[11px]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleSaveDeptFee(d.id)}
+                      className="px-2 py-1 rounded-lg bg-[#0B4F9E] text-white text-[10px] font-bold cursor-pointer"
+                    >
+                      Set
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Filter Toolbar */}
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 shadow-xs">

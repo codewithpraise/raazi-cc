@@ -47,7 +47,7 @@ export function AccreditationsSection({ locale }: AccreditationsSectionProps) {
 
           <p className={cn('text-sm sm:text-base text-neutral-600 dark:text-zinc-300 mt-3 leading-relaxed', isUrdu && 'font-urdu text-sm leading-relaxed')}>
             {isUrdu
-              ? 'الخدمت راضی ہسپتال راولپنڈی پنجاب ہیلتھ کیئر کمیشن (پی ایچ سی) کے ریگولر کیٹیگری ۱ لائسنس اور آئی ایس او ۹۰۰۱:۲۰۱۵ سرٹیفیکیشن کے تحت خدمات انجام دے رہا ہے۔ تمام متعلقہ لائسنسز عوام کے معائنے کے لیے دستیاب ہیں۔'
+              ? 'الخدمت رازی ہسپتال راولپنڈی پنجاب ہیلتھ کیئر کمیشن (پی ایچ سی) کے ریگولر کیٹیگری ۱ لائسنس اور آئی ایس او ۹۰۰۱:۲۰۱۵ سرٹیفیکیشن کے تحت خدمات انجام دے رہا ہے۔ تمام متعلقہ لائسنسز عوام کے معائنے کے لیے دستیاب ہیں۔'
               : (phcCustomSummary ||
                 `Alkhidmat Raazi Hospital operates under the stringent clinical governance standards of the Punjab Healthcare Commission (PHC Regular Category I License #${phcNo}), ISO 9001:2015, PBTA Category A, and the College of Physicians & Surgeons Pakistan (CPSP).`)}
           </p>

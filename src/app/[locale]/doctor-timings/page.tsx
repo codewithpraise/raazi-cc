@@ -30,10 +30,10 @@ export async function generateMetadata({ params }: DoctorTimingsPageProps): Prom
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? 'ڈاکٹرز کے اوقات کار و او پی ڈی شیڈول — الخدمت راضی ہسپتال راولپنڈی'
+      ? 'ڈاکٹرز کے اوقات کار و او پی ڈی شیڈول — الخدمت رازی ہسپتال راولپنڈی'
       : 'Doctor Timings & OPD Schedule — Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
-      ? 'الخدمت راضی ہسپتال راولپنڈی میں او پی ڈی کلینکس، کنسلٹنٹس کے اوقات اور شفٹ کا شیڈول۔'
+      ? 'الخدمت رازی ہسپتال راولپنڈی میں او پی ڈی کلینکس، کنسلٹنٹس کے اوقات اور شفٹ کا شیڈول۔'
       : 'Official OPD timings, consultant clinic schedules, and 2-shift roster at Alkhidmat Raazi Hospital Rawalpindi.',
   }
 }
@@ -100,7 +100,7 @@ export default async function DoctorTimingsPage({ params }: DoctorTimingsPagePro
             </h1>
             <p className={cn('text-neutral-600 dark:text-zinc-400 text-sm sm:text-base mt-3 leading-relaxed', isUrdu && 'font-urdu text-sm leading-relaxed')}>
               {isUrdu
-                ? 'الخدمت راضی ہسپتال راولپنڈی میں او پی ڈی کلینکس دو شفٹوں میں منعقد ہوتے ہیں۔ پیر تا ہفتہ صبح ۸:۰۰ تا رات ۱۰:۰۰ بجے تک کنسلٹنٹس دستیاب ہیں۔'
+                ? 'الخدمت رازی ہسپتال راولپنڈی میں او پی ڈی کلینکس دو شفٹوں میں منعقد ہوتے ہیں۔ پیر تا ہفتہ صبح ۸:۰۰ تا رات ۱۰:۰۰ بجے تک کنسلٹنٹس دستیاب ہیں۔'
                 : 'Outpatient clinics at Alkhidmat Raazi Hospital Rawalpindi operate across two structured daily shifts: Morning (8:00 AM – 2:00 PM) and Evening (2:00 PM – 10:00 PM), Monday to Saturday.'}
             </p>
           </div>

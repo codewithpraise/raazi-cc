@@ -28,7 +28,7 @@ async function run() {
     // Import facilities
     const defaultFacility = {
       name: 'Alkhidmat Raazi Hospital Rawalpindi',
-      nameUrdu: 'الخدمت راضی ہسپتال راولپنڈی',
+      nameUrdu: 'الخدمت رازی ہسپتال راولپنڈی',
       shortName: 'Main Hospital',
       slug: 'main-hospital',
       facilityType: 'main_hospital',

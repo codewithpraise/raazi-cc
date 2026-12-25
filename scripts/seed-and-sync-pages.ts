@@ -7,23 +7,23 @@ const ALL_PAGES = [
   {
     slug: 'home',
     titleEn: 'Alkhidmat Raazi Hospital — Central Healthcare Portal',
-    titleUr: 'الخدمت راضی ہسپتال — مرکزی ہیلتھ کیئر پورٹل',
+    titleUr: 'الخدمت رازی ہسپتال — مرکزی ہیلتھ کیئر پورٹل',
     excerptEn: 'Alkhidmat Raazi Hospital Rawalpindi is a 250-bed non-profit general teaching hospital providing 24/7 emergency, specialized OPD clinics, and diagnostic care.',
-    excerptUr: 'الخدمت راضی ہسپتال راولپنڈی ۲۵۰ بستروں پر مشتمل فلاحی تدریسی ہسپتال ہے جو ۲۴ گھنٹے ایمرجنسی، ماہرین کلینکس اور جدید تشخیصی سہولیات فراہم کرتا ہے۔',
+    excerptUr: 'الخدمت رازی ہسپتال راولپنڈی ۲۵۰ بستروں پر مشتمل فلاحی تدریسی ہسپتال ہے جو ۲۴ گھنٹے ایمرجنسی، ماہرین کلینکس اور جدید تشخیصی سہولیات فراہم کرتا ہے۔',
   },
   {
     slug: 'about',
     titleEn: 'About Us — Alkhidmat Raazi Hospital',
-    titleUr: 'ہمارے بارے میں — الخدمت راضی ہسپتال',
+    titleUr: 'ہمارے بارے میں — الخدمت رازی ہسپتال',
     excerptEn: 'Established in 2006, Alkhidmat Raazi Hospital is a 250-bed non-profit teaching healthcare institution serving Rawalpindi and surrounding regions.',
-    excerptUr: '۲۰۰۶ سے قائم شدہ، الخدمت راضی ہسپتال راولپنڈی میں ۲۵۰ بستروں پر مشتمل ایک معیاری فلاحی ہسپتال ہے۔',
+    excerptUr: '۲۰۰۶ سے قائم شدہ، الخدمت رازی ہسپتال راولپنڈی میں ۲۵۰ بستروں پر مشتمل ایک معیاری فلاحی ہسپتال ہے۔',
   },
   {
     slug: 'management',
     titleEn: 'Our Management & Governance',
     titleUr: 'ہمارا نظم و نسق و بورڈ',
     excerptEn: 'Board of Governors, institutional leadership, and clinical administration governing Alkhidmat Raazi Hospital Rawalpindi.',
-    excerptUr: 'الخدمت راضی ہسپتال راولپنڈی کی انتظامیہ، بورڈ آف گورنرز اور میڈیکل سپرنٹنڈنٹ۔',
+    excerptUr: 'الخدمت رازی ہسپتال راولپنڈی کی انتظامیہ، بورڈ آف گورنرز اور میڈیکل سپرنٹنڈنٹ۔',
   },
   {
     slug: 'contact',
@@ -44,7 +44,7 @@ const ALL_PAGES = [
     titleEn: 'Careers & Faculty Opportunities',
     titleUr: 'ملازمت کے مواقع و فیکلٹی',
     excerptEn: 'Professional medical, nursing, allied health, and administrative employment opportunities at Raazi Hospital.',
-    excerptUr: 'الخدمت راضی ہسپتال راولپنڈی میں ڈاکٹرز، نرسنگ اور انتظامی عملے کے لیے ملازمت کے مواقع۔',
+    excerptUr: 'الخدمت رازی ہسپتال راولپنڈی میں ڈاکٹرز، نرسنگ اور انتظامی عملے کے لیے ملازمت کے مواقع۔',
   },
   {
     slug: 'e-services',
@@ -70,7 +70,7 @@ const ALL_PAGES = [
   {
     slug: 'blood-bank',
     titleEn: 'Alkhidmat Raazi Diagnostic & Blood Bank',
-    titleUr: 'الخدمت راضی تشخیصی لیبارٹری و بلڈ بینک',
+    titleUr: 'الخدمت رازی تشخیصی لیبارٹری و بلڈ بینک',
     excerptEn: 'Certified 24/7 Blood Bank, screened blood components, volunteer donor drives, and automated pathology.',
     excerptUr: 'چوبیس گھنٹے تصدیق شدہ بلڈ بینک، بلڈ سکریننگ اور خون کی فوری دستیابی۔',
   },
@@ -107,14 +107,14 @@ const ALL_PAGES = [
     titleEn: 'Clinical Services & Diagnostic Facilities Overview',
     titleUr: 'طبی سہولیات و تشخیصی شعبہ جات',
     excerptEn: 'Comprehensive range of 25 specialized clinical services from Inpatient Wards and Dialysis to NICU and Laparoscopy.',
-    excerptUr: 'الخدمت راضی ہسپتال کی تمام ۲۵ بنیادی اور خصوصی طبی سہولیات کی تفصیلات۔',
+    excerptUr: 'الخدمت رازی ہسپتال کی تمام ۲۵ بنیادی اور خصوصی طبی سہولیات کی تفصیلات۔',
   },
   {
     slug: 'doctors',
     titleEn: 'Medical Specialists & Consultant Faculty',
     titleUr: 'ماہر معالجین و کنسلٹنٹس فیکلٹی',
     excerptEn: '159 verified PM&DC specialist doctors, professors, and surgeons across 25 medical disciplines.',
-    excerptUr: 'الخدمت راضی ہسپتال کے ۱۵۹ مستند کنسلٹنٹس، پروفیسر صاحبان اور سرجنز کی فہرست۔',
+    excerptUr: 'الخدمت رازی ہسپتال کے ۱۵۹ مستند کنسلٹنٹس، پروفیسر صاحبان اور سرجنز کی فہرست۔',
   },
 ]
 
@@ -215,7 +215,7 @@ async function seedAndSyncPages() {
           page.titleUr,
           page.excerptUr,
           JSON.stringify(makeLexicalContent(page.excerptUr)),
-          `${page.titleUr} | الخدمت راضی ہسپتال`,
+          `${page.titleUr} | الخدمت رازی ہسپتال`,
           page.excerptUr,
         ]
       )
@@ -263,7 +263,7 @@ async function seedAndSyncPages() {
           page.titleUr,
           page.excerptUr,
           JSON.stringify(makeLexicalContent(page.excerptUr)),
-          `${page.titleUr} | الخدمت راضی ہسپتال`,
+          `${page.titleUr} | الخدمت رازی ہسپتال`,
           page.excerptUr,
         ]
       )

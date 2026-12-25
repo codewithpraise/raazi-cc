@@ -18,7 +18,7 @@ export async function generateMetadata({
 
   return {
     title: isUrdu
-      ? 'او پی ڈی اپوائنٹمنٹ ٹریکنگ و ڈیجیٹل ٹوکن | الخدمت راضی ہسپتال راولپنڈی'
+      ? 'او پی ڈی اپوائنٹمنٹ ٹریکنگ و ڈیجیٹل ٹوکن | الخدمت رازی ہسپتال راولپنڈی'
       : 'Track OPD Appointment & Digital Token Pass | Alkhidmat Raazi Hospital',
     description: isUrdu
       ? 'اپنا ریفرنس نمبر درج کر کے او پی ڈی اپوائنٹمنٹ کی تصدیقی صورتحال دیکھیں یا ہسپتال تشریف لانے کے لیے ڈیجیٹل ٹوکن پاس پرنٹ کریں۔'

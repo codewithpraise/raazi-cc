@@ -110,7 +110,7 @@ export function Footer() {
               </div>
               <div className={isRTL ? 'text-right' : ''}>
                 <div className={cn('font-bold text-white text-lg leading-tight tracking-tight', locale === 'ur' ? 'font-urdu-heading text-xl leading-snug' : 'font-heading')}>
-                  {locale === 'ur' ? 'الخدمت راضی ہسپتال' : 'Alkhidmat Raazi Hospital'}
+                  {locale === 'ur' ? 'الخدمت رازی ہسپتال' : 'Alkhidmat Raazi Hospital'}
                 </div>
                 <div className={cn('text-sky-400 font-semibold leading-tight mt-0.5', locale === 'ur' ? 'font-urdu text-xs' : 'text-[11px] uppercase tracking-wider')}>
                   {locale === 'ur' ? 'راولپنڈی · غیر منافع بخش طبی خدمت' : 'Rawalpindi · Not-for-Profit Healthcare'}

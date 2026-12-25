@@ -25,14 +25,15 @@ export function DonateFloatingButton({ locale = 'en' }: DonateFloatingButtonProp
           'border-2 border-white/50',
           'shadow-[0_4px_24px_rgba(200,16,46,0.6)] hover:shadow-[0_6px_32px_rgba(200,16,46,0.85)]',
           'transition-transform duration-200 hover:scale-105 active:scale-95',
-          'h-12 px-4 sm:h-auto sm:py-2.5 sm:px-4.5',
+          'h-10 px-3.5 sm:h-auto sm:py-2.5 sm:px-4.5',
           isUrdu && 'font-urdu'
         )}
         style={{
           position: 'fixed',
-          right: 'clamp(1rem, 3vw, 2rem)',
-          left: 'auto',
-          bottom: 'var(--raazi-support-bottom, 92px)',
+          ...(isUrdu
+            ? { left: 'clamp(0.75rem, 2.5vw, 2rem)', right: 'auto' }
+            : { right: 'clamp(0.75rem, 2.5vw, 2rem)', left: 'auto' }),
+          bottom: 'var(--raazi-support-bottom, 78px)',
           zIndex: 2147483647,
           display: 'flex',
           visibility: 'visible',

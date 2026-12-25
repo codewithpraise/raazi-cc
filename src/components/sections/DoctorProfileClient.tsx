@@ -73,7 +73,7 @@ export function DoctorProfileClient({
   const pmdcDisplay = doctor.pmdcNumber || (doctor as any).pmdc || ''
   const contactPhone = doctor.contactPhone || '051-111-122-333'
   const locationText = isUrdu
-    ? doctor.locationUr || doctor.displayLocationNameUr || 'الخدمت راضی ہسپتال'
+    ? doctor.locationUr || doctor.displayLocationNameUr || 'الخدمت رازی ہسپتال'
     : doctor.locationEn || doctor.displayLocationName || 'Al-Khidmat Raazi Hospital'
   const blockRoomText =
     schedule.todayLocationCode ||
@@ -252,7 +252,7 @@ export function DoctorProfileClient({
                       </span>
                       {doctor.blockCode === 'R-11' && (
                         <span className={cn('block text-[11px] text-amber-600 dark:text-amber-400 font-medium mt-1 italic', isUrdu && 'font-urdu text-[11px]')}>
-                          {isUrdu ? 'آر ۱۱ الخدمت راضی ہسپتال کی عمارت ہے۔ گوگل میپس پر اندراج کا عمل جاری ہے۔' : 'R-11 is a Raazi Hospital building. Google Maps listing pending.'}
+                          {isUrdu ? 'آر ۱۱ الخدمت رازی ہسپتال کی عمارت ہے۔ گوگل میپس پر اندراج کا عمل جاری ہے۔' : 'R-11 is a Raazi Hospital building. Google Maps listing pending.'}
                         </span>
                       )}
                       {blockRoomText && (
@@ -385,7 +385,7 @@ export function DoctorProfileClient({
                 </div>
                 {doctor.blockCode === 'R-11' && (
                   <p className={cn('text-[11px] text-amber-600 dark:text-amber-400 font-medium italic', isUrdu && 'font-urdu text-[11px]')}>
-                    {isUrdu ? 'آر ۱۱ الخدمت راضی ہسپتال کی عمارت ہے۔ گوگل میپس پر اندراج کا عمل جاری ہے۔' : 'R-11 is a Raazi Hospital building. Google Maps listing pending.'}
+                    {isUrdu ? 'آر ۱۱ الخدمت رازی ہسپتال کی عمارت ہے۔ گوگل میپس پر اندراج کا عمل جاری ہے۔' : 'R-11 is a Raazi Hospital building. Google Maps listing pending.'}
                   </p>
                 )}
                 <Link

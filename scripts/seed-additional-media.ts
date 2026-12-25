@@ -51,7 +51,7 @@ async function seedMore() {
           filesize, width, height, focal_x, focal_y,
           prefix, created_at, updated_at
         ) VALUES (
-          $1, 'الخدمت راضی ہسپتال راولپنڈی', $2, 'Alkhidmat Raazi Hospital Media Center', true,
+          $1, 'الخدمت رازی ہسپتال راولپنڈی', $2, 'Alkhidmat Raazi Hospital Media Center', true,
           $3, $3, $4, $5,
           $6, $7, $8, 50, 50,
           'media', NOW(), NOW()

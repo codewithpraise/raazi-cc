@@ -99,7 +99,7 @@ export function DiagnosticTestDirectory({ locale }: DiagnosticTestDirectoryProps
 
           <p className={cn('text-sm text-neutral-600 dark:text-zinc-400 mt-2 leading-relaxed', isUrdu && 'font-urdu text-sm')}>
             {isUrdu
-              ? 'الخدمت راضی ہسپتال کی ۳۴۹ مصدقہ تشخیصی ٹیسٹوں کی مکمل فہرست۔ غیر منافع بخش رعایتی نرخ، نمونہ جمع کروانے کے بعد رپورٹ کی تیاری کا درست وقت اور تیاری کی شرائط۔'
+              ? 'الخدمت رازی ہسپتال کی ۳۴۹ مصدقہ تشخیصی ٹیسٹوں کی مکمل فہرست۔ غیر منافع بخش رعایتی نرخ، نمونہ جمع کروانے کے بعد رپورٹ کی تیاری کا درست وقت اور تیاری کی شرائط۔'
               : 'Complete directory of 349 verified pathology tests at non-profit subsidized rates. Search transparent PKR pricing, verified sample requirements, and turnaround times (TAT).'}
           </p>
         </div>
@@ -108,7 +108,7 @@ export function DiagnosticTestDirectory({ locale }: DiagnosticTestDirectoryProps
         <div className="shrink-0 flex flex-col sm:flex-row gap-3">
           <button
             type="button"
-            onClick={() => confirmExternal('http://124.109.36.27/HMIS/pathology/Patient_Search_Final_Report.aspx', 'Alkhidmat Raazi Lab Portal', 'الخدمت راضی آن لائن لیب پورٹل', isUrdu)}
+            onClick={() => confirmExternal('http://124.109.36.27/HMIS/pathology/Patient_Search_Final_Report.aspx', 'Alkhidmat Raazi Lab Portal', 'الخدمت رازی آن لائن لیب پورٹل', isUrdu)}
             className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl btn-blue text-white font-semibold text-xs transition-all shadow-md active:scale-95 cursor-pointer"
           >
             <FileText className="w-4 h-4" />
@@ -197,7 +197,7 @@ export function DiagnosticTestDirectory({ locale }: DiagnosticTestDirectoryProps
             )}
           >
             <Activity className="w-3 h-3" />
-            <span>{isUrdu ? 'راضی ان ہاؤس لیب (۲۲۰)' : 'In-House Rapid Lab (220)'}</span>
+            <span>{isUrdu ? 'رازی ان ہاؤس لیب (۲۲۰)' : 'In-House Rapid Lab (220)'}</span>
           </button>
 
           <button
@@ -285,7 +285,7 @@ export function DiagnosticTestDirectory({ locale }: DiagnosticTestDirectoryProps
                         )}
                       >
                         {t.category === 'LABORATORY'
-                          ? (isUrdu ? 'راضی لیب' : 'Raazi Lab')
+                          ? (isUrdu ? 'رازی لیب' : 'Raazi Lab')
                           : (isUrdu ? 'آئی ڈی سی ریفرنس' : 'IDC Partner')}
                       </span>
                     </td>
@@ -383,7 +383,7 @@ export function DiagnosticTestDirectory({ locale }: DiagnosticTestDirectoryProps
             </h3>
             <p className="text-neutral-600 dark:text-zinc-400">
               {isUrdu
-                ? 'راضی ڈائگنوسٹکس، ۹-بی-۱ سیٹلائٹ ٹاؤن راولپنڈی — چوبیس گھنٹے سیمپل کلیکشن'
+                ? 'رازی ڈائگنوسٹکس، ۹-بی-۱ سیٹلائٹ ٹاؤن راولپنڈی — چوبیس گھنٹے سیمپل کلیکشن'
                 : 'Al-Khidmat Raazi Diagnostics, 9-B-1 Satellite Town Rawalpindi · 24/7 Phlebotomy'}
             </p>
           </div>

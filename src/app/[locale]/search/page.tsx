@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${isUrdu ? 'تلاش' : 'Search Directory'} | Raazi Hospital Rawalpindi`,
     description: isUrdu
-      ? 'راضی ہسپتال کے ڈاکٹرز، شعبہ جات، تشخیصی خدمات اور مقامات تلاش کریں۔'
+      ? 'رازی ہسپتال کے ڈاکٹرز، شعبہ جات، تشخیصی خدمات اور مقامات تلاش کریں۔'
       : 'Search Raazi Hospital doctors, clinical departments, services, and facility locations.',
   }
 }

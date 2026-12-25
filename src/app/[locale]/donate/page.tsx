@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? 'عطیات و زکوٰۃ پورٹل — الخدمت راضی ہسپتال راولپنڈی'
+      ? 'عطیات و زکوٰۃ پورٹل — الخدمت رازی ہسپتال راولپنڈی'
       : 'Donate & Zakat Portal — Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'آپ کا عطیہ اور زکوٰۃ نادار مریضوں کو مفت علاج، آپریشن اور ادویات فراہم کرتا ہے۔ شریعہ کمپلائنٹ زکوٰۃ فنڈ۔'
@@ -86,7 +86,7 @@ export default async function DonatePage({
                 isUrdu && 'font-urdu text-base sm:text-lg leading-[2.1]'
               )}>
                 {isUrdu
-                  ? 'الخدمت راضی ہسپتال راولپنڈی میں زکوٰۃ اور صدقات کی مکمل شفافیت کے ساتھ مستحق مریضوں کے بڑے آپریشنز، کینسر و ڈائیلاسز کے ادویات اور ہنگامی نگہداشت کی کفالت کی جاتی ہے۔'
+                  ? 'الخدمت رازی ہسپتال راولپنڈی میں زکوٰۃ اور صدقات کی مکمل شفافیت کے ساتھ مستحق مریضوں کے بڑے آپریشنز، کینسر و ڈائیلاسز کے ادویات اور ہنگامی نگہداشت کی کفالت کی جاتی ہے۔'
                   : 'Shariah-vetted healthcare Zakat fund providing emergency surgeries, regular dialysis cycles, and essential pharmaceuticals to families who cannot afford clinical costs.'}
               </p>
             </div>

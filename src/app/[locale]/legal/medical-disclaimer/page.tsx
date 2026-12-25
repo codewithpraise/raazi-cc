@@ -15,10 +15,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? 'طبی معلوماتی دستبرداری (ڈسکلیمر) — الخدمت راضی ہسپتال راولپنڈی'
+      ? 'طبی معلوماتی دستبرداری (ڈسکلیمر) — الخدمت رازی ہسپتال راولپنڈی'
       : 'Medical Information Disclaimer — Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
-      ? 'راضی ہسپتال کی ویب سائٹ پر فراہم کردہ معلومات صرف عوامی آگاہی اور رہنمائی کے لیے ہیں۔ یہ کسی ڈاکٹر کے براہ راست معائنے کا نعم البدل نہیں۔'
+      ? 'رازی ہسپتال کی ویب سائٹ پر فراہم کردہ معلومات صرف عوامی آگاہی اور رہنمائی کے لیے ہیں۔ یہ کسی ڈاکٹر کے براہ راست معائنے کا نعم البدل نہیں۔'
       : 'Medical disclaimer for the Raazi Hospital digital platform. Content is for informational and wayfinding guidance only, not a clinical diagnostic consultation.',
   }
 }
@@ -134,7 +134,7 @@ export default async function MedicalDisclaimerPage({ params }: Props) {
                 </h2>
                 <p>
                   {isUrdu
-                    ? 'اگرچہ الخدمت راضی ہسپتال ڈاکٹروں کے کلینک اوقات اور فیس کی درستگی کو برقرار رکھنے کی ہر ممکن کوشش کرتا ہے، تاہم ڈاکٹروں کی ہنگامی مصروفیات یا ایمرجنسی سرجری کی وجہ سے شیڈول میں وقتی تبدیلی ممکن ہے۔ کسی بھی مخصوص ڈاکٹر کو دکھانے سے قبل ہسپتال استقبالیہ پر فون (051-111-122-333) کر کے تصدیق کی جا سکتی ہے۔'
+                    ? 'اگرچہ الخدمت رازی ہسپتال ڈاکٹروں کے کلینک اوقات اور فیس کی درستگی کو برقرار رکھنے کی ہر ممکن کوشش کرتا ہے، تاہم ڈاکٹروں کی ہنگامی مصروفیات یا ایمرجنسی سرجری کی وجہ سے شیڈول میں وقتی تبدیلی ممکن ہے۔ کسی بھی مخصوص ڈاکٹر کو دکھانے سے قبل ہسپتال استقبالیہ پر فون (051-111-122-333) کر کے تصدیق کی جا سکتی ہے۔'
                     : 'While Alkhidmat Raazi Hospital strives to keep consultant clinic timings, department locations, and contact details accurate and verified, clinical schedules remain subject to emergency on-call commitments. Patients are encouraged to verify consultant availability with the main reception at 051-111-122-333 prior to travelling.'}
                 </p>
               </section>

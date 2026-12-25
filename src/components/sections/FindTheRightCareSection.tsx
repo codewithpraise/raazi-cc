@@ -37,7 +37,7 @@ export function FindTheRightCareSection({ locale }: FindTheRightCareSectionProps
     { nameEn: 'Orthopedics & Trauma', nameUr: 'شعبہ ہڈی و جوڑ سرجری', icon: <Bone className="h-5 w-5 text-brand-blue-900" />, locEn: 'Main Hospital · Floor 1', locUr: 'مرکزی ہسپتال · پہلی منزل', href: '/departments/orthopedics' },
     { nameEn: 'Obstetrics & Maternity', nameUr: 'شعبہ امراض نسواں و زچگی', icon: <Activity className="h-5 w-5 text-brand-blue-900" />, locEn: 'Main Hospital · Floor 2', locUr: 'مرکزی ہسپتال · دوسری منزل', href: '/departments/gynecology' },
     { nameEn: 'General Surgery', nameUr: 'شعبہ جنرل سرجری', icon: <Layers className="h-5 w-5 text-brand-blue-900" />, locEn: 'Main Hospital · Floor 1', locUr: 'مرکزی ہسپتال · پہلی منزل', href: '/departments/general-surgery' },
-    { nameEn: 'Ophthalmology', nameUr: 'شعبہ امراض چشم', icon: <Stethoscope className="h-5 w-5 text-brand-blue-900" />, locEn: 'Raazi Medical Centre', locUr: 'راضی میڈیکل سینٹر', href: '/departments/ophthalmology' },
+    { nameEn: 'Ophthalmology', nameUr: 'شعبہ امراض چشم', icon: <Stethoscope className="h-5 w-5 text-brand-blue-900" />, locEn: 'Raazi Medical Centre', locUr: 'رازی میڈیکل سینٹر', href: '/departments/ophthalmology' },
   ]
 
   const SERVICES = [

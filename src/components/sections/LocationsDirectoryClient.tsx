@@ -97,7 +97,7 @@ export function LocationsDirectoryClient({ locale }: LocationsDirectoryClientPro
         <div className="mb-6 sm:mb-8 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#052E5C] via-[#0B4F9E] to-[#052E5C] text-white shadow-xl relative overflow-hidden">
           <div className="relative z-10 max-w-3xl">
             <h1 className={cn('text-2xl sm:text-4xl font-extrabold tracking-tight', isUrdu ? 'font-urdu-heading text-2xl sm:text-3xl leading-[1.6]' : 'font-heading')}>
-              {isUrdu ? 'الخدمت راضی ہسپتال (مرکزی کیمپس)' : 'Alkhidmat Raazi Hospital (Main Campus)'}
+              {isUrdu ? 'الخدمت رازی ہسپتال (مرکزی کیمپس)' : 'Alkhidmat Raazi Hospital (Main Campus)'}
             </h1>
           </div>
         </div>
@@ -107,7 +107,7 @@ export function LocationsDirectoryClient({ locale }: LocationsDirectoryClientPro
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#E4E8EE] dark:border-zinc-800">
             <div>
               <span className={cn('text-[11px] font-bold uppercase tracking-wider text-[#0B4F9E] dark:text-sky-400 block mb-1', isUrdu && 'font-urdu tracking-normal')}>
-                {isUrdu ? 'راضی ہسپتال کیمپس ڈائریکٹری' : 'Official Hospital Campus Blocks'}
+                {isUrdu ? 'رازی ہسپتال کیمپس ڈائریکٹری' : 'Official Hospital Campus Blocks'}
               </span>
               <h2 className={cn('text-xl sm:text-2xl font-bold text-slate-900 dark:text-white', isUrdu ? 'font-urdu-heading text-xl leading-[1.6]' : 'font-heading')}>
                 {isUrdu ? 'تمام کیمپس بلاکس اور نقشہ جات' : 'All Campus Blocks (R-1 to R-10)'}
@@ -332,7 +332,7 @@ export function LocationsDirectoryClient({ locale }: LocationsDirectoryClientPro
                           <span>{isUrdu ? 'گوگل میپس لسٹنگ زیر تکمیل' : 'Google Maps listing pending'}</span>
                         </button>
                         <p className={cn('text-[11px] text-amber-600 dark:text-amber-400 text-center font-medium italic', isUrdu && 'font-urdu text-[11px]')}>
-                          {isUrdu ? 'آر ۱۱ الخدمت راضی ہسپتال کی بلڈنگ ہے۔ گوگل میپس لسٹنگ کا عمل جاری ہے۔' : 'R-11 is a Raazi Hospital building. Google Maps listing pending.'}
+                          {isUrdu ? 'آر ۱۱ الخدمت رازی ہسپتال کی بلڈنگ ہے۔ گوگل میپس لسٹنگ کا عمل جاری ہے۔' : 'R-11 is a Raazi Hospital building. Google Maps listing pending.'}
                         </p>
                       </div>
                     )}

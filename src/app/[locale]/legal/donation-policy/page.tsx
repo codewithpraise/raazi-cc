@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${isUrdu ? 'عطیات، زکوٰۃ اور مالی شفافیت کی پالیسی' : 'Donations, Zakat Governance & Financial Transparency'} | ${HOSPITAL_CONFIG.institution.nameEn}`,
     description: isUrdu
-      ? 'پنجاب چیریٹی کمیشن ایکٹ ۲۰۱۸، شریعہ کونسل نگرانی، اور انکم ٹیکس آرڈیننس ۲۰۰۱ کے تحت راضی ہسپتال کے فلاحی فنڈز کے ضوابط۔'
+      ? 'پنجاب چیریٹی کمیشن ایکٹ ۲۰۱۸، شریعہ کونسل نگرانی، اور انکم ٹیکس آرڈیننس ۲۰۰۱ کے تحت رازی ہسپتال کے فلاحی فنڈز کے ضوابط۔'
       : 'Statutory governance of charitable funds, Shariah-supervised Zakat disbursement (tamleek), Punjab Charity Commission compliance, and FBR tax exemption provisions.',
   }
 }
@@ -35,7 +35,7 @@ export default async function DonationPolicyPage({ params }: Props) {
       titleEn: 'Punjab Charity Commission Statutory Registration',
       titleUr: 'پنجاب چیریٹی کمیشن باضابطہ رجسٹریشن',
       bodyEn: 'Alkhidmat Foundation and Raazi Hospital operate in strict compliance with the Punjab Charity Commission Act, 2018. All financial contributions received through digital gateways, bank transfers, or physical hospital cash receipts are formally recorded, banked in scheduled Pakistani financial institutions, and subjected to statutory oversight by provincial regulatory authorities.',
-      bodyUr: 'الخدمت فاؤنڈیشن اور راضی ہسپتال پنجاب چیریٹی کمیشن ایکٹ ۲۰۱۸ کے تحت باقاعدہ رجسٹرڈ ہیں۔ آن لائن، بینک یا ہسپتال کاؤنٹر پر موصول ہونے والے تمام عطیات شیڈول بینکوں کے ذریعے جمع اور صوبائی اتھارٹیز کے زیرِ نگرانی ہوتے ہیں۔',
+      bodyUr: 'الخدمت فاؤنڈیشن اور رازی ہسپتال پنجاب چیریٹی کمیشن ایکٹ ۲۰۱۸ کے تحت باقاعدہ رجسٹرڈ ہیں۔ آن لائن، بینک یا ہسپتال کاؤنٹر پر موصول ہونے والے تمام عطیات شیڈول بینکوں کے ذریعے جمع اور صوبائی اتھارٹیز کے زیرِ نگرانی ہوتے ہیں۔',
     },
     {
       code: 'REG-02',
@@ -49,7 +49,7 @@ export default async function DonationPolicyPage({ params }: Props) {
       titleEn: 'Tax Exemption under Section 61 (Income Tax Ordinance 2001)',
       titleUr: 'انکم ٹیکس آرڈیننس ۲۰۰۱ کی دفعہ ۶۱ کے تحت ٹیکس چھوٹ',
       bodyEn: 'Donations made to the Alkhidmat Raazi Hospital Patient Welfare Fund qualify for direct tax credit under Section 61 and Section 2(36) of the Pakistan Income Tax Ordinance, 2001. Official tax receipts bearing our National Tax Number (NTN: 2640248-1) and automated QR verification codes are issued immediately upon donation confirmation.',
-      bodyUr: 'راضی ہسپتال ویلفیئر فنڈ کو دیے گئے عطیات انکم ٹیکس آرڈیننس ۲۰۰۱ کی دفعہ ۶۱ کے تحت ٹیکس چھوٹ کے اہل ہیں۔ عطیہ کی تصدیق پر سرکاری این ٹی این نمبر اور کیو آر کوڈ کے ساتھ رسمی رسید جاری کی جاتی ہے۔',
+      bodyUr: 'رازی ہسپتال ویلفیئر فنڈ کو دیے گئے عطیات انکم ٹیکس آرڈیننس ۲۰۰۱ کی دفعہ ۶۱ کے تحت ٹیکس چھوٹ کے اہل ہیں۔ عطیہ کی تصدیق پر سرکاری این ٹی این نمبر اور کیو آر کوڈ کے ساتھ رسمی رسید جاری کی جاتی ہے۔',
     },
     {
       code: 'REG-04',
@@ -112,7 +112,7 @@ export default async function DonationPolicyPage({ params }: Props) {
               isUrdu ? 'font-urdu text-sm sm:text-base leading-relaxed' : ''
             )}>
               {isUrdu
-                ? 'الخدمت راضی ہسپتال کے مریض ویلفیئر فنڈ میں دی جانے والی ہر پائی کی شرعی اور قانونی طور پر مکمل حفاظت اور مستحق مریضوں تک شفاف ترسیل کے ضوابط۔'
+                ? 'الخدمت رازی ہسپتال کے مریض ویلفیئر فنڈ میں دی جانے والی ہر پائی کی شرعی اور قانونی طور پر مکمل حفاظت اور مستحق مریضوں تک شفاف ترسیل کے ضوابط۔'
                 : 'The statutory governance charter ensuring absolute financial integrity, Shariah compliance, audited transparency, and verifiable patient benefit for every rupee entrusted to our Welfare Fund.'}
             </p>
 

@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? 'چوبیس گھنٹے ایمرجنسی و ایمبولینس — الخدمت راضی ہسپتال راولپنڈی'
+      ? 'چوبیس گھنٹے ایمرجنسی و ایمبولینس — الخدمت رازی ہسپتال راولپنڈی'
       : '24/7 Emergency & Ambulance Helpline — Alkhidmat Raazi Hospital',
     description: isUrdu
       ? 'فوری طبی ہنگامی امداد کے لیے ابھی کال کریں: 051111122333۔ ٹراما سینٹر چاندنی چوک راولپنڈی ہمہ وقت الرٹ۔'
@@ -49,9 +49,9 @@ export default async function EmergencyPage({
       titleEn: 'Gynae Emergency',
       titleUr: 'گائنی ایمرجنسی',
       descEn: 'Dedicated maternal and obstetric emergency care at Alkhidmat Raazi Gyne Block.',
-      descUr: 'الخدمت راضی گائنی بلاک (R-5)، زچگی و گائنی ایمرجنسی خدمات۔',
+      descUr: 'الخدمت رازی گائنی بلاک (R-5)، زچگی و گائنی ایمرجنسی خدمات۔',
       buildingNameEn: 'Alkhidmat Raazi Gyne Block (Block R-5)',
-      buildingNameUr: 'الخدمت راضی گائنی بلاک (بلاک R-5)',
+      buildingNameUr: 'الخدمت رازی گائنی بلاک (بلاک R-5)',
       imageUrl: '/media/locations/block-r5-gyne-block.webp',
       mapsUrl: 'https://maps.app.goo.gl/6p3aNUvxty5GaCPUA?g_st=aw',
     },
@@ -60,9 +60,9 @@ export default async function EmergencyPage({
       titleEn: 'Medicine Emergency',
       titleUr: 'میڈیسن ایمرجنسی',
       descEn: 'Acute adult medicine emergency and critical trauma care at Surgical Block (Block R-6).',
-      descUr: 'الخدمت راضی ہسپتال سرجیکل بلاک (R-6)، فوری ریسوسیٹیشن و داخلہ۔',
+      descUr: 'الخدمت رازی ہسپتال سرجیکل بلاک (R-6)، فوری ریسوسیٹیشن و داخلہ۔',
       buildingNameEn: 'Al-Khidmat Raazi Hospital Surgical Block (Block R-6)',
-      buildingNameUr: 'الخدمت راضی ہسپتال سرجیکل بلاک (بلاک R-6)',
+      buildingNameUr: 'الخدمت رازی ہسپتال سرجیکل بلاک (بلاک R-6)',
       imageUrl: '/media/locations/block-r6-surgical-block.webp',
       mapsUrl: 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27?g_st=aw',
     },
@@ -71,9 +71,9 @@ export default async function EmergencyPage({
       titleEn: 'Paeds / Children Hospital Emergency',
       titleUr: 'بچوں کی ایمرجنسی',
       descEn: 'All types of peadiatric emergencies managed, 24/7 under care of dedicated peadiatric doctors.',
-      descUr: 'الخدمت راضی بچوں کا ہسپتال (R-10)، چوبیس گھنٹے اطفال ایمرجنسی و پی آئی سی یو۔',
+      descUr: 'الخدمت رازی بچوں کا ہسپتال (R-10)، چوبیس گھنٹے اطفال ایمرجنسی و پی آئی سی یو۔',
       buildingNameEn: 'Alkhidmat Raazi Children Hospital (Block R-10)',
-      buildingNameUr: 'الخدمت راضی بچوں کا ہسپتال (بلاک R-10)',
+      buildingNameUr: 'الخدمت رازی بچوں کا ہسپتال (بلاک R-10)',
       imageUrl: '/media/locations/block-r10-children-hospital.webp',
       mapsUrl: 'https://maps.app.goo.gl/LjqDb9KhNEmRjM377?g_st=aw',
     },

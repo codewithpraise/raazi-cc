@@ -489,10 +489,8 @@ export function Header() {
     return () => document.removeEventListener('keydown', onKey)
   }, [isMenuOpen, isSearchOpen, isServicesMenuOpen, activeNavDropdown])
 
-  // Language switch target URLs
-  const rawPath = pathname.startsWith('/ur')
-    ? pathname.replace(/^\/ur/, '') || '/'
-    : pathname
+  // Language switch target URLs — strip leading /ur or /en segment so Next.js [locale] internal paths never produce /ur/en/...
+  const rawPath = pathname.replace(/^\/(ur|en)(?=\/|$)/, '') || '/'
   const enTarget = rawPath
   const urTarget = rawPath === '/' ? '/ur' : `/ur${rawPath}`
 
@@ -539,29 +537,30 @@ export function Header() {
       >
         
         {/* ── TOP ANNOUNCEMENT & CONTACT BAR ── */}
-        <div className="bg-[#052E5C] text-white text-xs py-1.5 px-4 sm:px-6 lg:px-8 border-b border-white/10">
-          <div className="container-site max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div className="bg-[#052E5C] text-white text-xs py-1.5 px-3 sm:px-6 lg:px-8 border-b border-white/10">
+          <div className="container-site max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
             {/* Left 24/7 indicators */}
-            <div className="flex items-center gap-2 sm:gap-4 overflow-hidden py-0.5 text-[11px] sm:text-xs">
-              <span className="flex items-center gap-1.5 text-rose-300 font-semibold shrink-0">
-                <span className="h-1.5 w-1.5 rounded-full bg-rose-400 animate-pulse" />
-                {topBarEmergencyBadge}
+            <div className="flex items-center gap-2 sm:gap-4 min-w-0 py-0.5 text-[11px] sm:text-xs">
+              <span className="flex items-center gap-1.5 text-rose-300 font-semibold whitespace-nowrap shrink-0">
+                <span className="h-1.5 w-1.5 rounded-full bg-rose-400 animate-pulse shrink-0" />
+                <span className="sm:hidden">{isUrdu ? 'ایمرجنسی ۲۴/۷' : '24/7 ER'}</span>
+                <span className="hidden sm:inline">{topBarEmergencyBadge}</span>
               </span>
-              <span className="text-white/30 shrink-0">|</span>
-              <span className="text-sky-200 font-medium shrink-0">
+              <span className="text-white/30 shrink-0 hidden sm:inline">|</span>
+              <span className="text-sky-200 font-medium whitespace-nowrap shrink-0 hidden sm:inline">
                 {isUrdu ? 'تشخیصی لیب — ۲۴/۷' : 'Diagnostic — 24/7'}
               </span>
-              <span className="text-white/30 shrink-0 hidden xs:inline">|</span>
-              <span className="text-emerald-200 font-medium shrink-0 hidden xs:inline-flex">
+              <span className="text-white/30 shrink-0 hidden md:inline">|</span>
+              <span className="text-emerald-200 font-medium whitespace-nowrap shrink-0 hidden md:inline-flex">
                 {isUrdu ? 'فارمیسی — ۲۴/۷' : 'Pharmacy — 24/7'}
               </span>
             </div>
 
             {/* Right: Hotline, Language & Theme */}
-            <div className="flex items-center gap-3 sm:gap-4 shrink-0 text-[11px] sm:text-xs">
+            <div className="flex items-center gap-2 sm:gap-4 shrink-0 text-[11px] sm:text-xs">
               <a
                 href={topBarPhoneHref}
-                className="btn-tactile-surface font-mono font-bold tracking-wider text-white hover:text-sky-200 flex items-center gap-1.5 transition-colors"
+                className="btn-tactile-surface font-mono font-bold tracking-tight sm:tracking-wider text-white hover:text-sky-200 flex items-center gap-1 sm:gap-1.5 transition-colors whitespace-nowrap"
                 title="Hospital UAN Hotline"
               >
                 <Phone className="h-3 w-3 text-rose-400 shrink-0" />
@@ -587,7 +586,7 @@ export function Header() {
               {/* Feedback Button */}
               <Link
                 href={localizedHref('/feedback')}
-                className="btn-tactile-surface inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 hover:text-white border border-amber-300/40 text-[10px] sm:text-[11px] font-semibold transition-all shrink-0 active:scale-95"
+                className="btn-tactile-surface inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 hover:text-white border border-amber-300/40 text-[10px] sm:text-[11px] font-semibold transition-all shrink-0 active:scale-95"
                 title={isUrdu ? 'فیڈبیک و تجاویز' : 'Feedback'}
               >
                 <span>{isUrdu ? 'فیڈبیک' : 'Feedback'}</span>
@@ -642,7 +641,7 @@ export function Header() {
                 'font-extrabold text-[#0E1626] dark:text-white text-xs sm:text-base leading-tight tracking-tight whitespace-nowrap',
                 isUrdu ? 'font-urdu text-sm sm:text-lg' : 'font-heading'
               )}>
-                {isUrdu ? 'الخدمت راضی ہسپتال' : 'Alkhidmat Raazi Hospital'}
+                {isUrdu ? 'الخدمت رازی ہسپتال' : 'Alkhidmat Raazi Hospital'}
               </span>
               <span className={cn(
                 'text-[9px] sm:text-[11px] font-semibold tracking-wider whitespace-nowrap hidden xs:inline',
@@ -974,7 +973,7 @@ export function Header() {
               title={isUrdu ? 'ملاقات کا وقت لیں' : 'Appointment'}
             >
               <Calendar className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110" />
-              <span className="whitespace-nowrap">{isUrdu ? 'اپائنٹمنٹ' : 'Appointment'}</span>
+              <span className="whitespace-nowrap">{isUrdu ? 'اپوائنٹمنٹ' : 'Appointment'}</span>
             </Link>
 
             {/* Lab Report Button: Visible on xl+ or tablets, hidden on lg to guarantee zero header overflow */}
@@ -1058,7 +1057,7 @@ export function Header() {
                   </div>
                   <div>
                     <h2 className={cn('text-sm font-bold text-neutral-900 dark:text-white', isUrdu && 'font-urdu-heading')}>
-                      {isUrdu ? 'الخدمت راضی ہسپتال' : 'Alkhidmat Raazi Hospital'}
+                      {isUrdu ? 'الخدمت رازی ہسپتال' : 'Alkhidmat Raazi Hospital'}
                     </h2>
                     <span className="text-[10px] text-neutral-500 dark:text-zinc-400 block font-mono">
                       Rawalpindi
@@ -1113,7 +1112,7 @@ export function Header() {
                 >
                   <span className="flex items-center gap-2.5">
                     <Calendar className="w-4 h-4 text-[#0061af] group-hover:scale-110 transition-transform duration-200 shrink-0" />
-                    <span className="whitespace-nowrap">{isUrdu ? 'اپائنٹمنٹ' : 'Appointment'}</span>
+                    <span className="whitespace-nowrap">{isUrdu ? 'اپوائنٹمنٹ' : 'Appointment'}</span>
                   </span>
                   <ChevronRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all duration-200" />
                 </Link>

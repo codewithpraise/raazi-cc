@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isUrdu = locale === 'ur'
   return {
     title: isUrdu
-      ? 'مریض پورٹل و ای سروسز — الخدمت راضی ہسپتال راولپنڈی'
+      ? 'مریض پورٹل و ای سروسز — الخدمت رازی ہسپتال راولپنڈی'
       : 'Patient Portal & E-Services — Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'آن لائن لیب ٹیسٹ رپورٹس، اپوائنٹمنٹ بکنگ اور ای فارمیسی سروسز۔'

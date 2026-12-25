@@ -342,7 +342,7 @@ export function DonateSection({ locale }: DonateSectionProps) {
               )}
             >
               {isUrdu
-                ? 'الخدمت راضی ہسپتال راولپنڈی میں زکوٰۃ و صدقات کو اپنی پسند کے شعبے کے لیے مختص کریں۔ براہِ راست آن لائن بینک ٹرانسفر (آئی بی ایف ٹی) یا فاؤنڈیشن گیٹ وے کے ذریعے باآسانی عطیہ دیں۔'
+                ? 'الخدمت رازی ہسپتال راولپنڈی میں زکوٰۃ و صدقات کو اپنی پسند کے شعبے کے لیے مختص کریں۔ براہِ راست آن لائن بینک ٹرانسفر (آئی بی ایف ٹی) یا فاؤنڈیشن گیٹ وے کے ذریعے باآسانی عطیہ دیں۔'
                 : 'Direct your contributions to three vital pillars. Select a category to route directly to official Alkhidmat fundraisers, or use the dedicated bank accounts for instant IBFT.'}
             </p>
           </div>
@@ -845,7 +845,7 @@ export function DonateSection({ locale }: DonateSectionProps) {
             <p className={cn('leading-relaxed', isUrdu && 'font-urdu')}>
               {customZakatStatement ||
                 (isUrdu
-                  ? 'الخدمت راضی ہسپتال راولپنڈی کے تمام عطیات اور زکوٰۃ پنجاب چیریٹی کمیشن اور شریعہ بورڈ کے منظور شدہ فریم ورک کے تحت خرچ کیے جاتے ہیں۔'
+                  ? 'الخدمت رازی ہسپتال راولپنڈی کے تمام عطیات اور زکوٰۃ پنجاب چیریٹی کمیشن اور شریعہ بورڈ کے منظور شدہ فریم ورک کے تحت خرچ کیے جاتے ہیں۔'
                   : 'All contributions to Alkhidmat Raazi Hospital Rawalpindi are administered under statutory Punjab Charity Commission registration and Shariah Supervisory Board compliance.')}
             </p>
           </div>

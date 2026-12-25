@@ -59,7 +59,7 @@ export function HomeServicesSection({ locale, cmsData }: HomeServicesSectionProp
     'homeServicesBadgeEn',
     'homeServicesBadgeUr',
     isUrdu,
-    cmsData?.homeServicesBadge || (isUrdu ? 'الخدمت راضی ہوم سروسز' : 'Doorstep Patient Care')
+    cmsData?.homeServicesBadge || (isUrdu ? 'الخدمت رازی ہوم سروسز' : 'Doorstep Patient Care')
   )
   const headingText = pickStudioString(
     studio,

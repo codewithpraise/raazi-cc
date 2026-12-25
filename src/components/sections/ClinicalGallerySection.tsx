@@ -91,7 +91,7 @@ export function ClinicalGallerySection({ locale }: ClinicalGallerySectionProps) 
                 'galleryNoticeUr',
                 isUrdu,
                 isUrdu
-                  ? 'الخدمت راضی ہسپتال راولپنڈی کے جدید آپریشن تھیٹرز، نوزائیدہ بچوں کے انکیوبیٹرز، وارڈز اور بیرونی کیمپس عمارات کے حقیقی تصویری مناظر۔'
+                  ? 'الخدمت رازی ہسپتال راولپنڈی کے جدید آپریشن تھیٹرز، نوزائیدہ بچوں کے انکیوبیٹرز، وارڈز اور بیرونی کیمپس عمارات کے حقیقی تصویری مناظر۔'
                   : 'High-resolution photography documenting our positive pressure laminar-airflow surgical suites, 24/7 neonatal intensive care incubators, executive inpatient wards, and clinical campuses.'
               )}
             </p>
