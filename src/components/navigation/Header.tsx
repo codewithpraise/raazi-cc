@@ -491,8 +491,12 @@ export function Header() {
 
   // Language switch target URLs — strip leading /ur or /en segment so Next.js [locale] internal paths never produce /ur/en/...
   const rawPath = pathname.replace(/^\/(ur|en)(?=\/|$)/, '') || '/'
-  const enTarget = rawPath
-  const urTarget = rawPath === '/' ? '/ur' : `/ur${rawPath}`
+  const enTarget = rawPath.startsWith('/clinical-reception-portal') ? '/portal/appointments' : rawPath
+  const urTarget = rawPath.startsWith('/clinical-reception-portal')
+    ? '/ur/portal/appointments'
+    : rawPath === '/'
+    ? '/ur'
+    : `/ur${rawPath}`
 
   const localizedHref = (href: string) => (isUrdu ? `/ur${href}` : href)
 

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -33,10 +33,15 @@ export function ScheduleLoginClient({ redirectTarget }: ScheduleLoginClientProps
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const isStudio = Boolean(
-    (redirectTarget && redirectTarget.includes('content-studio')) ||
-    (typeof window !== 'undefined' && window.location.search.includes('content-studio'))
+  const [isStudio, setIsStudio] = useState<boolean>(
+    Boolean(redirectTarget && redirectTarget.includes('content-studio'))
   )
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.search.includes('content-studio')) {
+      setIsStudio(true)
+    }
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

@@ -166,7 +166,27 @@ describe('Hierarchical RBAC, Password Security & Visual CMS Controls', () => {
     expect(studio).toContain('Hide Icon')
     expect(studio).toContain("id: 'staff_security'")
     expect(studio).toContain('<StaffSecurityManager />')
-    expect(studio).toContain('<AppointmentSettingsPanel theme="dark" />')
+    expect(studio).toContain('<AppointmentsContentEditor')
+    expect(studio).toContain('<StudioCommandPalette')
+    expect(studio).toContain("useState('Learn More')")
+    expect(studio).toContain("useState('Our Management')")
+    expect(studio).toContain('{navItems.length} TABS')
+    expect(studio).not.toContain('9 TABS')
+
+    const apptEditor = read('src/components/admin/AppointmentsContentEditor.tsx')
+    expect(apptEditor).toContain('<AppointmentSettingsPanel theme="dark" />')
+    expect(apptEditor).toContain('<AppointmentBackupBar />')
+
+    const receptionLayout = read('src/app/clinical-reception-portal/layout.tsx')
+    expect(receptionLayout).toContain('ReceptionProviders')
+    const receptionProviders = read('src/app/clinical-reception-portal/ReceptionProviders.tsx')
+    expect(receptionProviders).toContain('NextIntlClientProvider')
+    expect(receptionProviders).toContain('ConfirmationProvider')
+
+    const hero = read('src/components/sections/HeroSection.tsx')
+    expect(hero).toContain('heroCtaRestoredV1')
+    expect(hero).toContain('/management')
+    expect(hero).toContain('/about')
 
     const walkinPage = read('src/app/raazi-operations/walkin-booking/page.tsx')
     expect(walkinPage).toContain('AdminAuthGuard')

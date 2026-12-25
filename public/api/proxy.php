@@ -183,6 +183,8 @@ function getDefaultApptControlsPhp() {
         'maintenanceBannerTextUr' => '',
         'antiScamBannerEnabled' => true,
         'slotHoldSeconds' => 180,
+        'arrivalGraceMinutes' => 15,
+        'maxAdvanceDays' => 7,
         'sectionToggles' => [
             'showLiveScheduleTab' => true,
             'showSavedConsultationsTab' => true,
@@ -234,6 +236,10 @@ function normalizeApptControlsPhp($raw) {
     $out['antiScamBannerEnabled'] = array_key_exists('antiScamBannerEnabled', $raw) ? (bool)$raw['antiScamBannerEnabled'] : true;
     $hold = intval($raw['slotHoldSeconds'] ?? 180);
     $out['slotHoldSeconds'] = ($hold >= 60 && $hold <= 600) ? $hold : 180;
+    $grace = intval($raw['arrivalGraceMinutes'] ?? 15);
+    $out['arrivalGraceMinutes'] = ($grace >= 5 && $grace <= 60) ? $grace : 15;
+    $maxDays = intval($raw['maxAdvanceDays'] ?? 7);
+    $out['maxAdvanceDays'] = ($maxDays >= 1 && $maxDays <= 30) ? $maxDays : 7;
     $st = is_array($raw['sectionToggles'] ?? null) ? $raw['sectionToggles'] : [];
     foreach ($def['sectionToggles'] as $k => $dv) {
         $out['sectionToggles'][$k] = array_key_exists($k, $st) ? (bool)$st[$k] : $dv;
@@ -4380,6 +4386,7 @@ if ($routeNoQuery === 'admin/content-studio' || $routeNoQuery === 'public/conten
         }
         $nowIso = date('c');
         $body['savedAt'] = $nowIso;
+        $body['heroCtaRestoredV1'] = true;
 
         $deptSpecCatalog = resolveDeptSpecCatalog($adminBaselineFile, $seedFile);
         $overrides = [];
@@ -4797,6 +4804,28 @@ if ($routeNoQuery === 'admin/content-studio' || $routeNoQuery === 'public/conten
                     }
                 }
                 unset($sd);
+            }
+        }
+
+        // One-time safe restore for homepage hero buttons accidentally overwritten by legacy CMS defaults
+        if (is_array($studioData) && !empty($studioData) && empty($studioData['heroCtaRestoredV1'])) {
+            $ctaFixed = false;
+            if (trim((string)($studioData['primaryCtaLabelEn'] ?? '')) === 'Book OPD Appointment' && trim((string)($studioData['primaryCtaUrl'] ?? '')) === '/appointments') {
+                $studioData['primaryCtaLabelEn'] = 'Learn More';
+                $studioData['primaryCtaLabelUr'] = 'مزید معلومات';
+                $studioData['primaryCtaUrl'] = '/about';
+                $ctaFixed = true;
+            }
+            if (strpos(trim((string)($studioData['secondaryCtaLabelEn'] ?? '')), 'Explore Consultants') === 0 && trim((string)($studioData['secondaryCtaUrl'] ?? '')) === '/doctors') {
+                $studioData['secondaryCtaLabelEn'] = 'Our Management';
+                $studioData['secondaryCtaLabelUr'] = 'ہماری انتظامیہ';
+                $studioData['secondaryCtaUrl'] = '/management';
+                $ctaFixed = true;
+            }
+            if ($ctaFixed) {
+                $studioData['heroCtaRestoredV1'] = true;
+                $encFixed = json_encode($studioData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+                if ($encFixed) saveProtectedJsonRaw($studioFile, $studioVaultFile, $encFixed);
             }
         }
 
@@ -7455,9 +7484,9 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                     }
                 }
             }
-            foreach (['pauseHeadlineEn', 'pauseHeadlineUr', 'pauseReasonEn', 'pauseReasonUr', 'pauseReturnEta', 'allowStaffWalkinWhenPaused', 'maintenanceBannerEnabled', 'maintenanceBannerTextEn', 'maintenanceBannerTextUr', 'antiScamBannerEnabled', 'slotHoldSeconds'] as $fk) {
+            foreach (['pauseHeadlineEn', 'pauseHeadlineUr', 'pauseReasonEn', 'pauseReasonUr', 'pauseReturnEta', 'allowStaffWalkinWhenPaused', 'maintenanceBannerEnabled', 'maintenanceBannerTextEn', 'maintenanceBannerTextUr', 'antiScamBannerEnabled', 'slotHoldSeconds', 'arrivalGraceMinutes', 'maxAdvanceDays'] as $fk) {
                 if (array_key_exists($fk, $body)) {
-                    $permNeeded = in_array($fk, ['maintenanceBannerEnabled', 'maintenanceBannerTextEn', 'maintenanceBannerTextUr', 'antiScamBannerEnabled', 'slotHoldSeconds'], true)
+                    $permNeeded = in_array($fk, ['maintenanceBannerEnabled', 'maintenanceBannerTextEn', 'maintenanceBannerTextUr', 'antiScamBannerEnabled', 'slotHoldSeconds', 'arrivalGraceMinutes', 'maxAdvanceDays'], true)
                         ? 'appointments.edit_sections'
                         : 'appointments.toggle_global_pause';
                     if (!staffHasPermPhp($staff, $permNeeded)) {

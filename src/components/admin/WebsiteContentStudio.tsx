@@ -119,8 +119,17 @@ import { StudioImageEditor } from '@/components/admin/StudioImageEditor'
 import { StudioGalleryEditor } from '@/components/admin/StudioGalleryEditor'
 import { ImagePositionPicker } from '@/components/admin/ImagePositionPicker'
 import { PageLayoutBlueprint } from '@/components/admin/PageLayoutBlueprint'
-import { AppointmentSettingsPanel } from '@/components/admin/AppointmentSettingsPanel'
+import { AppointmentsContentEditor } from '@/components/admin/AppointmentsContentEditor'
 import { StaffSecurityManager } from '@/components/admin/StaffSecurityManager'
+import { StudioCommandPalette, type CommandPaletteItem } from '@/components/admin/StudioCommandPalette'
+import {
+  DEFAULT_APPT_STEPS,
+  DEFAULT_APPT_SPECIALTIES,
+  DEFAULT_APPT_TIMINGS,
+  type ApptStepItem,
+  type ApptSpecialtyItem,
+  type ApptTimingRow,
+} from '@/components/appointments/AppointmentsPageLive'
 import { MANAGEMENT_LEADERSHIP, type ManagementSectionsData, type ManagementLeader } from '@/lib/data/management'
 import { getCategoryDefaultAvatar } from '@/lib/cms/avatars'
 import { publishLiveStudioSnapshot } from '@/lib/cms/live-studio-client'
@@ -294,6 +303,10 @@ function ContentStudioInner() {
 
   // Sidebar & Layout Controls
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
+  const [commandOpen, setCommandOpen] = useState(false)
+  const [consolesMenuOpen, setConsolesMenuOpen] = useState(false)
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({})
   const [doctorSort, setDoctorSort] = useState<'name' | 'dept' | 'room'>('name')
   const [isAddingDepartment, setIsAddingDepartment] = useState(false)
   const [newDeptDraft, setNewDeptDraft] = useState({
@@ -504,12 +517,12 @@ function ContentStudioInner() {
   const [missionHeadlineUr, setMissionHeadlineUr] = useState('۲۰ سالہ قابلِ اعتماد شفا، جدید سرجری اور شریعہ کے مطابق زکوٰۃ نگہداشت')
   const [visionStatementEn, setVisionStatementEn] = useState('A 250-bed tertiary care healthcare landmark on Chandni Chowk, Satellite Town, delivering compassionate clinical excellence to every patient regardless of financial means.')
   const [visionStatementUr, setVisionStatementUr] = useState('چاندنی چوک سیٹلائٹ ٹاؤن راولپنڈی میں ۲۵۰ بستروں پر مشتمل جدید تدریسی ہسپتال جہاں مالی حیثیت سے قطع نظر ہر مریض کو اعلیٰ ترین علاج فراہم کیا جاتا ہے۔')
-  const [primaryCtaLabelEn, setPrimaryCtaLabelEn] = useState('Book OPD Appointment')
-  const [primaryCtaLabelUr, setPrimaryCtaLabelUr] = useState('او پی ڈی اپائنٹمنٹ بک کریں')
-  const [primaryCtaUrl, setPrimaryCtaUrl] = useState('/appointments')
-  const [secondaryCtaLabelEn, setSecondaryCtaLabelEn] = useState('Explore Consultants (159)')
-  const [secondaryCtaLabelUr, setSecondaryCtaLabelUr] = useState('کنسلٹنٹس فہرست (۱۵۹)')
-  const [secondaryCtaUrl, setSecondaryCtaUrl] = useState('/doctors')
+  const [primaryCtaLabelEn, setPrimaryCtaLabelEn] = useState('Learn More')
+  const [primaryCtaLabelUr, setPrimaryCtaLabelUr] = useState('مزید معلومات')
+  const [primaryCtaUrl, setPrimaryCtaUrl] = useState('/about')
+  const [secondaryCtaLabelEn, setSecondaryCtaLabelEn] = useState('Our Management')
+  const [secondaryCtaLabelUr, setSecondaryCtaLabelUr] = useState('ہماری انتظامیہ')
+  const [secondaryCtaUrl, setSecondaryCtaUrl] = useState('/management')
 
   // Section 4: Fast Doctor Search & Symptom Triage Bar
   const [searchPlaceholderEn, setSearchPlaceholderEn] = useState('Search 159 verified consultants by doctor name, specialty, or condition...')
@@ -808,6 +821,23 @@ function ContentStudioInner() {
   const [appointmentWhatsApp, setAppointmentWhatsApp] = useState('+923005551943')
   const [appointmentPolicyEn, setAppointmentPolicyEn] = useState('OPD appointments are confirmed with prioritized queue tokens. Please arrive 15 minutes before your scheduled slot.')
   const [appointmentPolicyUr, setAppointmentPolicyUr] = useState('او پی ڈی اپوائنٹمنٹ کی تصدیق ترجیحی کیو ٹوکن کے ساتھ کی جاتی ہے۔ برائے مہربانی اپنے مقررہ وقت سے ۱۵ منٹ قبل تشریف لائیں۔')
+  const [appointmentHeroBreadcrumbEn, setAppointmentHeroBreadcrumbEn] = useState('Outpatient Appointments')
+  const [appointmentHeroBreadcrumbUr, setAppointmentHeroBreadcrumbUr] = useState('او پی ڈی اپوائنٹمنٹس')
+  const [appointmentHeroTitleEn, setAppointmentHeroTitleEn] = useState('Outpatient Appointment Coordination')
+  const [appointmentHeroTitleUr, setAppointmentHeroTitleUr] = useState('آن لائن اپوائنٹمنٹ سروس')
+  const [appointmentHeroSubtitleEn, setAppointmentHeroSubtitleEn] = useState('Coordinate an outpatient consultation with verified PMDC specialists. Book directly online as a guest or contact our 24/7 reception desk.')
+  const [appointmentHeroSubtitleUr, setAppointmentHeroSubtitleUr] = useState('الخدمت رازی ہسپتال راولپنڈی میں ماہر معالجین سے معائنہ کے لیے آن لائن وقت حاصل کریں۔ محفوظ، شفاف اور آسان طریقہ کار۔')
+  const [appointmentHeroHoursEn, setAppointmentHeroHoursEn] = useState('Mon – Sat · 8:00 AM – 10:00 PM (+ Sunday)')
+  const [appointmentHeroHoursUr, setAppointmentHeroHoursUr] = useState('پیر تا ہفتہ · صبح ۸ تا رات ۱۰ (مع اتوار کلینک)')
+  const [appointmentArrivalNoteEn, setAppointmentArrivalNoteEn] = useState('')
+  const [appointmentArrivalNoteUr, setAppointmentArrivalNoteUr] = useState('')
+  const [appointmentGuidelinesTitleEn, setAppointmentGuidelinesTitleEn] = useState('Essential Patient Guidelines')
+  const [appointmentGuidelinesTitleUr, setAppointmentGuidelinesTitleUr] = useState('ضروری ہدایات برائے مریض')
+  const [appointmentGuidelinesBodyEn, setAppointmentGuidelinesBodyEn] = useState('OPD registration counters close at 5:30 PM. Please bring all past medical files, diagnostic imaging, and an official identity document (CNIC / B-Form).')
+  const [appointmentGuidelinesBodyUr, setAppointmentGuidelinesBodyUr] = useState('او پی ڈی رجسٹریشن شام ۵:۳۰ بجے بند ہو جاتی ہے۔ معائنے کے وقت پچھلے نسخہ جات، رپورٹس اور شناختی کارڈ ساتھ لانا ضروری ہے۔')
+  const [appointmentSteps, setAppointmentSteps] = useState<ApptStepItem[]>(DEFAULT_APPT_STEPS)
+  const [appointmentSpecialties, setAppointmentSpecialties] = useState<ApptSpecialtyItem[]>(DEFAULT_APPT_SPECIALTIES)
+  const [appointmentTimings, setAppointmentTimings] = useState<ApptTimingRow[]>(DEFAULT_APPT_TIMINGS)
   const [locationsWayfindingEn, setLocationsWayfindingEn] = useState('Block R-5: 24/7 Emergency & Critical Care. Block R-6: Multidisciplinary OPD & Diagnostics. Block R-10: Inpatient Wards & Surgery.')
   const [locationsWayfindingUr, setLocationsWayfindingUr] = useState('بلاک آر-۵: ایمرجنسی ۲۴/۷ و انتہائی نگہداشت۔ بلاک آر-۶: کنسلٹنٹ او پی ڈی اور لیب۔ بلاک آر-۱۰: ان پیشنٹ وارڈز اور آپریشن تھیٹرز۔')
 
@@ -1742,6 +1772,23 @@ function ContentStudioInner() {
     if (d.appointmentWhatsApp !== undefined) setAppointmentWhatsApp(d.appointmentWhatsApp)
     if (d.appointmentPolicyEn !== undefined) setAppointmentPolicyEn(d.appointmentPolicyEn)
     if (d.appointmentPolicyUr !== undefined) setAppointmentPolicyUr(d.appointmentPolicyUr)
+    if (d.appointmentHeroBreadcrumbEn !== undefined) setAppointmentHeroBreadcrumbEn(d.appointmentHeroBreadcrumbEn)
+    if (d.appointmentHeroBreadcrumbUr !== undefined) setAppointmentHeroBreadcrumbUr(d.appointmentHeroBreadcrumbUr)
+    if (d.appointmentHeroTitleEn !== undefined) setAppointmentHeroTitleEn(d.appointmentHeroTitleEn)
+    if (d.appointmentHeroTitleUr !== undefined) setAppointmentHeroTitleUr(d.appointmentHeroTitleUr)
+    if (d.appointmentHeroSubtitleEn !== undefined) setAppointmentHeroSubtitleEn(d.appointmentHeroSubtitleEn)
+    if (d.appointmentHeroSubtitleUr !== undefined) setAppointmentHeroSubtitleUr(d.appointmentHeroSubtitleUr)
+    if (d.appointmentHeroHoursEn !== undefined) setAppointmentHeroHoursEn(d.appointmentHeroHoursEn)
+    if (d.appointmentHeroHoursUr !== undefined) setAppointmentHeroHoursUr(d.appointmentHeroHoursUr)
+    if (d.appointmentArrivalNoteEn !== undefined) setAppointmentArrivalNoteEn(d.appointmentArrivalNoteEn)
+    if (d.appointmentArrivalNoteUr !== undefined) setAppointmentArrivalNoteUr(d.appointmentArrivalNoteUr)
+    if (d.appointmentGuidelinesTitleEn !== undefined) setAppointmentGuidelinesTitleEn(d.appointmentGuidelinesTitleEn)
+    if (d.appointmentGuidelinesTitleUr !== undefined) setAppointmentGuidelinesTitleUr(d.appointmentGuidelinesTitleUr)
+    if (d.appointmentGuidelinesBodyEn !== undefined) setAppointmentGuidelinesBodyEn(d.appointmentGuidelinesBodyEn)
+    if (d.appointmentGuidelinesBodyUr !== undefined) setAppointmentGuidelinesBodyUr(d.appointmentGuidelinesBodyUr)
+    if (Array.isArray(d.appointmentSteps) && d.appointmentSteps.length > 0) setAppointmentSteps(d.appointmentSteps)
+    if (Array.isArray(d.appointmentSpecialties) && d.appointmentSpecialties.length > 0) setAppointmentSpecialties(d.appointmentSpecialties)
+    if (Array.isArray(d.appointmentTimings) && d.appointmentTimings.length > 0) setAppointmentTimings(d.appointmentTimings)
     if (d.locationsWayfindingEn !== undefined) setLocationsWayfindingEn(d.locationsWayfindingEn)
     if (d.locationsWayfindingUr !== undefined) setLocationsWayfindingUr(d.locationsWayfindingUr)
 
@@ -1865,6 +1912,7 @@ function ContentStudioInner() {
       secondaryCtaLabelEn,
       secondaryCtaLabelUr,
       secondaryCtaUrl,
+      heroCtaRestoredV1: true,
       searchPlaceholderEn,
       searchPlaceholderUr,
       symptomTags,
@@ -2018,6 +2066,23 @@ function ContentStudioInner() {
       appointmentWhatsApp,
       appointmentPolicyEn,
       appointmentPolicyUr,
+      appointmentHeroBreadcrumbEn,
+      appointmentHeroBreadcrumbUr,
+      appointmentHeroTitleEn,
+      appointmentHeroTitleUr,
+      appointmentHeroSubtitleEn,
+      appointmentHeroSubtitleUr,
+      appointmentHeroHoursEn,
+      appointmentHeroHoursUr,
+      appointmentArrivalNoteEn,
+      appointmentArrivalNoteUr,
+      appointmentGuidelinesTitleEn,
+      appointmentGuidelinesTitleUr,
+      appointmentGuidelinesBodyEn,
+      appointmentGuidelinesBodyUr,
+      appointmentSteps,
+      appointmentSpecialties,
+      appointmentTimings,
       locationsWayfindingEn,
       locationsWayfindingUr,
       impactSummaryEn,
@@ -2326,6 +2391,12 @@ function ContentStudioInner() {
       setHeroEyebrowEn('Welcome to Alkhidmat Raazi Hospital Rawalpindi.')
       setMissionHeadlineEn('To provide quality healthcare services at an affordable cost (not for profit)')
       setVisionStatementEn('A 250-bed tertiary care healthcare landmark on Chandni Chowk, Satellite Town, delivering compassionate clinical excellence to every patient regardless of financial means.')
+      setPrimaryCtaLabelEn('Learn More')
+      setPrimaryCtaLabelUr('مزید معلومات')
+      setPrimaryCtaUrl('/about')
+      setSecondaryCtaLabelEn('Our Management')
+      setSecondaryCtaLabelUr('ہماری انتظامیہ')
+      setSecondaryCtaUrl('/management')
       setHmisLabUrl('http://124.109.36.27/HMIS/pathology/Patient_Search_Final_Report.aspx')
       setDonationGatewayUrl('https://alkhidmat.org/donate')
       setWhatsappTimingsChannelUrl('https://whatsapp.com/channel/0029Vb025tC5fM5RkDWJpQ3w')
@@ -6322,14 +6393,157 @@ function ContentStudioInner() {
     </div>
   )
 
-  // Filtered sidebar items if user searches in sidebar
+  // Filtered sidebar items if user searches in sidebar (matches label, Urdu, id, and operational keywords)
+  const navKeywords: Record<string, string[]> = {
+    home: ['hero', 'buttons', 'learn more', 'management', 'mission', 'vision', 'banner', 'carousel', 'video', 'featured'],
+    appointments: ['booking', 'token', 'receipt', 'opd', 'walk-in', 'walkin', 'pause', 'turn off', 'department step', 'hide doctor', 'fee', 'backup', 'pdf', 'cnic', 'policy', 'hotline', 'whatsapp', 'timings'],
+    staff_security: ['password', 'rbac', 'permission', 'permissions', 'role', 'roles', 'hierarchy', 'admin', 'account', 'user', 'users', 'login', 'audit', 'security', 'reset'],
+    careers: ['jobs', 'hiring', 'poster', 'logo', 'icon', 'briefcase', 'cv'],
+    news: ['articles', 'gallery', 'raazi 5', 'raazi 7', 'projects', 'camp', 'updates'],
+    settings: ['header', 'navbar', 'logo', 'theme', 'dark', 'seo', 'sitemap'],
+    footer: ['links', 'copyright', 'address', 'social'],
+  }
+
   const filteredNavItems = useMemo(() => {
     if (!sidebarSearch.trim()) return navItems
-    const q = sidebarSearch.toLowerCase()
-    return navItems.filter(
-      (item) => item.label.toLowerCase().includes(q) || item.urLabel.includes(q)
-    )
+    const q = sidebarSearch.toLowerCase().trim()
+    return navItems.filter((item) => {
+      if (item.label.toLowerCase().includes(q) || item.urLabel.includes(q) || item.id.toLowerCase().includes(q)) return true
+      const kws = navKeywords[item.id]
+      return Boolean(kws && kws.some((k) => k.includes(q)))
+    })
   }, [navItems, sidebarSearch])
+
+  const navGroups = useMemo(
+    () => [
+      {
+        id: 'core',
+        label: 'Core Public Pages',
+        ids: ['home', 'about', 'contact', 'donate', 'patient_guide', 'impact', 'management'],
+      },
+      {
+        id: 'clinical',
+        label: 'Clinical & Appointments',
+        ids: ['appointments', 'doctors', 'departments', 'services', 'timings', 'emergency', 'eservices', 'portal'],
+      },
+      {
+        id: 'media',
+        label: 'Updates, Media & Campus',
+        ids: ['careers', 'news', 'gallery', 'locations', 'facilities', 'licenses', 'legal', 'external_links'],
+      },
+      {
+        id: 'system',
+        label: 'System & Security',
+        ids: ['settings', 'footer', 'pages', 'staff_security'],
+      },
+    ],
+    []
+  )
+
+  const activeNavMeta = useMemo(
+    () => navItems.find((i) => i.id === activeTab) || navItems[0]!,
+    [navItems, activeTab]
+  )
+
+  // Global Cmd/Ctrl+K Quick Jump Command Palette shortcut
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCommandOpen((v) => !v)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const commandPaletteItems: CommandPaletteItem[] = useMemo(() => {
+    const tabEntries: CommandPaletteItem[] = navItems.map((it) => ({
+      id: `tab-${it.id}`,
+      label: isUrdu ? it.urLabel : it.label,
+      subtitle: it.id === 'staff_security'
+        ? 'Passwords, custom role hierarchies & permission matrix'
+        : it.id === 'appointments'
+        ? 'Pause toggle, hide dept step, page copy, receipt & backups'
+        : `Edit ${it.label.replace(/^\d+\.\s*/, '')}`,
+      group: 'CMS Tabs (27)',
+      icon: it.icon,
+      keywords: navKeywords[it.id] || [],
+      onSelect: () => {
+        setActiveTab(it.id as StudioTab)
+        setMobileSidebarOpen(false)
+      },
+    }))
+
+    const quickActions: CommandPaletteItem[] = [
+      {
+        id: 'act-save-all',
+        label: 'Save All Changes',
+        subtitle: isDirty ? `${dirtyCount} pending edit(s) ready to publish` : 'Sync entire CMS configuration live',
+        group: 'Quick Actions',
+        icon: Save,
+        keywords: ['save', 'publish', 'sync'],
+        onSelect: () => handleSaveSection('Entire Website Configuration'),
+      },
+      {
+        id: 'act-walkin',
+        label: 'Open Staff Walk-In & Phone Booking Desk',
+        subtitle: '/raazi-operations/walkin-booking',
+        group: 'Consoles & Live Links',
+        icon: Users,
+        keywords: ['walk-in', 'walkin', 'phone', 'reception', 'token', 'counter'],
+        external: true,
+        onSelect: () => window.open('/raazi-operations/walkin-booking', '_blank', 'noopener,noreferrer'),
+      },
+      {
+        id: 'act-reception',
+        label: 'Open Reception & Queue Desk',
+        subtitle: '/clinical-reception-portal',
+        group: 'Consoles & Live Links',
+        icon: Stethoscope,
+        keywords: ['queue', 'roster', 'check-in', 'pdf', 'reception'],
+        external: true,
+        onSelect: () => window.open('/clinical-reception-portal', '_blank', 'noopener,noreferrer'),
+      },
+      {
+        id: 'act-schedule',
+        label: 'Open Doctor Schedule Manager',
+        subtitle: '/raazi-operations/schedule-manager',
+        group: 'Consoles & Live Links',
+        icon: CalendarClock,
+        keywords: ['roster', 'doctors', 'timings', 'schedule', 'pdf'],
+        onSelect: () => { window.location.href = '/raazi-operations/schedule-manager' },
+      },
+      {
+        id: 'act-live-site',
+        label: 'Open Live Public Website',
+        subtitle: 'https://alkhidmatraazi.com',
+        group: 'Consoles & Live Links',
+        icon: ExternalLink,
+        keywords: ['live', 'preview', 'public'],
+        external: true,
+        onSelect: () => window.open('/', '_blank', 'noopener,noreferrer'),
+      },
+      {
+        id: 'act-toggle-lang',
+        label: isUrdu ? 'Switch CMS Preview to English' : 'Switch CMS Preview to اردو',
+        group: 'Quick Actions',
+        icon: Globe,
+        keywords: ['language', 'urdu', 'english', 'rtl'],
+        onSelect: () => setPreviewLanguage((p) => (p === 'en' ? 'ur' : 'en')),
+      },
+      {
+        id: 'act-export',
+        label: 'Export Full CMS Backup JSON',
+        group: 'Quick Actions',
+        icon: Download,
+        keywords: ['backup', 'download', 'json', 'export'],
+        onSelect: () => handleExportBackup(),
+      },
+    ]
+
+    return [...quickActions, ...tabEntries]
+  }, [navItems, isUrdu, isDirty, dirtyCount])
 
   const [loggingOut, setLoggingOut] = useState(false)
   const handleLogout = async () => {
@@ -6351,56 +6565,114 @@ function ContentStudioInner() {
   }
 
   return (
-    <div className="fixed inset-0 w-full h-screen max-h-screen overflow-hidden bg-[#070B14] text-slate-100 flex flex-col font-sans select-text z-50">
+    <div className="fixed inset-0 w-full h-screen max-h-screen overflow-hidden bg-[#06090F] text-slate-100 flex flex-col font-sans select-text z-50">
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* TOP COMMAND BAR (Stationary Master Header)                          */}
+      {/* TOP COMMAND BAR (Collision-Free Linear/Vercel-Tier Header)          */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      <header className="h-16 shrink-0 px-5 bg-[#09101d] border-b border-[#17253f] flex items-center justify-between z-40 shadow-lg">
-        {/* Brand & Status */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#0061af] to-[#0B4F9E] flex items-center justify-center text-white shadow-md shadow-[#0B4F9E]/40 shrink-0">
-            <LayoutTemplate className="h-5 w-5" />
+      <header className="h-14 sm:h-16 shrink-0 px-3 sm:px-5 bg-[#090E18]/95 backdrop-blur-xl border-b border-[#192338] flex items-center justify-between gap-3 z-40">
+        {/* Left: Mobile Drawer Toggle + Brand Mark + Active Breadcrumb */}
+        <div className="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setMobileSidebarOpen((v) => !v)}
+            className="lg:hidden p-2 rounded-xl border border-[#1E2B44] bg-[#0E1525] text-slate-300 hover:text-white shrink-0 cursor-pointer"
+            aria-label="Toggle navigation menu"
+          >
+            <PanelLeftOpen className="h-4 w-4" />
+          </button>
+
+          <div className="w-8 h-8 rounded-xl bg-white p-1 border border-white/15 flex items-center justify-center shrink-0 shadow-sm">
+            <img
+              src="/media/branding/alkhidmat-raazi-hospital-logo.png"
+              alt="Raazi Hospital"
+              className="h-full w-full object-contain"
+            />
           </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-sm font-black text-white tracking-tight">Website Content Studio</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#0284c7] text-white uppercase tracking-wider">
-                Visual CMS
+
+          <div className="min-w-0 flex items-center gap-2 overflow-hidden">
+            <span className="text-sm font-black text-white tracking-tight whitespace-nowrap shrink-0">
+              Visual CMS
+            </span>
+            <ChevronRight className="h-3.5 w-3.5 text-slate-600 hidden sm:block shrink-0" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0F1728] border border-[#1E2C47] text-[11px] font-bold text-sky-300 truncate max-w-[260px]">
+              {activeNavMeta && <activeNavMeta.icon className="h-3.5 w-3.5 shrink-0 text-sky-400" />}
+              <span className="truncate">{activeNavMeta?.label}</span>
+            </span>
+
+            {isLoadingLiveConfig && (
+              <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30 whitespace-nowrap shrink-0">
+                <RefreshCw className="w-2.5 h-2.5 animate-spin" />
+                <span>Syncing</span>
               </span>
-              {isLoadingLiveConfig && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30 flex items-center gap-1 animate-pulse">
-                  <RefreshCw className="w-2.5 h-2.5 animate-spin text-sky-400" />
-                  <span>Syncing Live DB</span>
-                </span>
-              )}
-              {isDirty && !isLoadingLiveConfig && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1 animate-pulse">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                  <span>Changes Pending Save</span>
-                </span>
-              )}
-            </div>
-            <p className="text-[11px] text-slate-400 hidden sm:block">
-              Alkhidmat Raazi Hospital Rawalpindi · 100% Page-Mirrored Public Architecture
-            </p>
+            )}
+            {isDirty && !isLoadingLiveConfig && (
+              <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                <span>{dirtyCount > 0 ? `${dirtyCount} Unsaved` : 'Unsaved'}</span>
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Console Switcher Tabs (Embedded Compact Variant) */}
-        <div className="hidden xl:flex items-center">
-          <AdminDashboardTabs current="content-studio" variant="compact" />
-        </div>
+        {/* Center: Cmd+K Quick Jump + Consoles Dropdown */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            className="hidden sm:inline-flex items-center gap-2 h-9 px-3 rounded-xl bg-[#0D1423] hover:bg-[#131D32] border border-[#1E2B44] hover:border-sky-500/40 text-xs text-slate-400 hover:text-white transition-all cursor-pointer whitespace-nowrap"
+            title="Quick Jump to any tab or action (Ctrl+K)"
+          >
+            <Search className="h-3.5 w-3.5 text-sky-400" />
+            <span className="hidden md:inline">Quick Jump...</span>
+            <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded bg-[#070B13] border border-[#1E2B44] font-mono text-[10px] text-slate-400">
+              Ctrl K
+            </kbd>
+          </button>
 
-        {/* Global Controls & Mode Switchers */}
-        <div className="flex items-center gap-2">
+          {/* Compact Consoles Switcher Dropdown (Never crowds header on laptops) */}
+          <div className="relative hidden md:block">
+            <button
+              type="button"
+              onClick={() => setConsolesMenuOpen((v) => !v)}
+              className="h-9 px-3 rounded-xl bg-[#0D1423] hover:bg-[#131D32] border border-[#1E2B44] text-xs font-semibold text-slate-200 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
+            >
+              <Layers className="h-3.5 w-3.5 text-sky-400" />
+              <span>Consoles</span>
+              <ChevronDown className={cn('h-3.5 w-3.5 text-slate-400 transition-transform', consolesMenuOpen && 'rotate-180')} />
+            </button>
+            {consolesMenuOpen && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setConsolesMenuOpen(false)} />
+                <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-[#0C1322] border border-[#223250] shadow-2xl p-1.5 z-50 space-y-0.5">
+                  <Link href="/raazi-operations/schedule-manager" onClick={() => setConsolesMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-200 hover:bg-[#131F36] transition-colors">
+                    <CalendarClock className="h-4 w-4 text-amber-400 shrink-0" />
+                    <div><div className="font-bold">Doctor Schedule Manager</div><div className="text-[10px] text-slate-400">OPD days, timings & PDF roster</div></div>
+                  </Link>
+                  <Link href="/clinical-reception-portal" target="_blank" onClick={() => setConsolesMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-200 hover:bg-[#131F36] transition-colors">
+                    <Stethoscope className="h-4 w-4 text-sky-400 shrink-0" />
+                    <div><div className="font-bold">Reception & Queue Desk</div><div className="text-[10px] text-slate-400">Live tokens, check-in & PDFs</div></div>
+                  </Link>
+                  <Link href="/raazi-operations/walkin-booking" target="_blank" onClick={() => setConsolesMenuOpen(false)} className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-200 hover:bg-[#131F36] transition-colors">
+                    <Users className="h-4 w-4 text-emerald-400 shrink-0" />
+                    <div><div className="font-bold">Staff Walk-In Booking</div><div className="text-[10px] text-slate-400">Unified queue desk booking</div></div>
+                  </Link>
+                  <button type="button" onClick={() => { setActiveTab('staff_security'); setConsolesMenuOpen(false) }} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-200 hover:bg-[#131F36] transition-colors text-left cursor-pointer">
+                    <ShieldCheck className="h-4 w-4 text-indigo-400 shrink-0" />
+                    <div><div className="font-bold">Staff, Roles & Security (Tab 27)</div><div className="text-[10px] text-slate-400">Passwords & hierarchy matrix</div></div>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+
           {/* Language Toggle */}
-          <div className="flex items-center bg-[#101b2f] p-1 rounded-xl border border-[#1e3256] text-xs font-bold">
+          <div className="flex items-center bg-[#0D1423] p-0.5 rounded-xl border border-[#1E2B44] text-[11px] font-bold shrink-0">
             <button
               type="button"
               onClick={() => setPreviewLanguage('en')}
               className={cn(
                 'px-2 py-1 rounded-lg transition-colors cursor-pointer',
-                previewLanguage === 'en' ? 'bg-[#0B4F9E] text-white shadow-xs' : 'text-slate-400 hover:text-white'
+                previewLanguage === 'en' ? 'bg-[#0B4F9E] text-white' : 'text-slate-400 hover:text-white'
               )}
             >
               EN
@@ -6410,23 +6682,23 @@ function ContentStudioInner() {
               onClick={() => setPreviewLanguage('ur')}
               className={cn(
                 'px-2 py-1 rounded-lg transition-colors cursor-pointer font-urdu',
-                previewLanguage === 'ur' ? 'bg-[#0B4F9E] text-white shadow-xs' : 'text-slate-400 hover:text-white'
+                previewLanguage === 'ur' ? 'bg-[#0B4F9E] text-white' : 'text-slate-400 hover:text-white'
               )}
             >
               اردو
             </button>
           </div>
 
-          {/* Save All Changes Button */}
+          {/* Save All Changes */}
           <button
             type="button"
             onClick={() => handleSaveSection('Entire Website Configuration')}
             disabled={saving}
             className={cn(
-              'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-md',
+              'h-9 px-3 sm:px-3.5 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0',
               isDirty
-                ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 text-white ring-2 ring-emerald-500/30'
-                : 'bg-[#0B4F9E] hover:bg-[#093e7d] text-white'
+                ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/60 ring-1 ring-emerald-400/40'
+                : 'bg-[#0B4F9E] hover:bg-sky-600 text-white'
             )}
             title="Save and synchronize all website settings"
           >
@@ -6434,40 +6706,37 @@ function ContentStudioInner() {
             <span className="hidden sm:inline">{saving ? 'Saving...' : 'Save All'}</span>
           </button>
 
-          {/* Revert to Defaults Button */}
           {isDirty && (
             <button
               type="button"
               onClick={handleResetToDefaults}
-              className="p-1.5 rounded-xl border border-[#1e3256] bg-[#101b2f] hover:bg-[#17253f] text-slate-400 hover:text-white transition-colors cursor-pointer"
+              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#1E2B44] bg-[#0D1423] hover:bg-[#162138] text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
               title="Reset to authoritative defaults"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
           )}
 
-          {/* Live Site Link */}
           <Link
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-2.5 py-1.5 rounded-xl border border-[#1e3256] bg-[#101b2f] hover:bg-[#17253f] text-xs font-bold text-slate-300 transition-colors flex items-center gap-1"
-            title="Open Live Public Website in New Tab"
+            className="hidden sm:inline-flex h-9 px-2.5 items-center gap-1 rounded-xl border border-[#1E2B44] bg-[#0D1423] hover:bg-[#162138] text-xs font-bold text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0"
+            title="Open Live Public Website"
           >
-            <span className="hidden md:inline">Live Site</span>
-            <ExternalLink className="h-3 w-3 text-sky-400" />
+            <span className="hidden xl:inline">Live Site</span>
+            <ExternalLink className="h-3.5 w-3.5 text-sky-400" />
           </Link>
 
-          {/* Logout Button */}
           <button
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="px-2.5 py-1.5 rounded-xl border border-rose-500/30 bg-rose-950/40 hover:bg-rose-900/60 text-xs font-bold text-rose-300 transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+            className="h-9 px-2.5 rounded-xl border border-rose-500/30 bg-rose-950/30 hover:bg-rose-900/50 text-xs font-bold text-rose-300 transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             title="Log out of CMS & Staff Portal"
           >
             <LogOut className="h-3.5 w-3.5 text-rose-400" />
-            <span className="hidden sm:inline">{loggingOut ? 'Logging Out...' : 'Logout'}</span>
+            <span className="hidden xl:inline">{loggingOut ? 'Exiting...' : 'Logout'}</span>
           </button>
         </div>
       </header>
@@ -6476,14 +6745,14 @@ function ContentStudioInner() {
       {toastMessage && (
         <div
           className={cn(
-            'mx-6 my-2 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between shadow-xl transition-all shrink-0',
+            'mx-4 sm:mx-6 my-2 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between shadow-xl transition-all shrink-0',
             toastType === 'success'
               ? 'bg-emerald-950/95 text-emerald-300 border border-emerald-700/80'
               : 'bg-rose-950/95 text-rose-300 border border-rose-700/80'
           )}
         >
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{toastMessage}</span>
           </div>
           <button
@@ -6497,149 +6766,249 @@ function ContentStudioInner() {
       )}
 
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      {/* MAIN CONTAINER: 100% STATIONARY SIDEBAR + SCROLLING WORKSPACE       */}
+      {/* MAIN SHELL: GROUPED STATIONARY SIDEBAR + SCROLLING WORKSPACE        */}
       {/* ═══════════════════════════════════════════════════════════════════ */}
-      <div className="flex-1 min-h-0 flex overflow-hidden">
-        {/* ───────────────────────────────────────────────────────────────── */}
-        {/* LEFT SIDEBAR: 100% STATIONARY RAIL                                */}
-        {/* Anchored permanently on left, primary tabs never scroll away     */}
-        {/* ───────────────────────────────────────────────────────────────── */}
+      <div className="flex-1 min-h-0 flex overflow-hidden relative">
+        {/* Mobile Backdrop */}
+        {mobileSidebarOpen && (
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 lg:hidden"
+            onClick={() => setMobileSidebarOpen(false)}
+          />
+        )}
+
+        {/* LEFT SIDEBAR: Grouped, Pinned, Searchable, Zero-Overlap Rail */}
         <aside
           className={cn(
-            'shrink-0 h-full flex flex-col bg-[#080d18] border-r border-[#15233c] select-none z-30 transition-all duration-200',
-            isSidebarCollapsed ? 'w-20 min-w-[5rem] max-w-[5rem]' : 'w-80 min-w-[20rem] max-w-[20rem]'
+            'shrink-0 h-full flex flex-col bg-[#080C15] border-r border-[#172136] select-none transition-all duration-200',
+            'fixed lg:static inset-y-0 left-0 z-40 lg:z-20',
+            mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
+            isSidebarCollapsed ? 'w-[72px] min-w-[72px] max-w-[72px]' : 'w-[288px] min-w-[288px] max-w-[288px]'
           )}
         >
-          {/* Top: Section Header & Search Filter */}
-          <div className="p-3.5 shrink-0 border-b border-[#15233c] space-y-2.5">
+          {/* Sidebar Header */}
+          <div className="p-3 shrink-0 border-b border-[#162035] space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               {!isSidebarCollapsed ? (
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="h-8 w-8 rounded-lg bg-white p-1 border border-white/20 flex items-center justify-center shrink-0 shadow-xs">
-                    <img
-                      src="/media/branding/alkhidmat-raazi-hospital-logo.png"
-                      alt="Alkhidmat Raazi Hospital Logo"
-                      className="h-full w-full object-contain"
-                    />
+                <div className="min-w-0">
+                  <div className="text-[10px] font-black uppercase tracking-[0.14em] text-sky-400 truncate">
+                    Site Architecture
                   </div>
-                  <div className="min-w-0">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-[#38bdf8] block truncate">
-                      PUBLIC WEBSITE STRUCTURE
-                    </span>
-                    <span className="text-[11px] text-slate-400 font-medium block truncate">Exact Section-Mirrored Visual CMS</span>
+                  <div className="text-[11px] text-slate-500 font-medium truncate">
+                    Alkhidmat Raazi · {navItems.length} Studios
                   </div>
                 </div>
               ) : (
-                <div className="h-8 w-8 rounded-lg bg-white p-1 border border-white/20 flex items-center justify-center shrink-0 shadow-xs mx-auto">
-                  <img
-                    src="/media/branding/alkhidmat-raazi-hospital-logo.png"
-                    alt="Alkhidmat Raazi Logo"
-                    className="h-full w-full object-contain"
-                  />
-                </div>
+                <span className="text-[10px] font-mono font-black text-sky-400 mx-auto">{navItems.length}</span>
               )}
-              <div className="flex items-center gap-1.5 ml-auto">
+              <div className="flex items-center gap-1 shrink-0">
                 {!isSidebarCollapsed && (
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#0f182a] text-sky-400 border border-[#1b2b48]">
-                    9 TABS
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#0F1728] text-sky-300 border border-[#1E2C47]">
+                    {navItems.length} TABS
                   </span>
                 )}
                 <button
                   type="button"
-                  onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#131d31] transition-colors cursor-pointer"
-                  title={isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar to Rail'}
+                  onClick={() => {
+                    if (mobileSidebarOpen) setMobileSidebarOpen(false)
+                    else setIsSidebarCollapsed((v) => !v)
+                  }}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#131D32] transition-colors cursor-pointer"
+                  title={isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
                 >
                   {isSidebarCollapsed ? <PanelLeftOpen className="h-4 w-4 text-sky-400" /> : <PanelLeftClose className="h-4 w-4" />}
                 </button>
               </div>
             </div>
 
-            {/* Quick sidebar search filter */}
             {!isSidebarCollapsed && (
               <div className="relative flex items-center">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10 text-slate-400">
-                  <Search className="h-3.5 w-3.5" />
-                </div>
+                <Search className="h-3.5 w-3.5 text-slate-500 absolute left-3 pointer-events-none" />
                 <input
                   type="text"
                   dir="ltr"
                   value={sidebarSearch}
                   onChange={(e) => setSidebarSearch(e.target.value)}
-                  placeholder="Filter tabs & sections..."
-                  style={{ paddingLeft: '2.25rem', paddingRight: '2rem' }}
-                  className="w-full pl-9 !pl-9 pr-8 !pr-8 py-1.5 rounded-xl bg-[#0c1424] border border-[#1a2c4a] text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-[#0B4F9E]"
+                  placeholder="Search tabs, passwords, booking..."
+                  className="w-full pl-9 pr-8 py-2 rounded-xl bg-[#0D1422] border border-[#1D2A42] text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-500/70 transition-colors"
                 />
                 {sidebarSearch && (
                   <button
                     type="button"
                     onClick={() => setSidebarSearch('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs"
+                    className="absolute right-2.5 text-slate-400 hover:text-white text-xs cursor-pointer"
+                    aria-label="Clear filter"
                   >
                     ✕
                   </button>
                 )}
               </div>
             )}
-          </div>
 
-          {/* Middle: 9 Primary Section Navigation Tabs (ALWAYS STATIONARY & IN VIEW) */}
-          <nav className="p-2.5 space-y-1 overflow-y-auto min-h-0 flex-1">
-            {filteredNavItems.map((item) => {
-              const Icon = item.icon
-              const isCurrent = activeTab === item.id
-
-              if (isSidebarCollapsed) {
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveTab(item.id as StudioTab)}
-                    className={cn(
-                      'w-full py-2.5 rounded-xl flex flex-col items-center justify-center gap-1 transition-all cursor-pointer relative group',
-                      isCurrent
-                        ? 'bg-[#0B4F9E] text-white shadow-md shadow-[#0B4F9E]/40 ring-1 ring-sky-400/30'
-                        : 'text-slate-400 hover:text-white hover:bg-[#101b2f]'
-                    )}
-                    title={`${item.label} (${item.sectionsCount})`}
-                  >
-                    <Icon className={cn('h-5 w-5', isCurrent ? 'text-white' : 'text-sky-400')} />
-                    <span className="text-[9px] font-mono font-bold opacity-80">{item.sectionsCount}</span>
-                  </button>
-                )
-              }
-
-              return (
+            {/* Pinned Quick Access (Tab 18 & Tab 27 are ALWAYS instantly reachable) */}
+            {!isSidebarCollapsed && !sidebarSearch.trim() && (
+              <div className="grid grid-cols-2 gap-1.5 pt-0.5">
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => setActiveTab(item.id as StudioTab)}
+                  onClick={() => { setActiveTab('appointments'); setMobileSidebarOpen(false) }}
                   className={cn(
-                    'w-full px-3 py-2.5 rounded-xl text-left text-xs font-bold transition-all flex items-center justify-between gap-2.5 cursor-pointer',
-                    isCurrent
-                      ? 'bg-[#0B4F9E] text-white shadow-md shadow-[#0B4F9E]/40 ring-1 ring-sky-400/30'
-                      : 'text-slate-300 hover:text-white hover:bg-[#101b2f]'
+                    'px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-1.5',
+                    activeTab === 'appointments'
+                      ? 'bg-[#0B4F9E] border-sky-400/50 text-white shadow-sm'
+                      : 'bg-[#0D1422] border-[#1D2A42] text-sky-300 hover:border-sky-500/40'
                   )}
                 >
-                  <div className="flex items-center gap-2.5 truncate">
-                    <Icon className={cn('h-4 w-4 shrink-0', isCurrent ? 'text-white' : 'text-sky-400')} />
-                    <span className="truncate">{isUrdu ? item.urLabel : item.label}</span>
-                  </div>
-                  <span
-                    className={cn(
-                      'px-1.5 py-0.5 rounded-md text-[10px] font-mono shrink-0',
-                      isCurrent ? 'bg-white/20 text-white font-bold' : 'bg-[#0f182a] text-slate-400 border border-[#1b2b48]'
-                    )}
-                  >
-                    {item.sectionsCount}
-                  </span>
+                  <Calendar className="h-3.5 w-3.5 shrink-0" />
+                  <span className="text-[10px] font-bold truncate">18. Booking</span>
                 </button>
-              )
-            })}
+                <button
+                  type="button"
+                  onClick={() => { setActiveTab('staff_security'); setMobileSidebarOpen(false) }}
+                  className={cn(
+                    'px-2.5 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-1.5',
+                    activeTab === 'staff_security'
+                      ? 'bg-indigo-600 border-indigo-400/50 text-white shadow-sm'
+                      : 'bg-[#0D1422] border-[#1D2A42] text-indigo-300 hover:border-indigo-500/40'
+                  )}
+                >
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                  <span className="text-[10px] font-bold truncate">27. Security</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Middle: Grouped Navigation */}
+          <nav className="p-2 space-y-3 overflow-y-auto min-h-0 flex-1">
+            {isSidebarCollapsed ? (
+              <div className="space-y-1">
+                {filteredNavItems.map((item) => {
+                  const Icon = item.icon
+                  const isCurrent = activeTab === item.id
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveTab(item.id as StudioTab)}
+                      className={cn(
+                        'w-full py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer',
+                        isCurrent
+                          ? 'bg-[#0B4F9E] text-white shadow-md shadow-[#0B4F9E]/30'
+                          : 'text-slate-400 hover:text-white hover:bg-[#111A2C]'
+                      )}
+                      title={`${item.label} (${item.sectionsCount})`}
+                    >
+                      <Icon className={cn('h-4 w-4', isCurrent ? 'text-white' : item.id === 'staff_security' ? 'text-indigo-400' : 'text-sky-400')} />
+                      <span className="text-[9px] font-mono opacity-75">{item.sectionsCount}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            ) : sidebarSearch.trim() ? (
+              <div className="space-y-0.5">
+                {filteredNavItems.length === 0 ? (
+                  <div className="py-8 text-center text-[11px] text-slate-500">
+                    No matching tabs for &quot;{sidebarSearch}&quot;.
+                  </div>
+                ) : (
+                  filteredNavItems.map((item) => {
+                    const Icon = item.icon
+                    const isCurrent = activeTab === item.id
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => { setActiveTab(item.id as StudioTab); setMobileSidebarOpen(false) }}
+                        className={cn(
+                          'w-full px-3 py-2 rounded-xl text-left text-xs font-semibold transition-all flex items-center justify-between gap-2 cursor-pointer border-l-2',
+                          isCurrent
+                            ? 'bg-[#0B4F9E]/25 border-sky-400 text-white'
+                            : 'border-transparent text-slate-300 hover:text-white hover:bg-[#111A2C]'
+                        )}
+                      >
+                        <div className="flex items-center gap-2.5 truncate">
+                          <Icon className={cn('h-4 w-4 shrink-0', isCurrent ? 'text-sky-300' : item.id === 'staff_security' ? 'text-indigo-400' : 'text-slate-400')} />
+                          <span className="truncate">{isUrdu ? item.urLabel : item.label}</span>
+                        </div>
+                        <span className="px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-[#0E1626] text-slate-400 border border-[#1B2842] shrink-0">
+                          {item.sectionsCount}
+                        </span>
+                      </button>
+                    )
+                  })
+                )}
+              </div>
+            ) : (
+              navGroups.map((grp) => {
+                const isCollapsed = Boolean(collapsedGroups[grp.id])
+                const groupItems = grp.ids
+                  .map((id) => navItems.find((n) => n.id === id))
+                  .filter((n): n is (typeof navItems)[number] => Boolean(n))
+                return (
+                  <div key={grp.id} className="space-y-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setCollapsedGroups((prev) => ({ ...prev, [grp.id]: !prev[grp.id] }))}
+                      className="w-full px-2.5 py-1 flex items-center justify-between text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 hover:text-slate-300 cursor-pointer"
+                    >
+                      <span>{grp.label}</span>
+                      <ChevronDown className={cn('h-3 w-3 transition-transform', isCollapsed && '-rotate-90')} />
+                    </button>
+                    {!isCollapsed && (
+                      <div className="space-y-0.5">
+                        {groupItems.map((item) => {
+                          const Icon = item.icon
+                          const isCurrent = activeTab === item.id
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => { setActiveTab(item.id as StudioTab); setMobileSidebarOpen(false) }}
+                              className={cn(
+                                'w-full px-2.5 py-2 rounded-xl text-left text-xs font-semibold transition-all flex items-center justify-between gap-2 cursor-pointer border-l-2',
+                                isCurrent
+                                  ? 'bg-[#0B4F9E]/25 border-sky-400 text-white shadow-xs'
+                                  : 'border-transparent text-slate-300 hover:text-white hover:bg-[#10192B]'
+                              )}
+                            >
+                              <div className="flex items-center gap-2.5 truncate">
+                                <Icon
+                                  className={cn(
+                                    'h-3.5 w-3.5 shrink-0',
+                                    isCurrent
+                                      ? 'text-sky-300'
+                                      : item.id === 'staff_security'
+                                      ? 'text-indigo-400'
+                                      : item.id === 'appointments'
+                                      ? 'text-sky-400'
+                                      : 'text-slate-500'
+                                  )}
+                                />
+                                <span className="truncate">{isUrdu ? item.urLabel : item.label}</span>
+                              </div>
+                              <span
+                                className={cn(
+                                  'px-1.5 py-0.5 rounded-md text-[10px] font-mono shrink-0 tabular-nums',
+                                  isCurrent
+                                    ? 'bg-sky-500/20 text-sky-200 font-bold'
+                                    : 'bg-[#0C1321] text-slate-500 border border-[#17233B]'
+                                )}
+                              >
+                                {item.sectionsCount}
+                              </span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )
+              })
+            )}
           </nav>
 
-          {/* Bottom: Stationary Public Pages Accordion & Sync Status */}
-          <div className="p-3 shrink-0 border-t border-[#15233c] bg-[#060a14] space-y-2">
+          {/* Bottom: Stationary Public Pages Accordion & Backup Controls */}
+          <div className="p-3 shrink-0 border-t border-[#162035] bg-[#060A12] space-y-2">
             {/* Collapsible: All 24 Public Pages Directory */}
             <div>
               <button
@@ -7696,56 +8065,98 @@ function ContentStudioInner() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#1b2b48]">
-                      <div className="p-3 rounded-xl bg-[#131d31] border border-[#21355a] space-y-2">
-                        <span className="text-[11px] font-bold text-sky-400 block">Primary Action Button</span>
-                        <div className="grid grid-cols-2 gap-2">
-                          <input
-                            type="text"
-                            value={primaryCtaLabelEn}
-                            onChange={(e) => {
-                              setPrimaryCtaLabelEn(e.target.value)
-                              saveToLocalStorage()
-                            }}
-                            placeholder="Label EN"
-                            className="px-2.5 py-1.5 rounded-lg bg-[#0c1424] border border-[#21355a] text-xs text-white"
-                          />
-                          <input
-                            type="text"
-                            value={primaryCtaUrl}
-                            onChange={(e) => {
-                              setPrimaryCtaUrl(e.target.value)
-                              saveToLocalStorage()
-                            }}
-                            placeholder="URL"
-                            className="px-2.5 py-1.5 rounded-lg bg-[#0c1424] border border-[#21355a] text-xs font-mono text-sky-400"
-                          />
-                        </div>
+                    <div className="space-y-3 pt-2 border-t border-[#1b2b48]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-slate-400">Homepage Hero Buttons</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPrimaryCtaLabelEn('Learn More')
+                            setPrimaryCtaLabelUr('مزید معلومات')
+                            setPrimaryCtaUrl('/about')
+                            setSecondaryCtaLabelEn('Our Management')
+                            setSecondaryCtaLabelUr('ہماری انتظامیہ')
+                            setSecondaryCtaUrl('/management')
+                            saveToLocalStorage()
+                          }}
+                          className="text-[11px] font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2 cursor-pointer"
+                        >
+                          Restore Defaults (Learn More / Our Management)
+                        </button>
                       </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="p-3 rounded-xl bg-[#131d31] border border-[#21355a] space-y-2">
+                          <span className="text-[11px] font-bold text-sky-400 block">Primary Action Button</span>
+                          <div className="grid grid-cols-2 gap-2">
+                            <input
+                              type="text"
+                              value={primaryCtaLabelEn}
+                              onChange={(e) => {
+                                setPrimaryCtaLabelEn(e.target.value)
+                                saveToLocalStorage()
+                              }}
+                              placeholder="Label EN"
+                              className="px-2.5 py-1.5 rounded-lg bg-[#0c1424] border border-[#21355a] text-xs text-white"
+                            />
+                            <input
+                              type="text"
+                              value={primaryCtaUrl}
+                              onChange={(e) => {
+                                setPrimaryCtaUrl(e.target.value)
+                                saveToLocalStorage()
+                              }}
+                              placeholder="URL"
+                              className="px-2.5 py-1.5 rounded-lg bg-[#0c1424] border border-[#21355a] text-xs font-mono text-sky-400"
+                            />
+                            <input
+                              type="text"
+                              dir="rtl"
+                              value={primaryCtaLabelUr}
+                              onChange={(e) => {
+                                setPrimaryCtaLabelUr(e.target.value)
+                                saveToLocalStorage()
+                              }}
+                              placeholder="اردو لیبل"
+                              className="col-span-2 px-2.5 py-1.5 rounded-lg bg-[#0c1424] border border-[#21355a] text-xs text-white font-urdu"
+                            />
+                          </div>
+                        </div>
 
-                      <div className="p-3 rounded-xl bg-[#131d31] border border-[#21355a] space-y-2">
-                        <span className="text-[11px] font-bold text-sky-400 block">Secondary Action Button</span>
-                        <div className="grid grid-cols-2 gap-2">
-                          <input
-                            type="text"
-                            value={secondaryCtaLabelEn}
-                            onChange={(e) => {
-                              setSecondaryCtaLabelEn(e.target.value)
-                              saveToLocalStorage()
-                            }}
-                            placeholder="Label EN"
-                            className="px-2.5 py-1.5 rounded-lg bg-[#0c1424] border border-[#21355a] text-xs text-white"
-                          />
-                          <input
-                            type="text"
-                            value={secondaryCtaUrl}
-                            onChange={(e) => {
-                              setSecondaryCtaUrl(e.target.value)
-                              saveToLocalStorage()
-                            }}
-                            placeholder="URL"
-                            className="px-2.5 py-1.5 rounded-lg bg-[#0c1424] border border-[#21355a] text-xs font-mono text-sky-400"
-                          />
+                        <div className="p-3 rounded-xl bg-[#131d31] border border-[#21355a] space-y-2">
+                          <span className="text-[11px] font-bold text-sky-400 block">Secondary Action Button</span>
+                          <div className="grid grid-cols-2 gap-2">
+                            <input
+                              type="text"
+                              value={secondaryCtaLabelEn}
+                              onChange={(e) => {
+                                setSecondaryCtaLabelEn(e.target.value)
+                                saveToLocalStorage()
+                              }}
+                              placeholder="Label EN"
+                              className="px-2.5 py-1.5 rounded-lg bg-[#0c1424] border border-[#21355a] text-xs text-white"
+                            />
+                            <input
+                              type="text"
+                              value={secondaryCtaUrl}
+                              onChange={(e) => {
+                                setSecondaryCtaUrl(e.target.value)
+                                saveToLocalStorage()
+                              }}
+                              placeholder="URL"
+                              className="px-2.5 py-1.5 rounded-lg bg-[#0c1424] border border-[#21355a] text-xs font-mono text-sky-400"
+                            />
+                            <input
+                              type="text"
+                              dir="rtl"
+                              value={secondaryCtaLabelUr}
+                              onChange={(e) => {
+                                setSecondaryCtaLabelUr(e.target.value)
+                                saveToLocalStorage()
+                              }}
+                              placeholder="اردو لیبل"
+                              className="col-span-2 px-2.5 py-1.5 rounded-lg bg-[#0c1424] border border-[#21355a] text-xs text-white font-urdu"
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -11401,65 +11812,18 @@ function ContentStudioInner() {
                         </Link>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-300 mb-1">
-                            Appointments Scheduling Policy (English)
-                          </label>
-                          <textarea
-                            rows={3}
-                            value={appointmentPolicyEn}
-                            onChange={(e) => {
-                              setAppointmentPolicyEn(e.target.value)
-                              saveToLocalStorage()
-                            }}
-                            className="w-full px-3 py-2 rounded-xl border border-[#21355a] bg-[#060A14] text-xs text-white"
-                          />
+                      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-[#070B13] border border-[#1E2E4A]">
+                        <div className="text-xs text-slate-300">
+                          All appointment booking toggles, pause mode, receipt branding, hero copy, steps, departments, timings, policies, and backups now live together in the dedicated full studio.
                         </div>
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-300 mb-1 font-urdu text-right">
-                            اپوائنٹمنٹ پالیسی (اردو)
-                          </label>
-                          <textarea
-                            rows={3}
-                            dir="rtl"
-                            value={appointmentPolicyUr}
-                            onChange={(e) => {
-                              setAppointmentPolicyUr(e.target.value)
-                              saveToLocalStorage()
-                            }}
-                            className="w-full px-3 py-2 rounded-xl border border-[#21355a] bg-[#060A14] text-xs text-white font-urdu"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-300 mb-1">
-                            Direct Appointment Hotline Phone
-                          </label>
-                          <input
-                            type="text"
-                            value={appointmentHelpline}
-                            onChange={(e) => {
-                              setAppointmentHelpline(e.target.value)
-                              saveToLocalStorage()
-                            }}
-                            className="w-full px-3 py-2 rounded-xl border border-[#21355a] bg-[#060A14] text-xs font-mono font-bold text-rose-400"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-300 mb-1">
-                            Official WhatsApp Appointment Booking Link
-                          </label>
-                          <input
-                            type="text"
-                            value={appointmentWhatsApp}
-                            onChange={(e) => {
-                              setAppointmentWhatsApp(e.target.value)
-                              saveToLocalStorage()
-                            }}
-                            className="w-full px-3 py-2 rounded-xl border border-[#21355a] bg-[#060A14] text-xs font-mono font-bold text-emerald-400"
-                          />
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('appointments')}
+                          className="px-4 py-2 rounded-xl bg-[#0B4F9E] hover:bg-sky-600 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                        >
+                          <span>Open Full Appointments Studio (Tab 18)</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
                       </div>
                     </div>
                   )}
@@ -12280,13 +12644,78 @@ function ContentStudioInner() {
 
               {activeTab === 'appointments' && (
                 <div className="w-full max-w-[1550px] space-y-6 pb-16">
-                  <AppointmentSettingsPanel theme="dark" />
-                  {renderAppointmentsStudioContent()}
+                  <AppointmentsContentEditor
+                    fields={{
+                      appointmentHeroBreadcrumbEn,
+                      appointmentHeroBreadcrumbUr,
+                      appointmentHeroTitleEn,
+                      appointmentHeroTitleUr,
+                      appointmentHeroSubtitleEn,
+                      appointmentHeroSubtitleUr,
+                      appointmentHeroHoursEn,
+                      appointmentHeroHoursUr,
+                      appointmentHelpline,
+                      appointmentWhatsApp,
+                      appointmentPolicyEn,
+                      appointmentPolicyUr,
+                      appointmentArrivalNoteEn,
+                      appointmentArrivalNoteUr,
+                      appointmentGuidelinesTitleEn,
+                      appointmentGuidelinesTitleUr,
+                      appointmentGuidelinesBodyEn,
+                      appointmentGuidelinesBodyUr,
+                      appointmentSteps,
+                      appointmentSpecialties,
+                      appointmentTimings,
+                    }}
+                    onChange={(k, v) => {
+                      switch (k) {
+                        case 'appointmentHeroBreadcrumbEn': setAppointmentHeroBreadcrumbEn(v as string); break
+                        case 'appointmentHeroBreadcrumbUr': setAppointmentHeroBreadcrumbUr(v as string); break
+                        case 'appointmentHeroTitleEn': setAppointmentHeroTitleEn(v as string); break
+                        case 'appointmentHeroTitleUr': setAppointmentHeroTitleUr(v as string); break
+                        case 'appointmentHeroSubtitleEn': setAppointmentHeroSubtitleEn(v as string); break
+                        case 'appointmentHeroSubtitleUr': setAppointmentHeroSubtitleUr(v as string); break
+                        case 'appointmentHeroHoursEn': setAppointmentHeroHoursEn(v as string); break
+                        case 'appointmentHeroHoursUr': setAppointmentHeroHoursUr(v as string); break
+                        case 'appointmentHelpline': setAppointmentHelpline(v as string); break
+                        case 'appointmentWhatsApp': setAppointmentWhatsApp(v as string); break
+                        case 'appointmentPolicyEn': setAppointmentPolicyEn(v as string); break
+                        case 'appointmentPolicyUr': setAppointmentPolicyUr(v as string); break
+                        case 'appointmentArrivalNoteEn': setAppointmentArrivalNoteEn(v as string); break
+                        case 'appointmentArrivalNoteUr': setAppointmentArrivalNoteUr(v as string); break
+                        case 'appointmentGuidelinesTitleEn': setAppointmentGuidelinesTitleEn(v as string); break
+                        case 'appointmentGuidelinesTitleUr': setAppointmentGuidelinesTitleUr(v as string); break
+                        case 'appointmentGuidelinesBodyEn': setAppointmentGuidelinesBodyEn(v as string); break
+                        case 'appointmentGuidelinesBodyUr': setAppointmentGuidelinesBodyUr(v as string); break
+                        case 'appointmentSteps': setAppointmentSteps(v as ApptStepItem[]); break
+                        case 'appointmentSpecialties': setAppointmentSpecialties(v as ApptSpecialtyItem[]); break
+                        case 'appointmentTimings': setAppointmentTimings(v as ApptTimingRow[]); break
+                      }
+                      saveToLocalStorage()
+                    }}
+                    onSave={() => handleSaveSection('Appointments Studio')}
+                    saving={saving}
+                  />
                 </div>
               )}
 
               {activeTab === 'staff_security' && (
                 <div className="w-full max-w-[1550px] space-y-6 pb-16">
+                  <div className="rounded-2xl bg-gradient-to-br from-[#12162E] via-[#0B1020] to-[#080C16] border border-indigo-500/25 p-5 sm:p-6 shadow-xl flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-1.5">
+                      <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-[10px] font-bold uppercase tracking-wider">
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        <span>Tab 27 · Hierarchy, Permissions & Security</span>
+                      </div>
+                      <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
+                        Staff Accounts, Custom Role Hierarchies & Passwords
+                      </h2>
+                      <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
+                        Manage your own password, add or deactivate staff accounts, reset passwords with instant session logout, and insert or adjust custom hierarchy ranks and permission toggles.
+                      </p>
+                    </div>
+                  </div>
                   <StaffSecurityManager />
                 </div>
               )}
@@ -13033,6 +13462,11 @@ function ContentStudioInner() {
           )}
         </main>
       </div>
+      <StudioCommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        items={commandPaletteItems}
+      />
     </div>
   )
 }

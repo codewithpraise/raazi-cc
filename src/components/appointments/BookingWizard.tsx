@@ -887,7 +887,7 @@ export function BookingWizard({ locale }: { locale: string }) {
                 <div className="mx-6 mt-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
                   <span>{loadError}</span>
                   <button type="button" onClick={loadBookingData} className="font-bold underline shrink-0 cursor-pointer">
-                    Retry
+                    {isUrdu ? 'دوبارہ کوشش کریں' : 'Retry'}
                   </button>
                 </div>
               )}

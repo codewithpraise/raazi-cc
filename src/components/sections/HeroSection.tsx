@@ -679,61 +679,84 @@ export function HeroSection({ locale, cmsData }: HeroSectionProps) {
             </p>
 
             {/* CTA Buttons: "Learn More →" and "Our Management" (BB.1) */}
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 mt-3.5 sm:mt-4">
-              <Link
-                href={
-                  (typeof studio?.primaryCtaUrl === 'string' && studio.primaryCtaUrl.trim()) ||
-                  cmsData?.heroCTAPrimary?.href ||
-                  (isUrdu ? '/ur/about' : '/about')
-                }
-                style={{
-                  fontSize: 'clamp(14px, 1.1vw, 17px)',
-                  lineHeight: 1,
-                }}
-                className={cn(
-                  'btn-awwwards-primary group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold tracking-wide cursor-pointer',
-                  isUrdu && 'font-urdu'
-                )}
-              >
-                <span>
-                  {pickStudioString(
+            {(() => {
+              const localizeCtaUrl = (raw: string | undefined, fallback: string) => {
+                const u = (typeof raw === 'string' && raw.trim()) ? raw.trim() : fallback
+                if (isUrdu && u.startsWith('/') && !u.startsWith('/ur')) return u === '/' ? '/ur' : `/ur${u}`
+                return u
+              }
+              const isStalePrimaryOverwrite =
+                studio &&
+                studio.heroCtaRestoredV1 !== true &&
+                String(studio.primaryCtaLabelEn || '').trim() === 'Book OPD Appointment' &&
+                String(studio.primaryCtaUrl || '').trim() === '/appointments'
+              const isStaleSecondaryOverwrite =
+                studio &&
+                studio.heroCtaRestoredV1 !== true &&
+                String(studio.secondaryCtaLabelEn || '').trim().startsWith('Explore Consultants') &&
+                String(studio.secondaryCtaUrl || '').trim() === '/doctors'
+
+              const primaryHref = localizeCtaUrl(
+                isStalePrimaryOverwrite ? '/about' : (studio?.primaryCtaUrl || cmsData?.heroCTAPrimary?.href),
+                '/about'
+              )
+              const secondaryHref = localizeCtaUrl(
+                isStaleSecondaryOverwrite ? '/management' : (studio?.secondaryCtaUrl || cmsData?.heroCTASecondary?.href),
+                '/management'
+              )
+              const primaryLabel = isStalePrimaryOverwrite
+                ? (isUrdu ? 'مزید معلومات' : 'Learn More')
+                : pickStudioString(
                     studio,
                     'primaryCtaLabelEn',
                     'primaryCtaLabelUr',
                     isUrdu,
                     cmsData?.heroCTAPrimary?.label || (isUrdu ? 'مزید معلومات' : 'Learn More')
-                  )}
-                </span>
-                <Arrow className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
-              </Link>
-
-              <Link
-                href={
-                  (typeof studio?.secondaryCtaUrl === 'string' && studio.secondaryCtaUrl.trim()) ||
-                  cmsData?.heroCTASecondary?.href ||
-                  (isUrdu ? '/ur/management' : '/management')
-                }
-                style={{
-                  fontSize: 'clamp(14px, 1.1vw, 17px)',
-                  lineHeight: 1,
-                }}
-                className={cn(
-                  'group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold tracking-wide border-2 border-[#0061af] text-[#0061af] hover:bg-[#0061af] hover:text-white dark:border-sky-400 dark:text-sky-300 dark:hover:bg-sky-500 dark:hover:text-neutral-950 transition-all duration-200 cursor-pointer shadow-xs',
-                  isUrdu && 'font-urdu'
-                )}
-              >
-                <Users className="w-3.5 h-3.5 shrink-0" />
-                <span>
-                  {pickStudioString(
+                  )
+              const secondaryLabel = isStaleSecondaryOverwrite
+                ? (isUrdu ? 'ہماری انتظامیہ' : 'Our Management')
+                : pickStudioString(
                     studio,
                     'secondaryCtaLabelEn',
                     'secondaryCtaLabelUr',
                     isUrdu,
                     cmsData?.heroCTASecondary?.label || (isUrdu ? 'ہماری انتظامیہ' : 'Our Management')
-                  )}
-                </span>
-              </Link>
-            </div>
+                  )
+
+              return (
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 mt-3.5 sm:mt-4">
+                  <Link
+                    href={primaryHref}
+                    style={{
+                      fontSize: 'clamp(14px, 1.1vw, 17px)',
+                      lineHeight: 1,
+                    }}
+                    className={cn(
+                      'btn-awwwards-primary group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold tracking-wide cursor-pointer',
+                      isUrdu && 'font-urdu'
+                    )}
+                  >
+                    <span>{primaryLabel}</span>
+                    <Arrow className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+
+                  <Link
+                    href={secondaryHref}
+                    style={{
+                      fontSize: 'clamp(14px, 1.1vw, 17px)',
+                      lineHeight: 1,
+                    }}
+                    className={cn(
+                      'group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold tracking-wide border-2 border-[#0061af] text-[#0061af] hover:bg-[#0061af] hover:text-white dark:border-sky-400 dark:text-sky-300 dark:hover:bg-sky-500 dark:hover:text-neutral-950 transition-all duration-200 cursor-pointer shadow-xs',
+                      isUrdu && 'font-urdu'
+                    )}
+                  >
+                    <Users className="w-3.5 h-3.5 shrink-0" />
+                    <span>{secondaryLabel}</span>
+                  </Link>
+                </div>
+              )
+            })()}
 
             {/* ── FIND DOCTOR TOOL DIRECTLY IN MAIN HERO LEFT COLUMN (J.2, J.3) ── */}
             <div

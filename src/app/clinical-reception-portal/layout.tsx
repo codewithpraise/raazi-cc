@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Metadata, Viewport } from 'next'
+import { ReceptionProviders } from './ReceptionProviders'
 import '@/styles/globals.css'
 
 export const viewport: Viewport = {
@@ -29,7 +30,7 @@ export default function ClinicalReceptionLayout({
         <link rel="icon" href="/favicon.png" />
       </head>
       <body className="min-h-screen bg-[#070B14] text-white font-sans antialiased selection:bg-[#0B4F9E] selection:text-white">
-        {children}
+        <ReceptionProviders>{children}</ReceptionProviders>
       </body>
     </html>
   )

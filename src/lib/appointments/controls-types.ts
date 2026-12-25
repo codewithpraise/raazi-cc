@@ -67,6 +67,8 @@ export interface AppointmentSystemControls {
   maintenanceBannerTextUr: string
   antiScamBannerEnabled: boolean
   slotHoldSeconds: number
+  arrivalGraceMinutes: number
+  maxAdvanceDays: number
   sectionToggles: AppointmentSectionToggles
   receiptConfig: PdfReceiptConfig
   updatedAt: string | null
@@ -90,6 +92,8 @@ export const DEFAULT_APPOINTMENT_CONTROLS: AppointmentSystemControls = {
   maintenanceBannerTextUr: '',
   antiScamBannerEnabled: true,
   slotHoldSeconds: 180,
+  arrivalGraceMinutes: 15,
+  maxAdvanceDays: 7,
   sectionToggles: { ...DEFAULT_SECTION_TOGGLES },
   receiptConfig: { ...DEFAULT_PDF_RECEIPT_CONFIG },
   updatedAt: null,
@@ -161,6 +165,14 @@ export function normalizeAppointmentControls(raw: any): AppointmentSystemControl
       typeof src.slotHoldSeconds === 'number' && src.slotHoldSeconds >= 60 && src.slotHoldSeconds <= 600
         ? Math.round(src.slotHoldSeconds)
         : 180,
+    arrivalGraceMinutes:
+      typeof src.arrivalGraceMinutes === 'number' && src.arrivalGraceMinutes >= 5 && src.arrivalGraceMinutes <= 60
+        ? Math.round(src.arrivalGraceMinutes)
+        : 15,
+    maxAdvanceDays:
+      typeof src.maxAdvanceDays === 'number' && src.maxAdvanceDays >= 1 && src.maxAdvanceDays <= 30
+        ? Math.round(src.maxAdvanceDays)
+        : 7,
     sectionToggles,
     receiptConfig,
     updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : null,

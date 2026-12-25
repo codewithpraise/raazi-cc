@@ -267,6 +267,60 @@ export function AppointmentSettingsPanel({
                 onChange={(v) => savePatch({ sectionToggles: { ...controls.sectionToggles, [key]: v } })}
               />
             ))}
+            <div className="pt-4 mt-3 border-t border-neutral-200/20 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className={mutedCls}>Slot Hold Timer (60–600 sec)</label>
+                <input
+                  type="number"
+                  min={60}
+                  max={600}
+                  value={controls.slotHoldSeconds}
+                  onChange={(e) => setControls((c) => ({ ...c, slotHoldSeconds: Math.max(60, Math.min(600, parseInt(e.target.value, 10) || 180)) }))}
+                  className={cn(inputCls, 'mt-1 tabular-nums')}
+                />
+              </div>
+              <div>
+                <label className={mutedCls}>Arrival Grace Window (5–60 min)</label>
+                <input
+                  type="number"
+                  min={5}
+                  max={60}
+                  value={controls.arrivalGraceMinutes}
+                  onChange={(e) => setControls((c) => ({ ...c, arrivalGraceMinutes: Math.max(5, Math.min(60, parseInt(e.target.value, 10) || 15)) }))}
+                  className={cn(inputCls, 'mt-1 tabular-nums')}
+                />
+              </div>
+              <div>
+                <label className={mutedCls}>Max Advance Booking (1–30 days)</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={controls.maxAdvanceDays}
+                  onChange={(e) => setControls((c) => ({ ...c, maxAdvanceDays: Math.max(1, Math.min(30, parseInt(e.target.value, 10) || 7)) }))}
+                  className={cn(inputCls, 'mt-1 tabular-nums')}
+                />
+              </div>
+              <div className="sm:col-span-3 flex justify-end">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() =>
+                    savePatch(
+                      {
+                        slotHoldSeconds: controls.slotHoldSeconds,
+                        arrivalGraceMinutes: controls.arrivalGraceMinutes,
+                        maxAdvanceDays: controls.maxAdvanceDays,
+                      },
+                      'Queue & timing limits saved.'
+                    )
+                  }
+                  className="px-4 py-2 rounded-lg bg-[#0B4F9E] hover:bg-sky-600 text-white text-xs font-bold cursor-pointer"
+                >
+                  Save Queue Limits
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>
