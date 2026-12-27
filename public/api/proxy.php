@@ -166,6 +166,279 @@ $rolePermsFile          = $dataDir . '/role_permissions.json';
 $rolePermsVaultFile     = $dataDir . '/.permanent_vault_role_permissions.json';
 $auditLogFile           = $dataDir . '/security_audit_log.json';
 $auditLogVaultFile      = $dataDir . '/.permanent_vault_security_audit_log.json';
+$activeTerminalsFile      = $dataDir . '/active_terminals.json';
+$activeTerminalsVaultFile = $dataDir . '/.permanent_vault_active_terminals.json';
+
+function getDefaultBuildingsPhp() {
+    return [
+        ['code' => 'R-1', 'prefix' => 'R1', 'nameEn' => 'Alkhidmat Raazi Admin Block', 'nameUr' => 'الخدمت رازی ایڈمن بلاک', 'categoryEn' => 'Administration & Executive OPD', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-1 Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'doctorCountSeed' => 1, 'departments' => ['General Medicine & Allied']],
+        ['code' => 'R-2', 'prefix' => 'R2', 'nameEn' => 'Alkhidmat Raazi Polyclinic II (Raazi 2)', 'nameUr' => 'الخدمت رازی پولی کلینک ۲ (رازی ۲)', 'categoryEn' => 'Outpatient Polyclinic', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-2 Counter', 'hasEmergency247' => false, 'isConfirmed' => true, 'doctorCountSeed' => 9, 'departments' => ['Dental Surgery & Maxillofacial', 'Pediatrics & Neonatal Intensive Care (NICU)', 'General Medicine & Allied']],
+        ['code' => 'R-3', 'prefix' => 'R3', 'nameEn' => 'Al-Khidmat Raazi Eye Clinic', 'nameUr' => 'الخدمت رازی آئی کلینک', 'categoryEn' => 'Ophthalmology & Eye Surgery', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-3 Eye Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'doctorCountSeed' => 7, 'departments' => ['Ophthalmology (Eye Care)']],
+        ['code' => 'R-4', 'prefix' => 'R4', 'nameEn' => 'Al Khidmat Raazi Diagnostic Center', 'nameUr' => 'الخدمت رازی تشخیصی مرکز', 'categoryEn' => 'Diagnostics (24/7 Lab & Imaging)', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-4 Lab Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'doctorCountSeed' => 0, 'departments' => ['Pathology & Diagnostic Lab', 'Digital X-Ray & Ultrasound']],
+        ['code' => 'R-5', 'prefix' => 'R5', 'nameEn' => 'Alkhidmat Raazi Gyne Block', 'nameUr' => 'الخدمت رازی گائنی بلاک', 'categoryEn' => 'Maternal Care (24/7)', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-5 Gynae Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'doctorCountSeed' => 30, 'departments' => ['Obstetrics & Gynaecology (Maternity Complex)', 'Radiology & Diagnostic Imaging', 'Clinical Psychology & Behavioral Sciences', 'Anaesthesiology & Pain Medicine', 'Clinical Nutrition & Dietetics', 'Haematology & Clinical Pathology', 'Pediatrics & Neonatal Intensive Care (NICU)']],
+        ['code' => 'R-6', 'prefix' => 'R6', 'nameEn' => 'Al-Khidmat Raazi Hospital Surgical Block', 'nameUr' => 'الخدمت رازی ہسپتال سرجیکل بلاک', 'categoryEn' => 'Surgical Complex (50-Bed)', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-6 Surgical Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'doctorCountSeed' => 38, 'departments' => ['General & Laparoscopic Surgery', 'Cardiology & Interventional Cardiology', 'Orthopaedics & Trauma Surgery', 'Ear, Nose & Throat (ENT) Surgery', 'Radiology & Diagnostic Imaging', 'Emergency & Outpatient Services']],
+        ['code' => 'R-9', 'prefix' => 'R9', 'nameEn' => 'Poly Clinic & Diagnostic Collection Center', 'nameUr' => 'پولی کلینک و تشخیصی کلیکشن سینٹر', 'categoryEn' => 'Polyclinic & Lab Collection (Daniyal Plaza)', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-9 Polyclinic Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'doctorCountSeed' => 39, 'departments' => ['General Medicine & Allied', 'Anaesthesiology & Pain Medicine', 'Dermatology & Cosmetology', 'Gastroenterology & Hepatology', 'Nephrology & Dialysis Unit', 'Neurosurgery & Spine Center', 'Rheumatology & Autoimmune Disorders', 'Urology & Renal Transplantation', 'Neurology & Stroke Care', 'Plastic & Reconstructive Surgery', 'Pulmonology & Respiratory Medicine']],
+        ['code' => 'R-10', 'prefix' => 'R10', 'nameEn' => 'Alkhidmat Raazi Children Hospital', 'nameUr' => 'الخدمت رازی اطفال ہسپتال', 'categoryEn' => 'Children Hospital (24/7)', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-10 Peads Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'doctorCountSeed' => 28, 'departments' => ['Pediatrics & Neonatal Intensive Care (NICU)', 'Pediatric Surgery', 'Physiotherapy & Rehabilitation', 'Urology & Renal Transplantation', 'Orthopaedics & Trauma Surgery', 'Emergency & Outpatient Services', 'Clinical Psychology & Behavioral Sciences', 'Psychiatry & Mental Health']],
+        ['code' => 'R-11', 'prefix' => 'R11', 'nameEn' => 'R-11 Building', 'nameUr' => 'آر ۱۱ بلڈنگ', 'categoryEn' => 'Hospital Building (Maps Pending)', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-11 Desk', 'hasEmergency247' => false, 'isConfirmed' => false, 'doctorCountSeed' => 3, 'departments' => ['Audiology & Speech Therapy', 'Nephrology & Dialysis Unit', 'Medical Oncology & Cancer Care']],
+    ];
+}
+
+function getDefaultTokenConfigPhp() {
+    return [
+        'mode' => 'combined',
+        'scope' => 'per_doctor_date',
+        'combinedPrefix' => '',
+        'separator' => '-',
+        'padDigits' => 2,
+        'startNumber' => 1,
+        'resetCycle' => 'daily',
+        'includeDeptCode' => false,
+        'includeShiftCode' => false,
+        'showBuildingOnReceipt' => true,
+        'showBuildingOnBooking' => true,
+        'defaultBuildingCode' => 'R-6',
+        'departmentBuildingOverrides' => [],
+        'doctorBuildingOverrides' => [],
+        'buildings' => getDefaultBuildingsPhp(),
+    ];
+}
+
+function normalizeTokenConfigPhp($raw) {
+    $def = getDefaultTokenConfigPhp();
+    if (!is_array($raw)) return $def;
+    $mode = (($raw['mode'] ?? 'combined') === 'per_building') ? 'per_building' : 'combined';
+    $validScopes = ['per_doctor_date', 'hospital_date', 'per_building_date', 'per_building_doctor_date', 'per_building_dept_date'];
+    $defaultScope = ($mode === 'per_building') ? 'per_building_date' : 'per_doctor_date';
+    $scope = in_array($raw['scope'] ?? '', $validScopes, true) ? $raw['scope'] : $defaultScope;
+    $sepRaw = $raw['separator'] ?? '-';
+    $sep = ($sepRaw === '/') ? '/' : (($sepRaw === '') ? '' : '-');
+    $padRaw = intval($raw['padDigits'] ?? ($mode === 'per_building' ? 3 : 2));
+    $pad = in_array($padRaw, [2, 3, 4], true) ? $padRaw : 2;
+    $start = intval($raw['startNumber'] ?? 1);
+    if ($start < 1 || $start > 9999) $start = 1;
+    $cycle = in_array($raw['resetCycle'] ?? '', ['daily', 'per_shift', 'never'], true) ? $raw['resetCycle'] : 'daily';
+    $combPrefix = substr(strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($raw['combinedPrefix'] ?? ''))), 0, 8);
+
+    $defMap = [];
+    foreach (getDefaultBuildingsPhp() as $db) $defMap[$db['code']] = $db;
+    $buildings = [];
+    $seen = [];
+    $rawBuildings = (isset($raw['buildings']) && is_array($raw['buildings']) && !empty($raw['buildings'])) ? $raw['buildings'] : getDefaultBuildingsPhp();
+    foreach ($rawBuildings as $rb) {
+        if (!is_array($rb)) continue;
+        $code = strtoupper(trim((string)($rb['code'] ?? '')));
+        if ($code === '' || isset($seen[$code])) continue;
+        $seen[$code] = true;
+        $db = $defMap[$code] ?? null;
+        $pfx = substr(strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($rb['prefix'] ?? ($db['prefix'] ?? $code)))), 0, 8);
+        $bStart = intval($rb['startNumber'] ?? 1);
+        if ($bStart < 1 || $bStart > 9999) $bStart = 1;
+        $buildings[] = [
+            'code' => $code,
+            'prefix' => $pfx !== '' ? $pfx : preg_replace('/[^A-Z0-9]/', '', $code),
+            'nameEn' => trim((string)($rb['nameEn'] ?? ($db['nameEn'] ?? $code))),
+            'nameUr' => trim((string)($rb['nameUr'] ?? ($db['nameUr'] ?? $code))),
+            'categoryEn' => trim((string)($rb['categoryEn'] ?? ($db['categoryEn'] ?? 'Hospital Building'))),
+            'enabled' => array_key_exists('enabled', $rb) ? (bool)$rb['enabled'] : true,
+            'startNumber' => $bStart,
+            'counterLabel' => trim((string)($rb['counterLabel'] ?? ($db['counterLabel'] ?? ($code . ' Desk')))),
+            'hasEmergency247' => array_key_exists('hasEmergency247', $rb) ? (bool)$rb['hasEmergency247'] : !empty($db['hasEmergency247']),
+            'isConfirmed' => array_key_exists('isConfirmed', $rb) ? (bool)$rb['isConfirmed'] : ($db ? (bool)$db['isConfirmed'] : true),
+            'doctorCountSeed' => isset($rb['doctorCountSeed']) ? intval($rb['doctorCountSeed']) : intval($db['doctorCountSeed'] ?? 0),
+            'departments' => (isset($rb['departments']) && is_array($rb['departments'])) ? array_values(array_filter(array_map('trim', $rb['departments']))) : ($db['departments'] ?? []),
+        ];
+    }
+    foreach ($defMap as $code => $db) {
+        if (!isset($seen[$code])) $buildings[] = $db;
+    }
+
+    $deptOv = [];
+    if (isset($raw['departmentBuildingOverrides']) && is_array($raw['departmentBuildingOverrides'])) {
+        foreach ($raw['departmentBuildingOverrides'] as $k => $v) {
+            $kk = strtolower(trim((string)$k));
+            $vv = strtoupper(trim((string)$v));
+            if ($kk !== '' && $vv !== '') $deptOv[$kk] = $vv;
+        }
+    }
+    $docOv = [];
+    if (isset($raw['doctorBuildingOverrides']) && is_array($raw['doctorBuildingOverrides'])) {
+        foreach ($raw['doctorBuildingOverrides'] as $k => $v) {
+            $kk = trim((string)$k);
+            $vv = strtoupper(trim((string)$v));
+            if ($kk !== '' && $vv !== '') $docOv[$kk] = $vv;
+        }
+    }
+
+    return [
+        'mode' => $mode,
+        'scope' => $scope,
+        'combinedPrefix' => $combPrefix,
+        'separator' => $sep,
+        'padDigits' => $pad,
+        'startNumber' => $start,
+        'resetCycle' => $cycle,
+        'includeDeptCode' => !empty($raw['includeDeptCode']),
+        'includeShiftCode' => !empty($raw['includeShiftCode']),
+        'showBuildingOnReceipt' => array_key_exists('showBuildingOnReceipt', $raw) ? (bool)$raw['showBuildingOnReceipt'] : true,
+        'showBuildingOnBooking' => array_key_exists('showBuildingOnBooking', $raw) ? (bool)$raw['showBuildingOnBooking'] : true,
+        'defaultBuildingCode' => strtoupper(trim((string)($raw['defaultBuildingCode'] ?? 'R-6'))) ?: 'R-6',
+        'departmentBuildingOverrides' => $deptOv,
+        'doctorBuildingOverrides' => $docOv,
+        'buildings' => $buildings,
+    ];
+}
+
+function getDeptShortCodePhp($deptName) {
+    $low = strtolower((string)$deptName);
+    $map = [
+        'cardio' => 'CAR', 'pediatric' => 'PED', 'pead' => 'PED', 'gynae' => 'GYN', 'gynec' => 'GYN', 'obs' => 'GYN',
+        'ortho' => 'ORT', 'general surgery' => 'SUR', 'laparoscopic' => 'SUR', 'ophthalm' => 'EYE', 'eye' => 'EYE',
+        'ent' => 'ENT', 'ear' => 'ENT', 'urolog' => 'URO', 'nephro' => 'NEP', 'gastro' => 'GAS', 'derma' => 'DER',
+        'dental' => 'DEN', 'neurosurg' => 'NSG', 'neuro' => 'NEU', 'psycholog' => 'PSY', 'psychiat' => 'PSC',
+        'physio' => 'PHY', 'radiol' => 'RAD', 'anaesth' => 'ANE', 'anesthe' => 'ANE', 'oncol' => 'ONC',
+        'audio' => 'AUD', 'rheum' => 'RHE', 'pulmon' => 'PUL', 'nutrition' => 'NUT', 'haemat' => 'HAE',
+        'hemat' => 'HAE', 'emergen' => 'EMG', 'medicine' => 'MED',
+    ];
+    foreach ($map as $needle => $code) {
+        if (strpos($low, $needle) !== false) return $code;
+    }
+    $clean = strtoupper(preg_replace('/[^a-z]/', '', $low));
+    return str_pad(substr($clean, 0, 3) ?: 'OPD', 3, 'X');
+}
+
+function extractBuildingCodePhp($raw) {
+    $text = (string)$raw;
+    if (preg_match('/\bR-?\s*(\d{1,2})\b/i', $text, $m)) {
+        return 'R-' . intval($m[1]);
+    }
+    if (preg_match('/eye\s*clinic/i', $text)) return 'R-3';
+    if (preg_match('/gynae\s*block|maternity/i', $text)) return 'R-5';
+    if (preg_match('/surgical\s*block/i', $text)) return 'R-6';
+    if (preg_match('/children\s*hospital|raazi\s*10/i', $text)) return 'R-10';
+    if (preg_match('/polyclinic\s*(?:ii|2)/i', $text)) return 'R-2';
+    if (preg_match('/daniyal\s*plaza|collection\s*center/i', $text)) return 'R-9';
+    if (preg_match('/diagnostic\s*center/i', $text)) return 'R-4';
+    if (preg_match('/admin\s*block/i', $text)) return 'R-1';
+    return null;
+}
+
+function resolveBuildingMetaPhp($tokenConfig, $doctorId, $roomNote, $deptName, $deptSlug = '') {
+    $docKey = (string)$doctorId;
+    $code = '';
+    if (!empty($tokenConfig['doctorBuildingOverrides'][$docKey])) {
+        $code = strtoupper($tokenConfig['doctorBuildingOverrides'][$docKey]);
+    }
+    if ($code === '' && $roomNote !== '') {
+        $ex = extractBuildingCodePhp($roomNote);
+        if ($ex) $code = $ex;
+    }
+    $slugLow = strtolower(trim((string)$deptSlug));
+    $nameLow = strtolower(trim((string)$deptName));
+    if ($code === '' && $slugLow !== '' && !empty($tokenConfig['departmentBuildingOverrides'][$slugLow])) {
+        $code = strtoupper($tokenConfig['departmentBuildingOverrides'][$slugLow]);
+    }
+    if ($code === '' && $nameLow !== '' && !empty($tokenConfig['departmentBuildingOverrides'][$nameLow])) {
+        $code = strtoupper($tokenConfig['departmentBuildingOverrides'][$nameLow]);
+    }
+    if ($code === '' && $nameLow !== '') {
+        foreach ($tokenConfig['buildings'] ?? [] as $b) {
+            foreach ($b['departments'] ?? [] as $bd) {
+                if (strtolower(trim((string)$bd)) === $nameLow) { $code = $b['code']; break 2; }
+            }
+        }
+    }
+    if ($code === '') $code = strtoupper($tokenConfig['defaultBuildingCode'] ?? 'R-6');
+    foreach ($tokenConfig['buildings'] ?? [] as $b) {
+        if ($b['code'] === $code) return $b;
+    }
+    return [
+        'code' => $code,
+        'prefix' => preg_replace('/[^A-Z0-9]/', '', $code) ?: 'RH',
+        'nameEn' => 'Alkhidmat Raazi Hospital (' . $code . ')',
+        'nameUr' => 'الخدمت رازی ہسپتال (' . $code . ')',
+        'counterLabel' => $code . ' Desk',
+        'startNumber' => 1,
+        'enabled' => true,
+    ];
+}
+
+function allocateTokenNumberPhp(&$apptStore, $tokenConfig, $buildingMeta, $doctorId, $deptName, $dateYmd, $startTimeIso) {
+    if (!isset($apptStore['counters']) || !is_array($apptStore['counters'])) {
+        $apptStore['counters'] = [];
+    }
+    $mode = ($tokenConfig['mode'] ?? 'combined') === 'per_building' ? 'per_building' : 'combined';
+    $scope = $tokenConfig['scope'] ?? ($mode === 'per_building' ? 'per_building_date' : 'per_doctor_date');
+    $cycle = $tokenConfig['resetCycle'] ?? 'daily';
+    $sep = $tokenConfig['separator'] ?? '-';
+    $pad = intval($tokenConfig['padDigits'] ?? 2);
+    $bCode = strtoupper((string)($buildingMeta['code'] ?? 'R-6'));
+    $bPrefix = (string)($buildingMeta['prefix'] ?? 'R6');
+
+    $tsStart = strtotime((string)$startTimeIso) ?: time();
+    $pktHour = intval(gmdate('G', $tsStart + 18000));
+    $shift = ($pktHour < 14) ? 'M' : 'E';
+    $cycleKey = ($cycle === 'never') ? 'ALL' : (($cycle === 'per_shift') ? ($dateYmd . ':' . $shift) : $dateYmd);
+
+    if ($scope === 'hospital_date') {
+        $counterKey = "HOSP|{$cycleKey}";
+    } elseif ($scope === 'per_building_date') {
+        $counterKey = "BLD:{$bCode}|{$cycleKey}";
+    } elseif ($scope === 'per_building_doctor_date') {
+        $counterKey = "BLDDOC:{$bCode}:{$doctorId}|{$cycleKey}";
+    } elseif ($scope === 'per_building_dept_date') {
+        $dCode = getDeptShortCodePhp($deptName);
+        $counterKey = "BLDDEPT:{$bCode}:{$dCode}|{$cycleKey}";
+    } else {
+        $counterKey = "DOC:{$doctorId}|{$cycleKey}";
+    }
+
+    $baseStart = ($mode === 'per_building')
+        ? max(1, intval($buildingMeta['startNumber'] ?? ($tokenConfig['startNumber'] ?? 1)))
+        : max(1, intval($tokenConfig['startNumber'] ?? 1));
+
+    $prevCounter = intval($apptStore['counters'][$counterKey] ?? 0);
+    $maxExisting = 0;
+    foreach ($apptStore['appointments'] ?? [] as $ap) {
+        if ($cycle !== 'never' && ($ap['appointment_date'] ?? '') !== $dateYmd) continue;
+        if ($scope === 'per_doctor_date' && intval($ap['doctor_id'] ?? 0) !== intval($doctorId)) continue;
+        if (in_array($scope, ['per_building_date', 'per_building_doctor_date', 'per_building_dept_date'], true) && strtoupper((string)($ap['building_code'] ?? '')) !== $bCode) continue;
+        if ($scope === 'per_building_doctor_date' && intval($ap['doctor_id'] ?? 0) !== intval($doctorId)) continue;
+        if ($scope === 'per_building_dept_date' && getDeptShortCodePhp($ap['department_name_snapshot'] ?? '') !== getDeptShortCodePhp($deptName)) continue;
+        $qs = intval($ap['queue_seq'] ?? 0);
+        if ($qs > $maxExisting) $maxExisting = $qs;
+    }
+
+    $seq = max($baseStart, $prevCounter + 1, $maxExisting + 1);
+    $apptStore['counters'][$counterKey] = $seq;
+
+    $parts = [];
+    if ($mode === 'per_building' && $bPrefix !== '') {
+        $parts[] = $bPrefix;
+    } elseif ($mode === 'combined' && !empty($tokenConfig['combinedPrefix'])) {
+        $parts[] = $tokenConfig['combinedPrefix'];
+    }
+    if (!empty($tokenConfig['includeDeptCode'])) {
+        $parts[] = getDeptShortCodePhp($deptName);
+    }
+    if (!empty($tokenConfig['includeShiftCode']) || $cycle === 'per_shift') {
+        if (!empty($tokenConfig['includeShiftCode'])) $parts[] = $shift;
+    }
+    $parts[] = str_pad((string)$seq, $pad, '0', STR_PAD_LEFT);
+
+    return [
+        'queue_seq' => $seq,
+        'token_number' => implode($sep, $parts),
+        'token_prefix' => ($mode === 'per_building') ? $bPrefix : (string)($tokenConfig['combinedPrefix'] ?? ''),
+        'shift' => $shift,
+        'counter_key' => $counterKey,
+    ];
+}
+
+function bumpApptStoreVersionPhp(&$apptStore) {
+    $apptStore['storeVersion'] = intval($apptStore['storeVersion'] ?? 0) + 1;
+    $apptStore['updatedAt'] = date('c');
+    return $apptStore['storeVersion'];
+}
 
 function getDefaultApptControlsPhp() {
     return [
@@ -220,6 +493,7 @@ function getDefaultApptControlsPhp() {
             'showUrduNote' => true,
             'showHomeServicesFooter' => true,
         ],
+        'tokenConfig' => getDefaultTokenConfigPhp(),
         'updatedAt' => date('c'),
         'updatedBy' => 'System',
     ];
@@ -258,6 +532,7 @@ function normalizeApptControlsPhp($raw) {
     $out['receiptConfig']['showVitals'] = $out['sectionToggles']['showVitalsOnReceipt'];
     $out['receiptConfig']['showUrduNote'] = $out['sectionToggles']['showUrduNoteOnReceipt'];
     $out['receiptConfig']['showHomeServicesFooter'] = $out['sectionToggles']['showHomeServicesFooter'];
+    $out['tokenConfig'] = normalizeTokenConfigPhp($raw['tokenConfig'] ?? null);
     return $out;
 }
 
@@ -2067,6 +2342,7 @@ if ($routeNoQuery === 'admin/schedule/login' || $routeNoQuery === 'appointments/
 
     if ($authenticated) {
         if (!empty($reqRedirect) && stripos($reqRedirect, 'content-studio') !== false) $redirect = '/raazi-operations/content-studio';
+        elseif (!empty($reqRedirect) && stripos($reqRedirect, 'clinical-reception-portal') !== false) $redirect = '/clinical-reception-portal';
         elseif (!empty($reqRedirect) && stripos($reqRedirect, 'schedule-manager') !== false) $redirect = '/raazi-operations/schedule-manager';
         elseif ($role === 'reception') $redirect = '/clinical-reception-portal';
         elseif ($role === 'content_admin' || $role === 'editor') $redirect = '/raazi-operations/content-studio';
@@ -5771,11 +6047,12 @@ function isDeptHiddenPhp($hiddenDepts, $deptId, $deptSlug, $deptName = '') {
     return false;
 }
 
-function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $filters = []) {
+function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $filters = [], $tokenConfig = null) {
     $pktTz = pktTimezonePhp();
     $utcTz = new DateTimeZone('UTC');
     $nowTs = time();
     $todayStr = pktTodayYmd();
+    $effTokenCfg = is_array($tokenConfig) ? $tokenConfig : getDefaultTokenConfigPhp();
 
     $includePending = !empty($filters['includePending']);
     $includeHidden = !empty($filters['includeHidden']);
@@ -5842,13 +6119,9 @@ function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $f
         $isDocInactive = array_key_exists('isActive', $doc) && $doc['isActive'] === false;
         $isHidden = $isDocHidden || $isDeptHidden || $isDocInactive;
         $feeDisplay = trim((string)($verifiedFees['doc_' . $docId] ?? $verifiedFees['dept_' . $deptId] ?? ''));
-        $roomNote = trim((string)($doc['appointmentNote'] ?? 'OPD Consultation Room'));
-        $facilityName = 'Alkhidmat Raazi Hospital, Rawalpindi';
-        if (stripos($roomNote, 'block-2') !== false || stripos($roomNote, 'polyclinic') !== false) {
-            $facilityName = 'Alkhidmat Raazi Polyclinic II (Rawalpindi)';
-        } elseif (stripos($roomNote, 'block-10') !== false || stripos($roomNote, 'children') !== false) {
-            $facilityName = 'Alkhidmat Raazi Children Hospital (Rawalpindi)';
-        }
+        $roomNote = trim((string)($doc['appointmentNote'] ?? ($doc['displayLocationCode'] ?? 'OPD Consultation Room')));
+        $bMeta = resolveBuildingMetaPhp($effTokenCfg, $docId, $roomNote, $deptName, $deptSlugLow);
+        $facilityName = $bMeta['nameEn'] ?? 'Alkhidmat Raazi Hospital, Rawalpindi';
 
         // Doctor-level daily status check (transient statusTags like on_leave/ot_day apply to statusTagsDate/today only, never block future days)
         $statusTags = is_array($doc['statusTags'] ?? null) ? array_map('strtolower', $doc['statusTags']) : [];
@@ -5995,6 +6268,9 @@ function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $f
                         'department_id' => $deptId,
                         'department_name' => $deptName,
                         'facility_name' => $facilityName,
+                        'building_code' => $bMeta['code'],
+                        'building_name' => $bMeta['nameEn'],
+                        'building_prefix' => $bMeta['prefix'],
                         'room_number' => $roomNote ?: 'OPD Consultation Room',
                         'fee_display' => $feeDisplay !== '' ? $feeDisplay : null,
                         'booking_mode' => 'request_to_confirm',
@@ -6045,6 +6321,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'appointments/staff/action',
             'appointments/staff/advisory',
             'appointments/staff/runtime-control',
+            'appointments/staff/terminal-heartbeat',
             'appointments/staff/consultants/toggle-visibility',
             'appointments/staff/consultants/batch-visibility',
             'appointments/staff/consultants/update-slot-duration',
@@ -6407,7 +6684,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             $vaultFile, $studioFile, $studioVaultFile
         );
         // Strictly prevent booking hidden doctors or hidden departments in both online and walk-in queues
-        $gen = buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, ['includeHidden' => false, 'includePending' => true]);
+        $gen = buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, ['includeHidden' => false, 'includePending' => true], $apptControls['tokenConfig']);
         $targetSlot = null;
         foreach ($gen['slots'] as $sl) {
             if (intval($sl['slot_id']) === $slotId) {
@@ -6470,17 +6747,25 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         $publicRef = generatePublicReferencePhp($existingRefs);
         $mgmtToken = bin2hex(random_bytes(16));
         $tokenHash = hashManagementTokenPhp($mgmtToken);
-        // Unified fair queue numbering per doctor + date across BOTH walk-in and online bookings
-        $maxSeqForDocDate = 0;
-        foreach ($apptStore['appointments'] ?? [] as $qAp) {
-            if (intval($qAp['doctor_id'] ?? 0) === intval($targetSlot['doctor_id'])
-                && ($qAp['appointment_date'] ?? '') === $targetSlot['slot_date']) {
-                $qs = intval($qAp['queue_seq'] ?? 0);
-                if ($qs > $maxSeqForDocDate) $maxSeqForDocDate = $qs;
-            }
-        }
-        $queueSeq = $maxSeqForDocDate + 1;
-        $tokenNumber = str_pad((string)$queueSeq, 2, '0', STR_PAD_LEFT);
+        // Configurable multi-building token allocation (Option A Combined vs Option B Separate per Building)
+        $bMetaBooked = resolveBuildingMetaPhp(
+            $apptControls['tokenConfig'],
+            $targetSlot['doctor_id'],
+            $targetSlot['room_number'] ?? ($targetSlot['building_code'] ?? ''),
+            $targetSlot['department_name'] ?? ''
+        );
+        $tokAlloc = allocateTokenNumberPhp(
+            $apptStore,
+            $apptControls['tokenConfig'],
+            $bMetaBooked,
+            intval($targetSlot['doctor_id']),
+            (string)($targetSlot['department_name'] ?? ''),
+            (string)$targetSlot['slot_date'],
+            (string)$targetSlot['start_time']
+        );
+        $queueSeq = $tokAlloc['queue_seq'];
+        $tokenNumber = $tokAlloc['token_number'];
+        $tokenPrefix = $tokAlloc['token_prefix'];
         $legacyTokenCode = formatOpdTokenPhp($targetSlot['department_name'], $publicRef);
         $receiptSeq = count($apptStore['appointments']) + 1;
         $receiptNumber = 'RC-' . gmdate('ymd', time() + 18000) . '-' . str_pad((string)$receiptSeq, 4, '0', STR_PAD_LEFT);
@@ -6505,7 +6790,11 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'public_reference' => $publicRef,
             'queue_seq' => $queueSeq,
             'token_number' => $tokenNumber,
+            'token_prefix' => $tokenPrefix,
+            'building_code' => $bMetaBooked['code'],
+            'building_name' => $bMetaBooked['nameEn'],
             'token_code' => $legacyTokenCode,
+            'version' => 1,
             'receipt_number' => $receiptNumber,
             'visit_number' => $visitNumber,
             'mr_number' => $mrNumber ?: null,
@@ -6564,6 +6853,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'metadata' => ['source' => $bookingSource, 'patientType' => $patientType],
             'created_at' => $nowIso,
         ];
+        bumpApptStoreVersionPhp($apptStore);
         saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
         saveApptSnapshotPhp($isStaffBook ? 'staff_book' : 'online_book', $apptStore, $apptControls, $consultantsCfg, false);
 
@@ -6574,6 +6864,10 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'appointment_id' => $apptId,
             'public_reference' => $publicRef,
             'token_number' => $tokenNumber,
+            'token_prefix' => $tokenPrefix,
+            'building_code' => $bMetaBooked['code'],
+            'building_name' => $bMetaBooked['nameEn'],
+            'storeVersion' => $apptStore['storeVersion'],
             'receipt_number' => $receiptNumber,
             'visit_number' => $visitNumber,
             'fee_display' => $feeDisplay,
@@ -7128,6 +7422,58 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         exit;
     }
 
+    // 9.5 Public Anonymized Waiting-Room TV Queue Board (GET /api/appointments/queue-board)
+    // ZERO patient PII returned — strictly token numbers, building, doctor, room, status & delays.
+    if ($routeNoQuery === 'appointments/queue-board') {
+        $bFilter = strtoupper(trim((string)($_GET['building'] ?? 'ALL')));
+        $qDate = trim((string)($_GET['date'] ?? pktTodayYmd()));
+        $nowCalling = [];
+        $waiting = [];
+        foreach ($apptStore['appointments'] ?? [] as $ap) {
+            if (($ap['appointment_date'] ?? '') !== $qDate) continue;
+            $bc = strtoupper((string)($ap['building_code'] ?? ''));
+            if ($bFilter !== '' && $bFilter !== 'ALL' && $bc !== $bFilter) continue;
+            $st = (string)($ap['status'] ?? '');
+            $row = [
+                'token_number' => (string)($ap['token_number'] ?? ''),
+                'building_code' => $bc,
+                'building_name' => (string)($ap['building_name'] ?? $ap['facility_name_snapshot'] ?? ''),
+                'doctor_name' => (string)($ap['doctor_name_snapshot'] ?? ''),
+                'department_name' => (string)($ap['department_name_snapshot'] ?? ''),
+                'room_number' => (string)($ap['room_number'] ?? 'OPD'),
+                'status' => $st,
+                'called_at' => $ap['called_at'] ?? null,
+                'called_by_counter' => $ap['called_by_counter'] ?? null,
+                'start_time' => $ap['start_time'] ?? '',
+            ];
+            if (!empty($ap['called_at']) && in_array($st, ['checked_in', 'in_consultation', 'confirmed'], true)) {
+                $nowCalling[] = $row;
+            } elseif (in_array($st, ['checked_in', 'confirmed', 'in_consultation'], true)) {
+                $waiting[] = $row;
+            }
+        }
+        usort($nowCalling, function($a, $b) { return strcmp($b['called_at'] ?? '', $a['called_at'] ?? ''); });
+        usort($waiting, function($a, $b) { return strcmp($a['start_time'] ?? '', $b['start_time'] ?? ''); });
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, max-age=0');
+        echo json_encode([
+            'success' => true,
+            'building' => $bFilter ?: 'ALL',
+            'date' => $qDate,
+            'storeVersion' => intval($apptStore['storeVersion'] ?? 0),
+            'tokenConfig' => [
+                'mode' => $apptControls['tokenConfig']['mode'] ?? 'combined',
+                'buildings' => array_map(function($b) {
+                    return ['code' => $b['code'], 'prefix' => $b['prefix'], 'nameEn' => $b['nameEn'], 'nameUr' => $b['nameUr'], 'enabled' => $b['enabled']];
+                }, $apptControls['tokenConfig']['buildings'] ?? []),
+            ],
+            'nowCalling' => array_slice($nowCalling, 0, 12),
+            'waiting' => array_slice($waiting, 0, 40),
+            'updatedAt' => date('c'),
+        ]);
+        exit;
+    }
+
     // ── STAFF-ONLY APPOINTMENT ENDPOINTS ──
     $staff = verifyStaffAuth();
     if (!$staff) {
@@ -7143,30 +7489,63 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         $pendingOnly = (($_GET['pendingOnly'] ?? '') === 'true');
         $date = trim((string)($_GET['date'] ?? ($pendingOnly ? 'all' : $todayPkt)));
         $doctorId = !empty($_GET['doctorId']) ? intval($_GET['doctorId']) : null;
+        $buildingFilter = strtoupper(trim((string)($_GET['building'] ?? 'ALL')));
+        $sinceVersion = isset($_GET['sinceVersion']) && $_GET['sinceVersion'] !== '' ? intval($_GET['sinceVersion']) : -1;
+        $curVersion = intval($apptStore['storeVersion'] ?? 0);
         $search = strtolower(trim((string)($_GET['search'] ?? '')));
+
+        $termData = loadProtectedJson($activeTerminalsFile, $activeTerminalsVaultFile, ['terminals' => []]);
+        $onlineTerminals = [];
+        $cutTs = time() - 90;
+        foreach ($termData['terminals'] ?? [] as $t) {
+            if (intval($t['lastSeenTs'] ?? 0) >= $cutTs) $onlineTerminals[] = $t;
+        }
+
+        if ($sinceVersion >= 0 && $sinceVersion === $curVersion && $search === '') {
+            header('Content-Type: application/json; charset=utf-8');
+            header('Cache-Control: no-store, max-age=0');
+            echo json_encode([
+                'success' => true,
+                'unchanged' => true,
+                'storeVersion' => $curVersion,
+                'terminalsOnline' => $onlineTerminals,
+            ]);
+            exit;
+        }
 
         $roster = [];
         $upcomingPending = [];
         $dayAll = [];
+        $buildingCounts = [];
         $pendingTotal = 0;
 
         foreach ($apptStore['appointments'] as $ap) {
+            $bCodeAp = strtoupper((string)($ap['building_code'] ?? ''));
+            if ($bCodeAp === '') {
+                $bm = resolveBuildingMetaPhp($apptControls['tokenConfig'], intval($ap['doctor_id'] ?? 0), (string)($ap['room_number'] ?? ''), (string)($ap['department_name_snapshot'] ?? ''));
+                $bCodeAp = $bm['code'];
+                $ap['building_code'] = $bCodeAp;
+                $ap['building_name'] = $bm['nameEn'];
+            }
             if (($ap['status'] ?? '') === 'pending_confirmation') {
                 $pendingTotal++;
                 $upcomingPending[] = $ap;
             }
             if ($date === 'all' || ($ap['appointment_date'] ?? '') === $date) {
-                if (!$doctorId || intval($ap['doctor_id'] ?? 0) === $doctorId) {
+                $buildingCounts[$bCodeAp] = ($buildingCounts[$bCodeAp] ?? 0) + 1;
+                if (($buildingFilter === '' || $buildingFilter === 'ALL' || $bCodeAp === $buildingFilter) && (!$doctorId || intval($ap['doctor_id'] ?? 0) === $doctorId)) {
                     $dayAll[] = $ap;
                 }
             }
             if ($pendingOnly && ($ap['status'] ?? '') !== 'pending_confirmation') continue;
             if ($date !== 'all' && ($ap['appointment_date'] ?? '') !== $date) continue;
+            if ($buildingFilter !== '' && $buildingFilter !== 'ALL' && $bCodeAp !== $buildingFilter) continue;
             if ($doctorId && intval($ap['doctor_id'] ?? 0) !== $doctorId) continue;
             if ($search !== '') {
                 $hay = strtolower(
                     ($ap['public_reference'] ?? '') . ' ' .
                     ($ap['token_number'] ?? '') . ' ' .
+                    ($ap['building_code'] ?? '') . ' ' .
                     ($ap['receipt_number'] ?? '') . ' ' .
                     ($ap['mr_number'] ?? '') . ' ' .
                     ($ap['cnic'] ?? '') . ' ' .
@@ -7198,11 +7577,15 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         };
 
         header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, max-age=0');
         echo json_encode([
             'success' => true,
             'date' => $date,
+            'storeVersion' => $curVersion,
             'count' => count($roster),
             'pendingTotal' => $pendingTotal,
+            'buildingCounts' => $buildingCounts,
+            'terminalsOnline' => $onlineTerminals,
             'roster' => $roster,
             'upcomingPending' => $upcomingPending,
             'events' => array_slice(array_reverse($apptStore['events'] ?? []), 0, 200),
@@ -7265,6 +7648,54 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         exit;
     }
 
+    // 10.6 Multi-PC Terminal Heartbeat (POST /api/appointments/staff/terminal-heartbeat)
+    if ($routeNoQuery === 'appointments/staff/terminal-heartbeat') {
+        $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        $tid = substr(preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($body['terminalId'] ?? ('term-' . ($staff['id'] ?? '1')))), 0, 64);
+        $counterLabel = substr(trim(strip_tags((string)($body['counterLabel'] ?? (($staff['name'] ?? 'Counter') . ' PC')))), 0, 64);
+        $bCode = strtoupper(substr(preg_replace('/[^a-zA-Z0-9-]/', '', (string)($body['buildingCode'] ?? 'ALL')), 0, 12)) ?: 'ALL';
+        $activeTab = substr(preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($body['activeTab'] ?? 'daily_roster')), 0, 32);
+
+        $termData = loadProtectedJson($activeTerminalsFile, $activeTerminalsVaultFile, ['terminals' => []]);
+        $now = time();
+        $nextList = [];
+        $found = false;
+        foreach ($termData['terminals'] ?? [] as $t) {
+            if (intval($t['lastSeenTs'] ?? 0) < ($now - 90)) continue;
+            if (($t['terminalId'] ?? '') === $tid) {
+                $nextList[] = [
+                    'terminalId' => $tid,
+                    'counterLabel' => $counterLabel,
+                    'buildingCode' => $bCode,
+                    'staffName' => $staff['name'] ?? 'Staff',
+                    'role' => $staff['role'] ?? 'reception',
+                    'activeTab' => $activeTab,
+                    'lastSeenTs' => $now,
+                    'lastSeenAt' => date('c', $now),
+                ];
+                $found = true;
+            } else {
+                $nextList[] = $t;
+            }
+        }
+        if (!$found) {
+            $nextList[] = [
+                'terminalId' => $tid,
+                'counterLabel' => $counterLabel,
+                'buildingCode' => $bCode,
+                'staffName' => $staff['name'] ?? 'Staff',
+                'role' => $staff['role'] ?? 'reception',
+                'activeTab' => $activeTab,
+                'lastSeenTs' => $now,
+                'lastSeenAt' => date('c', $now),
+            ];
+        }
+        saveProtectedJson($activeTerminalsFile, $activeTerminalsVaultFile, ['terminals' => $nextList]);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'onlineCount' => count($nextList), 'terminals' => $nextList]);
+        exit;
+    }
+
     // 11. Staff Operational Action (POST /api/appointments/staff/action)
     if ($routeNoQuery === 'appointments/staff/action') {
         if (($staff['role'] ?? '') === 'viewer') {
@@ -7298,6 +7729,39 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'reject' => ['pending_confirmation', 'needs_rescheduling'],
             'cancel' => ['pending_confirmation', 'confirmed', 'checked_in', 'needs_rescheduling', 'no_show'],
         ];
+        if ($action === 'call') {
+            $foundIdx = null;
+            foreach ($apptStore['appointments'] as $idx => $ap) {
+                if (($ap['id'] ?? '') === $apptId) { $foundIdx = $idx; break; }
+            }
+            if ($foundIdx === null) {
+                http_response_code(404); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Appointment not found']); exit;
+            }
+            $counterLabel = substr(trim(strip_tags((string)($body['counter_label'] ?? ($staff['name'] ?? 'Reception Desk')))), 0, 64);
+            $apptStore['appointments'][$foundIdx]['called_at'] = date('c');
+            $apptStore['appointments'][$foundIdx]['called_by_counter'] = $counterLabel;
+            $apptStore['appointments'][$foundIdx]['called_by_user'] = $staff['name'] ?? 'Staff';
+            $apptStore['appointments'][$foundIdx]['version'] = intval($apptStore['appointments'][$foundIdx]['version'] ?? 1) + 1;
+            $apptStore['appointments'][$foundIdx]['updated_at'] = date('c');
+            $apptStore['events'][] = [
+                'id' => uuidV4Php(),
+                'appointment_id' => $apptId,
+                'public_reference' => $apptStore['appointments'][$foundIdx]['public_reference'],
+                'action' => 'token_called',
+                'actor_type' => 'staff',
+                'actor_id' => $staff['name'] ?? 'Staff',
+                'reason_code' => 'call',
+                'reason_text' => 'Token ' . ($apptStore['appointments'][$foundIdx]['token_number'] ?? '') . ' called at ' . $counterLabel,
+                'created_at' => date('c'),
+            ];
+            bumpApptStoreVersionPhp($apptStore);
+            saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'storeVersion' => $apptStore['storeVersion'], 'appointment' => $apptStore['appointments'][$foundIdx]]);
+            exit;
+        }
+
         if (isset($statusMap[$action])) {
             $foundIdx = null;
             foreach ($apptStore['appointments'] as $idx => $ap) {
@@ -7308,6 +7772,21 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 header('Content-Type: application/json; charset=utf-8');
                 echo json_encode(['success' => false, 'error' => 'Appointment not found']);
                 exit;
+            }
+            // Optimistic Concurrency Control across multi-PC reception desks
+            if (isset($body['expected_version']) && intval($body['expected_version']) > 0) {
+                $curApVer = intval($apptStore['appointments'][$foundIdx]['version'] ?? 1);
+                if ($curApVer !== intval($body['expected_version'])) {
+                    http_response_code(409);
+                    header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode([
+                        'success' => false,
+                        'code' => 'VERSION_CONFLICT',
+                        'error' => 'This appointment was just updated by another desk PC. Queue refreshed automatically.',
+                        'currentAppointment' => $apptStore['appointments'][$foundIdx],
+                    ]);
+                    exit;
+                }
             }
             $curStatus = $apptStore['appointments'][$foundIdx]['status'] ?? 'pending_confirmation';
             if (!in_array($curStatus, $allowedTransitions[$action] ?? [], true)) {
@@ -7321,6 +7800,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 exit;
             }
             $apptStore['appointments'][$foundIdx]['status'] = $statusMap[$action];
+            $apptStore['appointments'][$foundIdx]['version'] = intval($apptStore['appointments'][$foundIdx]['version'] ?? 1) + 1;
             if ($reason !== '') $apptStore['appointments'][$foundIdx]['cancellation_reason'] = $reason;
             if ($notes !== '') $apptStore['appointments'][$foundIdx]['operational_notes'] = $notes;
             $apptStore['appointments'][$foundIdx]['updated_at'] = date('c');
@@ -7335,9 +7815,10 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 'reason_text' => $reason ?: $notes ?: ('Status updated to ' . $statusMap[$action]),
                 'created_at' => date('c'),
             ];
+            bumpApptStoreVersionPhp($apptStore);
             saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['success' => true, 'appointment' => $apptStore['appointments'][$foundIdx]]);
+            echo json_encode(['success' => true, 'storeVersion' => $apptStore['storeVersion'], 'appointment' => $apptStore['appointments'][$foundIdx]]);
             exit;
         }
 
@@ -7499,6 +7980,13 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                         $next['receiptConfig'][$rk] = is_bool($next['receiptConfig'][$rk]) ? (bool)$rv : trim((string)$rv);
                     }
                 }
+            }
+            if (isset($body['tokenConfig']) && is_array($body['tokenConfig'])) {
+                if (!staffHasPermPhp($staff, 'appointments.edit_sections') && !staffHasPermPhp($staff, 'appointments.edit_receipt_config')) {
+                    http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'Insufficient permissions to edit building & token settings.']); exit;
+                }
+                $next['tokenConfig'] = normalizeTokenConfigPhp($body['tokenConfig']);
             }
             foreach (['pauseHeadlineEn', 'pauseHeadlineUr', 'pauseReasonEn', 'pauseReasonUr', 'pauseReturnEta', 'allowStaffWalkinWhenPaused', 'maintenanceBannerEnabled', 'maintenanceBannerTextEn', 'maintenanceBannerTextUr', 'antiScamBannerEnabled', 'slotHoldSeconds', 'arrivalGraceMinutes', 'maxAdvanceDays'] as $fk) {
                 if (array_key_exists($fk, $body)) {

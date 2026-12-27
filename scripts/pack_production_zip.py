@@ -103,6 +103,8 @@ PROTECTED_DATA_FILES = {
     '.permanent_vault_role_permissions.json',
     'security_audit_log.json',
     '.permanent_vault_security_audit_log.json',
+    'active_terminals.json',
+    '.permanent_vault_active_terminals.json',
     '.schedule_io.lock',
     '.appointments_io.lock',
     '.neon_vault_checked.flag',

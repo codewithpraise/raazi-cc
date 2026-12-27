@@ -23,6 +23,13 @@ import {
   DEFAULT_APPOINTMENT_CONTROLS,
   normalizeAppointmentControls,
 } from '@/lib/appointments/controls-types'
+import {
+  DEFAULT_BUILDINGS,
+  DEFAULT_TOKEN_CONFIG,
+  normalizeTokenConfig,
+  formatTokenSample,
+  resolveBuildingCodeForClient,
+} from '@/lib/appointments/buildings-types'
 
 const ROOT = path.resolve(__dirname, '..')
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf-8')
@@ -258,5 +265,46 @@ describe('Urdu Spelling Correction (راض' + 'ی -> رازی) Without Corruptin
     const impact = read('src/lib/data/impact.ts')
     expect(impact).toContain('اراضی')
     expect(impact).toContain('رازی')
+  })
+})
+
+describe('Multi-Building Token Engine & Multi-PC Sync', () => {
+  it('loads all 9 official Raazi buildings and formats Option A & Option B samples accurately', () => {
+    expect(DEFAULT_BUILDINGS.map((b) => b.code)).toEqual(['R-1', 'R-2', 'R-3', 'R-4', 'R-5', 'R-6', 'R-9', 'R-10', 'R-11'])
+    expect(DEFAULT_BUILDINGS.find((b) => b.code === 'R-11')?.isConfirmed).toBe(false)
+
+    const optA = normalizeTokenConfig({ mode: 'combined', combinedPrefix: 'RH', padDigits: 3, startNumber: 1, separator: '-' })
+    expect(formatTokenSample(optA, { seq: 1 })).toBe('RH-001')
+
+    const optB = normalizeTokenConfig({ mode: 'per_building', padDigits: 3, separator: '-', includeDeptCode: true, includeShiftCode: true })
+    expect(formatTokenSample(optB, { buildingCode: 'R-5', seq: 7, deptName: 'Obstetrics & Gynaecology', shift: 'M' })).toBe('R5-GYN-M-007')
+    expect(formatTokenSample(optB, { buildingCode: 'R-10', seq: 12, deptName: 'Pediatrics', shift: 'E' })).toBe('R10-PED-E-012')
+
+    expect(resolveBuildingCodeForClient(DEFAULT_TOKEN_CONFIG, { roomNumber: 'R-5 Gynae' })).toBe('R-5')
+    expect(resolveBuildingCodeForClient({ ...DEFAULT_TOKEN_CONFIG, departmentBuildingOverrides: { 'Pediatrics': 'R-10' } }, { departmentName: 'Pediatrics' })).toBe('R-10')
+    expect(resolveBuildingCodeForClient({ ...DEFAULT_TOKEN_CONFIG, doctorBuildingOverrides: { '42': 'R-10' } }, { doctorId: 42, roomNumber: 'R-6' })).toBe('R-10')
+  })
+
+  it('wires Queue TV Board, multi-PC heartbeat, optimistic concurrency, and protected terminal files', () => {
+    const php = read('public/api/proxy.php')
+    expect(php).toContain('allocateTokenNumberPhp')
+    expect(php).toContain('resolveBuildingMetaPhp')
+    expect(php).toContain("'appointments/queue-board'")
+    expect(php).toContain("'appointments/staff/terminal-heartbeat'")
+    expect(php).toContain('VERSION_CONFLICT')
+
+    const zipPy = read('scripts/pack_production_zip.py')
+    expect(zipPy).toContain('active_terminals.json')
+
+    const portal = read('src/app/[locale]/portal/appointments/page.tsx')
+    expect(portal).toContain('<BuildingTokenSettingsPanel')
+    expect(portal).toContain('BroadcastChannel')
+    expect(portal).toContain('terminal-heartbeat')
+    expect(portal).toContain('expected_version')
+    expect(portal).toContain('/queue-display')
+
+    const board = read('src/components/appointments/QueueBoardClient.tsx')
+    expect(board).not.toContain('patient_name')
+    expect(board).not.toContain('cnic')
   })
 })

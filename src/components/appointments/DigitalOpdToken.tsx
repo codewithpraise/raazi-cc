@@ -47,6 +47,8 @@ export interface OpdPassData {
   doctor_name: string
   department_name: string
   facility_name?: string
+  building_code?: string | null
+  building_name?: string | null
   room_number?: string
   fee_display?: string | null
   appointment_date: string
@@ -430,7 +432,9 @@ export function DigitalOpdToken({
           <div className="text-lg sm:text-2xl font-bold tracking-tight tabular-nums">
             Token # <span className="inline-block w-3" />: <span className="font-black">{tokenDisplay}</span>
           </div>
-          <div className="text-sm sm:text-base font-bold">Hospital Receipt</div>
+          <div className="text-sm sm:text-base font-bold">
+            Hospital Receipt{data.building_code ? ` · ${data.building_code}` : ''}
+          </div>
           <div className="text-xs sm:text-sm tabular-nums">
             Receipt # : <span className="font-semibold">{data.receipt_number || data.public_reference}</span>
           </div>

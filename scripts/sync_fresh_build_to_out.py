@@ -141,7 +141,7 @@ if os.path.exists(serverAppDir):
                 for dest in [f"ur/{sub}", f"ur/{stem}/index.html"]:
                     write_out_html(dest, html_content)
                 deployed_pages += 1
-            elif rel_file.startswith("raazi-operations/") or rel_file in ("raazi-operations.html", "clinical-reception-portal.html"):
+            elif rel_file.startswith("raazi-operations/") or rel_file in ("raazi-operations.html", "clinical-reception-portal.html", "queue-display.html"):
                 stem = rel_file[:-5]
                 for dest in [rel_file, f"{stem}/index.html"]:
                     write_out_html(dest, html_content)

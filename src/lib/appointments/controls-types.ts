@@ -9,6 +9,7 @@
  */
 
 import { DEFAULT_PDF_RECEIPT_CONFIG, type PdfReceiptConfig } from './appointment-pdf'
+import { DEFAULT_TOKEN_CONFIG, normalizeTokenConfig, type TokenConfig } from './buildings-types'
 
 export interface AppointmentSectionToggles {
   showLiveScheduleTab: boolean
@@ -71,6 +72,7 @@ export interface AppointmentSystemControls {
   maxAdvanceDays: number
   sectionToggles: AppointmentSectionToggles
   receiptConfig: PdfReceiptConfig
+  tokenConfig: TokenConfig
   updatedAt: string | null
   updatedBy: string | null
 }
@@ -96,6 +98,7 @@ export const DEFAULT_APPOINTMENT_CONTROLS: AppointmentSystemControls = {
   maxAdvanceDays: 7,
   sectionToggles: { ...DEFAULT_SECTION_TOGGLES },
   receiptConfig: { ...DEFAULT_PDF_RECEIPT_CONFIG },
+  tokenConfig: { ...DEFAULT_TOKEN_CONFIG, buildings: DEFAULT_TOKEN_CONFIG.buildings.map((b) => ({ ...b, departments: [...b.departments] })) },
   updatedAt: null,
   updatedBy: null,
 }
@@ -175,6 +178,7 @@ export function normalizeAppointmentControls(raw: any): AppointmentSystemControl
         : 7,
     sectionToggles,
     receiptConfig,
+    tokenConfig: normalizeTokenConfig(src.tokenConfig),
     updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : null,
     updatedBy: typeof src.updatedBy === 'string' ? src.updatedBy : null,
   }

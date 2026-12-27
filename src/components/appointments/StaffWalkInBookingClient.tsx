@@ -487,6 +487,8 @@ export function StaffWalkInBookingClient({
               department_name: result.department_name,
               doctor_name: result.doctor_name,
               room_number: result.room_number,
+              building_code: result.building_code,
+              building_name: result.building_name,
               fee_display: result.fee_display,
               appointment_date: result.appointment_date,
               start_time: result.start_time,

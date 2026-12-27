@@ -19,10 +19,12 @@ import {
   CalendarClock,
   UserPlus,
   FileText,
+  Building2,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { AppointmentSettingsPanel } from './AppointmentSettingsPanel'
 import { AppointmentBackupBar } from './AppointmentBackupBar'
+import { BuildingTokenSettingsPanel } from '@/components/appointments/BuildingTokenSettingsPanel'
 import type {
   ApptStepItem,
   ApptSpecialtyItem,
@@ -60,7 +62,7 @@ interface Props {
   saving: boolean
 }
 
-type SubPane = 'controls' | 'hero' | 'steps' | 'directory' | 'policy'
+type SubPane = 'controls' | 'buildings' | 'hero' | 'steps' | 'directory' | 'policy'
 
 export function AppointmentsContentEditor({ fields, onChange, onSave, saving }: Props) {
   const [pane, setPane] = useState<SubPane>('controls')
@@ -73,6 +75,7 @@ export function AppointmentsContentEditor({ fields, onChange, onSave, saving }: 
 
   const subTabs: { id: SubPane; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'controls', label: 'Controls & Safety', icon: Sliders },
+    { id: 'buildings', label: 'Buildings & Tokens', icon: Building2 },
     { id: 'hero', label: 'Hero & Helplines', icon: Type },
     { id: 'steps', label: 'Steps & Guidelines', icon: ListChecks },
     { id: 'directory', label: 'Departments & Timings', icon: Clock },
@@ -200,6 +203,10 @@ export function AppointmentsContentEditor({ fields, onChange, onSave, saving }: 
           <AppointmentBackupBar />
           <AppointmentSettingsPanel theme="dark" />
         </div>
+      )}
+
+      {pane === 'buildings' && (
+        <BuildingTokenSettingsPanel theme="dark" />
       )}
 
       {/* PANE 2: Hero Header Copy & Helplines */}

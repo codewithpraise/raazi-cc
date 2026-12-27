@@ -52,6 +52,9 @@ import {
   FlipHorizontal,
   RefreshCcw,
   Sliders,
+  Building2,
+  Tv,
+  Monitor,
 } from 'lucide-react'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { AppointmentAnalyticsView } from '@/components/appointments/AppointmentAnalyticsView'
@@ -59,6 +62,8 @@ import { ConsultantBookingControls } from '@/components/appointments/ConsultantB
 import { StaffWalkInBookingClient } from '@/components/appointments/StaffWalkInBookingClient'
 import { AppointmentSettingsPanel } from '@/components/admin/AppointmentSettingsPanel'
 import { AppointmentBackupBar } from '@/components/admin/AppointmentBackupBar'
+import { BuildingTokenSettingsPanel } from '@/components/appointments/BuildingTokenSettingsPanel'
+import { DEFAULT_BUILDINGS } from '@/lib/appointments/buildings-types'
 import {
   exportAppointmentsManifestPdf,
   exportHospitalReceiptSlipsPdf,
@@ -100,6 +105,12 @@ interface RosterAppointment {
   token_number?: string
   facility_name_snapshot?: string
   room_number?: string
+  building_code?: string | null
+  building_name?: string | null
+  token_prefix?: string | null
+  version?: number
+  called_at?: string | null
+  called_by_counter?: string | null
   session_id?: number
   delay_minutes?: number
   session_status?: string
@@ -134,12 +145,45 @@ function StaffAppointmentsPortalContent() {
   const [loginLoading, setLoginLoading] = useState(false)
 
   // Operational State (Default: Daily Operational Roster for today in Pakistan Standard Time)
-  const [viewMode, setViewMode] = useState<'daily_roster' | 'pending_queue' | 'walkin_desk' | 'history' | 'analytics' | 'consultant_controls' | 'settings_safety'>('daily_roster')
+  const [viewMode, setViewMode] = useState<'daily_roster' | 'pending_queue' | 'walkin_desk' | 'history' | 'analytics' | 'consultant_controls' | 'building_tokens' | 'settings_safety'>('daily_roster')
 
-  // Support deep-linking straight to ?tab=walkin / ?tab=settings / ?tab=doctors inside the Appointment Admin Dashboard
+  // Multi-PC Terminal Identity, Building Filter & Real-Time Delta Sync State
+  const [terminalId] = useState<string>(() => {
+    if (typeof window === 'undefined') return 'pc-server'
+    const existing = localStorage.getItem('raazi_desk_terminal_id')
+    if (existing) return existing
+    const next = `pc-${Math.random().toString(36).slice(2, 8)}`
+    localStorage.setItem('raazi_desk_terminal_id', next)
+    return next
+  })
+  const [counterLabel, setCounterLabel] = useState<string>(() => {
+    if (typeof window === 'undefined') return 'Reception Desk'
+    return localStorage.getItem('raazi_desk_counter_label') || 'Reception Desk 1'
+  })
+  const [buildingFilter, setBuildingFilter] = useState<string>(() => {
+    if (typeof window === 'undefined') return 'ALL'
+    return localStorage.getItem('raazi_desk_building_pin') || 'ALL'
+  })
+  const [storeVersion, setStoreVersion] = useState<number>(-1)
+  const [terminalsOnline, setTerminalsOnline] = useState<Array<{ terminalId: string; counterLabel: string; buildingCode: string; staffName: string }>>([])
+  const [buildingCounts, setBuildingCounts] = useState<Record<string, number>>({})
+  const broadcastRef = useRef<BroadcastChannel | null>(null)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    localStorage.setItem('raazi_desk_counter_label', counterLabel)
+  }, [counterLabel])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    localStorage.setItem('raazi_desk_building_pin', buildingFilter)
+  }, [buildingFilter])
+
+  // Support deep-linking straight to ?tab=walkin / ?tab=buildings / ?tab=settings / ?tab=doctors inside the Appointment Admin Dashboard
   useEffect(() => {
     const tab = searchParams.get('tab')
     if (tab === 'walkin' || tab === 'walkin_desk') setViewMode('walkin_desk')
+    else if (tab === 'buildings' || tab === 'tokens' || tab === 'building_tokens') setViewMode('building_tokens')
     else if (tab === 'settings' || tab === 'settings_safety') setViewMode('settings_safety')
     else if (tab === 'doctors' || tab === 'consultant_controls') setViewMode('consultant_controls')
     else if (tab === 'pending' || tab === 'pending_queue') setViewMode('pending_queue')
@@ -398,17 +442,22 @@ function StaffAppointmentsPortalContent() {
     setLoginError(null)
   }
 
-  // Fetch Daily Roster or Pending Queue
-  const fetchRoster = useCallback(async () => {
-    setLoading(true)
+  // Fetch Daily Roster or Pending Queue (supports lightweight delta sync via sinceVersion + building filter)
+  const fetchRoster = useCallback(async (opts?: { silent?: boolean; force?: boolean }) => {
+    if (!opts?.silent) setLoading(true)
     try {
       const isPending = viewMode === 'pending_queue'
       let url = isPending
         ? `/api/appointments/staff/roster?pendingOnly=true${date && date !== 'all' ? `&date=${date}` : ''}`
         : `/api/appointments/staff/roster?date=${date}`
 
+      if (buildingFilter && buildingFilter !== 'ALL') {
+        url += `&building=${encodeURIComponent(buildingFilter)}`
+      }
       if (searchQuery.trim()) {
         url += `&search=${encodeURIComponent(searchQuery.trim())}`
+      } else if (opts?.silent && !opts?.force && storeVersion >= 0) {
+        url += `&sinceVersion=${storeVersion}`
       }
 
       const res = await fetch(url, {
@@ -423,8 +472,16 @@ function StaffAppointmentsPortalContent() {
       }
 
       const data = await res.json()
+      if (data.success && data.unchanged) {
+        if (Array.isArray(data.terminalsOnline)) setTerminalsOnline(data.terminalsOnline)
+        setIsAuthenticated(true)
+        return
+      }
       if (data.success && Array.isArray(data.roster)) {
         setRoster(data.roster)
+        if (typeof data.storeVersion === 'number') setStoreVersion(data.storeVersion)
+        if (data.buildingCounts && typeof data.buildingCounts === 'object') setBuildingCounts(data.buildingCounts)
+        if (Array.isArray(data.terminalsOnline)) setTerminalsOnline(data.terminalsOnline)
         if (data.dayStats) {
           setDayStats(data.dayStats)
         }
@@ -440,9 +497,9 @@ function StaffAppointmentsPortalContent() {
     } catch (err) {
       console.error('Failed to load roster:', err)
     } finally {
-      setLoading(false)
+      if (!opts?.silent) setLoading(false)
     }
-  }, [date, viewMode, searchQuery])
+  }, [date, viewMode, searchQuery, buildingFilter, storeVersion])
 
   // Fetch full clinical catalog for permanent filter options
   useEffect(() => {
@@ -512,22 +569,65 @@ function StaffAppointmentsPortalContent() {
 
     connectSSE()
 
+    // Multi-PC Delta Sync Polling (4s while visible) + Instant Same-PC BroadcastChannel Sync
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        broadcastRef.current = new BroadcastChannel('raazi_appt_sync_v1')
+        broadcastRef.current.onmessage = () => {
+          fetchRoster({ silent: true, force: true })
+        }
+      } catch {}
+    }
+
+    const deltaTimer = setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState !== 'hidden') {
+        fetchRoster({ silent: true })
+      }
+    }, 4500)
+
+    const sendHeartbeat = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+      fetch('/api/appointments/staff/terminal-heartbeat', {
+        method: 'POST',
+        credentials: 'include',
+        headers: getStaffAuthBearerHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          terminalId,
+          counterLabel,
+          buildingCode: buildingFilter,
+          activeTab: viewMode,
+        }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.success && Array.isArray(d.terminals)) setTerminalsOnline(d.terminals)
+        })
+        .catch(() => {})
+    }
+    sendHeartbeat()
+    const hbTimer = setInterval(sendHeartbeat, 25000)
+
     // Tab Focus & Visibility Auto-Sync: Ensure state is immediately fresh when switching back to browser tab
     const handleSync = () => {
       if (typeof document !== 'undefined' && document.visibilityState !== 'hidden') {
-        fetchRoster()
+        fetchRoster({ silent: true })
+        sendHeartbeat()
       }
     }
     window.addEventListener('focus', handleSync)
     document.addEventListener('visibilitychange', handleSync)
 
     return () => {
+      clearInterval(deltaTimer)
+      clearInterval(hbTimer)
+      broadcastRef.current?.close()
+      broadcastRef.current = null
       window.removeEventListener('focus', handleSync)
       document.removeEventListener('visibilitychange', handleSync)
       if (reconnectTimeout) clearTimeout(reconnectTimeout)
       if (eventSource) eventSource.close()
     }
-  }, [isAuthenticated, fetchRoster])
+  }, [isAuthenticated, fetchRoster, terminalId, counterLabel, buildingFilter, viewMode])
 
   // Unique doctors for filtering (merging roster, incoming queue, and catalog)
   const availableDoctors = useMemo(() => {
@@ -1137,6 +1237,7 @@ function StaffAppointmentsPortalContent() {
   async function handleStaffAction(appointmentId: string, action: string, targetAppt?: RosterAppointment) {
     setActionLoading(`${appointmentId}:${action}`)
     try {
+      const existingAp = targetAppt || upcomingPending.find((a) => a.id === appointmentId) || roster.find((a) => a.id === appointmentId)
       const res = await fetch('/api/appointments/staff/action', {
         method: 'POST',
         credentials: 'include',
@@ -1144,13 +1245,21 @@ function StaffAppointmentsPortalContent() {
         body: JSON.stringify({
           action,
           appointment_id: appointmentId,
+          counter_label: counterLabel,
+          expected_version: existingAp?.version,
         }),
       })
 
       const data = await res.json()
+      if (res.status === 409 && data?.code === 'VERSION_CONFLICT') {
+        await fetchRoster({ silent: false, force: true })
+        throw new Error(data.error || 'Updated by another desk PC. Queue refreshed.')
+      }
       if (!res.ok || !data.success) {
         throw new Error(data.error || `Failed to perform action '${action}'`)
       }
+      if (typeof data.storeVersion === 'number') setStoreVersion(data.storeVersion)
+      broadcastRef.current?.postMessage({ type: 'mutation', at: Date.now() })
 
       const target =
         targetAppt ||
@@ -1530,14 +1639,19 @@ function StaffAppointmentsPortalContent() {
   // Audio / Visual Patient Call Function (SpeechSynthesis + HUD)
   function handleCallPatient(appt: RosterAppointment) {
     setCurrentlyCallingToken(appt.public_reference)
+    // Broadcast token call to waiting-room TV Queue Boards and other desk PCs (token-only privacy!)
+    handleStaffAction(appt.id, 'call', appt).catch(() => {})
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel()
-        const tokenDisplay = appt.public_reference.replace('RZ-', 'Token ')
-        const text = `Attention please. ${tokenDisplay}, patient ${appt.patient_name}, please proceed to room ${appt.room_number || '101'}.`
+        const spokenToken = appt.token_number || appt.public_reference.replace('RZ-', '')
+        const dest = appt.building_code
+          ? `${appt.building_code}, ${appt.room_number || counterLabel}`
+          : (appt.room_number || counterLabel)
+        const text = `Attention please. Token ${spokenToken}, please proceed to ${dest}.`
         const utterance = new SpeechSynthesisUtterance(text)
-        utterance.rate = 0.95
-        utterance.pitch = 1.05
+        utterance.rate = 0.92
+        utterance.pitch = 1.0
         window.speechSynthesis.speak(utterance)
       } catch {}
     }
@@ -1803,7 +1917,7 @@ function StaffAppointmentsPortalContent() {
                   </button>
 
                   <button
-                    onClick={fetchRoster}
+                    onClick={() => { void fetchRoster({ force: true }) }}
                     className="p-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-neutral-100 dark:hover:bg-zinc-700 text-neutral-600 dark:text-zinc-300 transition-colors shadow-xs"
                     title="Refresh Roster"
                   >
@@ -1947,6 +2061,23 @@ function StaffAppointmentsPortalContent() {
                   <button
                     type="button"
                     onClick={() => {
+                      setViewMode('building_tokens')
+                      setStatusFilter('all')
+                    }}
+                    className={cn(
+                      'px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer',
+                      viewMode === 'building_tokens'
+                        ? 'bg-[#0B4F9E] text-white shadow-sm'
+                        : 'text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white'
+                    )}
+                  >
+                    <Building2 className="h-4 w-4" />
+                    <span>Buildings &amp; Tokens</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
                       setViewMode('settings_safety')
                       setStatusFilter('all')
                     }}
@@ -1968,17 +2099,79 @@ function StaffAppointmentsPortalContent() {
                 </div>
               </div>
 
-              {/* Compact Always-Visible Safety Health Bar */}
-              <div className="mb-5 print:hidden">
-                <AppointmentBackupBar onRestored={fetchRoster} />
+              {/* Multi-PC Live Sync, Counter Identity & Building Filter Bar */}
+              <div className="mb-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-zinc-800 shadow-xs flex flex-wrap items-center justify-between gap-3 print:hidden">
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span>Live Sync</span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[10px] font-mono tabular-nums">
+                      {Math.max(1, terminalsOnline.length)} PC{Math.max(1, terminalsOnline.length) === 1 ? '' : 's'} online
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <Monitor className="h-3.5 w-3.5 text-neutral-400" />
+                    <input
+                      value={counterLabel}
+                      onChange={(e) => setCounterLabel(e.target.value)}
+                      placeholder="Counter Name"
+                      title="Counter label saved on this PC (shown on calls & audit log)"
+                      className="w-36 px-2.5 py-1 rounded-lg border border-neutral-200 dark:border-zinc-700 bg-neutral-50 dark:bg-zinc-900 text-[11px] font-semibold text-neutral-800 dark:text-zinc-200 focus:outline-none focus:border-[#0B4F9E]"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <Building2 className="h-3.5 w-3.5 text-[#0B4F9E] dark:text-sky-400" />
+                    <select
+                      value={buildingFilter}
+                      onChange={(e) => { setBuildingFilter(e.target.value); setStoreVersion(-1) }}
+                      className="px-2.5 py-1 rounded-lg border border-neutral-200 dark:border-zinc-700 bg-neutral-50 dark:bg-zinc-900 text-[11px] font-bold text-neutral-800 dark:text-zinc-200 focus:outline-none focus:border-[#0B4F9E]"
+                      title="Pin this PC to one building (or view all)"
+                    >
+                      <option value="ALL">All Buildings ({Object.values(buildingCounts).reduce((a, b) => a + b, 0)})</option>
+                      {DEFAULT_BUILDINGS.map((b) => (
+                        <option key={b.code} value={b.code}>
+                          {b.code} ({buildingCounts[b.code] || 0})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <Link
+                  href={`/queue-display${buildingFilter && buildingFilter !== 'ALL' ? `?building=${encodeURIComponent(buildingFilter)}` : ''}`}
+                  target="_blank"
+                  className="px-3 py-1.5 rounded-xl bg-[#052E5C] hover:bg-[#0B4F9E] text-white text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors"
+                  title="Open anonymized waiting-room TV queue screen"
+                >
+                  <Tv className="h-3.5 w-3.5 text-emerald-300" />
+                  <span>TV Queue Display</span>
+                </Link>
               </div>
 
-              {/* Conditional View: Walk-In Desk vs. Settings & Backups vs. Consultant Controls vs. Analytics vs. Daily Roster */}
+              {/* Compact Always-Visible Safety Health Bar */}
+              <div className="mb-5 print:hidden">
+                <AppointmentBackupBar onRestored={() => fetchRoster({ force: true })} />
+              </div>
+
+              {/* Conditional View: Walk-In Desk vs. Buildings & Tokens vs. Settings & Backups vs. Consultant Controls vs. Analytics vs. Daily Roster */}
               {viewMode === 'walkin_desk' ? (
                 <StaffWalkInBookingClient
                   embedded
-                  onBooked={() => { fetchRoster() }}
-                  onViewRoster={() => { setViewMode('daily_roster'); fetchRoster() }}
+                  onBooked={() => {
+                    broadcastRef.current?.postMessage({ type: 'booked', at: Date.now() })
+                    fetchRoster({ force: true })
+                  }}
+                  onViewRoster={() => { setViewMode('daily_roster'); fetchRoster({ force: true }) }}
+                />
+              ) : viewMode === 'building_tokens' ? (
+                <BuildingTokenSettingsPanel
+                  theme="light"
+                  onSaved={() => {
+                    broadcastRef.current?.postMessage({ type: 'config', at: Date.now() })
+                    fetchRoster({ force: true })
+                  }}
                 />
               ) : viewMode === 'settings_safety' ? (
                 <div className="space-y-5">

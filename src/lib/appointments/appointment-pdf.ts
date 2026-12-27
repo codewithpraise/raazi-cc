@@ -64,6 +64,8 @@ export interface PdfAppointmentRecord {
   doctor_name_snapshot?: string
   doctor_name?: string
   room_number?: string | null
+  building_code?: string | null
+  building_name?: string | null
   appointment_date: string
   start_time: string
   status: string
@@ -243,7 +245,7 @@ function drawReceiptSlipOnDoc(
     ['CNIC #', safeStr(appt.cnic, '—')],
     ['Department', safeStr(appt.department_name_snapshot || appt.department_name, '—')],
     ['Consultant', safeStr(appt.doctor_name_snapshot || appt.doctor_name, '—'), true],
-    ['Room #', safeStr(appt.room_number, '')],
+    ['Room #', [safeStr(appt.building_code), safeStr(appt.room_number)].filter(Boolean).join(' · ') || '—'],
   ]
 
   leftRows.forEach(([k, v, bold], i) => {
