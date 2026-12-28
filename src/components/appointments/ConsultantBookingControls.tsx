@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getStaffAuthBearerHeaders } from '@/lib/api-client'
+import { DoctorAvatar } from './DoctorAvatar'
 
 interface ClinicSessionSummary {
   id: number
@@ -64,6 +65,7 @@ export function ConsultantBookingControls() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedDept, setSelectedDept] = useState('all')
   const [visibilityFilter, setVisibilityFilter] = useState<'all' | 'visible' | 'hidden'>('all')
+  const [showAllConsultants, setShowAllConsultants] = useState(false)
   const [toastMsg, setToastMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [updatingDoctorId, setUpdatingDoctorId] = useState<number | null>(null)
   const [updatingSessionId, setUpdatingSessionId] = useState<number | null>(null)
@@ -528,7 +530,7 @@ export function ConsultantBookingControls() {
         </div>
       ) : (
         <div className="space-y-4">
-          {filtered.map((doc) => {
+          {(showAllConsultants || searchQuery.trim() ? filtered : filtered.slice(0, 15)).map((doc) => {
             const isToggling = updatingDoctorId === doc.id
             const isHidden = doc.isHiddenForBooking
 
@@ -546,17 +548,7 @@ export function ConsultantBookingControls() {
                 <div className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-neutral-100 dark:border-zinc-800/80">
                   <div className="flex items-start gap-4">
                     {/* Avatar */}
-                    <div className="w-12 h-12 rounded-2xl bg-[#0B4F9E]/10 dark:bg-sky-500/10 text-[#0B4F9E] dark:text-sky-400 flex items-center justify-center shrink-0 font-black text-sm">
-                      {doc.imageUrl ? (
-                        <img
-                          src={doc.imageUrl}
-                          alt={doc.name}
-                          className="w-full h-full object-cover rounded-2xl"
-                        />
-                      ) : (
-                        <Stethoscope className="h-6 w-6" />
-                      )}
-                    </div>
+                    <DoctorAvatar src={doc.imageUrl} name={doc.name} size="md" className="rounded-2xl" />
 
                     {/* Metadata */}
                     <div>
@@ -712,6 +704,21 @@ export function ConsultantBookingControls() {
               </div>
             )
           })}
+          {!searchQuery.trim() && filtered.length > 15 && (
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <span className="text-xs text-neutral-500 tabular-nums">
+                Showing {showAllConsultants ? filtered.length : 15} of {filtered.length} consultants
+              </span>
+              <button
+                type="button"
+                aria-expanded={showAllConsultants}
+                onClick={() => setShowAllConsultants((v) => !v)}
+                className="px-5 py-2 rounded-full border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold text-[#0B4F9E] dark:text-sky-400 hover:border-[#0B4F9E] hover:bg-[#0B4F9E]/5 transition-colors cursor-pointer"
+              >
+                {showAllConsultants ? 'Show fewer consultants' : `View all ${filtered.length} consultants`}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

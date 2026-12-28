@@ -21,6 +21,7 @@ import {
 import { cn } from '@/lib/utils'
 import { safeApiFetch, getStaffAuthBearerHeaders } from '@/lib/api-client'
 import { DigitalOpdToken } from './DigitalOpdToken'
+import { DoctorAvatar } from './DoctorAvatar'
 import {
   PATIENT_TITLES,
   GUARDIAN_RELATIONS,
@@ -67,16 +68,6 @@ interface StaffWalkInBookingClientProps {
   onViewRoster?: () => void
 }
 
-function getInitials(name: string): string {
-  const cleaned = String(name || '')
-    .replace(/^(prof\.?|asso\.?|asst\.?|brig\.?|maj\.?|dr\.?)\s+/gi, '')
-    .trim()
-  const parts = cleaned.split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return 'DR'
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase()
-  return `${parts[0]![0] || ''}${parts[parts.length - 1]![0] || ''}`.toUpperCase()
-}
-
 export function StaffWalkInBookingClient({
   embedded = false,
   onBooked,
@@ -97,6 +88,7 @@ export function StaffWalkInBookingClient({
 
   const [docSearch, setDocSearch] = useState('')
   const [deptFilter, setDeptFilter] = useState('ALL')
+  const [showAllWalkInDocs, setShowAllWalkInDocs] = useState(false)
   const [selectedDocId, setSelectedDocId] = useState<number | null>(null)
   const [selectedSlot, setSelectedSlot] = useState<any | null>(null)
   const [form, setForm] = useState<PatientIntakeFields>(INITIAL_FORM)
@@ -662,8 +654,8 @@ export function StaffWalkInBookingClient({
                   No visible consultants match your filter.
                 </div>
               ) : (
-                <div className="max-h-[290px] overflow-y-auto space-y-1.5 pr-1">
-                  {filteredDoctors.map((doc) => {
+                <div className="max-h-[340px] overflow-y-auto custom-modal-scrollbar space-y-1.5 pr-1">
+                  {(showAllWalkInDocs || docSearch.trim() ? filteredDoctors : filteredDoctors.slice(0, 18)).map((doc) => {
                     const active = Number(selectedDocId) === Number(doc.id)
                     return (
                       <button
@@ -681,16 +673,12 @@ export function StaffWalkInBookingClient({
                         )}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div
-                            className={cn(
-                              'h-8 w-8 rounded-lg flex items-center justify-center text-[11px] font-black shrink-0',
-                              active
-                                ? 'bg-white/20 text-white'
-                                : 'bg-[#0B4F9E]/10 dark:bg-sky-500/15 text-[#0B4F9E] dark:text-sky-300'
-                            )}
-                          >
-                            {getInitials(doc.name)}
-                          </div>
+                          <DoctorAvatar
+                            src={doc.image_url}
+                            name={doc.name}
+                            size="sm"
+                            className={cn('h-8 w-8 rounded-lg', active && 'border-white/40')}
+                          />
                           <div className="min-w-0">
                             <div className="text-xs font-bold truncate">{doc.name}</div>
                             <div
@@ -718,6 +706,15 @@ export function StaffWalkInBookingClient({
                       </button>
                     )
                   })}
+                  {!docSearch.trim() && filteredDoctors.length > 18 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllWalkInDocs((v) => !v)}
+                      className="w-full py-2 mt-1 rounded-xl border border-dashed border-[#0B4F9E]/40 text-[#0B4F9E] dark:text-sky-400 text-[11px] font-bold hover:bg-[#0B4F9E]/5 transition-colors cursor-pointer"
+                    >
+                      {showAllWalkInDocs ? 'Show top 18 doctors' : `View all ${filteredDoctors.length} doctors`}
+                    </button>
+                  )}
                 </div>
               )}
 

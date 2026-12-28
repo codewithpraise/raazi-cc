@@ -212,7 +212,7 @@ export function LiveQueueTrackerTab({ locale, initialReference }: LiveQueueTrack
                       <span>{isUrdu ? 'استقبالیہ کال: 051111122333' : 'Call Reception: 051-111-122-333'}</span>
                     </a>
                     <a
-                      href="https://wa.me/923000000000?text=Assalam-o-Alaikum,%20my%20appointment%20was%20disrupted%20due%20to%20doctor%20emergency.%20Please%20reschedule%20me."
+                      href="https://wa.me/923005551943?text=Assalam-o-Alaikum,%20my%20appointment%20was%20disrupted%20due%20to%20doctor%20emergency.%20Please%20reschedule%20me."
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors flex items-center gap-2"

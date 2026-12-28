@@ -32,6 +32,7 @@ import {
 import { cn } from '@/lib/utils'
 import { safeApiFetch } from '@/lib/api-client'
 import { DigitalOpdToken } from './DigitalOpdToken'
+import { DoctorAvatar } from './DoctorAvatar'
 import { LiveQueueTrackerTab } from './LiveQueueTrackerTab'
 import {
   DEFAULT_APPOINTMENT_CONTROLS,
@@ -142,6 +143,10 @@ const EMPTY_FORM: PatientIntakeFields = {
 }
 
 const DRAFT_KEY = 'raazi_appt_intake_draft_v2'
+const INITIAL_DOCTOR_LIMIT = 12
+const INITIAL_DEPT_LIMIT = 12
+const INITIAL_CHIP_LIMIT = 8
+const INITIAL_SAVED_TOKENS_LIMIT = 5
 
 export function BookingWizard({ locale }: { locale: string }) {
   const isUrdu = locale === 'ur'
@@ -165,6 +170,10 @@ export function BookingWizard({ locale }: { locale: string }) {
 
   const [selectedDept, setSelectedDept] = useState<string>('ALL')
   const [doctorSearch, setDoctorSearch] = useState<string>('')
+  const [doctorLimit, setDoctorLimit] = useState<number>(INITIAL_DOCTOR_LIMIT)
+  const [showAllDepts, setShowAllDepts] = useState<boolean>(false)
+  const [showAllSpecialtyChips, setShowAllSpecialtyChips] = useState<boolean>(false)
+  const [showAllSavedTokens, setShowAllSavedTokens] = useState<boolean>(false)
   const [selectedDoctor, setSelectedDoctor] = useState<CatalogDoctor | null>(null)
   const [selectedDateTab, setSelectedDateTab] = useState<string>('')
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null)
@@ -400,6 +409,10 @@ export function BookingWizard({ locale }: { locale: string }) {
       })
   }, [doctors, slots, selectedDept, doctorSearch, isDeptHidden])
 
+  useEffect(() => {
+    setDoctorLimit(INITIAL_DOCTOR_LIMIT)
+  }, [selectedDept, doctorSearch])
+
   // Slots for the selected doctor (or department if any)
   const todayPktStr = useMemo(() => {
     try {
@@ -631,6 +644,25 @@ export function BookingWizard({ locale }: { locale: string }) {
 
   const progressPct = ((currentStepIndex + 1) / stepSequence.length) * 100
 
+  const visibleDoctorCards = useMemo(
+    () => filteredDoctors.slice(0, doctorLimit),
+    [filteredDoctors, doctorLimit]
+  )
+  const remainingDoctors = Math.max(0, filteredDoctors.length - visibleDoctorCards.length)
+
+  const displayedDepartments = useMemo(
+    () => (showAllDepts ? visibleDepartments : visibleDepartments.slice(0, INITIAL_DEPT_LIMIT)),
+    [visibleDepartments, showAllDepts]
+  )
+  const displayedSpecialtyChips = useMemo(
+    () => (showAllSpecialtyChips ? visibleDepartments : visibleDepartments.slice(0, INITIAL_CHIP_LIMIT)),
+    [visibleDepartments, showAllSpecialtyChips]
+  )
+  const displayedSavedBookings = useMemo(
+    () => (showAllSavedTokens ? deviceBookings : deviceBookings.slice(0, INITIAL_SAVED_TOKENS_LIMIT)),
+    [deviceBookings, showAllSavedTokens]
+  )
+
   return (
     <div
       ref={wizardTopRef}
@@ -776,29 +808,44 @@ export function BookingWizard({ locale }: { locale: string }) {
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-neutral-200 dark:divide-zinc-800">
-              {deviceBookings.map((item) => (
-                <div key={item.public_reference} className="py-4 flex flex-wrap items-center justify-between gap-3">
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm font-bold text-[#0B4F9E] dark:text-sky-400 tabular-nums">
-                        Token {item.token_number || item.public_reference}
-                      </span>
-                      <span className="text-[11px] px-2 py-0.5 rounded-full border border-neutral-300 dark:border-zinc-700 text-neutral-600 dark:text-zinc-300 uppercase">
-                        {(item.status || 'pending').replace(/_/g, ' ')}
-                      </span>
+            <div className="space-y-4">
+              <div className="divide-y divide-neutral-200 dark:divide-zinc-800">
+                {displayedSavedBookings.map((item) => (
+                  <div key={item.public_reference} className="py-4 flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-sm font-bold text-[#0B4F9E] dark:text-sky-400 tabular-nums">
+                          Token {item.token_number || item.public_reference}
+                        </span>
+                        <span className="text-[11px] px-2 py-0.5 rounded-full border border-neutral-300 dark:border-zinc-700 text-neutral-600 dark:text-zinc-300 uppercase">
+                          {(item.status || 'pending').replace(/_/g, ' ')}
+                        </span>
+                      </div>
+                      <div className="text-sm font-semibold">{item.doctor_name} <span className="text-neutral-400 font-normal">· {item.department_name}</span></div>
+                      <div className="text-xs text-neutral-500 tabular-nums">{item.appointment_date} · {item.start_time ? fmtTime(item.start_time) : ''} · Ref: {item.public_reference}</div>
                     </div>
-                    <div className="text-sm font-semibold">{item.doctor_name} <span className="text-neutral-400 font-normal">· {item.department_name}</span></div>
-                    <div className="text-xs text-neutral-500 tabular-nums">{item.appointment_date} · {item.start_time ? fmtTime(item.start_time) : ''} · Ref: {item.public_reference}</div>
+                    <Link
+                      href={lHref(`/appointments/track?ref=${encodeURIComponent(item.public_reference)}&phone=${encodeURIComponent(item.patient_phone || '')}`)}
+                      className="px-3.5 py-2 rounded-full bg-[#121215] text-white text-xs font-semibold hover:bg-[#0B4F9E] transition-colors"
+                    >
+                      {isUrdu ? 'رسید دیکھیں' : 'Open Pass'}
+                    </Link>
                   </div>
-                  <Link
-                    href={lHref(`/appointments/track?ref=${encodeURIComponent(item.public_reference)}&phone=${encodeURIComponent(item.patient_phone || '')}`)}
-                    className="px-3.5 py-2 rounded-full bg-[#121215] text-white text-xs font-semibold hover:bg-[#0B4F9E] transition-colors"
+                ))}
+              </div>
+              {deviceBookings.length > INITIAL_SAVED_TOKENS_LIMIT && (
+                <div className="flex justify-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllSavedTokens((v) => !v)}
+                    className="px-4 py-2 rounded-full border border-neutral-300 dark:border-zinc-700 text-xs font-semibold text-neutral-700 dark:text-zinc-200 hover:border-[#0B4F9E] hover:text-[#0B4F9E] transition-colors cursor-pointer"
                   >
-                    {isUrdu ? 'رسید دیکھیں' : 'Open Pass'}
-                  </Link>
+                    {showAllSavedTokens
+                      ? (isUrdu ? 'کم دکھائیں' : 'Show fewer')
+                      : (isUrdu ? `تمام ${deviceBookings.length} محفوظ ٹوکن دیکھیں` : `View all ${deviceBookings.length} saved tokens`)}
+                  </button>
                 </div>
-              ))}
+              )}
             </div>
           )}
         </div>
@@ -923,7 +970,7 @@ export function BookingWizard({ locale }: { locale: string }) {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                      {visibleDepartments.map((dept) => (
+                      {displayedDepartments.map((dept) => (
                         <button
                           key={dept.id || dept.slug}
                           type="button"
@@ -947,6 +994,26 @@ export function BookingWizard({ locale }: { locale: string }) {
                         </button>
                       ))}
                     </div>
+
+                    {visibleDepartments.length > INITIAL_DEPT_LIMIT && (
+                      <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                        <span className="text-xs text-neutral-500 tabular-nums">
+                          {isUrdu
+                            ? `${visibleDepartments.length} میں سے ${displayedDepartments.length} شعبے`
+                            : `Showing ${displayedDepartments.length} of ${visibleDepartments.length} departments`}
+                        </span>
+                        <button
+                          type="button"
+                          aria-expanded={showAllDepts}
+                          onClick={() => setShowAllDepts((v) => !v)}
+                          className="px-4 py-2 rounded-full border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold text-[#0B4F9E] dark:text-sky-400 hover:bg-[#0B4F9E]/5 hover:border-[#0B4F9E] transition-colors cursor-pointer"
+                        >
+                          {showAllDepts
+                            ? (isUrdu ? 'کم شعبے دکھائیں' : 'Show fewer')
+                            : (isUrdu ? `تمام ${visibleDepartments.length} شعبے دیکھیں` : `View all ${visibleDepartments.length} departments`)}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1010,22 +1077,22 @@ export function BookingWizard({ locale }: { locale: string }) {
                       )}
                     </div>
 
-                    {/* Simple Specialty Filter Pills (only when hidden dept step lets users browse freely) */}
+                    {/* Sleek Specialty Filter Chips (wrap + expand, zero chunky browser scrollbar) */}
                     {controls.hideDepartmentStep && visibleDepartments.length > 0 && (
-                      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => setSelectedDept('ALL')}
                           className={cn(
                             'px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border cursor-pointer transition-colors',
                             selectedDept === 'ALL'
-                              ? 'bg-[#0B4F9E] text-white border-[#0B4F9E]'
-                              : 'border-neutral-200 dark:border-zinc-800 text-neutral-600 dark:text-zinc-300 hover:bg-neutral-50 dark:hover:bg-zinc-800'
+                              ? 'bg-[#0B4F9E] text-white border-[#0B4F9E] shadow-xs'
+                              : 'border-neutral-200 dark:border-zinc-800 text-neutral-600 dark:text-zinc-300 hover:border-[#0B4F9E]/40 hover:bg-neutral-50 dark:hover:bg-zinc-800'
                           )}
                         >
                           {isUrdu ? 'تمام ڈاکٹرز' : 'All'}
                         </button>
-                        {visibleDepartments.slice(0, 12).map((d) => {
+                        {displayedSpecialtyChips.map((d) => {
                           const key = d.name_en || d.name || d.slug
                           const active = selectedDept === key
                           return (
@@ -1036,14 +1103,26 @@ export function BookingWizard({ locale }: { locale: string }) {
                               className={cn(
                                 'px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border cursor-pointer transition-colors',
                                 active
-                                  ? 'bg-[#0B4F9E] text-white border-[#0B4F9E]'
-                                  : 'border-neutral-200 dark:border-zinc-800 text-neutral-600 dark:text-zinc-300 hover:bg-neutral-50 dark:hover:bg-zinc-800'
+                                  ? 'bg-[#0B4F9E] text-white border-[#0B4F9E] shadow-xs'
+                                  : 'border-neutral-200 dark:border-zinc-800 text-neutral-600 dark:text-zinc-300 hover:border-[#0B4F9E]/40 hover:bg-neutral-50 dark:hover:bg-zinc-800'
                               )}
                             >
                               {isUrdu ? d.name_urdu || key : key}
                             </button>
                           )
                         })}
+                        {visibleDepartments.length > INITIAL_CHIP_LIMIT && (
+                          <button
+                            type="button"
+                            aria-expanded={showAllSpecialtyChips}
+                            onClick={() => setShowAllSpecialtyChips((v) => !v)}
+                            className="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border border-dashed border-[#0B4F9E]/40 text-[#0B4F9E] dark:text-sky-400 hover:bg-[#0B4F9E]/5 transition-colors cursor-pointer"
+                          >
+                            {showAllSpecialtyChips
+                              ? (isUrdu ? 'کم دکھائیں −' : 'Show fewer −')
+                              : (isUrdu ? `+${visibleDepartments.length - INITIAL_CHIP_LIMIT} مزید شعبے` : `+${visibleDepartments.length - INITIAL_CHIP_LIMIT} more`)}
+                          </button>
+                        )}
                       </div>
                     )}
 
@@ -1094,46 +1173,100 @@ export function BookingWizard({ locale }: { locale: string }) {
                         </div>
                       )
                     ) : (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        {filteredDoctors.map((doc) => (
-                          <button
-                            key={doc.id}
-                            type="button"
-                            onClick={() => {
-                              setSelectedDoctor(doc)
-                              setSelectedSlot(null)
-                              setStage('slot')
-                            }}
-                            className="p-4 text-start rounded-2xl border border-neutral-200 dark:border-zinc-800 hover:border-[#0B4F9E] dark:hover:border-sky-500 transition-all flex items-center justify-between gap-3 cursor-pointer group bg-white dark:bg-zinc-900/40"
-                          >
-                            <div className="flex items-center gap-3.5 min-w-0">
-                              {doc.image_url ? (
-                                /* eslint-disable-next-line @next/next/no-img-element */
-                                <img src={doc.image_url} alt={doc.name} className="w-12 h-12 rounded-xl object-cover object-top border border-neutral-200 dark:border-zinc-700 shrink-0" />
-                              ) : (
-                                <div className="w-12 h-12 rounded-xl bg-neutral-100 dark:bg-zinc-800 text-[#0B4F9E] dark:text-sky-400 flex items-center justify-center shrink-0">
-                                  <Stethoscope className="h-5 w-5" />
-                                </div>
-                              )}
-                              <div className="min-w-0">
-                                <div className="font-bold text-sm text-neutral-900 dark:text-white truncate group-hover:text-[#0B4F9E]">
-                                  {doc.name}
-                                </div>
-                                <div className="text-xs text-neutral-500 truncate mt-0.5">
-                                  {doc.department_name || 'OPD'}{doc.designation ? ` · ${doc.designation}` : ''}
-                                </div>
-                                <div className="flex items-center gap-2 mt-1 text-[11px] tabular-nums">
-                                  <span className={cn('font-semibold', doc.liveSlots > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-400')}>
-                                    {doc.liveSlots > 0 ? `${doc.liveSlots} slots open` : 'Check timings'}
-                                  </span>
-                                  <span className="text-neutral-300">·</span>
-                                  <span className="text-neutral-600 dark:text-zinc-400">{feeLabel(doc.fee_display)}</span>
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 dark:text-zinc-400">
+                          <span className="tabular-nums">
+                            {isUrdu
+                              ? `${filteredDoctors.length} میں سے ${visibleDoctorCards.length} معالجین دکھائے جا رہے ہیں`
+                              : `Showing ${visibleDoctorCards.length} of ${filteredDoctors.length} specialist${filteredDoctors.length === 1 ? '' : 's'}`}
+                            {selectedDept !== 'ALL' ? ` · ${selectedDept}` : ''}
+                          </span>
+                          {(selectedDept !== 'ALL' || doctorSearch.trim()) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDoctorSearch('')
+                                setSelectedDept('ALL')
+                              }}
+                              className="text-xs font-semibold text-[#0B4F9E] dark:text-sky-400 hover:underline cursor-pointer"
+                            >
+                              {isUrdu ? 'فلٹر صاف کریں' : 'Reset filters'}
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {visibleDoctorCards.map((doc) => (
+                            <button
+                              key={doc.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedDoctor(doc)
+                                setSelectedSlot(null)
+                                setStage('slot')
+                              }}
+                              className="p-4 text-start rounded-2xl border border-neutral-200 dark:border-zinc-800 hover:border-[#0B4F9E] dark:hover:border-sky-500 hover:shadow-sm transition-all flex items-center justify-between gap-3 cursor-pointer group bg-white dark:bg-zinc-900/40"
+                            >
+                              <div className="flex items-center gap-3.5 min-w-0">
+                                <DoctorAvatar src={doc.image_url} name={doc.name} size="md" />
+                                <div className="min-w-0">
+                                  <div className="font-bold text-sm text-neutral-900 dark:text-white truncate group-hover:text-[#0B4F9E] dark:group-hover:text-sky-400">
+                                    {doc.name}
+                                  </div>
+                                  <div className="text-xs text-neutral-500 truncate mt-0.5">
+                                    {doc.department_name || 'OPD'}{doc.designation ? ` · ${doc.designation}` : ''}
+                                  </div>
+                                  <div className="flex items-center gap-2 mt-1 text-[11px] tabular-nums">
+                                    <span className={cn('font-semibold', doc.liveSlots > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-400')}>
+                                      {doc.liveSlots > 0 ? `${doc.liveSlots} slots open` : (isUrdu ? 'اوقات دیکھیں' : 'Check timings')}
+                                    </span>
+                                    <span className="text-neutral-300">·</span>
+                                    <span className="text-neutral-600 dark:text-zinc-400">{feeLabel(doc.fee_display)}</span>
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                            <ChevronRight className={cn('h-4 w-4 text-neutral-300 group-hover:text-[#0B4F9E] shrink-0 transition-transform group-hover:translate-x-0.5', isRTL && 'rotate-180')} />
-                          </button>
-                        ))}
+                              <ChevronRight className={cn('h-4 w-4 text-neutral-300 group-hover:text-[#0B4F9E] shrink-0 transition-transform group-hover:translate-x-0.5', isRTL && 'rotate-180')} />
+                            </button>
+                          ))}
+                        </div>
+
+                        {filteredDoctors.length > INITIAL_DOCTOR_LIMIT && (
+                          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2 border-t border-neutral-100 dark:border-zinc-800/80">
+                            {remainingDoctors > 0 ? (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => setDoctorLimit((prev) => prev + INITIAL_DOCTOR_LIMIT)}
+                                  className="px-4 py-2 rounded-full border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold text-neutral-800 dark:text-zinc-200 hover:border-[#0B4F9E] hover:text-[#0B4F9E] transition-colors cursor-pointer tabular-nums"
+                                >
+                                  {isUrdu
+                                    ? `مزید ${Math.min(INITIAL_DOCTOR_LIMIT, remainingDoctors)} دکھائیں`
+                                    : `Show ${Math.min(INITIAL_DOCTOR_LIMIT, remainingDoctors)} more`}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setDoctorLimit(filteredDoctors.length)}
+                                  className="px-5 py-2 rounded-full bg-[#0B4F9E] hover:bg-[#083c78] text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-xs tabular-nums"
+                                >
+                                  <span>
+                                    {isUrdu
+                                      ? `تمام ${filteredDoctors.length} معالجین دیکھیں`
+                                      : `View all ${filteredDoctors.length} doctors`}
+                                  </span>
+                                  <ArrowRight className={cn('h-3.5 w-3.5', isRTL && 'rotate-180')} />
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setDoctorLimit(INITIAL_DOCTOR_LIMIT)}
+                                className="px-4 py-2 rounded-full border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold text-neutral-700 dark:text-zinc-200 hover:border-[#0B4F9E] hover:text-[#0B4F9E] transition-colors cursor-pointer"
+                              >
+                                {isUrdu ? 'کم ڈاکٹرز دکھائیں' : 'Show fewer doctors'}
+                              </button>
+                            )}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -1147,15 +1280,20 @@ export function BookingWizard({ locale }: { locale: string }) {
                         <button
                           type="button"
                           onClick={() => setStage('doctor')}
-                          className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-[#0B4F9E] mb-1.5 cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-[#0B4F9E] mb-2 cursor-pointer"
                         >
                           <ChevronLeft className={cn('h-3.5 w-3.5', isRTL && 'rotate-180')} />
                           <span>{isUrdu ? 'ڈاکٹر تبدیل کریں' : 'Change Doctor'}</span>
                         </button>
-                        <h2 className="text-xl font-bold tracking-tight">{selectedDoctor?.name || 'Select Time'}</h2>
-                        <p className="text-xs text-neutral-500">
-                          {selectedDoctor?.department_name} · {feeLabel(selectedDoctor?.fee_display)}
-                        </p>
+                        <div className="flex items-center gap-3">
+                          {selectedDoctor && <DoctorAvatar src={selectedDoctor.image_url} name={selectedDoctor.name} size="md" />}
+                          <div>
+                            <h2 className="text-xl font-bold tracking-tight">{selectedDoctor?.name || 'Select Time'}</h2>
+                            <p className="text-xs text-neutral-500">
+                              {selectedDoctor?.department_name} · {feeLabel(selectedDoctor?.fee_display)}
+                            </p>
+                          </div>
+                        </div>
                       </div>
                     </div>
 
@@ -1177,7 +1315,7 @@ export function BookingWizard({ locale }: { locale: string }) {
                     ) : (
                       <>
                         {/* Horizontal Snap-Scroll Date Strip */}
-                        <div className="flex gap-2 overflow-x-auto pb-1 snap-x">
+                        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 snap-x">
                           {availableDates.map((dStr) => {
                             const active = selectedDateTab === dStr
                             const openCount = doctorSlots.filter((s) => s.slot_date === dStr && !s.is_past && !s.is_booked && s.available_capacity > 0).length
@@ -1288,10 +1426,13 @@ export function BookingWizard({ locale }: { locale: string }) {
                     </div>
 
                     {/* Selected Appointment Summary Rule */}
-                    <div className="py-3 px-4 rounded-2xl bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <div>
-                        <strong className="text-neutral-900 dark:text-white">{selectedSlot.doctor_name}</strong>
-                        <span className="text-neutral-500"> · {selectedSlot.department_name}</span>
+                    <div className="py-3 px-4 rounded-2xl bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <DoctorAvatar src={selectedDoctor?.image_url} name={selectedSlot.doctor_name} size="sm" />
+                        <div className="min-w-0">
+                          <strong className="text-neutral-900 dark:text-white">{selectedSlot.doctor_name}</strong>
+                          <span className="text-neutral-500"> · {selectedSlot.department_name}</span>
+                        </div>
                       </div>
                       <div className="font-mono font-semibold text-[#0B4F9E] dark:text-sky-400 tabular-nums">
                         {selectedSlot.slot_date} · {fmtTime(selectedSlot.start_time)} · {feeLabel(selectedSlot.fee_display)}

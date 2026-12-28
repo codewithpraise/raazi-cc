@@ -1921,6 +1921,26 @@ function getStudioContent($studioFile, $studioVaultFile) {
     return $best;
 }
 
+// Helper: Validate local doctor image path exists on disk; fall back to neutral consultant avatar
+function resolveSafeDoctorImageUrlPhp($rawUrl) {
+    $defaultAvatar = '/media/doctors/portraits/consultant-avatar.webp';
+    if (!is_string($rawUrl)) return $defaultAvatar;
+    $u = trim($rawUrl);
+    if ($u === '' || $u === '__NONE__' || strtolower($u) === 'null') return $defaultAvatar;
+    // Allow external URLs (https://, http://, data:) untouched
+    if (preg_match('#^(https?:|data:)#i', $u)) return $u;
+    // Normalize relative local media path and verify existence under webroot
+    $pathOnly = explode('?', explode('#', $u)[0])[0];
+    if (strpos($pathOnly, '..') !== false) return $defaultAvatar;
+    if (strpos($pathOnly, '/media/') === 0) {
+        $webRoot = dirname(__DIR__);
+        if (!@is_file($webRoot . $pathOnly)) {
+            return $defaultAvatar;
+        }
+    }
+    return $u;
+}
+
 // Helper: Sanitize doctor schedule notes to remove internal provenance metadata
 function sanitizeDoctorScheduleNotes(&$doc) {
     if (!is_array($doc)) return;
@@ -3514,10 +3534,21 @@ if ($routeNoQuery === 'public/doctors') {
                 $cleanDoc['imageUrl'] = null;
             }
         }
-        $cleanDoc['portraitUrl'] = $cleanDoc['imageUrl'] ?? null;
-        $cleanDoc['hasImage'] = !empty($cleanDoc['imageUrl']);
-        if (isset($cleanDoc['cardImageUrl']) && ($cleanDoc['cardImageUrl'] === '' || $cleanDoc['cardImageUrl'] === '__NONE__')) {
-            $cleanDoc['cardImageUrl'] = null;
+        $rawResolvedImg = $cleanDoc['imageUrl'] ?? null;
+        $safeImg = resolveSafeDoctorImageUrlPhp($rawResolvedImg);
+        $cleanDoc['imageUrl'] = $safeImg;
+        $cleanDoc['portraitUrl'] = $safeImg;
+        $cleanDoc['hasImage'] = ($safeImg !== '/media/doctors/portraits/consultant-avatar.webp') && !empty($safeImg);
+        if (isset($cleanDoc['cardImageUrl'])) {
+            $rawCardImg = trim((string)$cleanDoc['cardImageUrl']);
+            if ($rawCardImg === '' || $rawCardImg === '__NONE__') {
+                $cleanDoc['cardImageUrl'] = null;
+            } else {
+                $safeCard = resolveSafeDoctorImageUrlPhp($rawCardImg);
+                $cleanDoc['cardImageUrl'] = ($safeCard === '/media/doctors/portraits/consultant-avatar.webp' && $rawCardImg !== '/media/doctors/portraits/consultant-avatar.webp')
+                    ? null
+                    : $safeCard;
+            }
         }
         if (empty($cleanDoc['displayLocationName'])) {
             $cleanDoc['displayLocationName'] = 'Al-Khidmat Raazi Hospital';
@@ -6744,7 +6775,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 'name' => $doc['name'] ?? '',
                 'designation' => $doc['designation'] ?? 'Consultant',
                 'pmdc' => $doc['pmdc'] ?? '',
-                'image_url' => $doc['imageUrl'] ?? null,
+                'image_url' => resolveSafeDoctorImageUrlPhp($doc['imageUrl'] ?? null),
                 'department_id' => $deptIdNum,
                 'department_slug' => $dDeptSlug,
                 'department_name' => $dDeptName,

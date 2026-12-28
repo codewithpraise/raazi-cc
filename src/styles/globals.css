@@ -645,6 +645,15 @@
     background-color: rgba(82, 82, 91, 0.5);
   }
 
+  /* Clean hidden scrollbar for horizontal filter strips & date pickers */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Primary — brand red (transitions to bright vivid scarlet with radiant aura) */
   .btn-primary {
     @apply btn-shine bg-[#C8102E] text-white shadow-md;
