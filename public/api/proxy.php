@@ -3525,6 +3525,23 @@ if ($routeNoQuery === 'public/doctors') {
         if (empty($cleanDoc['displayLocationNameUr'])) {
             $cleanDoc['displayLocationNameUr'] = 'الخدمت رازی ہسپتال';
         }
+        $locNameRaw = (string)($cleanDoc['displayLocationName'] ?? '');
+        $locCodeRaw = strtoupper(trim((string)($cleanDoc['displayLocationCode'] ?? '')));
+        if ($locCodeRaw === 'R-11'
+            || stripos($locNameRaw, 'Audiology Clinic') !== false
+            || stripos($locNameRaw, 'R-11 Building') !== false) {
+            $cleanDoc['displayLocationName'] = 'Razi 11';
+            $cleanDoc['displayLocationNameUr'] = 'رازی ۱۱';
+            if (isset($cleanDoc['blockName']) && (stripos((string)$cleanDoc['blockName'], 'Audiology Clinic') !== false || stripos((string)$cleanDoc['blockName'], 'R-11 Building') !== false)) {
+                $cleanDoc['blockName'] = 'Razi 11';
+            }
+            if (isset($cleanDoc['locationBlockEn']) && stripos((string)$cleanDoc['locationBlockEn'], 'Audiology Clinic') !== false) {
+                $cleanDoc['locationBlockEn'] = 'R-11 · Razi 11';
+            }
+            if (isset($cleanDoc['locationEn']) && stripos((string)$cleanDoc['locationEn'], 'Audiology Clinic') !== false) {
+                $cleanDoc['locationEn'] = 'R-11 · Razi 11 · Alkhidmat Raazi Hospital';
+            }
+        }
         if (empty($cleanDoc['mapUrl'])) {
             $cleanDoc['mapUrl'] = 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27?g_st=aw';
         }

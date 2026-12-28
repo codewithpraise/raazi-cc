@@ -147,8 +147,14 @@ export function mergeLiveApiDoctor(baseDoc: Doctor | undefined, apiDoc: any): Do
     portraitUrl: resolvedPortraitUrl,
     cardImageUrl: resolvedCardImageUrl,
     hasImage: effectiveHasImage,
-    displayLocationName: apiDoc?.displayLocationName || doc.displayLocationName || 'Al-Khidmat Raazi Hospital',
-    displayLocationNameUr: apiDoc?.displayLocationNameUr || doc.displayLocationNameUr || 'الخدمت رازی ہسپتال',
+    displayLocationName: (() => {
+      const raw = apiDoc?.displayLocationName || doc.displayLocationName || 'Al-Khidmat Raazi Hospital'
+      return /audiology\s*clinic|r-11\s*building/i.test(raw) ? 'Razi 11' : raw
+    })(),
+    displayLocationNameUr: (() => {
+      const raw = apiDoc?.displayLocationNameUr || doc.displayLocationNameUr || 'الخدمت رازی ہسپتال'
+      return /audiology\s*clinic|r-11\s*building|آر\s*۱۱\s*بلڈنگ/i.test(raw) ? 'رازی ۱۱' : raw
+    })(),
     displayLocationCode: normalizeLocationCode(apiDoc?.appointmentNote || apiDoc?.displayLocationCode || doc.displayLocationCode || 'OPD') || 'OPD',
     appointmentNote: normalizeLocationCode(apiDoc?.appointmentNote || doc.appointmentNote || '') || doc.appointmentNote || '',
     mapUrl: apiDoc?.mapUrl || doc.mapUrl || 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27?g_st=aw',
