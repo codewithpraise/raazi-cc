@@ -179,7 +179,7 @@ function getDefaultBuildingsPhp() {
         ['code' => 'R-6', 'prefix' => 'R6', 'nameEn' => 'Al-Khidmat Raazi Hospital Surgical Block', 'nameUr' => 'الخدمت رازی ہسپتال سرجیکل بلاک', 'categoryEn' => 'Surgical Complex (50-Bed)', 'categoryUr' => 'سرجیکل کمپلیکس', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-6 Surgical Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 38, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['General & Laparoscopic Surgery', 'Cardiology & Interventional Cardiology', 'Orthopaedics & Trauma Surgery', 'Ear, Nose & Throat (ENT) Surgery', 'Radiology & Diagnostic Imaging', 'Emergency & Outpatient Services']],
         ['code' => 'R-9', 'prefix' => 'R9', 'nameEn' => 'Poly Clinic & Diagnostic Collection Center', 'nameUr' => 'پولی کلینک و تشخیصی کلیکشن سینٹر', 'categoryEn' => 'Polyclinic & Lab Collection (Daniyal Plaza)', 'categoryUr' => 'پولی کلینک و لیب کلیکشن', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-9 Polyclinic Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 39, 'addressEn' => 'Daniyal Plaza, Chandni Chowk, Rawalpindi', 'addressUr' => 'دانیال پلازہ، چاندنی چوک، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/Lkq2Vwf9GNY4zKgH9?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['General Medicine & Allied', 'Anaesthesiology & Pain Medicine', 'Dermatology & Cosmetology', 'Gastroenterology & Hepatology', 'Nephrology & Dialysis Unit', 'Neurosurgery & Spine Center', 'Rheumatology & Autoimmune Disorders', 'Urology & Renal Transplantation', 'Neurology & Stroke Care', 'Plastic & Reconstructive Surgery', 'Pulmonology & Respiratory Medicine']],
         ['code' => 'R-10', 'prefix' => 'R10', 'nameEn' => 'Alkhidmat Raazi Children Hospital', 'nameUr' => 'الخدمت رازی اطفال ہسپتال', 'categoryEn' => 'Children Hospital (24/7)', 'categoryUr' => 'اطفال ہسپتال (۲۴/۷)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-10 Peads Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 28, 'addressEn' => 'Chandni Chowk, Block B, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، بلاک بی، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/LjqDb9KhNEmRjM377?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['Pediatrics & Neonatal Intensive Care (NICU)', 'Pediatric Surgery', 'Physiotherapy & Rehabilitation', 'Urology & Renal Transplantation', 'Orthopaedics & Trauma Surgery', 'Emergency & Outpatient Services', 'Clinical Psychology & Behavioral Sciences', 'Psychiatry & Mental Health']],
-        ['code' => 'R-11', 'prefix' => 'R11', 'nameEn' => 'R-11 Building', 'nameUr' => 'آر ۱۱ بلڈنگ', 'categoryEn' => 'Hospital Building (Maps Pending)', 'categoryUr' => 'ہسپتال بلڈنگ (میپ زیر تکمیل)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-11 Desk', 'hasEmergency247' => false, 'isConfirmed' => false, 'isCustom' => false, 'doctorCountSeed' => 3, 'addressEn' => 'R-11 Building, Satellite Town, Rawalpindi (Google Maps listing pending)', 'addressUr' => 'آر ۱۱ بلڈنگ، سیٹلائٹ ٹاؤن، راولپنڈی (گوگل میپس لسٹنگ زیر تکمیل)', 'phone' => '051-111-122-333', 'mapsUrl' => '', 'wheelchairAccess' => true, 'departments' => ['Audiology & Speech Therapy', 'Nephrology & Dialysis Unit', 'Medical Oncology & Cancer Care']],
+        ['code' => 'R-11', 'prefix' => 'R11', 'nameEn' => 'Razi 11', 'nameUr' => 'رازی ۱۱', 'categoryEn' => 'Hospital Building (Maps Pending)', 'categoryUr' => 'ہسپتال بلڈنگ (میپ زیر تکمیل)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-11 Desk', 'hasEmergency247' => false, 'isConfirmed' => false, 'isCustom' => false, 'doctorCountSeed' => 3, 'addressEn' => 'Razi 11, Satellite Town, Rawalpindi (Google Maps listing pending)', 'addressUr' => 'رازی ۱۱، سیٹلائٹ ٹاؤن، راولپنڈی (گوگل میپس لسٹنگ زیر تکمیل)', 'phone' => '051-111-122-333', 'mapsUrl' => '', 'wheelchairAccess' => true, 'departments' => ['Audiology & Speech Therapy', 'Nephrology & Dialysis Unit', 'Medical Oncology & Cancer Care']],
     ];
 }
 
@@ -845,9 +845,8 @@ function loadStaffAccountsPhp() {
         foreach ($seedDefs as $sd) {
             $firstPass = '';
             foreach ($sd['envKeys'] as $ek) {
-                $v = getenv($ek);
-                if ($v === false && isset($_ENV[$ek])) $v = $_ENV[$ek];
-                if ($v !== false && trim((string)$v) !== '') {
+                $v = function_exists('getRaaziEnv') ? getRaaziEnv($ek, '') : (getenv($ek) ?: ($_ENV[$ek] ?? ''));
+                if (trim((string)$v) !== '') {
                     $parts = array_filter(array_map('trim', explode(',', (string)$v)));
                     if (!empty($parts)) { $firstPass = reset($parts); break; }
                 }
@@ -8451,11 +8450,13 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             $dMsgEn = substr(trim(strip_tags((string)($body['messageEn'] ?? ''))), 0, 240);
             $dMsgUr = substr(trim(strip_tags((string)($body['messageUr'] ?? ''))), 0, 240);
             if ($dMsgEn === '') {
-                $dMsgEn = ($dStatus === 'emergency')
-                    ? ($dLabel . ' — Consultant temporarily attending an emergency. Thank you for your patience.')
-                    : ($dStatus === 'paused')
-                    ? ($dLabel . ' — Clinic temporarily paused. Please check with Reception.')
-                    : ($dLabel . ' — Running approx. ' . $dMins . ' min late.');
+                if ($dStatus === 'emergency') {
+                    $dMsgEn = $dLabel . ' — Consultant temporarily attending an emergency. Thank you for your patience.';
+                } elseif ($dStatus === 'paused') {
+                    $dMsgEn = $dLabel . ' — Clinic temporarily paused. Please check with Reception.';
+                } else {
+                    $dMsgEn = $dLabel . ' — Running approx. ' . $dMins . ' min late.';
+                }
             }
             $nextDelays[] = [
                 'key' => $delayKey,
