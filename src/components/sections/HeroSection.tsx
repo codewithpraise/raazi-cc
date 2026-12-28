@@ -811,7 +811,7 @@ export function HeroSection({ locale, cmsData }: HeroSectionProps) {
                         'searchPlaceholderEn',
                         'searchPlaceholderUr',
                         isUrdu,
-                        isUrdu ? 'ڈاکٹر کا نام یا شعبہ…' : 'Doctor name or specialty...'
+                        isUrdu ? 'ڈاکٹر کا نام…' : 'Doctor name...'
                       )}
                       className={cn(
                         'w-full h-11 sm:h-10 ps-11 pe-8 rounded-xl text-xs sm:text-sm',

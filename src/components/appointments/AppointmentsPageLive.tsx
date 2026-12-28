@@ -13,6 +13,11 @@ import {
   Stethoscope,
   Shield,
   MessageCircle,
+  AlertTriangle,
+  Building2,
+  Navigation,
+  Accessibility,
+  Tv,
 } from 'lucide-react'
 import { BookingWizard } from '@/components/appointments/BookingWizard'
 import { cn } from '@/lib/utils'
@@ -291,10 +296,122 @@ export function AppointmentsPageLive({ locale }: { locale: string }) {
 
       {/* Main Content Area */}
       <div className="container-site py-10 sm:py-14">
+        {/* Emergency Red-Flag Diversion Banner (International Hospital Safety Standard) */}
+        {controls.sectionToggles.showEmergencyStrip && (
+          <div className={cn('mb-6 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3', isRTL && 'text-right')}>
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="h-5 w-5 text-[#C8102E] dark:text-rose-400 shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <div className={cn('text-xs sm:text-sm font-bold text-rose-950 dark:text-rose-100', isUrdu && 'font-urdu leading-loose')}>
+                  {isUrdu ? 'شدید ہنگامی حالت میں آن لائن ٹوکن کا انتظار نہ کریں' : 'Emergency Symptoms? Do Not Wait for an OPD Slot'}
+                </div>
+                <p className={cn('text-[11px] sm:text-xs text-rose-800/90 dark:text-rose-200/90', isUrdu && 'font-urdu leading-loose')}>
+                  {isUrdu
+                    ? 'سینے میں درد، فالج کی علامات، سانس کی شدید تکلیف یا زیادہ خون بہنے کی صورت میں فوراً ۲۴/۷ ایمرجنسی تشریف لائیں۔'
+                    : 'Chest pain, stroke signs, severe bleeding, unconsciousness, or breathing difficulty → walk straight into our 24/7 Emergency.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <a
+                href={formatTelHref('051-111-122-333')}
+                className="px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm"
+              >
+                <Phone className="h-3.5 w-3.5" />
+                <span dir="ltr">051-111-122-333</span>
+              </a>
+              <Link
+                href={lh('/emergency')}
+                className="px-3.5 py-2 rounded-xl border border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 text-xs font-bold hover:bg-rose-100/60"
+              >
+                {isUrdu ? 'ایمرجنسی گائیڈ' : '24/7 ER Info'}
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Active Live Building / Delay Alerts */}
+        {controls.tokenConfig.clinicDelays.length > 0 && (
+          <div className="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-1 text-xs text-amber-900 dark:text-amber-200">
+            {controls.tokenConfig.clinicDelays.map((cd) => (
+              <div key={cd.key} className="font-semibold">
+                • {isUrdu && cd.messageUr ? cd.messageUr : cd.messageEn}
+              </div>
+            ))}
+          </div>
+        )}
+
         {/* Section 1: Interactive Booking Wizard */}
         <section className="mb-10">
           <BookingWizard locale={locale} />
         </section>
+
+        {/* Live Campus Buildings Quick Wayfinding Strip (Staff-Customizable, Zero Fabricated Data) */}
+        {controls.tokenConfig.showBuildingOnBooking && (
+          <section className={cn('mb-12', isRTL && 'text-right')}>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 className={cn('text-lg sm:text-xl font-bold text-[#0E1626] dark:text-white inline-flex items-center gap-2', isUrdu && 'font-urdu')}>
+                  <Building2 className="h-5 w-5 text-[#0B4F9E] dark:text-sky-400" />
+                  <span>{isUrdu ? 'الخدمت رازی ہسپتال کیمپس بلڈنگز' : 'Campus Buildings & Directions'}</span>
+                </h2>
+                <p className="text-xs text-neutral-500 dark:text-zinc-400">
+                  {isUrdu ? 'اپنی مطلوبہ بلڈنگ کا راستہ، اوقات اور لائیو قطار اسکرین دیکھیں۔' : 'Direct directions, hours, last-token cutoffs, and live waiting-room boards.'}
+                </p>
+              </div>
+              <Link href="/queue-display" target="_blank" className="text-xs font-bold text-[#0B4F9E] dark:text-sky-400 hover:underline inline-flex items-center gap-1.5">
+                <Tv className="h-3.5 w-3.5" />
+                <span>{isUrdu ? 'لائیو ٹوکن اسکرین' : 'Live Queue TV Board'}</span>
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {controls.tokenConfig.buildings.filter((b) => b.enabled).map((b) => (
+                <div
+                  key={b.code}
+                  className="p-4 rounded-2xl bg-white dark:bg-[#121215] border border-[#E4E8EE] dark:border-zinc-800 flex flex-col justify-between gap-3 shadow-xs"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2 py-0.5 rounded-md bg-[#052E5C] text-white font-mono text-[11px] font-bold">{b.code}</span>
+                      <div className="flex items-center gap-1.5">
+                        {b.hasEmergency247 && <span dir="ltr" className="px-1.5 py-0.5 rounded bg-rose-500/15 text-[#C8102E] dark:text-rose-300 text-[9px] font-bold">24/7 ER</span>}
+                        {b.bookingPaused && <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[9px] font-bold">{isUrdu ? 'عارضی بند' : 'Walk-In Only'}</span>}
+                        {b.wheelchairAccess && <Accessibility className="h-3.5 w-3.5 text-emerald-600" aria-label="Wheelchair Accessible" />}
+                      </div>
+                    </div>
+                    <h3 className={cn('text-sm font-bold text-[#0E1626] dark:text-white', isUrdu && 'font-urdu leading-loose')}>
+                      {isUrdu ? b.nameUr : b.nameEn}
+                    </h3>
+                    {(b.hoursEn || b.tokenCutoffEn) && (
+                      <div className="text-[11px] text-neutral-500 dark:text-zinc-400">
+                        {b.hoursEn && <span>{b.hoursEn}</span>}
+                        {b.hoursEn && b.tokenCutoffEn && <span> · </span>}
+                        {b.tokenCutoffEn && <span className="text-amber-700 dark:text-amber-300 font-semibold">{isUrdu ? 'آخری ٹوکن:' : 'Last Token:'} {b.tokenCutoffEn}</span>}
+                      </div>
+                    )}
+                    {b.alertBannerEn && (
+                      <p className="text-[11px] text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/30 rounded-lg px-2 py-1">
+                        {isUrdu && b.alertBannerUr ? b.alertBannerUr : b.alertBannerEn}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-neutral-100 dark:border-zinc-800 text-[11px] font-bold">
+                    {b.mapsUrl ? (
+                      <a href={b.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-[#0B4F9E] dark:text-sky-400 hover:underline inline-flex items-center gap-1">
+                        <Navigation className="h-3 w-3" /> {isUrdu ? 'گوگل میپس' : 'Directions'}
+                      </a>
+                    ) : (
+                      <span className="text-amber-600 dark:text-amber-400">{isUrdu ? 'لوکیشن جلد شامل ہوگی' : 'Maps Pending'}</span>
+                    )}
+                    <Link href={`/queue-display?building=${encodeURIComponent(b.code)}`} target="_blank" className="text-neutral-500 hover:text-[#0B4F9E] dark:hover:text-sky-400">
+                      {isUrdu ? 'لائیو قطار ←' : 'Live TV →'}
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Live Appointment Policy Strip */}
         {(policyText || arrivalNote) && (

@@ -307,4 +307,36 @@ describe('Multi-Building Token Engine & Multi-PC Sync', () => {
     expect(board).not.toContain('patient_name')
     expect(board).not.toContain('cnic')
   })
+
+  it('supports self-service building/dept customization, .ics/WhatsApp helpers, 3-2-1 encrypted R2 backups, and staff desk ops', () => {
+    const php = read('public/api/proxy.php')
+    expect(php).toContain('uploadEncryptedBackupToR2Php')
+    expect(php).toContain('aes-256-gcm')
+    expect(php).toContain("appointments/staff/clinic-delay")
+    expect(php).toContain("restore_neon")
+    expect(php).toContain('skip_requeue')
+    expect(php).toContain('priority_flag')
+    expect(php).toContain('BUILDING_BOOKING_PAUSED')
+    expect(php).toContain('DEPARTMENT_DAILY_CAP_REACHED')
+
+    const bPanel = read('src/components/appointments/BuildingTokenSettingsPanel.tsx')
+    expect(bPanel).toContain('Add Building')
+    expect(bPanel).toContain('Add Dept')
+    expect(bPanel).toContain('Move to Block')
+    expect(bPanel).toContain('Private TV')
+
+    const helpers = read('src/lib/appointments/patient-helpers.ts')
+    expect(helpers).toContain('BEGIN:VCALENDAR')
+    expect(helpers).toContain('wa.me')
+    expect(helpers).toContain('getVerifiedBuildingWayfinding')
+
+    const bBar = read('src/components/admin/AppointmentBackupBar.tsx')
+    expect(bBar).toContain('R2 AES-256')
+    expect(bBar).toContain('Verify SHA-256')
+    expect(bBar).toContain('Restore from Neon Cloud DB')
+
+    const zipPy = read('scripts/pack_production_zip.py')
+    expect(zipPy).toContain('.last_backup_meta.json')
+    expect(zipPy).toContain('S3_ENDPOINT')
+  })
 })

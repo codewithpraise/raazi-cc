@@ -171,15 +171,15 @@ $activeTerminalsVaultFile = $dataDir . '/.permanent_vault_active_terminals.json'
 
 function getDefaultBuildingsPhp() {
     return [
-        ['code' => 'R-1', 'prefix' => 'R1', 'nameEn' => 'Alkhidmat Raazi Admin Block', 'nameUr' => 'الخدمت رازی ایڈمن بلاک', 'categoryEn' => 'Administration & Executive OPD', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-1 Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'doctorCountSeed' => 1, 'departments' => ['General Medicine & Allied']],
-        ['code' => 'R-2', 'prefix' => 'R2', 'nameEn' => 'Alkhidmat Raazi Polyclinic II (Raazi 2)', 'nameUr' => 'الخدمت رازی پولی کلینک ۲ (رازی ۲)', 'categoryEn' => 'Outpatient Polyclinic', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-2 Counter', 'hasEmergency247' => false, 'isConfirmed' => true, 'doctorCountSeed' => 9, 'departments' => ['Dental Surgery & Maxillofacial', 'Pediatrics & Neonatal Intensive Care (NICU)', 'General Medicine & Allied']],
-        ['code' => 'R-3', 'prefix' => 'R3', 'nameEn' => 'Al-Khidmat Raazi Eye Clinic', 'nameUr' => 'الخدمت رازی آئی کلینک', 'categoryEn' => 'Ophthalmology & Eye Surgery', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-3 Eye Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'doctorCountSeed' => 7, 'departments' => ['Ophthalmology (Eye Care)']],
-        ['code' => 'R-4', 'prefix' => 'R4', 'nameEn' => 'Al Khidmat Raazi Diagnostic Center', 'nameUr' => 'الخدمت رازی تشخیصی مرکز', 'categoryEn' => 'Diagnostics (24/7 Lab & Imaging)', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-4 Lab Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'doctorCountSeed' => 0, 'departments' => ['Pathology & Diagnostic Lab', 'Digital X-Ray & Ultrasound']],
-        ['code' => 'R-5', 'prefix' => 'R5', 'nameEn' => 'Alkhidmat Raazi Gyne Block', 'nameUr' => 'الخدمت رازی گائنی بلاک', 'categoryEn' => 'Maternal Care (24/7)', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-5 Gynae Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'doctorCountSeed' => 30, 'departments' => ['Obstetrics & Gynaecology (Maternity Complex)', 'Radiology & Diagnostic Imaging', 'Clinical Psychology & Behavioral Sciences', 'Anaesthesiology & Pain Medicine', 'Clinical Nutrition & Dietetics', 'Haematology & Clinical Pathology', 'Pediatrics & Neonatal Intensive Care (NICU)']],
-        ['code' => 'R-6', 'prefix' => 'R6', 'nameEn' => 'Al-Khidmat Raazi Hospital Surgical Block', 'nameUr' => 'الخدمت رازی ہسپتال سرجیکل بلاک', 'categoryEn' => 'Surgical Complex (50-Bed)', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-6 Surgical Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'doctorCountSeed' => 38, 'departments' => ['General & Laparoscopic Surgery', 'Cardiology & Interventional Cardiology', 'Orthopaedics & Trauma Surgery', 'Ear, Nose & Throat (ENT) Surgery', 'Radiology & Diagnostic Imaging', 'Emergency & Outpatient Services']],
-        ['code' => 'R-9', 'prefix' => 'R9', 'nameEn' => 'Poly Clinic & Diagnostic Collection Center', 'nameUr' => 'پولی کلینک و تشخیصی کلیکشن سینٹر', 'categoryEn' => 'Polyclinic & Lab Collection (Daniyal Plaza)', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-9 Polyclinic Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'doctorCountSeed' => 39, 'departments' => ['General Medicine & Allied', 'Anaesthesiology & Pain Medicine', 'Dermatology & Cosmetology', 'Gastroenterology & Hepatology', 'Nephrology & Dialysis Unit', 'Neurosurgery & Spine Center', 'Rheumatology & Autoimmune Disorders', 'Urology & Renal Transplantation', 'Neurology & Stroke Care', 'Plastic & Reconstructive Surgery', 'Pulmonology & Respiratory Medicine']],
-        ['code' => 'R-10', 'prefix' => 'R10', 'nameEn' => 'Alkhidmat Raazi Children Hospital', 'nameUr' => 'الخدمت رازی اطفال ہسپتال', 'categoryEn' => 'Children Hospital (24/7)', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-10 Peads Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'doctorCountSeed' => 28, 'departments' => ['Pediatrics & Neonatal Intensive Care (NICU)', 'Pediatric Surgery', 'Physiotherapy & Rehabilitation', 'Urology & Renal Transplantation', 'Orthopaedics & Trauma Surgery', 'Emergency & Outpatient Services', 'Clinical Psychology & Behavioral Sciences', 'Psychiatry & Mental Health']],
-        ['code' => 'R-11', 'prefix' => 'R11', 'nameEn' => 'R-11 Building', 'nameUr' => 'آر ۱۱ بلڈنگ', 'categoryEn' => 'Hospital Building (Maps Pending)', 'enabled' => true, 'startNumber' => 1, 'counterLabel' => 'R-11 Desk', 'hasEmergency247' => false, 'isConfirmed' => false, 'doctorCountSeed' => 3, 'departments' => ['Audiology & Speech Therapy', 'Nephrology & Dialysis Unit', 'Medical Oncology & Cancer Care']],
+        ['code' => 'R-1', 'prefix' => 'R1', 'nameEn' => 'Alkhidmat Raazi Admin Block', 'nameUr' => 'الخدمت رازی ایڈمن بلاک', 'categoryEn' => 'Administration & Executive OPD', 'categoryUr' => 'انتظامیہ و ایگزیکٹو او پی ڈی', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-1 Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 1, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/WBGone1R8hA2ZFCJ7?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['General Medicine & Allied']],
+        ['code' => 'R-2', 'prefix' => 'R2', 'nameEn' => 'Alkhidmat Raazi Polyclinic II (Raazi 2)', 'nameUr' => 'الخدمت رازی پولی کلینک ۲ (رازی ۲)', 'categoryEn' => 'Outpatient Polyclinic', 'categoryUr' => 'پولی کلینک او پی ڈی', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-2 Counter', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 9, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/DWWbaXn71ARS9cET6?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['Dental Surgery & Maxillofacial', 'Pediatrics & Neonatal Intensive Care (NICU)', 'General Medicine & Allied']],
+        ['code' => 'R-3', 'prefix' => 'R3', 'nameEn' => 'Al-Khidmat Raazi Eye Clinic', 'nameUr' => 'الخدمت رازی آئی کلینک', 'categoryEn' => 'Ophthalmology & Eye Surgery', 'categoryUr' => 'امراض چشم و آئی سرجری', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-3 Eye Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 7, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/AaBzR4J8hvcwEkup9?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['Ophthalmology (Eye Care)']],
+        ['code' => 'R-4', 'prefix' => 'R4', 'nameEn' => 'Al Khidmat Raazi Diagnostic Center', 'nameUr' => 'الخدمت رازی تشخیصی مرکز', 'categoryEn' => 'Diagnostics (24/7 Lab & Imaging)', 'categoryUr' => 'تشخیص (۲۴/۷)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-4 Lab Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 0, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '03111-1100330', 'mapsUrl' => 'https://maps.app.goo.gl/MRR3fybKRixMeDNf6?g_st=aw', 'hoursEn' => '24/7', 'hoursUr' => '۲۴ گھنٹے', 'wheelchairAccess' => true, 'departments' => ['Pathology & Diagnostic Lab', 'Digital X-Ray & Ultrasound']],
+        ['code' => 'R-5', 'prefix' => 'R5', 'nameEn' => 'Alkhidmat Raazi Gyne Block', 'nameUr' => 'الخدمت رازی گائنی بلاک', 'categoryEn' => 'Maternal Care (24/7)', 'categoryUr' => 'زچگی نگہداشت (۲۴/۷)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-5 Gynae Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 30, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/6p3aNUvxty5GaCPUA?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['Obstetrics & Gynaecology (Maternity Complex)', 'Radiology & Diagnostic Imaging', 'Clinical Psychology & Behavioral Sciences', 'Anaesthesiology & Pain Medicine', 'Clinical Nutrition & Dietetics', 'Haematology & Clinical Pathology', 'Pediatrics & Neonatal Intensive Care (NICU)']],
+        ['code' => 'R-6', 'prefix' => 'R6', 'nameEn' => 'Al-Khidmat Raazi Hospital Surgical Block', 'nameUr' => 'الخدمت رازی ہسپتال سرجیکل بلاک', 'categoryEn' => 'Surgical Complex (50-Bed)', 'categoryUr' => 'سرجیکل کمپلیکس', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-6 Surgical Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 38, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['General & Laparoscopic Surgery', 'Cardiology & Interventional Cardiology', 'Orthopaedics & Trauma Surgery', 'Ear, Nose & Throat (ENT) Surgery', 'Radiology & Diagnostic Imaging', 'Emergency & Outpatient Services']],
+        ['code' => 'R-9', 'prefix' => 'R9', 'nameEn' => 'Poly Clinic & Diagnostic Collection Center', 'nameUr' => 'پولی کلینک و تشخیصی کلیکشن سینٹر', 'categoryEn' => 'Polyclinic & Lab Collection (Daniyal Plaza)', 'categoryUr' => 'پولی کلینک و لیب کلیکشن', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-9 Polyclinic Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 39, 'addressEn' => 'Daniyal Plaza, Chandni Chowk, Rawalpindi', 'addressUr' => 'دانیال پلازہ، چاندنی چوک، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/Lkq2Vwf9GNY4zKgH9?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['General Medicine & Allied', 'Anaesthesiology & Pain Medicine', 'Dermatology & Cosmetology', 'Gastroenterology & Hepatology', 'Nephrology & Dialysis Unit', 'Neurosurgery & Spine Center', 'Rheumatology & Autoimmune Disorders', 'Urology & Renal Transplantation', 'Neurology & Stroke Care', 'Plastic & Reconstructive Surgery', 'Pulmonology & Respiratory Medicine']],
+        ['code' => 'R-10', 'prefix' => 'R10', 'nameEn' => 'Alkhidmat Raazi Children Hospital', 'nameUr' => 'الخدمت رازی اطفال ہسپتال', 'categoryEn' => 'Children Hospital (24/7)', 'categoryUr' => 'اطفال ہسپتال (۲۴/۷)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-10 Peads Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 28, 'addressEn' => 'Chandni Chowk, Block B, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، بلاک بی، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/LjqDb9KhNEmRjM377?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['Pediatrics & Neonatal Intensive Care (NICU)', 'Pediatric Surgery', 'Physiotherapy & Rehabilitation', 'Urology & Renal Transplantation', 'Orthopaedics & Trauma Surgery', 'Emergency & Outpatient Services', 'Clinical Psychology & Behavioral Sciences', 'Psychiatry & Mental Health']],
+        ['code' => 'R-11', 'prefix' => 'R11', 'nameEn' => 'R-11 Building', 'nameUr' => 'آر ۱۱ بلڈنگ', 'categoryEn' => 'Hospital Building (Maps Pending)', 'categoryUr' => 'ہسپتال بلڈنگ (میپ زیر تکمیل)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-11 Desk', 'hasEmergency247' => false, 'isConfirmed' => false, 'isCustom' => false, 'doctorCountSeed' => 3, 'addressEn' => 'R-11 Building, Satellite Town, Rawalpindi (Google Maps listing pending)', 'addressUr' => 'آر ۱۱ بلڈنگ، سیٹلائٹ ٹاؤن، راولپنڈی (گوگل میپس لسٹنگ زیر تکمیل)', 'phone' => '051-111-122-333', 'mapsUrl' => '', 'wheelchairAccess' => true, 'departments' => ['Audiology & Speech Therapy', 'Nephrology & Dialysis Unit', 'Medical Oncology & Cancer Care']],
     ];
 }
 
@@ -199,6 +199,7 @@ function getDefaultTokenConfigPhp() {
         'defaultBuildingCode' => 'R-6',
         'departmentBuildingOverrides' => [],
         'doctorBuildingOverrides' => [],
+        'clinicDelays' => [],
         'buildings' => getDefaultBuildingsPhp(),
     ];
 }
@@ -219,6 +220,15 @@ function normalizeTokenConfigPhp($raw) {
     $cycle = in_array($raw['resetCycle'] ?? '', ['daily', 'per_shift', 'never'], true) ? $raw['resetCycle'] : 'daily';
     $combPrefix = substr(strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($raw['combinedPrefix'] ?? ''))), 0, 8);
 
+    $safeUrlPhp = function($u, $fb = '') {
+        $s = trim((string)$u);
+        if ($s === '') return $fb;
+        return preg_match('/^https?:\/\//i', $s) ? substr($s, 0, 400) : $fb;
+    };
+    $isSensPhp = function($nm) {
+        return (bool)preg_match('/psychiat|psycholog|oncol|cancer|mental|subfertil|gynae|gynec|obs/i', (string)$nm);
+    };
+
     $defMap = [];
     foreach (getDefaultBuildingsPhp() as $db) $defMap[$db['code']] = $db;
     $buildings = [];
@@ -226,30 +236,125 @@ function normalizeTokenConfigPhp($raw) {
     $rawBuildings = (isset($raw['buildings']) && is_array($raw['buildings']) && !empty($raw['buildings'])) ? $raw['buildings'] : getDefaultBuildingsPhp();
     foreach ($rawBuildings as $rb) {
         if (!is_array($rb)) continue;
-        $code = strtoupper(trim((string)($rb['code'] ?? '')));
+        $code = substr(strtoupper(preg_replace('/[^A-Za-z0-9-]/', '', trim((string)($rb['code'] ?? '')))), 0, 12);
         if ($code === '' || isset($seen[$code])) continue;
         $seen[$code] = true;
         $db = $defMap[$code] ?? null;
         $pfx = substr(strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($rb['prefix'] ?? ($db['prefix'] ?? $code)))), 0, 8);
         $bStart = intval($rb['startNumber'] ?? 1);
         if ($bStart < 1 || $bStart > 9999) $bStart = 1;
+
+        $deptConfigs = [];
+        $dSeen = [];
+        if (isset($rb['departmentConfigs']) && is_array($rb['departmentConfigs'])) {
+            foreach ($rb['departmentConfigs'] as $dc) {
+                if (!is_array($dc)) continue;
+                $dn = trim((string)($dc['nameEn'] ?? ($dc['name'] ?? '')));
+                if ($dn === '' || isset($dSeen[strtolower($dn)])) continue;
+                $dSeen[strtolower($dn)] = true;
+                $sc = substr(strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($dc['shortCode'] ?? getDeptShortCodePhp($dn)))), 0, 5);
+                $cap = intval($dc['dailyCap'] ?? 0);
+                if ($cap < 0 || $cap > 1000) $cap = 0;
+                $deptConfigs[] = [
+                    'id' => substr(trim((string)($dc['id'] ?? strtolower($code . '-' . preg_replace('/[^a-z0-9]+/i', '-', $dn)))), 0, 64),
+                    'nameEn' => substr($dn, 0, 120),
+                    'nameUr' => substr(trim((string)($dc['nameUr'] ?? '')), 0, 120),
+                    'shortCode' => $sc !== '' ? $sc : getDeptShortCodePhp($dn),
+                    'buildingCode' => strtoupper(trim((string)($dc['buildingCode'] ?? $code))) ?: $code,
+                    'enabled' => array_key_exists('enabled', $dc) ? (bool)$dc['enabled'] : true,
+                    'bookingEnabled' => array_key_exists('bookingEnabled', $dc) ? (bool)$dc['bookingEnabled'] : true,
+                    'floorWing' => substr(trim((string)($dc['floorWing'] ?? '')), 0, 80),
+                    'roomCounter' => substr(trim((string)($dc['roomCounter'] ?? '')), 0, 60),
+                    'opdHours' => substr(trim((string)($dc['opdHours'] ?? '')), 0, 100),
+                    'tokenCutoff' => substr(trim((string)($dc['tokenCutoff'] ?? '')), 0, 80),
+                    'feeLabel' => substr(trim((string)($dc['feeLabel'] ?? '')), 0, 60),
+                    'dailyCap' => $cap,
+                    'prepNoteEn' => substr(trim((string)($dc['prepNoteEn'] ?? '')), 0, 260),
+                    'prepNoteUr' => substr(trim((string)($dc['prepNoteUr'] ?? '')), 0, 260),
+                    'isSensitive' => array_key_exists('isSensitive', $dc) ? (bool)$dc['isSensitive'] : $isSensPhp($dn),
+                ];
+            }
+        }
+        $legacyNames = (isset($rb['departments']) && is_array($rb['departments'])) ? array_values(array_filter(array_map('trim', $rb['departments']))) : ($db['departments'] ?? []);
+        if (empty($deptConfigs)) {
+            foreach ($legacyNames as $dn) {
+                if (isset($dSeen[strtolower($dn)])) continue;
+                $dSeen[strtolower($dn)] = true;
+                $deptConfigs[] = [
+                    'id' => substr(strtolower(preg_replace('/[^a-z0-9]/i', '', $code) . '-' . trim(preg_replace('/[^a-z0-9]+/i', '-', $dn), '-')), 0, 64),
+                    'nameEn' => substr($dn, 0, 120),
+                    'nameUr' => '',
+                    'shortCode' => getDeptShortCodePhp($dn),
+                    'buildingCode' => $code,
+                    'enabled' => true,
+                    'bookingEnabled' => true,
+                    'floorWing' => '',
+                    'roomCounter' => '',
+                    'opdHours' => '',
+                    'tokenCutoff' => '',
+                    'feeLabel' => '',
+                    'dailyCap' => 0,
+                    'prepNoteEn' => '',
+                    'prepNoteUr' => '',
+                    'isSensitive' => $isSensPhp($dn),
+                ];
+            }
+        }
+        $syncedNames = array_map(function($dc) { return $dc['nameEn']; }, $deptConfigs);
+        $mapsUrl = $safeUrlPhp($rb['mapsUrl'] ?? '', $db['mapsUrl'] ?? '');
+
         $buildings[] = [
             'code' => $code,
             'prefix' => $pfx !== '' ? $pfx : preg_replace('/[^A-Z0-9]/', '', $code),
-            'nameEn' => trim((string)($rb['nameEn'] ?? ($db['nameEn'] ?? $code))),
-            'nameUr' => trim((string)($rb['nameUr'] ?? ($db['nameUr'] ?? $code))),
-            'categoryEn' => trim((string)($rb['categoryEn'] ?? ($db['categoryEn'] ?? 'Hospital Building'))),
+            'nameEn' => substr(trim((string)($rb['nameEn'] ?? ($db['nameEn'] ?? $code))), 0, 140),
+            'nameUr' => substr(trim((string)($rb['nameUr'] ?? ($db['nameUr'] ?? $code))), 0, 140),
+            'categoryEn' => substr(trim((string)($rb['categoryEn'] ?? ($db['categoryEn'] ?? 'Hospital Building'))), 0, 100),
+            'categoryUr' => substr(trim((string)($rb['categoryUr'] ?? ($db['categoryUr'] ?? ''))), 0, 100),
             'enabled' => array_key_exists('enabled', $rb) ? (bool)$rb['enabled'] : true,
+            'bookingPaused' => array_key_exists('bookingPaused', $rb) ? (bool)$rb['bookingPaused'] : false,
+            'pauseNoteEn' => substr(trim((string)($rb['pauseNoteEn'] ?? '')), 0, 260),
+            'pauseNoteUr' => substr(trim((string)($rb['pauseNoteUr'] ?? '')), 0, 260),
             'startNumber' => $bStart,
-            'counterLabel' => trim((string)($rb['counterLabel'] ?? ($db['counterLabel'] ?? ($code . ' Desk')))),
+            'counterLabel' => substr(trim((string)($rb['counterLabel'] ?? ($db['counterLabel'] ?? ($code . ' Desk')))), 0, 64),
             'hasEmergency247' => array_key_exists('hasEmergency247', $rb) ? (bool)$rb['hasEmergency247'] : !empty($db['hasEmergency247']),
-            'isConfirmed' => array_key_exists('isConfirmed', $rb) ? (bool)$rb['isConfirmed'] : ($db ? (bool)$db['isConfirmed'] : true),
+            'isConfirmed' => array_key_exists('isConfirmed', $rb) ? (bool)$rb['isConfirmed'] : ($mapsUrl !== '' || ($db ? (bool)$db['isConfirmed'] : true)),
+            'isCustom' => array_key_exists('isCustom', $rb) ? (bool)$rb['isCustom'] : ($db === null),
             'doctorCountSeed' => isset($rb['doctorCountSeed']) ? intval($rb['doctorCountSeed']) : intval($db['doctorCountSeed'] ?? 0),
-            'departments' => (isset($rb['departments']) && is_array($rb['departments'])) ? array_values(array_filter(array_map('trim', $rb['departments']))) : ($db['departments'] ?? []),
+            'addressEn' => substr(trim((string)($rb['addressEn'] ?? ($db['addressEn'] ?? ''))), 0, 200),
+            'addressUr' => substr(trim((string)($rb['addressUr'] ?? ($db['addressUr'] ?? ''))), 0, 200),
+            'phone' => substr(trim((string)($rb['phone'] ?? ($db['phone'] ?? '051-111-122-333'))), 0, 40),
+            'mapsUrl' => $mapsUrl,
+            'nearestGate' => substr(trim((string)($rb['nearestGate'] ?? '')), 0, 80),
+            'parkingNote' => substr(trim((string)($rb['parkingNote'] ?? '')), 0, 140),
+            'wheelchairAccess' => array_key_exists('wheelchairAccess', $rb) ? (bool)$rb['wheelchairAccess'] : true,
+            'wheelchairNote' => substr(trim((string)($rb['wheelchairNote'] ?? '')), 0, 140),
+            'hoursEn' => substr(trim((string)($rb['hoursEn'] ?? ($db['hoursEn'] ?? ''))), 0, 100),
+            'hoursUr' => substr(trim((string)($rb['hoursUr'] ?? ($db['hoursUr'] ?? ''))), 0, 100),
+            'tokenCutoffEn' => substr(trim((string)($rb['tokenCutoffEn'] ?? '')), 0, 100),
+            'tokenCutoffUr' => substr(trim((string)($rb['tokenCutoffUr'] ?? '')), 0, 100),
+            'breakNoteEn' => substr(trim((string)($rb['breakNoteEn'] ?? '')), 0, 140),
+            'breakNoteUr' => substr(trim((string)($rb['breakNoteUr'] ?? '')), 0, 140),
+            'alertBannerEn' => substr(trim((string)($rb['alertBannerEn'] ?? '')), 0, 240),
+            'alertBannerUr' => substr(trim((string)($rb['alertBannerUr'] ?? '')), 0, 240),
+            'departments' => $syncedNames,
+            'departmentConfigs' => $deptConfigs,
         ];
     }
     foreach ($defMap as $code => $db) {
-        if (!isset($seen[$code])) $buildings[] = $db;
+        if (!isset($seen[$code])) {
+            $dbCopy = $db;
+            $dbCopy['departmentConfigs'] = [];
+            foreach ($db['departments'] as $dn) {
+                $dbCopy['departmentConfigs'][] = [
+                    'id' => substr(strtolower(preg_replace('/[^a-z0-9]/i', '', $code) . '-' . trim(preg_replace('/[^a-z0-9]+/i', '-', $dn), '-')), 0, 64),
+                    'nameEn' => $dn, 'nameUr' => '', 'shortCode' => getDeptShortCodePhp($dn), 'buildingCode' => $code,
+                    'enabled' => true, 'bookingEnabled' => true, 'floorWing' => '', 'roomCounter' => '',
+                    'opdHours' => '', 'tokenCutoff' => '', 'feeLabel' => '', 'dailyCap' => 0,
+                    'prepNoteEn' => '', 'prepNoteUr' => '', 'isSensitive' => $isSensPhp($dn),
+                ];
+            }
+            $buildings[] = $dbCopy;
+        }
     }
 
     $deptOv = [];
@@ -268,6 +373,28 @@ function normalizeTokenConfigPhp($raw) {
             if ($kk !== '' && $vv !== '') $docOv[$kk] = $vv;
         }
     }
+    $clinicDelays = [];
+    if (isset($raw['clinicDelays']) && is_array($raw['clinicDelays'])) {
+        foreach ($raw['clinicDelays'] as $d) {
+            if (!is_array($d)) continue;
+            $dk = trim((string)($d['key'] ?? ''));
+            $tc = trim((string)($d['targetCode'] ?? ''));
+            if ($dk === '' || $tc === '') continue;
+            $dst = in_array($d['status'] ?? '', ['delayed', 'emergency', 'paused'], true) ? $d['status'] : 'delayed';
+            $clinicDelays[] = [
+                'key' => substr($dk, 0, 80),
+                'scope' => (($d['scope'] ?? '') === 'doctor') ? 'doctor' : 'building',
+                'targetCode' => substr($tc, 0, 64),
+                'label' => substr(trim((string)($d['label'] ?? $tc)), 0, 120),
+                'delayMinutes' => max(0, min(240, intval($d['delayMinutes'] ?? 0))),
+                'status' => $dst,
+                'messageEn' => substr(trim((string)($d['messageEn'] ?? '')), 0, 240),
+                'messageUr' => substr(trim((string)($d['messageUr'] ?? '')), 0, 240),
+                'updatedAt' => substr((string)($d['updatedAt'] ?? ''), 0, 40),
+                'updatedBy' => substr((string)($d['updatedBy'] ?? 'Staff'), 0, 64),
+            ];
+        }
+    }
 
     return [
         'mode' => $mode,
@@ -284,6 +411,7 @@ function normalizeTokenConfigPhp($raw) {
         'defaultBuildingCode' => strtoupper(trim((string)($raw['defaultBuildingCode'] ?? 'R-6'))) ?: 'R-6',
         'departmentBuildingOverrides' => $deptOv,
         'doctorBuildingOverrides' => $docOv,
+        'clinicDelays' => $clinicDelays,
         'buildings' => $buildings,
     ];
 }
@@ -418,7 +546,15 @@ function allocateTokenNumberPhp(&$apptStore, $tokenConfig, $buildingMeta, $docto
         $parts[] = $tokenConfig['combinedPrefix'];
     }
     if (!empty($tokenConfig['includeDeptCode'])) {
-        $parts[] = getDeptShortCodePhp($deptName);
+        $customCode = '';
+        $dnLow = strtolower(trim((string)$deptName));
+        foreach (($buildingMeta['departmentConfigs'] ?? []) as $dc) {
+            if (strtolower(trim((string)($dc['nameEn'] ?? ''))) === $dnLow && !empty($dc['shortCode'])) {
+                $customCode = strtoupper(trim((string)$dc['shortCode']));
+                break;
+            }
+        }
+        $parts[] = ($customCode !== '') ? $customCode : getDeptShortCodePhp($deptName);
     }
     if (!empty($tokenConfig['includeShiftCode']) || $cycle === 'per_shift') {
         if (!empty($tokenConfig['includeShiftCode'])) $parts[] = $shift;
@@ -766,10 +902,118 @@ function ensureApptBackupDirPhp($dir) {
     if (!file_exists($idx)) @file_put_contents($idx, "<?php http_response_code(403); exit;\n", LOCK_EX);
 }
 
+function getR2BackupConfigPhp() {
+    $endpoint = rtrim(getRaaziEnv('S3_ENDPOINT', ''), '/');
+    $bucket = trim(getRaaziEnv('S3_BUCKET', ''));
+    $accessKey = trim(getRaaziEnv('S3_ACCESS_KEY_ID', getRaaziEnv('S3_ACCESS_KEY', '')));
+    $secretKey = trim(getRaaziEnv('S3_SECRET_ACCESS_KEY', getRaaziEnv('S3_SECRET_KEY', '')));
+    $region = trim(getRaaziEnv('S3_REGION', 'auto')) ?: 'auto';
+    $encSecret = trim(getRaaziEnv('BACKUP_ENCRYPTION_KEY', getRaaziEnv('PAYLOAD_SECRET', '')));
+    $configured = ($endpoint !== '' && $bucket !== '' && $accessKey !== '' && $secretKey !== '' && $encSecret !== '' && extension_loaded('curl') && function_exists('openssl_encrypt'));
+    return [
+        'configured' => $configured,
+        'endpoint' => $endpoint,
+        'bucket' => $bucket,
+        'accessKey' => $accessKey,
+        'secretKey' => $secretKey,
+        'region' => $region,
+        'encSecret' => $encSecret,
+    ];
+}
+
+function encryptBackupPayloadPhp($plaintext, $secret) {
+    $key = hash('sha256', 'raazi-r2-backup-v1|' . (string)$secret, true);
+    $iv = random_bytes(12);
+    $tag = '';
+    $gz = function_exists('gzencode') ? gzencode((string)$plaintext, 6) : (string)$plaintext;
+    $compressed = function_exists('gzencode');
+    $cipher = openssl_encrypt($gz, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag, '', 16);
+    if ($cipher === false || strlen($tag) !== 16) return null;
+    return json_encode([
+        'format' => 'raazi-enc-backup-v1',
+        'alg' => 'AES-256-GCM',
+        'compressed' => $compressed,
+        'iv' => base64_encode($iv),
+        'tag' => base64_encode($tag),
+        'ciphertext' => base64_encode($cipher),
+        'plainSha256' => hash('sha256', (string)$plaintext),
+        'createdAt' => date('c'),
+    ], JSON_UNESCAPED_SLASHES);
+}
+
+function uploadEncryptedBackupToR2Php($objectKey, $jsonPlaintext) {
+    $cfg = getR2BackupConfigPhp();
+    if (!$cfg['configured']) return ['ok' => false, 'reason' => 'not_configured'];
+    $encBody = encryptBackupPayloadPhp($jsonPlaintext, $cfg['encSecret']);
+    if ($encBody === null) return ['ok' => false, 'reason' => 'encrypt_failed'];
+
+    $parsed = @parse_url($cfg['endpoint']);
+    $host = $parsed['host'] ?? '';
+    $scheme = $parsed['scheme'] ?? 'https';
+    if ($host === '') return ['ok' => false, 'reason' => 'bad_endpoint'];
+
+    $cleanKey = ltrim(str_replace(['..', '\\'], ['', '/'], (string)$objectKey), '/');
+    $uriPath = '/' . rawurlencode($cfg['bucket']) . '/' . implode('/', array_map('rawurlencode', explode('/', $cleanKey)));
+    $url = "{$scheme}://{$host}{$uriPath}";
+
+    $amzDate = gmdate('Ymd\THis\Z');
+    $dateStamp = gmdate('Ymd');
+    $service = 's3';
+    $region = $cfg['region'];
+    $payloadHash = hash('sha256', $encBody);
+    $canonicalHeaders = "host:{$host}\nx-amz-content-sha256:{$payloadHash}\nx-amz-date:{$amzDate}\n";
+    $signedHeaders = 'host;x-amz-content-sha256;x-amz-date';
+    $canonicalReq = "PUT\n{$uriPath}\n\n{$canonicalHeaders}\n{$signedHeaders}\n{$payloadHash}";
+    $scope = "{$dateStamp}/{$region}/{$service}/aws4_request";
+    $stringToSign = "AWS4-HMAC-SHA256\n{$amzDate}\n{$scope}\n" . hash('sha256', $canonicalReq);
+
+    $kDate = hash_hmac('sha256', $dateStamp, 'AWS4' . $cfg['secretKey'], true);
+    $kRegion = hash_hmac('sha256', $region, $kDate, true);
+    $kService = hash_hmac('sha256', $service, $kRegion, true);
+    $kSigning = hash_hmac('sha256', 'aws4_request', $kService, true);
+    $signature = hash_hmac('sha256', $stringToSign, $kSigning);
+    $authHeader = "AWS4-HMAC-SHA256 Credential={$cfg['accessKey']}/{$scope}, SignedHeaders={$signedHeaders}, Signature={$signature}";
+
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_CUSTOMREQUEST => 'PUT',
+        CURLOPT_POSTFIELDS => $encBody,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 4,
+        CURLOPT_TIMEOUT => 10,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'x-amz-date: ' . $amzDate,
+            'x-amz-content-sha256: ' . $payloadHash,
+            'Authorization: ' . $authHeader,
+            'Content-Length: ' . strlen($encBody),
+        ],
+    ]);
+    @curl_exec($ch);
+    $httpCode = intval(curl_getinfo($ch, CURLINFO_HTTP_CODE));
+    curl_close($ch);
+    return ($httpCode >= 200 && $httpCode < 300)
+        ? ['ok' => true, 'key' => $cleanKey, 'bytes' => strlen($encBody)]
+        : ['ok' => false, 'reason' => 'http_' . $httpCode];
+}
+
+function loadBackupMetaPhp() {
+    $mf = rtrim($GLOBALS['dataDir'], '/\\') . '/.last_backup_meta.json';
+    if (!file_exists($mf)) return [];
+    $j = json_decode(@file_get_contents($mf) ?: '', true);
+    return is_array($j) ? $j : [];
+}
+
+function saveBackupMetaPhp($meta) {
+    $mf = rtrim($GLOBALS['dataDir'], '/\\') . '/.last_backup_meta.json';
+    @atomicWriteJsonFile($mf, json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+}
+
 function syncApptToNeonVaultPhp($store, $controls, $cfg) {
-    if (!function_exists('getNeonPdo')) return;
+    if (!function_exists('getNeonPdo')) return false;
     $pdo = @getNeonPdo();
-    if (!$pdo) return;
+    if (!$pdo) return false;
     try {
         $bundle = [
             'updatedAt' => date('c'),
@@ -782,8 +1026,8 @@ function syncApptToNeonVaultPhp($store, $controls, $cfg) {
             VALUES ('raazi_appointments_vault_v1', CAST(:data AS jsonb))
             ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data;
         ");
-        $stmt->execute([':data' => json_encode($bundle, JSON_UNESCAPED_UNICODE)]);
-    } catch (\Throwable $e) {}
+        return (bool)$stmt->execute([':data' => json_encode($bundle, JSON_UNESCAPED_UNICODE)]);
+    } catch (\Throwable $e) { return false; }
 }
 
 function saveApptSnapshotPhp($reason, $store, $controls, $cfg, $forceWrite = false) {
@@ -821,7 +1065,22 @@ function saveApptSnapshotPhp($reason, $store, $controls, $cfg, $forceWrite = fal
         if (count($all) > 50) {
             foreach (array_slice($all, 50) as $old) @unlink($old);
         }
-        syncApptToNeonVaultPhp($store, $controls, $cfg);
+        $meta = loadBackupMetaPhp();
+        $neonOk = syncApptToNeonVaultPhp($store, $controls, $cfg);
+        if ($neonOk) $meta['neonLastSyncAt'] = date('c');
+        $meta['neonLastOk'] = $neonOk;
+        $r2Key = 'backups/raazi-opd/' . gmdate('Y-m-d', time() + 18000) . '/' . $fname . '.enc.json';
+        $r2Res = uploadEncryptedBackupToR2Php($r2Key, $finalJson);
+        if (!empty($r2Res['ok'])) {
+            $meta['r2LastSyncAt'] = date('c');
+            $meta['r2LastKey'] = $r2Res['key'];
+            $meta['r2LastOk'] = true;
+            $meta['r2LastError'] = null;
+        } else {
+            $meta['r2LastOk'] = false;
+            $meta['r2LastError'] = $r2Res['reason'] ?? 'upload_failed';
+        }
+        saveBackupMetaPhp($meta);
         return $fname;
     }
     return null;
@@ -6322,6 +6581,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'appointments/staff/advisory',
             'appointments/staff/runtime-control',
             'appointments/staff/terminal-heartbeat',
+            'appointments/staff/clinic-delay',
             'appointments/staff/consultants/toggle-visibility',
             'appointments/staff/consultants/batch-visibility',
             'appointments/staff/consultants/update-slot-duration',
@@ -6754,6 +7014,69 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             $targetSlot['room_number'] ?? ($targetSlot['building_code'] ?? ''),
             $targetSlot['department_name'] ?? ''
         );
+        // Enforce per-building pause, department pause, and daily token cap for public online bookings
+        if (!$isStaffBook) {
+            if (!empty($bMetaBooked['bookingPaused']) || (array_key_exists('enabled', $bMetaBooked) && !$bMetaBooked['enabled'])) {
+                http_response_code(503);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode([
+                    'success' => false,
+                    'code' => 'BUILDING_BOOKING_PAUSED',
+                    'error' => !empty($bMetaBooked['pauseNoteEn'])
+                        ? $bMetaBooked['pauseNoteEn']
+                        : ('Online booking for ' . ($bMetaBooked['nameEn'] ?? $bMetaBooked['code']) . ' is temporarily paused. Please visit Reception or call 051-111-122-333.'),
+                ]);
+                exit;
+            }
+            $deptLowBooked = strtolower(trim((string)($targetSlot['department_name'] ?? '')));
+            foreach (($bMetaBooked['departmentConfigs'] ?? []) as $dc) {
+                if (strtolower(trim((string)($dc['nameEn'] ?? ''))) === $deptLowBooked) {
+                    if ((array_key_exists('enabled', $dc) && !$dc['enabled']) || (array_key_exists('bookingEnabled', $dc) && !$dc['bookingEnabled'])) {
+                        http_response_code(503);
+                        header('Content-Type: application/json; charset=utf-8');
+                        echo json_encode([
+                            'success' => false,
+                            'code' => 'DEPARTMENT_BOOKING_PAUSED',
+                            'error' => 'Online booking for ' . ($dc['nameEn'] ?? 'this department') . ' is temporarily paused. Please call 051-111-122-333 or visit Reception.',
+                        ]);
+                        exit;
+                    }
+                    $cap = intval($dc['dailyCap'] ?? 0);
+                    if ($cap > 0) {
+                        $used = 0;
+                        foreach ($apptStore['appointments'] as $exCap) {
+                            if (($exCap['appointment_date'] ?? '') !== (string)$targetSlot['slot_date']) continue;
+                            if (in_array($exCap['status'] ?? '', ['cancelled_by_patient', 'cancelled_by_staff', 'rejected'], true)) continue;
+                            if (strtoupper((string)($exCap['building_code'] ?? '')) === strtoupper((string)$bMetaBooked['code'])
+                                && strtolower(trim((string)($exCap['department_name_snapshot'] ?? ''))) === $deptLowBooked) {
+                                $used++;
+                            }
+                        }
+                        if ($used >= $cap) {
+                            http_response_code(409);
+                            header('Content-Type: application/json; charset=utf-8');
+                            echo json_encode([
+                                'success' => false,
+                                'code' => 'DEPARTMENT_DAILY_CAP_REACHED',
+                                'error' => 'Today\'s online token limit for ' . $dc['nameEn'] . ' has been reached. Please walk in at Reception or pick another date.',
+                            ]);
+                            exit;
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+        $allowedAccess = ['wheelchair', 'senior_priority', 'companion', 'hearing_visual'];
+        $accessibilityNeeds = [];
+        if (isset($input['accessibility_needs']) && is_array($input['accessibility_needs'])) {
+            foreach ($input['accessibility_needs'] as $af) {
+                $afk = strtolower(trim((string)$af));
+                if (in_array($afk, $allowedAccess, true) && !in_array($afk, $accessibilityNeeds, true)) {
+                    $accessibilityNeeds[] = $afk;
+                }
+            }
+        }
         $tokAlloc = allocateTokenNumberPhp(
             $apptStore,
             $apptControls['tokenConfig'],
@@ -6829,6 +7152,9 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'preferred_locale' => $preferredLocale,
             'preferred_channel' => $preferredChannel,
             'is_minor' => $isMinor,
+            'accessibility_needs' => $accessibilityNeeds,
+            'priority_flag' => false,
+            'priority_reason' => null,
             'booking_source' => $bookingSource,
             'created_by_user' => $isStaffBook ? ($staff['name'] ?? 'Reception Desk') : 'Online Booking Portal',
             'idempotency_key' => $idempotencyKey ?: null,
@@ -7429,31 +7755,51 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         $qDate = trim((string)($_GET['date'] ?? pktTodayYmd()));
         $nowCalling = [];
         $waiting = [];
+        // Build quick lookup for sensitive departments (privacy masking on public TV boards)
+        $sensitiveDeptSet = [];
+        foreach (($apptControls['tokenConfig']['buildings'] ?? []) as $bldMeta) {
+            foreach (($bldMeta['departmentConfigs'] ?? []) as $dc) {
+                if (!empty($dc['isSensitive'])) {
+                    $sensitiveDeptSet[strtoupper($bldMeta['code']) . '|' . strtolower(trim((string)($dc['nameEn'] ?? '')))] = true;
+                }
+            }
+        }
         foreach ($apptStore['appointments'] ?? [] as $ap) {
             if (($ap['appointment_date'] ?? '') !== $qDate) continue;
             $bc = strtoupper((string)($ap['building_code'] ?? ''));
             if ($bFilter !== '' && $bFilter !== 'ALL' && $bc !== $bFilter) continue;
             $st = (string)($ap['status'] ?? '');
+            $deptNm = (string)($ap['department_name_snapshot'] ?? '');
+            $isSensDept = !empty($sensitiveDeptSet[$bc . '|' . strtolower(trim($deptNm))]);
             $row = [
                 'token_number' => (string)($ap['token_number'] ?? ''),
                 'building_code' => $bc,
                 'building_name' => (string)($ap['building_name'] ?? $ap['facility_name_snapshot'] ?? ''),
                 'doctor_name' => (string)($ap['doctor_name_snapshot'] ?? ''),
-                'department_name' => (string)($ap['department_name_snapshot'] ?? ''),
+                'department_name' => $isSensDept ? 'Specialist Clinic' : $deptNm,
                 'room_number' => (string)($ap['room_number'] ?? 'OPD'),
                 'status' => $st,
+                'priority_flag' => !empty($ap['priority_flag']),
                 'called_at' => $ap['called_at'] ?? null,
                 'called_by_counter' => $ap['called_by_counter'] ?? null,
                 'start_time' => $ap['start_time'] ?? '',
             ];
             if (!empty($ap['called_at']) && in_array($st, ['checked_in', 'in_consultation', 'confirmed'], true)) {
                 $nowCalling[] = $row;
-            } elseif (in_array($st, ['checked_in', 'confirmed', 'in_consultation'], true)) {
+            } elseif (in_array($st, ['checked_in', 'confirmed', 'in_consultation', 'on_hold'], true)) {
                 $waiting[] = $row;
             }
         }
         usort($nowCalling, function($a, $b) { return strcmp($b['called_at'] ?? '', $a['called_at'] ?? ''); });
-        usort($waiting, function($a, $b) { return strcmp($a['start_time'] ?? '', $b['start_time'] ?? ''); });
+        usort($waiting, function($a, $b) {
+            if (($a['priority_flag'] ?? false) !== ($b['priority_flag'] ?? false)) return ($b['priority_flag'] ?? false) ? 1 : -1;
+            return strcmp($a['start_time'] ?? '', $b['start_time'] ?? '');
+        });
+        $activeDelays = [];
+        foreach (($apptControls['tokenConfig']['clinicDelays'] ?? []) as $cd) {
+            if ($bFilter !== '' && $bFilter !== 'ALL' && ($cd['scope'] ?? '') === 'building' && strtoupper((string)($cd['targetCode'] ?? '')) !== $bFilter) continue;
+            $activeDelays[] = $cd;
+        }
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store, max-age=0');
         echo json_encode([
@@ -7461,10 +7807,28 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'building' => $bFilter ?: 'ALL',
             'date' => $qDate,
             'storeVersion' => intval($apptStore['storeVersion'] ?? 0),
+            'clinicDelays' => $activeDelays,
             'tokenConfig' => [
                 'mode' => $apptControls['tokenConfig']['mode'] ?? 'combined',
                 'buildings' => array_map(function($b) {
-                    return ['code' => $b['code'], 'prefix' => $b['prefix'], 'nameEn' => $b['nameEn'], 'nameUr' => $b['nameUr'], 'enabled' => $b['enabled']];
+                    return [
+                        'code' => $b['code'],
+                        'prefix' => $b['prefix'],
+                        'nameEn' => $b['nameEn'],
+                        'nameUr' => $b['nameUr'],
+                        'enabled' => $b['enabled'],
+                        'bookingPaused' => !empty($b['bookingPaused']),
+                        'pauseNoteEn' => $b['pauseNoteEn'] ?? '',
+                        'pauseNoteUr' => $b['pauseNoteUr'] ?? '',
+                        'alertBannerEn' => $b['alertBannerEn'] ?? '',
+                        'alertBannerUr' => $b['alertBannerUr'] ?? '',
+                        'hoursEn' => $b['hoursEn'] ?? '',
+                        'hoursUr' => $b['hoursUr'] ?? '',
+                        'tokenCutoffEn' => $b['tokenCutoffEn'] ?? '',
+                        'tokenCutoffUr' => $b['tokenCutoffUr'] ?? '',
+                        'wheelchairAccess' => array_key_exists('wheelchairAccess', $b) ? (bool)$b['wheelchairAccess'] : true,
+                        'hasEmergency247' => !empty($b['hasEmergency247']),
+                    ];
                 }, $apptControls['tokenConfig']['buildings'] ?? []),
             ],
             'nowCalling' => array_slice($nowCalling, 0, 12),
@@ -7714,6 +8078,8 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         $statusMap = [
             'confirm' => 'confirmed',
             'check_in' => 'checked_in',
+            'hold' => 'on_hold',
+            'resume' => 'checked_in',
             'complete' => 'completed',
             'no_show' => 'no_show',
             'decline' => 'rejected',
@@ -7721,15 +8087,17 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'cancel' => 'cancelled_by_staff',
         ];
         $allowedTransitions = [
-            'confirm' => ['pending_confirmation', 'needs_rescheduling'],
-            'check_in' => ['pending_confirmation', 'confirmed', 'needs_rescheduling'],
-            'complete' => ['pending_confirmation', 'confirmed', 'checked_in', 'in_consultation'],
-            'no_show' => ['confirmed', 'pending_confirmation'],
+            'confirm' => ['pending_confirmation', 'needs_rescheduling', 'on_hold'],
+            'check_in' => ['pending_confirmation', 'confirmed', 'needs_rescheduling', 'on_hold'],
+            'hold' => ['pending_confirmation', 'confirmed', 'checked_in', 'in_consultation'],
+            'resume' => ['on_hold', 'no_show'],
+            'complete' => ['pending_confirmation', 'confirmed', 'checked_in', 'in_consultation', 'on_hold'],
+            'no_show' => ['confirmed', 'pending_confirmation', 'checked_in', 'on_hold'],
             'decline' => ['pending_confirmation', 'needs_rescheduling'],
             'reject' => ['pending_confirmation', 'needs_rescheduling'],
-            'cancel' => ['pending_confirmation', 'confirmed', 'checked_in', 'needs_rescheduling', 'no_show'],
+            'cancel' => ['pending_confirmation', 'confirmed', 'checked_in', 'on_hold', 'needs_rescheduling', 'no_show'],
         ];
-        if ($action === 'call') {
+        if (in_array($action, ['call', 'recall', 'skip_requeue', 'priority_flag', 'transfer'], true)) {
             $foundIdx = null;
             foreach ($apptStore['appointments'] as $idx => $ap) {
                 if (($ap['id'] ?? '') === $apptId) { $foundIdx = $idx; break; }
@@ -7739,20 +8107,62 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 echo json_encode(['success' => false, 'error' => 'Appointment not found']); exit;
             }
             $counterLabel = substr(trim(strip_tags((string)($body['counter_label'] ?? ($staff['name'] ?? 'Reception Desk')))), 0, 64);
-            $apptStore['appointments'][$foundIdx]['called_at'] = date('c');
-            $apptStore['appointments'][$foundIdx]['called_by_counter'] = $counterLabel;
-            $apptStore['appointments'][$foundIdx]['called_by_user'] = $staff['name'] ?? 'Staff';
+            $eventAction = 'token_called';
+            $eventNote = '';
+            if ($action === 'call' || $action === 'recall') {
+                $apptStore['appointments'][$foundIdx]['called_at'] = date('c');
+                $apptStore['appointments'][$foundIdx]['called_by_counter'] = $counterLabel;
+                $apptStore['appointments'][$foundIdx]['called_by_user'] = $staff['name'] ?? 'Staff';
+                $eventAction = ($action === 'recall') ? 'token_recalled' : 'token_called';
+                $eventNote = 'Token ' . ($apptStore['appointments'][$foundIdx]['token_number'] ?? '') . ' ' . ($action === 'recall' ? 'recalled' : 'called') . ' at ' . $counterLabel;
+            } elseif ($action === 'skip_requeue') {
+                $prevStart = strtotime((string)($apptStore['appointments'][$foundIdx]['start_time'] ?? '')) ?: time();
+                $apptStore['appointments'][$foundIdx]['start_time'] = date('c', $prevStart + 900);
+                $apptStore['appointments'][$foundIdx]['requeue_count'] = intval($apptStore['appointments'][$foundIdx]['requeue_count'] ?? 0) + 1;
+                $apptStore['appointments'][$foundIdx]['called_at'] = null;
+                $apptStore['appointments'][$foundIdx]['operational_notes'] = trim((($apptStore['appointments'][$foundIdx]['operational_notes'] ?? '') ? $apptStore['appointments'][$foundIdx]['operational_notes'] . ' | ' : '') . 'Skipped & requeued +15m by ' . ($staff['name'] ?? 'Staff'));
+                $eventAction = 'token_requeued';
+                $eventNote = 'Token skipped and pushed back 15 min';
+            } elseif ($action === 'priority_flag') {
+                $pf = !empty($body['priority_flag']);
+                $pReason = substr(trim(strip_tags((string)($body['priority_reason'] ?? $reason))), 0, 100);
+                if ($pf && $pReason === '') {
+                    http_response_code(400); header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'error' => 'A short audit reason is required when flagging priority.']); exit;
+                }
+                $apptStore['appointments'][$foundIdx]['priority_flag'] = $pf;
+                $apptStore['appointments'][$foundIdx]['priority_reason'] = $pf ? $pReason : null;
+                $apptStore['appointments'][$foundIdx]['priority_set_by'] = $pf ? ($staff['name'] ?? 'Staff') : null;
+                $apptStore['appointments'][$foundIdx]['priority_set_at'] = $pf ? date('c') : null;
+                $eventAction = $pf ? 'priority_flagged' : 'priority_cleared';
+                $eventNote = $pf ? ('Priority flagged: ' . $pReason) : 'Priority flag cleared';
+            } elseif ($action === 'transfer') {
+                $toBld = strtoupper(trim((string)($body['building_code'] ?? '')));
+                $toRoom = substr(trim(strip_tags((string)($body['room_number'] ?? ''))), 0, 64);
+                $bName = '';
+                foreach (($apptControls['tokenConfig']['buildings'] ?? []) as $bm) {
+                    if ($bm['code'] === $toBld) { $bName = $bm['nameEn']; break; }
+                }
+                if ($toBld !== '') {
+                    $apptStore['appointments'][$foundIdx]['building_code'] = $toBld;
+                    $apptStore['appointments'][$foundIdx]['building_name'] = $bName !== '' ? $bName : $toBld;
+                }
+                if ($toRoom !== '') $apptStore['appointments'][$foundIdx]['room_number'] = $toRoom;
+                $apptStore['appointments'][$foundIdx]['called_at'] = null;
+                $eventAction = 'token_transferred';
+                $eventNote = 'Transferred to ' . trim($toBld . ' ' . $toRoom);
+            }
             $apptStore['appointments'][$foundIdx]['version'] = intval($apptStore['appointments'][$foundIdx]['version'] ?? 1) + 1;
             $apptStore['appointments'][$foundIdx]['updated_at'] = date('c');
             $apptStore['events'][] = [
                 'id' => uuidV4Php(),
                 'appointment_id' => $apptId,
                 'public_reference' => $apptStore['appointments'][$foundIdx]['public_reference'],
-                'action' => 'token_called',
+                'action' => $eventAction,
                 'actor_type' => 'staff',
                 'actor_id' => $staff['name'] ?? 'Staff',
-                'reason_code' => 'call',
-                'reason_text' => 'Token ' . ($apptStore['appointments'][$foundIdx]['token_number'] ?? '') . ' called at ' . $counterLabel,
+                'reason_code' => $action,
+                'reason_text' => $eventNote,
                 'created_at' => date('c'),
             ];
             bumpApptStoreVersionPhp($apptStore);
@@ -8018,6 +8428,58 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         exit;
     }
 
+    // 13.2 Clinic Running-Late / Delay Broadcast (POST /api/appointments/staff/clinic-delay)
+    if ($routeNoQuery === 'appointments/staff/clinic-delay' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (($staff['role'] ?? '') === 'viewer') {
+            http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'error' => 'Viewers cannot broadcast clinic delays.']); exit;
+        }
+        $body = json_decode(file_get_contents('php://input') ?: '', true) ?: [];
+        $modeAction = trim((string)($body['action'] ?? 'set'));
+        $scope = (($body['scope'] ?? '') === 'doctor') ? 'doctor' : 'building';
+        $targetCode = substr(trim((string)($body['targetCode'] ?? '')), 0, 64);
+        $delayKey = $scope . ':' . strtoupper($targetCode);
+        $curDelays = $apptControls['tokenConfig']['clinicDelays'] ?? [];
+        $nextDelays = [];
+        foreach ($curDelays as $cd) {
+            if (($cd['key'] ?? '') !== $delayKey) $nextDelays[] = $cd;
+        }
+        if ($modeAction !== 'clear' && $targetCode !== '') {
+            $dStatus = in_array($body['status'] ?? '', ['delayed', 'emergency', 'paused'], true) ? $body['status'] : 'delayed';
+            $dMins = max(0, min(240, intval($body['delayMinutes'] ?? 0)));
+            $dLabel = substr(trim(strip_tags((string)($body['label'] ?? $targetCode))), 0, 120);
+            $dMsgEn = substr(trim(strip_tags((string)($body['messageEn'] ?? ''))), 0, 240);
+            $dMsgUr = substr(trim(strip_tags((string)($body['messageUr'] ?? ''))), 0, 240);
+            if ($dMsgEn === '') {
+                $dMsgEn = ($dStatus === 'emergency')
+                    ? ($dLabel . ' — Consultant temporarily attending an emergency. Thank you for your patience.')
+                    : ($dStatus === 'paused')
+                    ? ($dLabel . ' — Clinic temporarily paused. Please check with Reception.')
+                    : ($dLabel . ' — Running approx. ' . $dMins . ' min late.');
+            }
+            $nextDelays[] = [
+                'key' => $delayKey,
+                'scope' => $scope,
+                'targetCode' => $targetCode,
+                'label' => $dLabel,
+                'delayMinutes' => $dMins,
+                'status' => $dStatus,
+                'messageEn' => $dMsgEn,
+                'messageUr' => $dMsgUr,
+                'updatedAt' => date('c'),
+                'updatedBy' => $staff['name'] ?? 'Staff',
+            ];
+        }
+        $apptControls['tokenConfig']['clinicDelays'] = $nextDelays;
+        $apptControls['updatedAt'] = date('c');
+        $apptControls['updatedBy'] = $staff['name'] ?? 'Staff';
+        saveProtectedJson($apptControlsFile, $apptControlsVaultFile, $apptControls);
+        appendSecurityAuditPhp($staff, 'clinic_delay_broadcast', 'clinic_delay', $modeAction . ' ' . $delayKey);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'clinicDelays' => $nextDelays]);
+        exit;
+    }
+
     // 13.5 Appointment Data Safety Health Check (GET /api/appointments/staff/health)
     if ($routeNoQuery === 'appointments/staff/health') {
         ensureApptBackupDirPhp($apptBackupDir);
@@ -8043,6 +8505,9 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         if (count($files) === 0) $warnings[] = 'No rolling backup snapshot created yet.';
         elseif ($ageMin !== null && $ageMin > 1440) $warnings[] = 'Newest backup snapshot is over 24 hours old.';
         if ($diskFreeMb !== null && $diskFreeMb < 100) $warnings[] = 'Low server disk space (<100 MB).';
+        $metaBk = loadBackupMetaPhp();
+        $r2Cfg = getR2BackupConfigPhp();
+        $neonConfigured = (getRaaziEnv('NEON_HOST', '') !== '' || (getRaaziEnv('DATABASE_URI', '') !== '' && strpos(getRaaziEnv('DATABASE_URI', ''), 'localhost') === false));
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'success' => true,
@@ -8058,6 +8523,15 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 'lastBackupAt' => $lastBackupAt,
                 'lastBackupAgeMinutes' => $ageMin,
                 'diskFreeMb' => $diskFreeMb,
+                'neonConfigured' => $neonConfigured,
+                'neonLastSyncAt' => $metaBk['neonLastSyncAt'] ?? null,
+                'neonLastOk' => $metaBk['neonLastOk'] ?? null,
+                'r2Configured' => !empty($r2Cfg['configured']),
+                'r2Encrypted' => true,
+                'r2LastSyncAt' => $metaBk['r2LastSyncAt'] ?? null,
+                'r2LastKey' => $metaBk['r2LastKey'] ?? null,
+                'r2LastOk' => $metaBk['r2LastOk'] ?? null,
+                'r2LastError' => $metaBk['r2LastError'] ?? null,
                 'checkedAt' => date('c'),
                 'warnings' => $warnings,
             ],
@@ -8128,9 +8602,73 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 echo json_encode(['success' => false, 'error' => 'Permission denied: backup_download required.']); exit;
             }
             $created = saveApptSnapshotPhp('manual_snapshot', $apptStore, $apptControls, $consultantsCfg, true);
-            appendSecurityAuditPhp($staff, 'appointment_snapshot_created', $created ?: 'snapshot', 'Manual safety snapshot');
+            $metaAfter = loadBackupMetaPhp();
+            appendSecurityAuditPhp($staff, 'appointment_snapshot_created', $created ?: 'snapshot', 'Manual 3-2-1 safety snapshot (neon=' . (!empty($metaAfter['neonLastOk']) ? '1' : '0') . ', r2=' . (!empty($metaAfter['r2LastOk']) ? '1' : '0') . ')');
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['success' => true, 'backupId' => $created, 'message' => 'Verified backup snapshot saved on server & cloud vault.']);
+            echo json_encode([
+                'success' => true,
+                'backupId' => $created,
+                'neonSynced' => !empty($metaAfter['neonLastOk']),
+                'r2Synced' => !empty($metaAfter['r2LastOk']),
+                'r2Key' => $metaAfter['r2LastKey'] ?? null,
+                'r2Error' => $metaAfter['r2LastError'] ?? null,
+                'message' => 'Snapshot saved to disk & vault' . (!empty($metaAfter['neonLastOk']) ? ' + Neon Cloud DB' : '') . (!empty($metaAfter['r2LastOk']) ? ' + Encrypted Cloudflare R2.' : '.'),
+            ]);
+            exit;
+        }
+        if ($op === 'verify') {
+            if (!staffHasPermPhp($staff, 'appointments.backup_download')) {
+                http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Permission denied.']); exit;
+            }
+            $pRaw = file_exists($apptStoreFile) ? (@file_get_contents($apptStoreFile) ?: '') : '';
+            $vRaw = file_exists($apptVaultFile) ? (@file_get_contents($apptVaultFile) ?: '') : '';
+            $pDec = json_decode($pRaw, true);
+            $pOk = ($pRaw !== '' && json_last_error() === JSON_ERROR_NONE && is_array($pDec));
+            $vMatch = ($pOk && $vRaw !== '' && hash('sha256', $pRaw) === hash('sha256', $vRaw));
+            $snaps = glob($apptBackupDir . '/appt_*.json') ?: [];
+            rsort($snaps);
+            $snapOk = false;
+            if (!empty($snaps)) {
+                $sj = json_decode(@file_get_contents($snaps[0]) ?: '', true);
+                if (is_array($sj) && !empty($sj['sha256'])) {
+                    $chk = $sj; unset($chk['sha256']);
+                    $snapOk = (hash('sha256', json_encode($chk, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) === $sj['sha256']);
+                }
+            }
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => true,
+                'primaryOk' => $pOk,
+                'vaultMatch' => $vMatch,
+                'latestSnapshotChecksumOk' => $snapOk,
+                'primarySha256' => $pOk ? hash('sha256', $pRaw) : null,
+            ]);
+            exit;
+        }
+        if ($op === 'restore_neon') {
+            if (!staffHasPermPhp($staff, 'appointments.backup_restore')) {
+                http_response_code(403); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Permission denied: backup_restore required.']); exit;
+            }
+            $pdo = function_exists('getNeonPdo') ? @getNeonPdo() : null;
+            if (!$pdo) {
+                http_response_code(503); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'Neon Cloud DB is not reachable right now.']); exit;
+            }
+            $row = $pdo->query("SELECT data FROM payload_kv WHERE key = 'raazi_appointments_vault_v1' LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+            $bundle = $row ? json_decode((string)$row['data'], true) : null;
+            if (!is_array($bundle) || !is_array($bundle['appointmentsStore']['appointments'] ?? null)) {
+                http_response_code(404); header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'error' => 'No valid appointment vault found in Neon Cloud DB yet.']); exit;
+            }
+            saveApptSnapshotPhp('before_neon_restore', $apptStore, $apptControls, $consultantsCfg, true);
+            saveProtectedJson($apptStoreFile, $apptVaultFile, $bundle['appointmentsStore']);
+            if (is_array($bundle['controls'] ?? null)) saveProtectedJson($apptControlsFile, $apptControlsVaultFile, normalizeApptControlsPhp($bundle['controls']));
+            if (is_array($bundle['consultantsCfg'] ?? null)) saveProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, $bundle['consultantsCfg']);
+            appendSecurityAuditPhp($staff, 'appointment_restore_neon', 'raazi_appointments_vault_v1', 'Restored ' . count($bundle['appointmentsStore']['appointments']) . ' appointment(s) from Neon');
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true, 'message' => 'Restored safely from Neon Cloud DB (previous state auto-backed up).', 'restoredCount' => count($bundle['appointmentsStore']['appointments'])]);
             exit;
         }
         if ($op === 'restore') {

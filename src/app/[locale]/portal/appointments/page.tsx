@@ -55,6 +55,14 @@ import {
   Building2,
   Tv,
   Monitor,
+  ClipboardList,
+  Keyboard,
+  Flag,
+  PauseCircle,
+  PlayCircle,
+  SkipForward,
+  Accessibility,
+  X,
 } from 'lucide-react'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { AppointmentAnalyticsView } from '@/components/appointments/AppointmentAnalyticsView'
@@ -63,7 +71,10 @@ import { StaffWalkInBookingClient } from '@/components/appointments/StaffWalkInB
 import { AppointmentSettingsPanel } from '@/components/admin/AppointmentSettingsPanel'
 import { AppointmentBackupBar } from '@/components/admin/AppointmentBackupBar'
 import { BuildingTokenSettingsPanel } from '@/components/appointments/BuildingTokenSettingsPanel'
-import { DEFAULT_BUILDINGS } from '@/lib/appointments/buildings-types'
+import { ClinicDelayModal } from '@/components/appointments/ClinicDelayModal'
+import { ShiftHandoverModal } from '@/components/appointments/ShiftHandoverModal'
+import { DEFAULT_BUILDINGS, type BuildingTokenConfig, type ClinicDelayNotice } from '@/lib/appointments/buildings-types'
+import { ACCESSIBILITY_OPTIONS, PRIORITY_REASON_OPTIONS } from '@/lib/appointments/patient-helpers'
 import {
   exportAppointmentsManifestPdf,
   exportHospitalReceiptSlipsPdf,
@@ -96,6 +107,9 @@ interface RosterAppointment {
   patient_name: string
   patient_phone_e164: string
   is_minor: boolean
+  accessibility_needs?: string[]
+  priority_flag?: boolean
+  priority_reason?: string | null
   guardian_name: string | null
   booking_source: string
   doctor_id?: number | null
@@ -167,7 +181,50 @@ function StaffAppointmentsPortalContent() {
   const [storeVersion, setStoreVersion] = useState<number>(-1)
   const [terminalsOnline, setTerminalsOnline] = useState<Array<{ terminalId: string; counterLabel: string; buildingCode: string; staffName: string }>>([])
   const [buildingCounts, setBuildingCounts] = useState<Record<string, number>>({})
+  const [liveBuildings, setLiveBuildings] = useState<BuildingTokenConfig[]>(DEFAULT_BUILDINGS)
+  const [clinicDelays, setClinicDelays] = useState<ClinicDelayNotice[]>([])
+  const [showDelayModal, setShowDelayModal] = useState(false)
+  const [showHandoverModal, setShowHandoverModal] = useState(false)
+  const [showShortcutsModal, setShowShortcutsModal] = useState(false)
+  const [priorityPickerReason, setPriorityPickerReason] = useState('')
   const broadcastRef = useRef<BroadcastChannel | null>(null)
+
+  useEffect(() => {
+    safeApiFetch('/api/appointments/controls')
+      .then((res) => {
+        const tc = res.data?.controls?.tokenConfig
+        if (tc?.buildings && Array.isArray(tc.buildings) && tc.buildings.length > 0) setLiveBuildings(tc.buildings)
+        if (tc?.clinicDelays && Array.isArray(tc.clinicDelays)) setClinicDelays(tc.clinicDelays)
+      })
+      .catch(() => {})
+  }, [])
+
+  // High-speed keyboard shortcuts for reception desks (ignored when typing inside inputs)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase()
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target as HTMLElement | null)?.isContentEditable
+      if (e.key === 'Escape') {
+        setShowDelayModal(false)
+        setShowHandoverModal(false)
+        setShowShortcutsModal(false)
+        return
+      }
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return
+      const k = e.key.toLowerCase()
+      if (k === '?') { e.preventDefault(); setShowShortcutsModal((v) => !v) }
+      else if (k === 'w') { e.preventDefault(); setViewMode('walkin_desk') }
+      else if (k === 'b') { e.preventDefault(); setViewMode('building_tokens') }
+      else if (k === 's') { e.preventDefault(); setShowHandoverModal(true) }
+      else if (k === 'l') { e.preventDefault(); setShowDelayModal(true) }
+      else if (k === 'n') {
+        const nextWait = roster.find((r) => ['checked_in', 'confirmed'].includes(r.status))
+        if (nextWait) { e.preventDefault(); handleCallPatient(nextWait) }
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -1233,8 +1290,13 @@ function StaffAppointmentsPortalContent() {
     }
   }
 
-  // Execute Staff Action (Check-in, Confirm, Complete, No-show, Cancel)
-  async function handleStaffAction(appointmentId: string, action: string, targetAppt?: RosterAppointment) {
+  // Execute Staff Action (Check-in, Confirm, Complete, Hold, Resume, Recall, Skip, Priority, Transfer, No-show, Cancel)
+  async function handleStaffAction(
+    appointmentId: string,
+    action: string,
+    targetAppt?: RosterAppointment,
+    extraBody?: Record<string, any>
+  ) {
     setActionLoading(`${appointmentId}:${action}`)
     try {
       const existingAp = targetAppt || upcomingPending.find((a) => a.id === appointmentId) || roster.find((a) => a.id === appointmentId)
@@ -1247,6 +1309,7 @@ function StaffAppointmentsPortalContent() {
           appointment_id: appointmentId,
           counter_label: counterLabel,
           expected_version: existingAp?.version,
+          ...(extraBody || {}),
         }),
       })
 
@@ -1271,13 +1334,15 @@ function StaffAppointmentsPortalContent() {
           ? 'confirmed'
           : action === 'complete'
           ? 'completed'
-          : action === 'check_in'
+          : action === 'check_in' || action === 'resume'
           ? 'checked_in'
+          : action === 'hold'
+          ? 'on_hold'
           : action === 'no_show'
           ? 'no_show'
           : action === 'cancel'
           ? 'cancelled_by_staff'
-          : 'confirmed'
+          : (existingAp?.status || 'confirmed')
 
       // Optimistic state updates
       if (action === 'confirm' || action === 'complete') {
@@ -1691,12 +1756,15 @@ function StaffAppointmentsPortalContent() {
 
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300 mb-1">
+                  <label htmlFor="reception-staff-id" className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300 mb-1">
                     Staff Email or Username
                   </label>
                   <div className="relative">
                     <User className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
                     <input
+                      id="reception-staff-id"
+                      name="username"
+                      autoComplete="username"
                       type="text"
                       value={loginStaffId}
                       onChange={(e) => setLoginStaffId(e.target.value)}
@@ -1708,12 +1776,15 @@ function StaffAppointmentsPortalContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300 mb-1">
+                  <label htmlFor="reception-staff-password" className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300 mb-1">
                     Authorization Password / Key
                   </label>
                   <div className="relative">
                     <Lock className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
                     <input
+                      id="reception-staff-password"
+                      name="password"
+                      autoComplete="current-password"
                       type={showLoginPassword ? 'text' : 'password'}
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
@@ -1905,6 +1976,41 @@ function StaffAppointmentsPortalContent() {
                   >
                     <Download className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                     <span className="hidden sm:inline">CSV</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowDelayModal(true)}
+                    className={cn(
+                      'px-3 py-2 rounded-xl border text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer',
+                      clinicDelays.length > 0
+                        ? 'border-amber-400 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                        : 'border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-neutral-700 dark:text-zinc-300 hover:bg-neutral-50 dark:hover:bg-zinc-700'
+                    )}
+                    title="Broadcast running-late delay or alert to TV boards"
+                  >
+                    <Radio className={cn('h-4 w-4', clinicDelays.length > 0 ? 'text-amber-500 animate-pulse' : 'text-neutral-500')} />
+                    <span className="hidden lg:inline">{clinicDelays.length > 0 ? `Alerts (${clinicDelays.length})` : 'Delay Alert'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowHandoverModal(true)}
+                    className="px-3 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-neutral-700 dark:text-zinc-300 text-xs font-bold hover:bg-neutral-50 dark:hover:bg-zinc-700 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+                    title="End-of-Shift Handover Summary & Reconciliation"
+                  >
+                    <ClipboardList className="h-4 w-4 text-indigo-500" />
+                    <span className="hidden lg:inline">Shift Summary</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowShortcutsModal(true)}
+                    className="p-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-neutral-100 dark:hover:bg-zinc-700 text-neutral-600 dark:text-zinc-300 transition-colors shadow-xs cursor-pointer"
+                    title="Keyboard Shortcuts (?)"
+                    aria-label="Keyboard shortcuts"
+                  >
+                    <Keyboard className="h-4 w-4" />
                   </button>
 
                   <button
@@ -4891,7 +4997,60 @@ function StaffAppointmentsPortalContent() {
                     </div>
                   </div>
 
-                  {/* Notes / Special Triage */}
+                  {/* Notes / Special Triage & Accessibility */}
+                  {Array.isArray(insightsModalAppt.accessibility_needs) && insightsModalAppt.accessibility_needs.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0B4F9E] dark:text-sky-400">
+                        <Accessibility className="w-3.5 h-3.5" /> Assistance:
+                      </span>
+                      {insightsModalAppt.accessibility_needs.map((k) => (
+                        <span key={k} className="px-2 py-0.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-[#052E5C] dark:text-sky-200 text-[11px] font-semibold">
+                          {ACCESSIBILITY_OPTIONS.find((o) => o.key === k)?.en || k}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="p-3 rounded-2xl bg-neutral-100/80 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+                      <span className="inline-flex items-center gap-1.5 text-neutral-700 dark:text-zinc-200">
+                        <Flag className="w-3.5 h-3.5 text-amber-500" />
+                        Priority Triage (Audited)
+                      </span>
+                      {insightsModalAppt.priority_flag && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await handleStaffAction(insightsModalAppt.id, 'priority_flag', insightsModalAppt, { priority_flag: false })
+                            setInsightsModalAppt({ ...insightsModalAppt, priority_flag: false, priority_reason: null })
+                          }}
+                          className="text-rose-600 hover:underline cursor-pointer"
+                        >
+                          Clear Flag
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {PRIORITY_REASON_OPTIONS.map((pr) => (
+                        <button
+                          key={pr.key}
+                          type="button"
+                          onClick={async () => {
+                            setPriorityPickerReason(pr.en)
+                            await handleStaffAction(insightsModalAppt.id, 'priority_flag', insightsModalAppt, { priority_flag: true, priority_reason: pr.en })
+                            setInsightsModalAppt({ ...insightsModalAppt, priority_flag: true, priority_reason: pr.en })
+                          }}
+                          className={cn(
+                            'px-2.5 py-1 rounded-full border text-[10px] font-semibold cursor-pointer',
+                            insightsModalAppt.priority_reason === pr.en || priorityPickerReason === pr.en
+                              ? 'bg-amber-500 text-white border-amber-500'
+                              : 'bg-white dark:bg-zinc-800 border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-300'
+                          )}
+                        >
+                          {pr.en}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   {insightsModalAppt.operational_notes && (
                     <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200">
                       <span className="font-bold block mb-1">Operational & Triage Notes:</span>
@@ -4909,7 +5068,51 @@ function StaffAppointmentsPortalContent() {
                       className="px-3 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-neutral-100 text-neutral-800 dark:text-zinc-200 font-bold flex items-center gap-1.5 cursor-pointer"
                     >
                       <Volume2 className="h-4 w-4 text-[#0B4F9E]" />
-                      <span>Audio Call</span>
+                      <span>Call</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleStaffAction(insightsModalAppt.id, 'recall', insightsModalAppt)}
+                      className="px-3 py-2 rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/30 text-[#0B4F9E] dark:text-sky-300 font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      <span>Recall</span>
+                    </button>
+                    {insightsModalAppt.status === 'on_hold' ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleStaffAction(insightsModalAppt.id, 'resume', insightsModalAppt)
+                          setInsightsModalAppt(null)
+                        }}
+                        className="px-3 py-2 rounded-xl border border-emerald-400 text-emerald-700 dark:text-emerald-300 font-bold flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <PlayCircle className="h-3.5 w-3.5" />
+                        <span>Resume</span>
+                      </button>
+                    ) : ['confirmed', 'checked_in', 'pending_confirmation'].includes(insightsModalAppt.status) ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleStaffAction(insightsModalAppt.id, 'hold', insightsModalAppt)
+                          setInsightsModalAppt(null)
+                        }}
+                        className="px-3 py-2 rounded-xl border border-amber-400 text-amber-700 dark:text-amber-300 font-bold flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <PauseCircle className="h-3.5 w-3.5" />
+                        <span>Hold</span>
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleStaffAction(insightsModalAppt.id, 'skip_requeue', insightsModalAppt)
+                        setInsightsModalAppt(null)
+                      }}
+                      className="px-3 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-300 font-bold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <SkipForward className="h-3.5 w-3.5" />
+                      <span>Skip +15m</span>
                     </button>
                     <button
                       type="button"
@@ -4974,6 +5177,52 @@ function StaffAppointmentsPortalContent() {
                       Close
                     </button>
                   </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <ClinicDelayModal
+            open={showDelayModal}
+            onClose={() => setShowDelayModal(false)}
+            buildings={liveBuildings}
+            doctors={Array.from(new Map(roster.filter((r) => r.doctor_id).map((r) => [r.doctor_id!, { id: r.doctor_id!, name: r.doctor_name_snapshot, department_name: r.department_name_snapshot }])).values())}
+            activeDelays={clinicDelays}
+            waitingPhones={roster.filter((r) => ['confirmed', 'checked_in'].includes(r.status)).map((r) => ({ token: r.token_number || r.public_reference, phone: r.patient_phone_e164, doctorName: r.doctor_name_snapshot }))}
+            onUpdated={(next) => setClinicDelays(next)}
+          />
+
+          <ShiftHandoverModal
+            open={showHandoverModal}
+            onClose={() => setShowHandoverModal(false)}
+            rows={roster}
+            staffName={currentUser?.name || 'Operator'}
+            counterLabel={counterLabel}
+            buildingFilter={buildingFilter}
+          />
+
+          {showShortcutsModal && (
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-zinc-800 p-5 space-y-3 text-xs shadow-2xl">
+                <div className="flex items-center justify-between">
+                  <span className="font-extrabold text-sm text-neutral-900 dark:text-white inline-flex items-center gap-2"><Keyboard className="w-4 h-4 text-[#0B4F9E]" /> Desk Keyboard Shortcuts</span>
+                  <button type="button" onClick={() => setShowShortcutsModal(false)} className="p-1 text-neutral-400 hover:text-neutral-700 cursor-pointer"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="divide-y divide-neutral-100 dark:divide-zinc-800">
+                  {[
+                    ['N', 'Call next waiting token'],
+                    ['W', 'Open Walk-In & Phone Desk'],
+                    ['B', 'Open Buildings & Tokens Engine'],
+                    ['S', 'Open Shift Handover Summary'],
+                    ['L', 'Open Delay / Alert Broadcast'],
+                    ['?', 'Show / hide this legend'],
+                    ['Esc', 'Close open modal'],
+                  ].map(([k, desc]) => (
+                    <div key={k} className="py-2 flex items-center justify-between gap-2">
+                      <span className="text-neutral-600 dark:text-zinc-300">{desc}</span>
+                      <kbd className="px-2 py-0.5 rounded bg-neutral-100 dark:bg-zinc-800 border border-neutral-300 dark:border-zinc-700 font-mono font-bold text-[11px]">{k}</kbd>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

@@ -38,6 +38,7 @@ import {
   normalizeAppointmentControls,
   type AppointmentSystemControls,
 } from '@/lib/appointments/controls-types'
+import { ACCESSIBILITY_OPTIONS } from '@/lib/appointments/patient-helpers'
 import {
   PATIENT_TITLES,
   GUARDIAN_RELATIONS,
@@ -174,6 +175,7 @@ export function BookingWizard({ locale }: { locale: string }) {
   const [touched, setTouched] = useState<Record<string, boolean>>({})
   const [showAllErrors, setShowAllErrors] = useState(false)
   const [showOptionalExtra, setShowOptionalExtra] = useState(false)
+  const [accessibilityNeeds, setAccessibilityNeeds] = useState<string[]>([])
 
   const [idempotencyKey, setIdempotencyKey] = useState('')
   const [holdToken, setHoldToken] = useState('')
@@ -269,7 +271,7 @@ export function BookingWizard({ locale }: { locale: string }) {
       } else {
         setLoadError(
           isUrdu
-            ? 'ڈاکٹروں کی فہرست فی الحال لوڈ نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں یا 051-111-122-333 پر کال کریں۔'
+            ? 'ڈاکٹروں کی فہرست فی الحال لوڈ نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں یا \u2066051-111-122-333\u2069 پر کال کریں۔'
             : 'Live consultant directory is temporarily unavailable. Please retry or call 051-111-122-333.'
         )
       }
@@ -279,7 +281,7 @@ export function BookingWizard({ locale }: { locale: string }) {
     } catch {
       setLoadError(
         isUrdu
-          ? 'سرور سے رابطہ نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں یا استقبالیہ 051-111-122-333 پر کال کریں۔'
+          ? 'سرور سے رابطہ نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں یا استقبالیہ \u2066051-111-122-333\u2069 پر کال کریں۔'
           : 'Unable to reach appointment service right now. Please retry or call 051-111-122-333.'
       )
       setControlsLoaded(true)
@@ -540,6 +542,7 @@ export function BookingWizard({ locale }: { locale: string }) {
           patient_phone: validation.normalizedPhone,
           patient_email: form.email.trim() || undefined,
           is_minor: validation.age.isMinor,
+          accessibility_needs: accessibilityNeeds,
           preferred_locale: isUrdu ? 'ur' : 'en',
           preferred_channel: 'whatsapp',
           booking_source: 'online_guest',
@@ -590,7 +593,7 @@ export function BookingWizard({ locale }: { locale: string }) {
     } catch {
       setSubmitError(
         isUrdu
-          ? 'نیٹ ورک خرابی کی وجہ سے درخواست محفوظ نہ ہو سکی۔ براہ کرم دوبارہ کوشش کریں یا 051-111-122-333 پر کال کریں۔'
+          ? 'نیٹ ورک خرابی کی وجہ سے درخواست محفوظ نہ ہو سکی۔ براہ کرم دوبارہ کوشش کریں یا \u2066051-111-122-333\u2069 پر کال کریں۔'
           : 'Network issue prevented saving your booking. Your details are still safe here — please retry or call 051-111-122-333.'
       )
     } finally {
@@ -1681,6 +1684,37 @@ export function BookingWizard({ locale }: { locale: string }) {
                       </div>
                     )}
 
+                    {/* Optional Assistance / Accessibility Flags */}
+                    <div className="rounded-2xl border border-neutral-200 dark:border-zinc-800 bg-neutral-50/50 dark:bg-zinc-900/30 p-3.5 space-y-2">
+                      <div className="text-[11px] font-bold text-neutral-700 dark:text-zinc-300">
+                        {isUrdu ? 'خصوصی معاونت (اختیاری)' : 'Special Assistance (Optional)'}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {ACCESSIBILITY_OPTIONS.map((opt) => {
+                          const active = accessibilityNeeds.includes(opt.key)
+                          return (
+                            <button
+                              key={opt.key}
+                              type="button"
+                              onClick={() =>
+                                setAccessibilityNeeds((prev) =>
+                                  prev.includes(opt.key) ? prev.filter((x) => x !== opt.key) : [...prev, opt.key]
+                                )
+                              }
+                              className={cn(
+                                'px-3 py-1.5 rounded-full border text-[11px] font-semibold transition-colors cursor-pointer',
+                                active
+                                  ? 'bg-[#0B4F9E] text-white border-[#0B4F9E]'
+                                  : 'bg-white dark:bg-zinc-900 border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-300 hover:border-[#0B4F9E]/50'
+                              )}
+                            >
+                              {isUrdu ? opt.ur : opt.en}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+
                     {/* Consent & Delay Acknowledgment */}
                     <div className={cn('p-3.5 rounded-2xl border', fieldError('consentGiven') ? 'border-[#C8102E] bg-rose-50/40' : 'border-neutral-200 dark:border-zinc-800 bg-neutral-50/60 dark:bg-zinc-900/40')}>
                       <label className="flex items-start gap-2.5 cursor-pointer text-xs text-neutral-700 dark:text-zinc-300">
@@ -1788,6 +1822,7 @@ export function BookingWizard({ locale }: { locale: string }) {
                         start_time: bookingResult.start_time,
                         end_time: bookingResult.end_time,
                         status: bookingResult.status,
+                        accessibility_needs: accessibilityNeeds,
                         booking_source: 'online_guest',
                         created_by_user: 'Online Booking Portal',
                       }}

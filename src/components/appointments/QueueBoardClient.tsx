@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Volume2, VolumeX, RefreshCw, Maximize2, Building2, Clock, CheckCircle2 } from 'lucide-react'
+import { Volume2, VolumeX, RefreshCw, Maximize2, Building2, Clock, CheckCircle2, AlertTriangle, Accessibility } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { safeApiFetch } from '@/lib/api-client'
 import { DEFAULT_BUILDINGS } from '@/lib/appointments/buildings-types'
@@ -15,9 +15,38 @@ interface BoardRow {
   department_name: string
   room_number: string
   status: string
+  priority_flag?: boolean
   called_at?: string | null
   called_by_counter?: string | null
   start_time: string
+}
+
+interface BoardBuildingMeta {
+  code: string
+  prefix: string
+  nameEn: string
+  nameUr?: string
+  enabled?: boolean
+  bookingPaused?: boolean
+  pauseNoteEn?: string
+  pauseNoteUr?: string
+  alertBannerEn?: string
+  alertBannerUr?: string
+  hoursEn?: string
+  tokenCutoffEn?: string
+  wheelchairAccess?: boolean
+  hasEmergency247?: boolean
+}
+
+interface BoardDelayNotice {
+  key: string
+  scope: 'building' | 'doctor'
+  targetCode: string
+  label: string
+  delayMinutes: number
+  status: 'delayed' | 'emergency' | 'paused'
+  messageEn: string
+  messageUr: string
 }
 
 /**
@@ -30,13 +59,15 @@ export function QueueBoardClient() {
   const [building, setBuilding] = useState(initialBuilding)
   const [nowCalling, setNowCalling] = useState<BoardRow[]>([])
   const [waiting, setWaiting] = useState<BoardRow[]>([])
-  const [buildings, setBuildings] = useState<Array<{ code: string; prefix: string; nameEn: string }>>(() =>
-    DEFAULT_BUILDINGS.map((b) => ({ code: b.code, prefix: b.prefix, nameEn: b.nameEn }))
+  const [buildings, setBuildings] = useState<BoardBuildingMeta[]>(() =>
+    DEFAULT_BUILDINGS.map((b) => ({ code: b.code, prefix: b.prefix, nameEn: b.nameEn, nameUr: b.nameUr, wheelchairAccess: b.wheelchairAccess, hasEmergency247: b.hasEmergency247 }))
   )
+  const [clinicDelays, setClinicDelays] = useState<BoardDelayNotice[]>([])
   const [mode, setMode] = useState<'combined' | 'per_building'>('combined')
   const [pktClock, setPktClock] = useState('')
   const [soundOn, setSoundOn] = useState(false)
   const [lastUpdated, setLastUpdated] = useState('')
+  const [syncedOk, setSyncedOk] = useState(false)
   const lastCallSigRef = useRef<string>('')
 
   const playChime = useCallback(() => {
@@ -68,14 +99,22 @@ export function QueueBoardClient() {
         if (Array.isArray(res.data.tokenConfig?.buildings) && res.data.tokenConfig.buildings.length > 0) {
           setBuildings(res.data.tokenConfig.buildings)
         }
+        if (Array.isArray(res.data.clinicDelays)) {
+          setClinicDelays(res.data.clinicDelays)
+        }
         setLastUpdated(new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit', second: '2-digit' }))
+        setSyncedOk(true)
         const sig = calling.map((c) => `${c.token_number}:${c.called_at}`).join('|')
         if (soundOn && lastCallSigRef.current && sig !== lastCallSigRef.current && calling.length > 0) {
           playChime()
         }
         lastCallSigRef.current = sig
+      } else {
+        setSyncedOk(false)
       }
-    } catch {}
+    } catch {
+      setSyncedOk(false)
+    }
   }, [building, soundOn, playChime])
 
   useEffect(() => {
@@ -125,7 +164,7 @@ export function QueueBoardClient() {
                     : building}
               </span>
               <span>·</span>
-              <span className="font-urdu">براہ کرم اپنا ٹوکن نمبر اسکرین پر دیکھیں</span>
+              <span className="font-urdu text-sm sm:text-base leading-relaxed">براہ کرم اپنا ٹوکن نمبر اسکرین پر دیکھیں</span>
             </p>
           </div>
         </div>
@@ -171,6 +210,30 @@ export function QueueBoardClient() {
           <div className="px-3.5 py-2 rounded-xl bg-[#0B4F9E] font-mono text-sm font-black tabular-nums">{pktClock}</div>
         </div>
       </header>
+
+      {/* Live Clinic Delay / Building Alert Banners (Zero PII) */}
+      {(clinicDelays.length > 0 || activeBldMeta?.alertBannerEn || activeBldMeta?.bookingPaused) && (
+        <div className="px-6 py-2.5 bg-amber-500/15 border-b border-amber-400/40 flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs sm:text-sm">
+          <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0" />
+          {clinicDelays.map((d) => (
+            <div key={d.key} className="text-amber-100 font-semibold">
+              <span>{d.messageEn}</span>
+              {d.messageUr && <span className="font-urdu mr-2 ml-2 text-amber-200">{d.messageUr}</span>}
+            </div>
+          ))}
+          {activeBldMeta?.alertBannerEn && (
+            <div className="text-sky-100 font-semibold">
+              <span>{activeBldMeta.alertBannerEn}</span>
+              {activeBldMeta.alertBannerUr && <span className="font-urdu ml-2 text-sky-200">{activeBldMeta.alertBannerUr}</span>}
+            </div>
+          )}
+          {activeBldMeta?.bookingPaused && (
+            <div className="text-amber-200 font-semibold">
+              {activeBldMeta.pauseNoteEn || `${activeBldMeta.code}: Walk-in desk only right now.`}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Main Split Board */}
       <main className="flex-1 p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -239,7 +302,11 @@ export function QueueBoardClient() {
                       {w.token_number}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-white truncate">{w.doctor_name}</div>
+                      <div className="text-sm font-bold text-white truncate flex items-center gap-1.5">
+                        <span className="truncate">{w.doctor_name}</span>
+                        {w.priority_flag && <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold shrink-0">Priority</span>}
+                        {w.status === 'on_hold' && <span className="px-1.5 py-0.5 rounded bg-slate-600/40 text-slate-200 text-[9px] font-bold shrink-0">Hold</span>}
+                      </div>
                       <div className="text-[11px] text-slate-400 truncate">
                         {w.building_code} · {w.department_name}
                       </div>
@@ -255,10 +322,16 @@ export function QueueBoardClient() {
         </section>
       </main>
 
-      <footer className="px-6 py-2.5 bg-[#07101F] border-t border-[#152440] text-[11px] text-slate-500 flex items-center justify-between">
-        <span>Patient privacy protected — no personal names, CNIC, or phone numbers are shown on public screens.</span>
+      <footer className="px-6 py-2.5 bg-[#07101F] border-t border-[#152440] text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex flex-wrap items-center gap-3">
+          <span>Patient privacy protected — token numbers only (zero names, CNIC, or phones on public TV).</span>
+          {activeBldMeta?.hoursEn && <span className="text-sky-300 font-semibold">Hours: {activeBldMeta.hoursEn}</span>}
+          {activeBldMeta?.tokenCutoffEn && <span className="text-amber-300 font-semibold">Last Token: {activeBldMeta.tokenCutoffEn}</span>}
+          {activeBldMeta?.wheelchairAccess && <span className="inline-flex items-center gap-1 text-emerald-300"><Accessibility className="w-3 h-3" /> Wheelchair Accessible</span>}
+        </span>
         <span className="inline-flex items-center gap-1.5 font-mono">
-          <RefreshCw className="w-3 h-3 text-emerald-400" /> Synced {lastUpdated || '...'}
+          <RefreshCw className={cn('w-3 h-3', syncedOk ? 'text-emerald-400' : 'text-amber-400')} />{' '}
+          {syncedOk && lastUpdated ? `Synced ${lastUpdated}` : 'Live feed connecting...'}
         </span>
       </footer>
     </div>

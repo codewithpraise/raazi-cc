@@ -36,6 +36,7 @@ import {
   normalizeAppointmentControls,
   type AppointmentSystemControls,
 } from '@/lib/appointments/controls-types'
+import { ACCESSIBILITY_OPTIONS } from '@/lib/appointments/patient-helpers'
 
 const INITIAL_FORM: PatientIntakeFields = {
   title: 'Mr.',
@@ -100,6 +101,8 @@ export function StaffWalkInBookingClient({
   const [selectedSlot, setSelectedSlot] = useState<any | null>(null)
   const [form, setForm] = useState<PatientIntakeFields>(INITIAL_FORM)
   const [notes, setNotes] = useState('')
+  const [accessibilityNeeds, setAccessibilityNeeds] = useState<string[]>([])
+  const [dupHint, setDupHint] = useState<string | null>(null)
   const [showErrors, setShowErrors] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -167,6 +170,35 @@ export function StaffWalkInBookingClient({
       setLookupBusy(false)
     }
   }
+
+  // Non-blocking family/duplicate phone collision hint for reception desks
+  useEffect(() => {
+    const digits = form.phone.replace(/\D/g, '')
+    if (digits.length < 10) {
+      setDupHint(null)
+      return
+    }
+    let active = true
+    const t = setTimeout(async () => {
+      try {
+        const res = await safeApiFetch(`/api/appointments/staff/roster?search=${encodeURIComponent(digits.slice(-7))}`, {
+          credentials: 'include',
+          headers: getStaffAuthBearerHeaders(),
+        })
+        if (!active || !res.ok) return
+        const hits = (res.data?.roster || []).filter((r: any) => !['cancelled_by_patient', 'cancelled_by_staff', 'rejected'].includes(r.status))
+        if (hits.length > 0) {
+          setDupHint(`${hits.length} active booking(s) today on this phone (e.g. Token ${hits[0].token_number || hits[0].public_reference} — ${hits[0].patient_name}). Different family member? You can still proceed.`)
+        } else {
+          setDupHint(null)
+        }
+      } catch {}
+    }, 450)
+    return () => {
+      active = false
+      clearTimeout(t)
+    }
+  }, [form.phone])
 
   function applyReturningPatient(p: any) {
     const ageParts = String(p.age_display || '').match(/(\d+)\s*Y\s*(\d+)\s*M\s*(\d+)\s*D/i)
@@ -342,6 +374,7 @@ export function StaffWalkInBookingClient({
           address: form.address.trim() || undefined,
           patient_phone: validation.normalizedPhone,
           is_minor: validation.age.isMinor,
+          accessibility_needs: accessibilityNeeds,
           booking_source: source,
           operational_notes: notes.trim() || undefined,
           idempotency_key: `staff_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -493,6 +526,7 @@ export function StaffWalkInBookingClient({
               appointment_date: result.appointment_date,
               start_time: result.start_time,
               status: result.status,
+              accessibility_needs: accessibilityNeeds,
               booking_source: source,
               created_by_user: result.appointment?.created_by_user || 'Reception Desk',
             }}
@@ -874,6 +908,12 @@ export function StaffWalkInBookingClient({
                     placeholder="0300-1234567"
                     className={cn(inputCls, 'font-mono', showErrors && validation.errors.phone && 'border-rose-500 ring-1 ring-rose-500/30')}
                   />
+                  {dupHint && (
+                    <div className="mt-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[10px] font-semibold text-amber-800 dark:text-amber-200 flex items-start gap-1.5">
+                      <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5 text-amber-600" />
+                      <span>{dupHint}</span>
+                    </div>
+                  )}
                 </div>
                 <div className="sm:col-span-6">
                   <label className={lblCls}>CNIC # (Optional at Desk)</label>
@@ -926,6 +966,30 @@ export function StaffWalkInBookingClient({
                     placeholder="Priority note, referral, or counter remark..."
                     className={inputCls}
                   />
+                </div>
+                <div className="sm:col-span-12 flex flex-wrap gap-1.5 pt-1">
+                  {ACCESSIBILITY_OPTIONS.map((opt) => {
+                    const active = accessibilityNeeds.includes(opt.key)
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() =>
+                          setAccessibilityNeeds((prev) =>
+                            prev.includes(opt.key) ? prev.filter((x) => x !== opt.key) : [...prev, opt.key]
+                          )
+                        }
+                        className={cn(
+                          'px-2.5 py-1 rounded-full border text-[10px] font-semibold cursor-pointer',
+                          active
+                            ? 'bg-[#0B4F9E] text-white border-[#0B4F9E]'
+                            : 'border-neutral-300 dark:border-zinc-700 text-neutral-600 dark:text-zinc-300'
+                        )}
+                      >
+                        {opt.en}
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
 

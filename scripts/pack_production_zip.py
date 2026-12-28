@@ -31,6 +31,14 @@ PROXY_ENV_KEYS = (
     "NEON_USER",
     "NEON_PASS",
     "NEON_PORT",
+    "S3_BUCKET",
+    "S3_ACCESS_KEY",
+    "S3_ACCESS_KEY_ID",
+    "S3_SECRET_KEY",
+    "S3_SECRET_ACCESS_KEY",
+    "S3_ENDPOINT",
+    "S3_REGION",
+    "BACKUP_ENCRYPTION_KEY",
 )
 local_env_vals = {}
 for dotenv_name in (".env", ".env.local"):
@@ -108,6 +116,7 @@ PROTECTED_DATA_FILES = {
     '.schedule_io.lock',
     '.appointments_io.lock',
     '.neon_vault_checked.flag',
+    '.last_backup_meta.json',
 }
 
 PROTECTED_DATA_DIRS = {

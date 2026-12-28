@@ -541,7 +541,7 @@ export function Header() {
       >
         
         {/* ── TOP ANNOUNCEMENT & CONTACT BAR ── */}
-        <div className="bg-[#052E5C] text-white text-xs py-1.5 px-3 sm:px-6 lg:px-8 border-b border-white/10">
+        <div className={cn('bg-[#052E5C] text-white text-xs px-3 sm:px-6 lg:px-8 border-b border-white/10', isUrdu ? 'py-2.5 leading-relaxed' : 'py-1.5')}>
           <div className="container-site max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
             {/* Left 24/7 indicators */}
             <div className="flex items-center gap-2 sm:gap-4 min-w-0 py-0.5 text-[11px] sm:text-xs">

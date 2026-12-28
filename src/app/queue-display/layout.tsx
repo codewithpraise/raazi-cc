@@ -30,3 +30,4 @@ export default function QueueDisplayLayout({ children }: { children: ReactNode }
     </html>
   )
 }
+

@@ -272,7 +272,7 @@ export function FeaturedDoctorsSection({ locale, initialDoctors, cmsData }: Feat
               isUrdu && 'font-urdu flex-row-reverse'
             )}
           >
-            <span>{isUrdu ? 'تمام کنسلٹنٹس دیکھیں' : 'View all consultants →'}</span>
+            <span>{isUrdu ? 'تمام کنسلٹنٹس دیکھیں' : 'View all consultants'}</span>
             <Arrow className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -343,7 +343,7 @@ export function FeaturedDoctorsSection({ locale, initialDoctors, cmsData }: Feat
               isUrdu && 'font-urdu flex-row-reverse'
             )}
           >
-            <span>{isUrdu ? 'تمام کنسلٹنٹس دیکھیں' : 'View all consultants →'}</span>
+            <span>{isUrdu ? 'تمام کنسلٹنٹس دیکھیں' : 'View all consultants'}</span>
             <Arrow className="w-4 h-4" />
           </Link>
         </div>

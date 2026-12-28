@@ -206,6 +206,15 @@ export interface AppointmentHealthStatus {
   lastBackupAt: string | null
   lastBackupAgeMinutes: number | null
   diskFreeMb: number | null
+  neonConfigured?: boolean
+  neonLastSyncAt?: string | null
+  neonLastOk?: boolean | null
+  r2Configured?: boolean
+  r2Encrypted?: boolean
+  r2LastSyncAt?: string | null
+  r2LastKey?: string | null
+  r2LastOk?: boolean | null
+  r2LastError?: string | null
   checkedAt: string
   warnings: string[]
 }

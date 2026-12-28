@@ -15,6 +15,14 @@ import {
   Trash2,
   Smartphone,
   ShieldCheck,
+  CalendarPlus,
+  MessageCircle,
+  Navigation,
+  ChevronDown,
+  ChevronUp,
+  Accessibility,
+  ClipboardCheck,
+  Star,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getClientTelemetryInsights, purgeDeviceVault } from '@/lib/appointments/device-vault'
@@ -23,6 +31,13 @@ import {
   exportHospitalReceiptSlipsPdf,
   type PdfReceiptConfig,
 } from '@/lib/appointments/appointment-pdf'
+import {
+  downloadAppointmentIcs,
+  buildWhatsAppShareUrl,
+  getVerifiedBuildingWayfinding,
+  getPreVisitChecklist,
+  ACCESSIBILITY_OPTIONS,
+} from '@/lib/appointments/patient-helpers'
 
 export interface OpdPassData {
   public_reference: string
@@ -58,6 +73,8 @@ export interface OpdPassData {
   booking_source?: string
   created_by_user?: string | null
   is_minor?: boolean
+  accessibility_needs?: string[]
+  priority_flag?: boolean
   cancellation_reason?: string | null
   operational_notes?: string | null
   created_at?: string
@@ -96,6 +113,38 @@ export function DigitalOpdToken({
   const [signalSuccess, setSignalSuccess] = useState<string | null>(null)
   const [isPurged, setIsPurged] = useState(false)
   const [qrDataUrl, setQrDataUrl] = useState('')
+  const [showChecklist, setShowChecklist] = useState(false)
+  const wayfinding = getVerifiedBuildingWayfinding(data.building_code)
+  const checklist = getPreVisitChecklist(isUrdu)
+  const timeFormatted = (() => {
+    try {
+      return new Date(data.start_time).toLocaleTimeString('en-US', {
+        timeZone: 'Asia/Karachi',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+      })
+    } catch {
+      return data.start_time || ''
+    }
+  })()
+  const trackingUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${isUrdu ? '/ur' : ''}/appointments/track?ref=${encodeURIComponent(data.public_reference)}`
+      : `https://alkhidmatraazi.com/appointments/track?ref=${encodeURIComponent(data.public_reference)}`
+  const waShareUrl = buildWhatsAppShareUrl({
+    reference: data.public_reference,
+    tokenNumber: data.token_number || data.token_code,
+    doctorName: data.doctor_name,
+    departmentName: data.department_name,
+    appointmentDate: data.appointment_date,
+    timeLabel: timeFormatted,
+    buildingCode: data.building_code,
+    buildingName: wayfinding?.nameEn || data.building_name,
+    mapsUrl: wayfinding?.mapsUrl || null,
+    trackingUrl,
+    locale,
+  })
 
   const playChime = useCallback(() => {
     if (typeof window === 'undefined') return
@@ -336,7 +385,55 @@ export function DigitalOpdToken({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                downloadAppointmentIcs({
+                  reference: data.public_reference,
+                  tokenNumber: data.token_number || data.token_code,
+                  doctorName: data.doctor_name,
+                  departmentName: data.department_name,
+                  startTimeIso: data.start_time,
+                  endTimeIso: data.end_time,
+                  buildingCode: data.building_code,
+                  buildingName: wayfinding?.nameEn || data.building_name,
+                  roomNumber: data.room_number,
+                  mapsUrl: wayfinding?.mapsUrl || null,
+                })
+              }
+              className="px-3 py-1.5 text-xs font-semibold rounded-full border border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-200 hover:bg-neutral-100 dark:hover:bg-zinc-800 transition-colors flex items-center gap-1.5 cursor-pointer"
+              title="Add to Phone / Google / Apple Calendar"
+            >
+              <CalendarPlus className="h-3.5 w-3.5 text-[#0B4F9E]" />
+              <span className="hidden sm:inline">{isUrdu ? 'کیلنڈر' : 'Calendar'}</span>
+            </button>
+            <a
+              href={waShareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-1.5 text-xs font-semibold rounded-full border border-emerald-300 dark:border-emerald-700 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/60 transition-colors flex items-center gap-1.5"
+              title="Share token & directions on WhatsApp"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{isUrdu ? 'واٹس ایپ' : 'WhatsApp'}</span>
+            </a>
+            {wayfinding?.mapsUrl ? (
+              <a
+                href={wayfinding.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 text-xs font-semibold rounded-full border border-sky-300 dark:border-sky-700 text-[#0B4F9E] dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/40 transition-colors flex items-center gap-1.5"
+                title={`Google Maps directions to ${wayfinding.code}`}
+              >
+                <Navigation className="h-3.5 w-3.5" />
+                <span>{wayfinding.code} Map</span>
+              </a>
+            ) : data.building_code ? (
+              <span className="px-2.5 py-1.5 text-[11px] font-semibold rounded-full border border-amber-300/70 text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/30">
+                {data.building_code} · Maps Pending
+              </span>
+            ) : null}
             <button
               type="button"
               onClick={() => {
@@ -593,8 +690,106 @@ export function DigitalOpdToken({
         </div>
       </div>
 
-      {/* Live Two-Way Reception Channel (Screen Only, Zero Clutter) */}
+      {/* Live Two-Way Reception Channel + Patient Prep Checklist (Screen Only, Zero Clutter) */}
       <div className="mt-5 space-y-3 print:hidden">
+        {/* 5-Step OPD Journey Strip */}
+        <div className="rounded-2xl border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-[#121215] px-4 py-3">
+          <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-zinc-400 mb-2">
+            <span>{isUrdu ? 'او پی ڈی کے مراحل' : 'Your OPD Visit Journey'}</span>
+            <span className="font-mono text-[#0B4F9E] dark:text-sky-400">
+              {isUrdu ? '۱۵ منٹ پہلے تشریف لائیں' : 'Arrive 15 min prior'}
+            </span>
+          </div>
+          <div className="grid grid-cols-5 gap-1.5 text-center text-[10px] font-semibold">
+            {(isUrdu
+              ? ['رجسٹریشن', 'فیس', 'وائٹلز', 'ڈاکٹر', 'فارمیسی/ٹیسٹ']
+              : ['Register', 'Fee Counter', 'Vitals', 'Consultant', 'Rx / Lab']
+            ).map((label, idx) => {
+              const active =
+                (currentStatus === 'pending_confirmation' && idx === 0) ||
+                (currentStatus === 'confirmed' && idx <= 1) ||
+                (currentStatus === 'checked_in' && idx <= 2) ||
+                (currentStatus === 'in_consultation' && idx <= 3) ||
+                currentStatus === 'completed'
+              return (
+                <div
+                  key={label}
+                  className={cn(
+                    'py-1.5 px-1 rounded-lg border truncate',
+                    active
+                      ? 'bg-[#0B4F9E]/10 border-[#0B4F9E]/30 text-[#0B4F9E] dark:text-sky-300'
+                      : 'bg-neutral-50 dark:bg-zinc-900 border-neutral-200/70 dark:border-zinc-800 text-neutral-400'
+                  )}
+                >
+                  {idx + 1}. {label}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Accessibility Chips when flagged */}
+        {Array.isArray(data.accessibility_needs) && data.accessibility_needs.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 px-1 text-[11px]">
+            <span className="inline-flex items-center gap-1 font-bold text-[#0B4F9E] dark:text-sky-400">
+              <Accessibility className="w-3.5 h-3.5" /> {isUrdu ? 'معاونت:' : 'Assistance noted:'}
+            </span>
+            {data.accessibility_needs.map((k) => {
+              const found = ACCESSIBILITY_OPTIONS.find((o) => o.key === k)
+              return (
+                <span key={k} className="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-[#052E5C] dark:text-sky-200 font-semibold">
+                  {found ? (isUrdu ? found.ur : found.en) : k}
+                </span>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Collapsible What to Bring Checklist */}
+        <div className="rounded-2xl border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-[#121215] overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowChecklist((v) => !v)}
+            className="w-full px-4 py-3 flex items-center justify-between gap-2 text-xs font-bold text-neutral-800 dark:text-zinc-200 cursor-pointer hover:bg-neutral-50 dark:hover:bg-zinc-900/60"
+          >
+            <span className="inline-flex items-center gap-2">
+              <ClipboardCheck className="w-4 h-4 text-emerald-600" />
+              {isUrdu ? 'ہسپتال آتے وقت کیا ساتھ لائیں؟' : 'What to Bring & 7-Day Follow-Up Note'}
+            </span>
+            {showChecklist ? <ChevronUp className="w-4 h-4 text-neutral-400" /> : <ChevronDown className="w-4 h-4 text-neutral-400" />}
+          </button>
+          {showChecklist && (
+            <div className={cn('px-4 pb-4 pt-1 border-t border-neutral-100 dark:border-zinc-800 space-y-2 text-xs text-neutral-600 dark:text-zinc-300', isUrdu && 'text-right font-urdu leading-loose')}>
+              {checklist.map((item) => (
+                <div key={item.id} className="flex items-start gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                  <span>{item.text}</span>
+                </div>
+              ))}
+              {wayfinding?.nearestGate && (
+                <p className="text-[11px] text-[#0B4F9E] dark:text-sky-300 pt-1">
+                  <strong>{wayfinding.code}:</strong> {wayfinding.nearestGate}
+                  {wayfinding.parkingNote ? ` · ${wayfinding.parkingNote}` : ''}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Post-Visit 1-Tap Feedback Link */}
+        {currentStatus === 'completed' && (
+          <a
+            href={isUrdu ? '/ur/feedback' : '/feedback'}
+            className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 text-xs font-semibold text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100/70 transition-colors"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Star className="w-4 h-4 text-amber-500" />
+              {isUrdu ? 'اپنا تجربہ شیئر کریں تاکہ ہم مزید بہتر خدمت کر سکیں' : 'How was your visit today? Share quick feedback'}
+            </span>
+            <span className="font-bold underline">{isUrdu ? 'فیڈبیک →' : 'Rate Visit →'}</span>
+          </a>
+        )}
+
         {(liveData?.disruptionReason || (liveData?.advisories && liveData.advisories.length > 0)) && (
           <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs text-amber-950 dark:text-amber-100 space-y-1">
             <div className="flex items-center gap-2 font-bold">
