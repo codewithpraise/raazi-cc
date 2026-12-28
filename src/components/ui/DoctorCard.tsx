@@ -1119,8 +1119,8 @@ function DoctorCardComponent({ doctor, isUrdu = false, priority = false }: Docto
                 const rawLocText = isUrdu
                   ? (doctor.displayLocationNameUr || doctor.displayLocationName || 'الخدمت رازی ہسپتال')
                   : (doctor.displayLocationName || 'Al-Khidmat Raazi Hospital')
-                const locText = /audiology\s*clinic|r-11\s*building/i.test(rawLocText)
-                  ? (isUrdu ? 'رازی ۱۱' : 'Razi 11')
+                const locText = /audiology\s*clinic|r-11\s*building|^\s*raa?zi\s*11\s*$/i.test(rawLocText)
+                  ? (isUrdu ? 'الخدمت رازی ہسپتال رازی ۱۱' : 'Al-Khidmat Raazi Hospital Raazi 11')
                   : rawLocText
                 const resolvedDayRoom =
                   schedule.todayLocationCode ||
@@ -1359,7 +1359,7 @@ function DoctorCardComponent({ doctor, isUrdu = false, priority = false }: Docto
                         <div className="pt-2 border-t border-neutral-800 space-y-1.5 text-xs text-neutral-300">
                           <div className="flex items-center gap-2 justify-center sm:justify-start flex-wrap">
                             <MapPin className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                            <span>{(/audiology\s*clinic|r-11\s*building/i.test(doctor.displayLocationName || '') ? 'Razi 11' : doctor.displayLocationName) || 'Alkhidmat Raazi Hospital Rawalpindi'}</span>
+                            <span>{(/audiology\s*clinic|r-11\s*building|^\s*raa?zi\s*11\s*$/i.test(doctor.displayLocationName || '') ? 'Al-Khidmat Raazi Hospital Raazi 11' : doctor.displayLocationName) || 'Alkhidmat Raazi Hospital Rawalpindi'}</span>
                             {(schedule.todayLocationCode || (doctor.displayLocationCode && doctor.displayLocationCode !== 'OPD')) && (
                               <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-800 text-sky-300 border border-zinc-700">
                                 {schedule.todayLocationCode || doctor.displayLocationCode}

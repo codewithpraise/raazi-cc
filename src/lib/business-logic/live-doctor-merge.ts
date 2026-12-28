@@ -149,11 +149,11 @@ export function mergeLiveApiDoctor(baseDoc: Doctor | undefined, apiDoc: any): Do
     hasImage: effectiveHasImage,
     displayLocationName: (() => {
       const raw = apiDoc?.displayLocationName || doc.displayLocationName || 'Al-Khidmat Raazi Hospital'
-      return /audiology\s*clinic|r-11\s*building/i.test(raw) ? 'Razi 11' : raw
+      return /audiology\s*clinic|r-11\s*building|^\s*raa?zi\s*11\s*$/i.test(raw) ? 'Al-Khidmat Raazi Hospital Raazi 11' : raw
     })(),
     displayLocationNameUr: (() => {
       const raw = apiDoc?.displayLocationNameUr || doc.displayLocationNameUr || 'الخدمت رازی ہسپتال'
-      return /audiology\s*clinic|r-11\s*building|آر\s*۱۱\s*بلڈنگ/i.test(raw) ? 'رازی ۱۱' : raw
+      return /audiology\s*clinic|r-11\s*building|آر\s*۱۱\s*بلڈنگ|^\s*رازی\s*۱۱\s*$/i.test(raw) ? 'الخدمت رازی ہسپتال رازی ۱۱' : raw
     })(),
     displayLocationCode: normalizeLocationCode(apiDoc?.appointmentNote || apiDoc?.displayLocationCode || doc.displayLocationCode || 'OPD') || 'OPD',
     appointmentNote: normalizeLocationCode(apiDoc?.appointmentNote || doc.appointmentNote || '') || doc.appointmentNote || '',
