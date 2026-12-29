@@ -161,11 +161,11 @@ export function ClinicalGallerySection({ locale }: ClinicalGallerySectionProps) 
 
                 {/* Top Interactive Meta Bar */}
                 <div className="relative z-20 p-5 sm:p-6 flex items-start justify-between gap-3 pointer-events-none">
-                  <span className="py-1 px-3 rounded-full bg-black/60 backdrop-blur-md border border-white/25 text-[11px] font-bold text-sky-300 shadow-sm">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/95 drop-shadow-sm">
                     {isUrdu ? item.metaBadgeUr : item.metaBadgeEn}
                   </span>
 
-                  <div className="p-2.5 rounded-full bg-white/20 group-hover:bg-[#0B4F9E] backdrop-blur-md text-white transition-all transform group-hover:scale-105 shadow-md">
+                  <div className="p-2 rounded-lg bg-black/50 group-hover:bg-[#0B4F9E] text-white transition-colors">
                     <Maximize2 className="w-4 h-4" />
                   </div>
                 </div>
@@ -182,9 +182,8 @@ export function ClinicalGallerySection({ locale }: ClinicalGallerySectionProps) 
                     {isUrdu ? item.descUr : item.descEn}
                   </p>
                   <div className="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-zinc-400">
-                    <span className="flex items-center gap-1 text-sky-300 font-medium">
-                      <Sparkles className="w-3 h-3 text-sky-400" />
-                      <span>{isUrdu ? 'مکمل تصویر اور تفصیلات دیکھیں' : 'Click to inspect in high resolution'}</span>
+                    <span className="text-sky-200 font-medium">
+                      {isUrdu ? 'مکمل تصویر اور تفصیلات دیکھیں' : 'View full resolution'}
                     </span>
                     <span className="font-mono text-[10px] text-zinc-400">0{idx + 1} / 0{filteredItems.length}</span>
                   </div>

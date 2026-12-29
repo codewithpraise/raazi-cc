@@ -526,7 +526,10 @@ function allocateTokenNumberPhp(&$apptStore, $tokenConfig, $buildingMeta, $docto
 
     $prevCounter = intval($apptStore['counters'][$counterKey] ?? 0);
     $maxExisting = 0;
+    $unissuedStatuses = ['pending_confirmation', 'expired', 'rejected', 'cancelled_by_patient', 'cancelled_by_staff', 'rescheduled'];
     foreach ($apptStore['appointments'] ?? [] as $ap) {
+        if (in_array($ap['status'] ?? '', $unissuedStatuses, true)) continue;
+        if (empty($ap['token_number'])) continue;
         if ($cycle !== 'never' && ($ap['appointment_date'] ?? '') !== $dateYmd) continue;
         if ($scope === 'per_doctor_date' && intval($ap['doctor_id'] ?? 0) !== intval($doctorId)) continue;
         if (in_array($scope, ['per_building_date', 'per_building_doctor_date', 'per_building_dept_date'], true) && strtoupper((string)($ap['building_code'] ?? '')) !== $bCode) continue;
@@ -576,6 +579,107 @@ function bumpApptStoreVersionPhp(&$apptStore) {
     return $apptStore['storeVersion'];
 }
 
+function isTokenIssuedPhp($ap) {
+    if (!is_array($ap)) return false;
+    $st = (string)($ap['status'] ?? 'pending_confirmation');
+    if (in_array($st, ['pending_confirmation', 'expired', 'rejected', 'cancelled_by_patient', 'cancelled_by_staff', 'rescheduled'], true)) {
+        return false;
+    }
+    return trim((string)($ap['token_number'] ?? '')) !== '';
+}
+
+function nextReceiptAndVisitPhp(&$apptStore) {
+    $prevRc = intval($apptStore['receiptCounter'] ?? 0);
+    $maxRc = max($prevRc, count($apptStore['appointments'] ?? []));
+    $seq = $maxRc + 1;
+    $apptStore['receiptCounter'] = $seq;
+    return [
+        'receipt_number' => 'RC-' . gmdate('ymd', time() + 18000) . '-' . str_pad((string)$seq, 4, '0', STR_PAD_LEFT),
+        'visit_number' => 'V-' . str_pad((string)$seq, 6, '0', STR_PAD_LEFT),
+    ];
+}
+
+function issueTokenOnAcceptPhp(&$ap, &$apptStore, $apptControls, $staff) {
+    $ap['token_number'] = null;
+    $ap['queue_seq'] = null;
+    $bMeta = resolveBuildingMetaPhp(
+        $apptControls['tokenConfig'],
+        intval($ap['doctor_id'] ?? 0),
+        (string)($ap['room_number'] ?? ($ap['building_code'] ?? '')),
+        (string)($ap['department_name_snapshot'] ?? '')
+    );
+    $tokAlloc = allocateTokenNumberPhp(
+        $apptStore,
+        $apptControls['tokenConfig'],
+        $bMeta,
+        intval($ap['doctor_id'] ?? 0),
+        (string)($ap['department_name_snapshot'] ?? ''),
+        (string)($ap['appointment_date'] ?? pktTodayYmd()),
+        (string)($ap['start_time'] ?? date('c'))
+    );
+    $rc = nextReceiptAndVisitPhp($apptStore);
+    $nowIso = date('c');
+    $ap['queue_seq'] = $tokAlloc['queue_seq'];
+    $ap['token_number'] = $tokAlloc['token_number'];
+    $ap['token_prefix'] = $tokAlloc['token_prefix'];
+    $ap['building_code'] = $bMeta['code'];
+    $ap['building_name'] = $bMeta['nameEn'];
+    $ap['token_code'] = formatOpdTokenPhp($ap['department_name_snapshot'] ?? 'OPD', $ap['public_reference'] ?? 'RZ');
+    if (empty($ap['receipt_number'])) $ap['receipt_number'] = $rc['receipt_number'];
+    if (empty($ap['visit_number'])) $ap['visit_number'] = $rc['visit_number'];
+    $ap['accepted_at'] = $nowIso;
+    $ap['accepted_by'] = $staff['name'] ?? 'Reception Desk';
+    $ap['token_issued_at'] = $nowIso;
+    return $tokAlloc['token_number'];
+}
+
+function expireStalePendingRequestsPhp(&$apptStore, $apptControls) {
+    if (empty($apptControls['autoExpirePendingRequests'])) return 0;
+    $basis = (($apptControls['expirePendingBasis'] ?? 'slot_end') === 'slot_start') ? 'slot_start' : 'slot_end';
+    $graceSec = max(0, intval($apptControls['requestExpiryGraceMinutes'] ?? 0)) * 60;
+    $nowTs = time();
+    $nowIso = date('c');
+    $expiredCount = 0;
+
+    foreach ($apptStore['appointments'] as $idx => $ap) {
+        if (($ap['status'] ?? '') !== 'pending_confirmation') continue;
+        $rawTime = ($basis === 'slot_start')
+            ? (string)($ap['start_time'] ?? '')
+            : (string)($ap['end_time'] ?? ($ap['start_time'] ?? ''));
+        $slotTs = $rawTime !== '' ? strtotime($rawTime) : false;
+        if ($slotTs === false || $slotTs <= 0) continue;
+        if ($nowTs > ($slotTs + $graceSec)) {
+            $apptStore['appointments'][$idx]['status'] = 'expired';
+            $apptStore['appointments'][$idx]['token_number'] = null;
+            $apptStore['appointments'][$idx]['queue_seq'] = null;
+            $apptStore['appointments'][$idx]['token_prefix'] = null;
+            $apptStore['appointments'][$idx]['token_code'] = null;
+            $apptStore['appointments'][$idx]['receipt_number'] = null;
+            $apptStore['appointments'][$idx]['visit_number'] = null;
+            $apptStore['appointments'][$idx]['expired_at'] = $nowIso;
+            $apptStore['appointments'][$idx]['cancellation_reason'] = 'Request expired because the booked slot time passed before reception accepted it.';
+            $apptStore['appointments'][$idx]['version'] = intval($ap['version'] ?? 1) + 1;
+            $apptStore['appointments'][$idx]['updated_at'] = $nowIso;
+            $apptStore['events'][] = [
+                'id' => uuidV4Php(),
+                'appointment_id' => $ap['id'] ?? '',
+                'public_reference' => $ap['public_reference'] ?? '',
+                'action' => 'expired',
+                'actor_type' => 'system',
+                'actor_id' => 'auto_expiry',
+                'reason_code' => 'slot_time_passed',
+                'reason_text' => 'Auto-expired after booked slot time passed without acceptance.',
+                'created_at' => $nowIso,
+            ];
+            $expiredCount++;
+        }
+    }
+    if ($expiredCount > 0) {
+        bumpApptStoreVersionPhp($apptStore);
+    }
+    return $expiredCount;
+}
+
 function getDefaultApptControlsPhp() {
     return [
         'publicBookingState' => 'enabled',
@@ -594,6 +698,27 @@ function getDefaultApptControlsPhp() {
         'slotHoldSeconds' => 180,
         'arrivalGraceMinutes' => 15,
         'maxAdvanceDays' => 7,
+        'requireStaffApprovalForToken' => true,
+        'autoExpirePendingRequests' => true,
+        'expirePendingBasis' => 'slot_end',
+        'requestExpiryGraceMinutes' => 0,
+        'pendingPollSeconds' => 15,
+        'maxPendingPerPhonePerDay' => 3,
+        'pendingHeadlineEn' => 'Request Submitted — Awaiting Staff Acceptance',
+        'pendingHeadlineUr' => 'درخواست موصول — عملے کی منظوری کا انتظار ہے',
+        'pendingMessageEn' => 'Your official Token # will ONLY be generated once hospital reception accepts this request. Please check back here in a few minutes — or enable browser notifications below to get alerted right on this device.',
+        'pendingMessageUr' => 'آپ کا باقاعدہ ٹوکن نمبر صرف اس وقت جاری ہوگا جب ہسپتال کا عملہ اس درخواست کو منظور کرے گا۔ برائے مہربانی چند منٹ بعد اسی صفحے پر دوبارہ چیک کریں یا نیچے نوٹیفکیشن آن کر دیں۔',
+        'pendingSlaEn' => 'Usually reviewed within 10–15 minutes during OPD hours (Mon–Sat).',
+        'pendingSlaUr' => 'او پی ڈی اوقات (پیر تا ہفتہ) میں عموماً ۱۰ سے ۱۵ منٹ میں جائزہ لیا جاتا ہے۔',
+        'expiredMessageEn' => 'This booking request expired because the requested slot time passed before reception accepted it. No token was issued.',
+        'expiredMessageUr' => 'مقررہ وقت گزر جانے کی وجہ سے یہ درخواست ختم ہوگئی کیونکہ عملے کی منظوری نہیں ہوئی۔ کوئی ٹوکن جاری نہیں ہوا۔',
+        'quickDeclineReasons' => [
+            'Doctor called for emergency duty / surgery',
+            'OPD clinic quota full for this session',
+            'Doctor on leave today',
+            'Schedule adjusted — please pick an alternate time',
+            'Incomplete or invalid patient details',
+        ],
         'sectionToggles' => [
             'showLiveScheduleTab' => true,
             'showSavedConsultationsTab' => true,
@@ -613,6 +738,11 @@ function getDefaultApptControlsPhp() {
             'showHomeServicesFooter' => true,
             'receiptShowLeftLogo' => true,
             'receiptShowRightLogo' => true,
+            'enableBrowserNotifications' => true,
+            'showWhatsappShare' => true,
+            'showCalendarButton' => true,
+            'showChecklist' => true,
+            'staffAlertSoundOnPending' => true,
         ],
         'receiptConfig' => [
             'hospitalName' => 'Alkhidmat Raazi Hospital Rawalpindi',
@@ -650,6 +780,25 @@ function normalizeApptControlsPhp($raw) {
     $out['arrivalGraceMinutes'] = ($grace >= 5 && $grace <= 60) ? $grace : 15;
     $maxDays = intval($raw['maxAdvanceDays'] ?? 7);
     $out['maxAdvanceDays'] = ($maxDays >= 1 && $maxDays <= 30) ? $maxDays : 7;
+    $out['requireStaffApprovalForToken'] = array_key_exists('requireStaffApprovalForToken', $raw) ? (bool)$raw['requireStaffApprovalForToken'] : true;
+    $out['autoExpirePendingRequests'] = array_key_exists('autoExpirePendingRequests', $raw) ? (bool)$raw['autoExpirePendingRequests'] : true;
+    $out['expirePendingBasis'] = (($raw['expirePendingBasis'] ?? 'slot_end') === 'slot_start') ? 'slot_start' : 'slot_end';
+    $expGrace = intval($raw['requestExpiryGraceMinutes'] ?? 0);
+    $out['requestExpiryGraceMinutes'] = ($expGrace >= 0 && $expGrace <= 120) ? $expGrace : 0;
+    $pollSec = intval($raw['pendingPollSeconds'] ?? 15);
+    $out['pendingPollSeconds'] = ($pollSec >= 10 && $pollSec <= 120) ? $pollSec : 15;
+    $maxPend = intval($raw['maxPendingPerPhonePerDay'] ?? 3);
+    $out['maxPendingPerPhonePerDay'] = ($maxPend >= 1 && $maxPend <= 10) ? $maxPend : 3;
+    foreach (['pendingHeadlineEn', 'pendingHeadlineUr', 'pendingMessageEn', 'pendingMessageUr', 'pendingSlaEn', 'pendingSlaUr', 'expiredMessageEn', 'expiredMessageUr'] as $tk) {
+        $tv = isset($raw[$tk]) ? trim((string)$raw[$tk]) : '';
+        $out[$tk] = $tv !== '' ? $tv : $def[$tk];
+    }
+    if (isset($raw['quickDeclineReasons']) && is_array($raw['quickDeclineReasons'])) {
+        $qr = array_values(array_filter(array_map(function($x) { return trim((string)$x); }, $raw['quickDeclineReasons'])));
+        $out['quickDeclineReasons'] = count($qr) > 0 ? array_slice($qr, 0, 12) : $def['quickDeclineReasons'];
+    } else {
+        $out['quickDeclineReasons'] = $def['quickDeclineReasons'];
+    }
     $st = is_array($raw['sectionToggles'] ?? null) ? $raw['sectionToggles'] : [];
     foreach ($def['sectionToggles'] as $k => $dv) {
         $out['sectionToggles'][$k] = array_key_exists($k, $st) ? (bool)$st[$k] : $dv;
@@ -6144,6 +6293,13 @@ function maskPhonePhp($phone) {
     return str_repeat('*', max(4, strlen($d) - 4)) . substr($d, -4);
 }
 
+function maskCnicPhp($cnic) {
+    $s = trim((string)$cnic);
+    if ($s === '') return '';
+    if (strlen($s) >= 13) return substr($s, 0, 6) . '•••••••' . substr($s, -2);
+    return '•••••••••' . substr($s, -2);
+}
+
 function hashManagementTokenPhp($token) {
     return hash('sha256', (string)$token);
 }
@@ -6661,6 +6817,20 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
     if (!isset($apptStore['events']) || !is_array($apptStore['events'])) $apptStore['events'] = [];
 
     $apptControls = normalizeApptControlsPhp(loadProtectedJson($apptControlsFile, $apptControlsVaultFile, getDefaultApptControlsPhp()));
+    // Automatically expire any unaccepted pending requests whose booked slot time has passed
+    $expiredNowCount = expireStalePendingRequestsPhp($apptStore, $apptControls);
+    if ($expiredNowCount > 0) {
+        if ($isApptMutation) {
+            saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+        } else {
+            $tmpLockFp = @fopen(rtrim($dataDir, '/\\') . '/.appointments_io.lock', 'c+');
+            if ($tmpLockFp && @flock($tmpLockFp, LOCK_EX | LOCK_NB)) {
+                saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+                @flock($tmpLockFp, LOCK_UN);
+            }
+            if ($tmpLockFp) @fclose($tmpLockFp);
+        }
+    }
     $consultantsCfg = loadProtectedJson($apptConsultantsCfgFile, $apptConsultantsCfgVaultFile, [
         'hiddenDoctors' => [],
         'hiddenDepartments' => [],
@@ -6971,7 +7141,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                         'is_replay' => true,
                         'appointment_id' => $existing['id'],
                         'public_reference' => $existing['public_reference'],
-                        'token_number' => $existing['token_number'],
+                        'token_number' => isTokenIssuedPhp($existing) ? $existing['token_number'] : null,
                         'booking_mode' => $existing['booking_mode'],
                         'status' => $existing['status'],
                         'appointment_date' => $existing['appointment_date'],
@@ -7022,8 +7192,26 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         }
 
         $existingRefs = [];
+        $pendingCountSamePhoneDay = 0;
         foreach ($apptStore['appointments'] as $existingAp) {
             if (!empty($existingAp['public_reference'])) $existingRefs[$existingAp['public_reference']] = true;
+            if (!$isStaffBook
+                && ($existingAp['status'] ?? '') === 'pending_confirmation'
+                && ($existingAp['appointment_date'] ?? '') === $targetSlot['slot_date']
+                && ($existingAp['patient_phone_e164'] ?? '') === $normalizedPhone) {
+                $pendingCountSamePhoneDay++;
+                if (intval($existingAp['doctor_id'] ?? 0) === intval($targetSlot['doctor_id'])) {
+                    http_response_code(409);
+                    header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode([
+                        'success' => false,
+                        'code' => 'DUPLICATE_PENDING_REQUEST',
+                        'error' => 'You already have a pending request for this doctor on this date (Ref: ' . ($existingAp['public_reference'] ?? '') . '). Please check its status instead of submitting again.',
+                        'existing_reference' => $existingAp['public_reference'] ?? null,
+                    ]);
+                    exit;
+                }
+            }
             // Time conflict check for active bookings with same phone & exact start_time
             if (in_array($existingAp['status'] ?? '', ['pending_confirmation', 'confirmed', 'checked_in', 'in_consultation'], true)
                 && (($existingAp['patient_phone_e164'] ?? '') === $normalizedPhone
@@ -7095,7 +7283,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                         $used = 0;
                         foreach ($apptStore['appointments'] as $exCap) {
                             if (($exCap['appointment_date'] ?? '') !== (string)$targetSlot['slot_date']) continue;
-                            if (in_array($exCap['status'] ?? '', ['cancelled_by_patient', 'cancelled_by_staff', 'rejected'], true)) continue;
+                            if (in_array($exCap['status'] ?? '', ['cancelled_by_patient', 'cancelled_by_staff', 'rejected', 'expired'], true)) continue;
                             if (strtoupper((string)($exCap['building_code'] ?? '')) === strtoupper((string)$bMetaBooked['code'])
                                 && strtolower(trim((string)($exCap['department_name_snapshot'] ?? ''))) === $deptLowBooked) {
                                 $used++;
@@ -7126,26 +7314,55 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 }
             }
         }
-        $tokAlloc = allocateTokenNumberPhp(
-            $apptStore,
-            $apptControls['tokenConfig'],
-            $bMetaBooked,
-            intval($targetSlot['doctor_id']),
-            (string)($targetSlot['department_name'] ?? ''),
-            (string)$targetSlot['slot_date'],
-            (string)$targetSlot['start_time']
-        );
-        $queueSeq = $tokAlloc['queue_seq'];
-        $tokenNumber = $tokAlloc['token_number'];
-        $tokenPrefix = $tokAlloc['token_prefix'];
-        $legacyTokenCode = formatOpdTokenPhp($targetSlot['department_name'], $publicRef);
-        $receiptSeq = count($apptStore['appointments']) + 1;
-        $receiptNumber = 'RC-' . gmdate('ymd', time() + 18000) . '-' . str_pad((string)$receiptSeq, 4, '0', STR_PAD_LEFT);
-        $visitNumber = 'V-' . str_pad((string)$receiptSeq, 6, '0', STR_PAD_LEFT);
+        $maxPendingAllowed = max(1, intval($apptControls['maxPendingPerPhonePerDay'] ?? 3));
+        if (!$isStaffBook && $pendingCountSamePhoneDay >= $maxPendingAllowed) {
+            http_response_code(429);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'code' => 'PENDING_LIMIT_REACHED',
+                'error' => "You already have {$pendingCountSamePhoneDay} pending booking request(s) for {$targetSlot['slot_date']}. Please wait for reception review or check My Tokens.",
+            ]);
+            exit;
+        }
+
+        // CRITICAL: Only generate a real Token # & Receipt # immediately for authorized staff bookings
+        // (or when admin explicitly disables approval-gating). Online patient requests start pending with NO token.
+        $issueImmediately = $isStaffBook || empty($apptControls['requireStaffApprovalForToken']);
+        $initialStatus = $issueImmediately ? 'confirmed' : 'pending_confirmation';
+        $nowIso = date('c');
+        $queueSeq = null;
+        $tokenNumber = null;
+        $tokenPrefix = null;
+        $legacyTokenCode = null;
+        $receiptNumber = null;
+        $visitNumber = null;
+        $acceptedAt = null;
+        $acceptedBy = null;
+        $tokenIssuedAt = null;
+        if ($issueImmediately) {
+            $tokAlloc = allocateTokenNumberPhp(
+                $apptStore,
+                $apptControls['tokenConfig'],
+                $bMetaBooked,
+                intval($targetSlot['doctor_id']),
+                (string)($targetSlot['department_name'] ?? ''),
+                (string)$targetSlot['slot_date'],
+                (string)$targetSlot['start_time']
+            );
+            $rc = nextReceiptAndVisitPhp($apptStore);
+            $queueSeq = $tokAlloc['queue_seq'];
+            $tokenNumber = $tokAlloc['token_number'];
+            $tokenPrefix = $tokAlloc['token_prefix'];
+            $legacyTokenCode = formatOpdTokenPhp($targetSlot['department_name'], $publicRef);
+            $receiptNumber = $rc['receipt_number'];
+            $visitNumber = $rc['visit_number'];
+            $acceptedAt = $nowIso;
+            $acceptedBy = $isStaffBook ? ($staff['name'] ?? 'Reception Desk') : 'Auto-Accept';
+            $tokenIssuedAt = $nowIso;
+        }
         $feeDisplay = trim((string)($targetSlot['fee_display'] ?? ''));
         if ($feeDisplay === '') $feeDisplay = $apptControls['receiptConfig']['defaultFeeLabel'] ?? 'Payable at Counter';
-        $initialStatus = $isStaffBook ? 'confirmed' : 'pending_confirmation';
-        $nowIso = date('c');
 
         // Release checkout hold if held
         if (isset($apptStore['slotHolds'][(string)$slotId])) {
@@ -7169,6 +7386,10 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'version' => 1,
             'receipt_number' => $receiptNumber,
             'visit_number' => $visitNumber,
+            'accepted_at' => $acceptedAt,
+            'accepted_by' => $acceptedBy,
+            'token_issued_at' => $tokenIssuedAt,
+            'expired_at' => null,
             'mr_number' => $mrNumber ?: null,
             'slot_id' => $slotId,
             'session_id' => $targetSlot['session_id'],
@@ -7257,8 +7478,12 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             'facility_name' => $targetSlot['facility_name'],
             'room_number' => $targetSlot['room_number'],
             'appointment' => $newAppt,
-            'message_en' => $isStaffBook ? 'Appointment confirmed successfully.' : 'Appointment request received. Hospital reception will review and confirm.',
-            'message_ur' => $isStaffBook ? 'اپوائنٹمنٹ کامیابی سے کنفرم ہو چکی ہے۔' : 'اپوائنٹمنٹ کی درخواست موصول ہو گئی۔ ہسپتال عملہ جائزہ لے کر رابطہ کرے گا۔',
+            'message_en' => $issueImmediately
+                ? 'Booking accepted and official Token #' . $tokenNumber . ' issued.'
+                : 'Request submitted! Your Token # will be generated once hospital reception accepts your request. Please check back in a few minutes.',
+            'message_ur' => $issueImmediately
+                ? 'اپوائنٹمنٹ منظور ہوگئی اور آپ کا ٹوکن نمبر ' . $tokenNumber . ' جاری کر دیا گیا ہے۔'
+                : 'درخواست جمع ہو گئی! آپ کا ٹوکن نمبر صرف عملے کی منظوری کے بعد جاری ہوگا۔ برائے مہربانی چند منٹ بعد دوبارہ چیک کریں۔',
         ]);
         exit;
     }
@@ -7309,15 +7534,24 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             exit;
         }
 
+        $trackIssued = isTokenIssuedPhp($matched);
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'success' => true,
+            'storeVersion' => intval($apptStore['storeVersion'] ?? 0),
             'appointment' => [
                 'id' => $matched['id'],
                 'public_reference' => $matched['public_reference'],
-                'token_number' => $matched['token_number'],
+                'token_number' => $trackIssued ? $matched['token_number'] : null,
+                'receipt_number' => $trackIssued ? ($matched['receipt_number'] ?? null) : null,
+                'visit_number' => $trackIssued ? ($matched['visit_number'] ?? null) : null,
+                'mr_number' => $matched['mr_number'] ?? null,
+                'building_code' => $matched['building_code'] ?? null,
+                'building_name' => $matched['building_name'] ?? null,
+                'fee_display' => $matched['fee_display'] ?? null,
                 'status' => $matched['status'],
                 'booking_mode' => $matched['booking_mode'],
+                'booking_source' => $matched['booking_source'] ?? 'online_guest',
                 'appointment_date' => $matched['appointment_date'],
                 'start_time' => $matched['start_time'],
                 'end_time' => $matched['end_time'],
@@ -7325,11 +7559,22 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 'department_name' => $matched['department_name_snapshot'],
                 'facility_name' => $matched['facility_name_snapshot'],
                 'room_number' => $matched['room_number'] ?? 'OPD Consultation Room',
+                'patient_title' => $matched['patient_title'] ?? null,
                 'patient_name' => $matched['patient_name'],
+                'guardian_relation' => $matched['guardian_relation'] ?? null,
+                'age_display' => $matched['age_display'] ?? null,
+                'gender' => $matched['gender'] ?? null,
+                'patient_type' => $matched['patient_type'] ?? 'General',
+                'cnic' => !empty($matched['cnic']) ? maskCnicPhp($matched['cnic']) : null,
                 'masked_phone' => maskPhonePhp($matched['patient_phone_e164'] ?? ''),
                 'preferred_locale' => $matched['preferred_locale'] ?? 'en',
                 'is_minor' => !empty($matched['is_minor']),
                 'guardian_name' => $matched['guardian_name'] ?? null,
+                'accessibility_needs' => $matched['accessibility_needs'] ?? [],
+                'accepted_at' => $matched['accepted_at'] ?? null,
+                'token_issued_at' => $matched['token_issued_at'] ?? null,
+                'expired_at' => $matched['expired_at'] ?? null,
+                'created_by_user' => $matched['created_by_user'] ?? 'Online Booking Portal',
                 'cancellation_reason' => $matched['cancellation_reason'] ?? null,
                 'operational_notes' => $matched['operational_notes'] ?? null,
                 'created_at' => $matched['created_at'],
@@ -7499,7 +7744,6 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             foreach ($apptStore['appointments'] as $x) $existingRefs[$x['public_reference']] = true;
             $newRef = generatePublicReferencePhp($existingRefs);
             $newTok = bin2hex(random_bytes(16));
-            $newTokNum = formatOpdTokenPhp($newSlot['department_name'], $newRef);
             $nowIso = date('c');
 
             $apptStore['appointments'][$foundIdx]['status'] = 'rescheduled';
@@ -7510,7 +7754,14 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             $apptStore['appointments'][] = [
                 'id' => $newId,
                 'public_reference' => $newRef,
-                'token_number' => $newTokNum,
+                'queue_seq' => null,
+                'token_number' => null,
+                'token_prefix' => null,
+                'receipt_number' => null,
+                'visit_number' => null,
+                'accepted_at' => null,
+                'token_issued_at' => null,
+                'expired_at' => null,
                 'slot_id' => $newSlotId,
                 'session_id' => $newSlot['session_id'],
                 'doctor_id' => $newSlot['doctor_id'],
@@ -7621,11 +7872,22 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         $isPast = ($endMs > 0 && $endMs < (time() - 1800));
         $effStatus = ($isPast && in_array($matched['status'], ['confirmed', 'checked_in'], true)) ? 'completed' : $matched['status'];
 
+        $lcIssued = isTokenIssuedPhp($matched);
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'success' => true,
+            'storeVersion' => intval($apptStore['storeVersion'] ?? 0),
             'reference' => $matched['public_reference'],
-            'tokenNumber' => $matched['token_number'],
+            'tokenNumber' => $lcIssued ? $matched['token_number'] : null,
+            'receiptNumber' => $lcIssued ? ($matched['receipt_number'] ?? null) : null,
+            'visitNumber' => $lcIssued ? ($matched['visit_number'] ?? null) : null,
+            'buildingCode' => $matched['building_code'] ?? null,
+            'buildingName' => $matched['building_name'] ?? null,
+            'feeDisplay' => $matched['fee_display'] ?? null,
+            'acceptedAt' => $matched['accepted_at'] ?? null,
+            'acceptedBy' => $matched['accepted_by'] ?? null,
+            'tokenIssuedAt' => $matched['token_issued_at'] ?? null,
+            'expiredAt' => $matched['expired_at'] ?? null,
             'status' => $effStatus,
             'isExpired' => ($isPast || $effStatus === 'completed'),
             'doctorName' => $matched['doctor_name_snapshot'],
@@ -7683,7 +7945,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
         $servingToken = null;
         foreach ($apptStore['appointments'] as $ap) {
             if (intval($ap['session_id'] ?? 0) === $targetSessId && ($ap['appointment_date'] ?? '') === $targetDate) {
-                if (in_array($ap['status'] ?? '', ['in_consultation', 'checked_in'], true) && $servingToken === null) {
+                if (in_array($ap['status'] ?? '', ['in_consultation', 'checked_in'], true) && $servingToken === null && isTokenIssuedPhp($ap)) {
                     $servingToken = $ap['token_number'];
                 }
                 if ($matched && strcmp($ap['start_time'] ?? '', $matched['start_time'] ?? '') < 0
@@ -7721,7 +7983,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             $queueData['appointment'] = [
                 'id' => $matched['id'],
                 'public_reference' => $matched['public_reference'],
-                'token_number' => $matched['token_number'],
+                'token_number' => isTokenIssuedPhp($matched) ? $matched['token_number'] : null,
                 'patient_name' => $matched['patient_name'],
                 'appointment_date' => $matched['appointment_date'],
                 'scheduled_start_time' => $matched['start_time'],
@@ -7820,6 +8082,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
             $st = (string)($ap['status'] ?? '');
             $deptNm = (string)($ap['department_name_snapshot'] ?? '');
             $isSensDept = !empty($sensitiveDeptSet[$bc . '|' . strtolower(trim($deptNm))]);
+            if (!isTokenIssuedPhp($ap)) continue;
             $row = [
                 'token_number' => (string)($ap['token_number'] ?? ''),
                 'building_code' => $bc,
@@ -7940,6 +8203,12 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 $ap['building_code'] = $bCodeAp;
                 $ap['building_name'] = $bm['nameEn'];
             }
+            if (!isTokenIssuedPhp($ap)) {
+                $ap['token_number'] = null;
+                $ap['queue_seq'] = null;
+                $ap['receipt_number'] = null;
+                $ap['visit_number'] = null;
+            }
             if (($ap['status'] ?? '') === 'pending_confirmation') {
                 $pendingTotal++;
                 $upcomingPending[] = $ap;
@@ -8008,6 +8277,7 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 'checkedIn' => $countSt($dayAll, 'checked_in'),
                 'confirmed' => $countSt($dayAll, 'confirmed'),
                 'pending' => $countSt($dayAll, 'pending_confirmation'),
+                'expired' => $countSt($dayAll, 'expired'),
                 'needsReschedule' => $countSt($dayAll, 'needs_rescheduling'),
                 'declined' => $countSt($dayAll, 'rejected'),
                 'noShow' => $countSt($dayAll, 'no_show'),
@@ -8248,6 +8518,16 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 }
             }
             $curStatus = $apptStore['appointments'][$foundIdx]['status'] ?? 'pending_confirmation';
+            if ($curStatus === 'expired' && in_array($action, ['confirm', 'check_in', 'complete'], true)) {
+                http_response_code(400);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode([
+                    'success' => false,
+                    'code' => 'REQUEST_EXPIRED',
+                    'error' => 'This request has expired because the booked slot time already passed. Ask the patient to book a new slot or create a fresh Walk-In token.',
+                ]);
+                exit;
+            }
             if (!in_array($curStatus, $allowedTransitions[$action] ?? [], true)) {
                 http_response_code(400);
                 header('Content-Type: application/json; charset=utf-8');
@@ -8258,26 +8538,40 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 ]);
                 exit;
             }
+            $wasIssuedBefore = isTokenIssuedPhp($apptStore['appointments'][$foundIdx]);
             $apptStore['appointments'][$foundIdx]['status'] = $statusMap[$action];
+            $issuedTokenNow = null;
+            if (in_array($action, ['confirm', 'check_in', 'complete'], true) && !$wasIssuedBefore) {
+                $issuedTokenNow = issueTokenOnAcceptPhp($apptStore['appointments'][$foundIdx], $apptStore, $apptControls, $staff);
+            }
             $apptStore['appointments'][$foundIdx]['version'] = intval($apptStore['appointments'][$foundIdx]['version'] ?? 1) + 1;
             if ($reason !== '') $apptStore['appointments'][$foundIdx]['cancellation_reason'] = $reason;
             if ($notes !== '') $apptStore['appointments'][$foundIdx]['operational_notes'] = $notes;
             $apptStore['appointments'][$foundIdx]['updated_at'] = date('c');
+            $actionReasonText = $issuedTokenNow !== null
+                ? ('Accepted & issued Token #' . $issuedTokenNow . ($notes ? (' · ' . $notes) : ''))
+                : ($reason ?: $notes ?: ('Status updated to ' . $statusMap[$action]));
             $apptStore['events'][] = [
                 'id' => uuidV4Php(),
                 'appointment_id' => $apptId,
                 'public_reference' => $apptStore['appointments'][$foundIdx]['public_reference'],
-                'action' => $statusMap[$action],
+                'action' => $issuedTokenNow !== null ? 'accepted_token_issued' : $statusMap[$action],
                 'actor_type' => 'staff',
                 'actor_id' => $staff['name'] ?? 'Staff',
                 'reason_code' => $action,
-                'reason_text' => $reason ?: $notes ?: ('Status updated to ' . $statusMap[$action]),
+                'reason_text' => $actionReasonText,
                 'created_at' => date('c'),
             ];
             bumpApptStoreVersionPhp($apptStore);
             saveProtectedJson($apptStoreFile, $apptVaultFile, $apptStore);
+            saveApptSnapshotPhp($action, $apptStore, $apptControls, $consultantsCfg, false);
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['success' => true, 'storeVersion' => $apptStore['storeVersion'], 'appointment' => $apptStore['appointments'][$foundIdx]]);
+            echo json_encode([
+                'success' => true,
+                'storeVersion' => $apptStore['storeVersion'],
+                'issuedTokenNumber' => $issuedTokenNow,
+                'appointment' => $apptStore['appointments'][$foundIdx],
+            ]);
             exit;
         }
 
@@ -8447,9 +8741,9 @@ if (strpos($routeNoQuery, 'appointments/') === 0) {
                 }
                 $next['tokenConfig'] = normalizeTokenConfigPhp($body['tokenConfig']);
             }
-            foreach (['pauseHeadlineEn', 'pauseHeadlineUr', 'pauseReasonEn', 'pauseReasonUr', 'pauseReturnEta', 'allowStaffWalkinWhenPaused', 'maintenanceBannerEnabled', 'maintenanceBannerTextEn', 'maintenanceBannerTextUr', 'antiScamBannerEnabled', 'slotHoldSeconds', 'arrivalGraceMinutes', 'maxAdvanceDays'] as $fk) {
+            foreach (['pauseHeadlineEn', 'pauseHeadlineUr', 'pauseReasonEn', 'pauseReasonUr', 'pauseReturnEta', 'allowStaffWalkinWhenPaused', 'maintenanceBannerEnabled', 'maintenanceBannerTextEn', 'maintenanceBannerTextUr', 'antiScamBannerEnabled', 'slotHoldSeconds', 'arrivalGraceMinutes', 'maxAdvanceDays', 'requireStaffApprovalForToken', 'autoExpirePendingRequests', 'expirePendingBasis', 'requestExpiryGraceMinutes', 'pendingPollSeconds', 'maxPendingPerPhonePerDay', 'pendingHeadlineEn', 'pendingHeadlineUr', 'pendingMessageEn', 'pendingMessageUr', 'pendingSlaEn', 'pendingSlaUr', 'expiredMessageEn', 'expiredMessageUr', 'quickDeclineReasons'] as $fk) {
                 if (array_key_exists($fk, $body)) {
-                    $permNeeded = in_array($fk, ['maintenanceBannerEnabled', 'maintenanceBannerTextEn', 'maintenanceBannerTextUr', 'antiScamBannerEnabled', 'slotHoldSeconds', 'arrivalGraceMinutes', 'maxAdvanceDays'], true)
+                    $permNeeded = in_array($fk, ['maintenanceBannerEnabled', 'maintenanceBannerTextEn', 'maintenanceBannerTextUr', 'antiScamBannerEnabled', 'slotHoldSeconds', 'arrivalGraceMinutes', 'maxAdvanceDays', 'requireStaffApprovalForToken', 'autoExpirePendingRequests', 'expirePendingBasis', 'requestExpiryGraceMinutes', 'pendingPollSeconds', 'maxPendingPerPhonePerDay', 'pendingHeadlineEn', 'pendingHeadlineUr', 'pendingMessageEn', 'pendingMessageUr', 'pendingSlaEn', 'pendingSlaUr', 'expiredMessageEn', 'expiredMessageUr', 'quickDeclineReasons'], true)
                         ? 'appointments.edit_sections'
                         : 'appointments.toggle_global_pause';
                     if (!staffHasPermPhp($staff, $permNeeded)) {

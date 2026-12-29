@@ -89,7 +89,8 @@ function formatIcsUtc(date: Date): string {
 
 export interface CalendarInviteInput {
   reference: string
-  tokenNumber?: string
+  tokenNumber?: string | null
+  status?: string
   doctorName: string
   departmentName: string
   startTimeIso: string
@@ -111,6 +112,7 @@ export function buildAppointmentIcs(input: CalendarInviteInput): string {
       ? endCandidate
       : new Date(validStart.getTime() + 30 * 60 * 1000)
 
+  const isConfirmed = Boolean(input.tokenNumber) && input.status !== 'pending_confirmation' && input.status !== 'expired' && input.status !== 'rejected'
   const locParts = [
     input.buildingCode ? `${input.buildingCode}` : '',
     input.buildingName || 'Alkhidmat Raazi Hospital',
@@ -119,11 +121,13 @@ export function buildAppointmentIcs(input: CalendarInviteInput): string {
   ].filter(Boolean)
 
   const descLines = [
-    `Token: ${input.tokenNumber || input.reference}`,
+    isConfirmed ? `Token: ${input.tokenNumber}` : `Status: Pending Acceptance (No token issued yet)`,
     `Reference: ${input.reference}`,
     `Doctor: ${input.doctorName}`,
     `Department: ${input.departmentName}`,
-    `Arrive 15 min early (grace window: ${input.graceMinutes || 15} min).`,
+    isConfirmed
+      ? `Arrive 15 min early (grace window: ${input.graceMinutes || 15} min).`
+      : 'Check tracking page in a few minutes to confirm reception acceptance before visiting.',
     'Bring: Original CNIC/B-Form, old prescriptions, lab reports & medicine list.',
     input.prepNote ? `Clinic Note: ${input.prepNote}` : '',
     input.mapsUrl ? `Google Maps: ${input.mapsUrl}` : '',
@@ -141,10 +145,10 @@ export function buildAppointmentIcs(input: CalendarInviteInput): string {
     `DTSTAMP:${formatIcsUtc(new Date())}`,
     `DTSTART:${formatIcsUtc(validStart)}`,
     `DTEND:${formatIcsUtc(validEnd)}`,
-    `SUMMARY:${escapeIcsText(`OPD: ${input.doctorName}${input.tokenNumber ? ` (Token ${input.tokenNumber})` : ''}`)}`,
+    `SUMMARY:${escapeIcsText(`OPD: ${input.doctorName}${isConfirmed ? ` (Token ${input.tokenNumber})` : ' (Pending Confirmation)'}`)}`,
     `LOCATION:${escapeIcsText(locParts.join(' · '))}`,
     `DESCRIPTION:${escapeIcsText(descLines.join('\n'))}`,
-    'STATUS:CONFIRMED',
+    `STATUS:${isConfirmed ? 'CONFIRMED' : 'TENTATIVE'}`,
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n')
@@ -166,7 +170,8 @@ export function downloadAppointmentIcs(input: CalendarInviteInput): void {
 
 export function buildWhatsAppShareUrl(opts: {
   reference: string
-  tokenNumber?: string
+  tokenNumber?: string | null
+  status?: string
   doctorName: string
   departmentName: string
   appointmentDate: string
@@ -179,29 +184,42 @@ export function buildWhatsAppShareUrl(opts: {
   locale?: string
 }): string {
   const isUrdu = opts.locale === 'ur'
+  const isAccepted = Boolean(opts.tokenNumber) && opts.status !== 'pending_confirmation' && opts.status !== 'expired' && opts.status !== 'rejected'
   const lines = isUrdu
     ? [
-        `*الخدمت رازی ہسپتال راولپنڈی — او پی ڈی ٹوکن*`,
-        `ٹوکن نمبر: *${opts.tokenNumber || opts.reference}*`,
+        isAccepted
+          ? `*الخدمت رازی ہسپتال راولپنڈی — او پی ڈی ٹوکن*`
+          : `*الخدمت رازی ہسپتال راولپنڈی — اپوائنٹمنٹ درخواست (زیرِ جائزہ)*`,
+        isAccepted
+          ? `ٹوکن نمبر: *${opts.tokenNumber}*`
+          : `کیفیت: عملے کی منظوری کا انتظار ہے (ٹوکن ابھی جاری نہیں ہوا)`,
         `ریفرنس: ${opts.reference}`,
         `ڈاکٹر: ${opts.doctorName} (${opts.departmentName})`,
         `تاریخ و وقت: ${opts.appointmentDate} · ${opts.timeLabel}`,
         opts.buildingCode ? `بلڈنگ: ${opts.buildingCode}${opts.buildingName ? ` — ${opts.buildingName}` : ''}` : '',
-        `ہدایت: وقت سے ۱۵ منٹ پہلے تشریف لائیں (اصل شناختی کارڈ/ب فارم اور پرانی رپورٹس ساتھ لائیں)۔`,
+        isAccepted
+          ? `ہدایت: وقت سے ۱۵ منٹ پہلے تشریف لائیں (اصل شناختی کارڈ/ب فارم اور پرانی رپورٹس ساتھ لائیں)۔`
+          : `برائے مہربانی چند منٹ بعد لائیو لنک پر منظوری چیک کریں۔`,
         opts.mapsUrl ? `گوگل میپس: ${opts.mapsUrl}` : '',
         opts.trackingUrl ? `لائیو ٹریکنگ: ${opts.trackingUrl}` : '',
         `ہیلپ لائن: 051-111-122-333`,
       ]
     : [
-        `*Alkhidmat Raazi Hospital Rawalpindi — OPD Pass*`,
-        `Token: *${opts.tokenNumber || opts.reference}*`,
+        isAccepted
+          ? `*Alkhidmat Raazi Hospital Rawalpindi — OPD Token*`
+          : `*Alkhidmat Raazi Hospital Rawalpindi — Booking Request (Pending)*`,
+        isAccepted
+          ? `Token: *${opts.tokenNumber}*`
+          : `Status: Awaiting Reception Acceptance (Token not issued yet)`,
         `Reference: ${opts.reference}`,
         `Doctor: ${opts.doctorName} (${opts.departmentName})`,
         `When: ${opts.appointmentDate} · ${opts.timeLabel}`,
         opts.buildingCode ? `Building: ${opts.buildingCode}${opts.buildingName ? ` — ${opts.buildingName}` : ''}` : '',
-        `Note: Arrive 15 min early (grace window: ${opts.graceMinutes || 15} min). Bring original CNIC/B-Form & old reports.`,
+        isAccepted
+          ? `Note: Arrive 15 min early (grace window: ${opts.graceMinutes || 15} min). Bring original CNIC/B-Form & old reports.`
+          : `Check the live status link in a few minutes to see if reception accepted your request.`,
         opts.mapsUrl ? `Directions: ${opts.mapsUrl}` : '',
-        opts.trackingUrl ? `Live Queue: ${opts.trackingUrl}` : '',
+        opts.trackingUrl ? `Live Status: ${opts.trackingUrl}` : '',
         `Helpline: 051-111-122-333`,
       ]
   return `https://wa.me/?text=${encodeURIComponent(lines.filter(Boolean).join('\n'))}`

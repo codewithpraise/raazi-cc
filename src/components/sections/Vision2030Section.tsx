@@ -15,17 +15,13 @@ export function Vision2030Section({ locale }: Vision2030SectionProps) {
 
   return (
     <section className="py-10 sm:py-16 bg-[#F8FAFC] dark:bg-[#0A0D14] border-b border-line dark:border-zinc-800 text-neutral-900 dark:text-zinc-100 overflow-hidden relative">
-      {/* Ambient background glow */}
-      <div className="absolute top-1/2 start-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-brand-blue-500/5 dark:bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
-
       <div className="container-site max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
         <div className={cn('mb-10 sm:mb-12 max-w-2xl', isRTL ? 'text-right' : 'text-left')}>
-          <div className="inline-flex items-center gap-2 py-1 px-3 rounded-full bg-blue-500/10 border border-blue-500/20 text-[#0061af] dark:text-sky-400 text-xs font-bold mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{isUrdu ? 'مستقبل کا روڈ میپ' : 'Strategic Expansion & Future Horizon'}</span>
-          </div>
+          <p className={cn('text-[11px] font-semibold uppercase tracking-[0.09em] text-[#0B4F9E] dark:text-sky-400 mb-2.5', isUrdu && 'font-urdu tracking-normal text-xs')}>
+            {isUrdu ? 'مستقبل کا روڈ میپ' : 'Strategic Expansion & Future Horizon'}
+          </p>
           <h2 className={cn(
             'text-2xl sm:text-4xl font-extrabold text-[#0E1626] dark:text-white tracking-tight',
             isUrdu ? 'font-urdu-heading leading-[1.8]' : 'font-heading'

@@ -76,16 +76,14 @@ export function PlanYourVisitSection({ locale }: PlanYourVisitSectionProps) {
       <div className="container-site">
         {/* Header */}
         <div className={cn('mb-12 sm:mb-16', isRTL && 'text-right')}>
-          <span
+          <p
             className={cn(
-              'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase mb-3.5',
-              'bg-[#0B4F9E]/10 dark:bg-sky-500/15 text-[#0B4F9E] dark:text-sky-300 border border-[#0B4F9E]/20 dark:border-sky-500/30',
+              'text-[11px] font-semibold tracking-[0.09em] uppercase mb-2.5 text-[#0B4F9E] dark:text-sky-400',
               isUrdu && 'font-urdu tracking-normal text-xs'
             )}
           >
-            <Compass className="w-3.5 h-3.5 text-[#0B4F9E] dark:text-sky-400 shrink-0" />
             {isUrdu ? 'مریض و زائرین رہنمائی' : 'Step-by-Step Patient Guide'}
-          </span>
+          </p>
           <h2
             className={cn(
               'text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white tracking-tight',

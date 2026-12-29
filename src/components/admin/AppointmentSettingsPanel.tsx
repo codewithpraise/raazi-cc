@@ -174,6 +174,20 @@ export function AppointmentSettingsPanel({
         />
 
         <ToggleRow
+          label="Require Staff Acceptance Before Issuing Token #"
+          desc="ON (recommended): Online requests show Pending with no Token # until reception clicks Accept & Issue Token. Walk-in/phone desk bookings still receive tokens immediately."
+          checked={controls.requireStaffApprovalForToken}
+          onChange={(v) => savePatch({ requireStaffApprovalForToken: v }, v ? 'Token issuance now requires staff acceptance.' : 'Online bookings will auto-issue tokens.')}
+        />
+
+        <ToggleRow
+          label="Auto-Expire Unaccepted Requests After Slot Time"
+          desc="Automatically marks unaccepted pending requests as Expired once their booked time passes, freeing the slot for other patients."
+          checked={controls.autoExpirePendingRequests}
+          onChange={(v) => savePatch({ autoExpirePendingRequests: v }, v ? 'Auto-expiry enabled.' : 'Auto-expiry paused.')}
+        />
+
+        <ToggleRow
           label="Allow Staff Walk-In Booking While Paused"
           desc="Lets authorized reception desk keep issuing unified queue tokens even during online maintenance."
           checked={controls.allowStaffWalkinWhenPaused}
@@ -186,6 +200,127 @@ export function AppointmentSettingsPanel({
           checked={controls.maintenanceBannerEnabled}
           onChange={(v) => savePatch({ maintenanceBannerEnabled: v })}
         />
+
+        {/* Expiry, Polling, Acceptance Copy & Quick-Decline Builder */}
+        <div className="pt-4 mt-2 border-t border-neutral-200/20 space-y-3">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-amber-500">
+            Request Expiry, Notifications &amp; Pending Queue Rules
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label className={mutedCls}>Expire Unaccepted Request At</label>
+              <select
+                value={controls.expirePendingBasis}
+                onChange={(e) => savePatch({ expirePendingBasis: e.target.value === 'slot_start' ? 'slot_start' : 'slot_end' }, 'Expiry basis updated.')}
+                className={cn(inputCls, 'mt-1')}
+              >
+                <option value="slot_end">Slot End Time (Recommended)</option>
+                <option value="slot_start">Slot Start Time (Strict)</option>
+              </select>
+            </div>
+            <div>
+              <label className={mutedCls}>Expiry Grace Window (0–120 min)</label>
+              <input
+                type="number"
+                min={0}
+                max={120}
+                value={controls.requestExpiryGraceMinutes}
+                onChange={(e) => setControls((c) => ({ ...c, requestExpiryGraceMinutes: Math.max(0, Math.min(120, parseInt(e.target.value, 10) || 0)) }))}
+                className={cn(inputCls, 'mt-1 tabular-nums')}
+              />
+            </div>
+            <div>
+              <label className={mutedCls}>Auto-Check Poll Interval (10–120s)</label>
+              <input
+                type="number"
+                min={10}
+                max={120}
+                value={controls.pendingPollSeconds}
+                onChange={(e) => setControls((c) => ({ ...c, pendingPollSeconds: Math.max(10, Math.min(120, parseInt(e.target.value, 10) || 15)) }))}
+                className={cn(inputCls, 'mt-1 tabular-nums')}
+              />
+            </div>
+            <div>
+              <label className={mutedCls}>Max Pending / Phone / Day (1–10)</label>
+              <input
+                type="number"
+                min={1}
+                max={10}
+                value={controls.maxPendingPerPhonePerDay}
+                onChange={(e) => setControls((c) => ({ ...c, maxPendingPerPhonePerDay: Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 3)) }))}
+                className={cn(inputCls, 'mt-1 tabular-nums')}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label className={mutedCls}>Pending Screen Headline (EN)</label>
+              <input value={controls.pendingHeadlineEn} onChange={(e) => setControls((c) => ({ ...c, pendingHeadlineEn: e.target.value }))} className={cn(inputCls, 'mt-1')} />
+            </div>
+            <div dir="rtl">
+              <label className={mutedCls}>زیرِ جائزہ عنوان (اردو)</label>
+              <input value={controls.pendingHeadlineUr} onChange={(e) => setControls((c) => ({ ...c, pendingHeadlineUr: e.target.value }))} className={cn(inputCls, 'mt-1 font-urdu')} />
+            </div>
+            <div>
+              <label className={mutedCls}>Pending Guidance Message (EN — no SMS promises)</label>
+              <textarea rows={2} value={controls.pendingMessageEn} onChange={(e) => setControls((c) => ({ ...c, pendingMessageEn: e.target.value }))} className={cn(inputCls, 'mt-1')} />
+            </div>
+            <div dir="rtl">
+              <label className={mutedCls}>انتظار پیغام (اردو)</label>
+              <textarea rows={2} value={controls.pendingMessageUr} onChange={(e) => setControls((c) => ({ ...c, pendingMessageUr: e.target.value }))} className={cn(inputCls, 'mt-1 font-urdu')} />
+            </div>
+            <div>
+              <label className={mutedCls}>Review Time SLA Note (EN)</label>
+              <input value={controls.pendingSlaEn} onChange={(e) => setControls((c) => ({ ...c, pendingSlaEn: e.target.value }))} className={cn(inputCls, 'mt-1')} />
+            </div>
+            <div>
+              <label className={mutedCls}>Expired Request Message (EN)</label>
+              <input value={controls.expiredMessageEn} onChange={(e) => setControls((c) => ({ ...c, expiredMessageEn: e.target.value }))} className={cn(inputCls, 'mt-1')} />
+            </div>
+            <div className="md:col-span-2">
+              <label className={mutedCls}>Quick Decline Reasons for Reception (one per line)</label>
+              <textarea
+                rows={3}
+                value={(controls.quickDeclineReasons || []).join('\n')}
+                onChange={(e) =>
+                  setControls((c) => ({
+                    ...c,
+                    quickDeclineReasons: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean),
+                  }))
+                }
+                className={cn(inputCls, 'mt-1 font-mono text-[11px]')}
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() =>
+                savePatch(
+                  {
+                    requestExpiryGraceMinutes: controls.requestExpiryGraceMinutes,
+                    pendingPollSeconds: controls.pendingPollSeconds,
+                    maxPendingPerPhonePerDay: controls.maxPendingPerPhonePerDay,
+                    pendingHeadlineEn: controls.pendingHeadlineEn,
+                    pendingHeadlineUr: controls.pendingHeadlineUr,
+                    pendingMessageEn: controls.pendingMessageEn,
+                    pendingMessageUr: controls.pendingMessageUr,
+                    pendingSlaEn: controls.pendingSlaEn,
+                    expiredMessageEn: controls.expiredMessageEn,
+                    quickDeclineReasons: controls.quickDeclineReasons,
+                  },
+                  'Approval, expiry & pending copy saved.'
+                )
+              }
+              className="px-4 py-2 rounded-lg bg-[#0B4F9E] hover:bg-sky-600 text-white text-xs font-bold cursor-pointer"
+            >
+              Save Expiry &amp; Pending Rules
+            </button>
+          </div>
+        </div>
 
         {/* Unavailable Page Copy Editor (only shown when paused or editing banner) */}
         {(isPaused || controls.maintenanceBannerEnabled) && (
@@ -255,6 +390,11 @@ export function AppointmentSettingsPanel({
                 ['showLiveScheduleTab', 'Show "Live Queue" Tab', 'Public live delay/queue lookup tab.'],
                 ['showSavedConsultationsTab', 'Show "My Tokens" Tab', 'Tokens saved locally on the patient device.'],
                 ['showEmergencyStrip', 'Show Emergency Walk-In Strip', 'Directs emergencies to 24/7 ER Gate 1.'],
+                ['enableBrowserNotifications', 'Browser Acceptance Alerts', 'Shows "Notify Me" opt-in button on Pending requests (zero SMS needed).'],
+                ['showWhatsappShare', 'Show WhatsApp Share Button', 'Lets patients save their link/token on WhatsApp for family.'],
+                ['showCalendarButton', 'Show Add to Calendar (.ics)', 'Downloads a tentative or confirmed calendar reminder.'],
+                ['showChecklist', 'Show "What to Bring" Checklist', 'Helpful preparation checklist & 7-day lab note below confirmed tokens.'],
+                ['staffAlertSoundOnPending', 'Staff Desk Alert Chime', 'Plays a soft chime in Reception Portal when a new online request arrives.'],
                 ['showHowItWorks', 'Show "How It Works" Section', 'Steps guide below the booking wizard.'],
                 ['showSpecialtyDirectory', 'Show Specialty Directory Below Wizard', 'Clinical departments grid on /appointments.'],
               ] as const

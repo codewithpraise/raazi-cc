@@ -92,10 +92,9 @@ export function HomeServicesSection({ locale, cmsData }: HomeServicesSectionProp
           isRTL ? 'text-right' : 'text-left'
         )}>
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 text-xs font-bold text-emerald-700 dark:text-emerald-300 mb-3 select-none">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{badgeText}</span>
-            </div>
+            <p className={cn('text-[11px] font-semibold uppercase tracking-[0.09em] text-emerald-700 dark:text-emerald-400 mb-2.5 select-none', isUrdu && 'font-urdu tracking-normal text-xs')}>
+              {badgeText}
+            </p>
 
             <h2
               className={cn(

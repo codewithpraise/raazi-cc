@@ -188,7 +188,7 @@ export function ClinicDelayModal({
               className="px-3.5 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:bg-neutral-50 dark:hover:bg-zinc-800"
             >
               {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Copied Alert' : 'Copy Bulk SMS/WA Text'}</span>
+              <span>{copied ? 'Copied Alert' : 'Copy Update Message'}</span>
             </button>
             <button
               type="button"

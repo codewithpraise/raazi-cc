@@ -507,9 +507,8 @@ export function BuildingTokenSettingsPanel({
           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B4F9E] dark:text-sky-400">
             <Hash className="w-4 h-4" /> Token Format &amp; Numbering Rules
           </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] font-mono font-bold tabular-nums">
-            <Sparkles className="w-3 h-3" />
-            Live Sample: {formatTokenSample(config, { buildingCode: config.defaultBuildingCode || 'R-6', deptName: 'Cardiology', shift: 'M' })}
+          <span className="text-xs font-mono font-semibold text-neutral-600 dark:text-zinc-300 tabular-nums">
+            Sample: <strong className="text-[#0B4F9E] dark:text-sky-400">{formatTokenSample(config, { buildingCode: config.defaultBuildingCode || 'R-6', deptName: 'Cardiology', shift: 'M' })}</strong>
           </span>
         </div>
 

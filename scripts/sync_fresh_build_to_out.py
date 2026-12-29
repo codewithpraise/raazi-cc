@@ -36,15 +36,19 @@ if os.path.exists(appChunksDir):
     plain = os.path.join(appChunksDir, "locale")
     
     if os.path.exists(unencoded):
-        if not os.path.exists(encoded):
-            shutil.copytree(unencoded, encoded)
-        if not os.path.exists(plain):
-            shutil.copytree(unencoded, plain)
+        if os.path.exists(encoded):
+            shutil.rmtree(encoded, ignore_errors=True)
+        shutil.copytree(unencoded, encoded)
+        if os.path.exists(plain):
+            shutil.rmtree(plain, ignore_errors=True)
+        shutil.copytree(unencoded, plain)
     elif os.path.exists(encoded):
-        if not os.path.exists(unencoded):
-            shutil.copytree(encoded, unencoded)
-        if not os.path.exists(plain):
-            shutil.copytree(encoded, plain)
+        if os.path.exists(unencoded):
+            shutil.rmtree(unencoded, ignore_errors=True)
+        shutil.copytree(encoded, unencoded)
+        if os.path.exists(plain):
+            shutil.rmtree(plain, ignore_errors=True)
+        shutil.copytree(encoded, plain)
     print("   ✓ Mirrored [locale] chunk directories")
 
 # 3. Deploy ALL freshly compiled HTML pages from .next/server/app to out/

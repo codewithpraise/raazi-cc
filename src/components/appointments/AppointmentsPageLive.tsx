@@ -68,15 +68,15 @@ export const DEFAULT_APPT_STEPS: ApptStepItem[] = [
     num: '02',
     en: 'Hospital review & confirmation',
     ur: 'ہسپتال تصدیق و جائزہ',
-    descEn: 'Reception reconciles doctor availability with walk-in quotas and confirms your consultation slot via SMS/Call.',
-    descUr: 'استقبالیہ ڈاکٹر کی دستیابی دیکھ کر ایس ایم ایس یا فون کال کے ذریعے آپ کے وقت کی تصدیق کرے گا۔',
+    descEn: 'Reception reviews doctor availability and issues your official Token #. Check back on the tracking page in a few minutes.',
+    descUr: 'استقبالیہ ڈاکٹر کی دستیابی کا جائزہ لے کر آپ کا باقاعدہ ٹوکن جاری کرتا ہے۔ چند منٹ بعد ٹریکنگ صفحے پر چیک کریں۔',
   },
   {
     num: '03',
     en: 'Arrive at OPD reception',
     ur: 'او پی ڈی استقبالیہ پر تشریف لائیں',
-    descEn: 'Show your booking reference at Counter 1 (Gate 2). Token issued within 5 minutes.',
-    descUr: 'گیٹ ۲ پر کاؤنٹر ۱ پر اپنا ریفرنس نمبر دکھائیں۔ ۵ منٹ کے اندر ٹوکن جاری کر دیا جائے گا۔',
+    descEn: 'Once accepted, bring your issued Token # / QR receipt to the listed building counter at least 15 minutes early.',
+    descUr: 'منظوری کے بعد اپنا ٹوکن نمبر / رسید مقررہ وقت سے ۱۵ منٹ پہلے متعلقہ بلڈنگ کاؤنٹر پر دکھائیں۔',
   },
   {
     num: '04',
@@ -377,11 +377,11 @@ export function AppointmentsPageLive({ locale }: { locale: string }) {
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2 py-0.5 rounded-md bg-[#052E5C] text-white font-mono text-[11px] font-bold">{b.code}</span>
-                        <div className="flex items-center gap-1.5">
-                          {b.hasEmergency247 && <span dir="ltr" className="px-1.5 py-0.5 rounded bg-rose-500/15 text-[#C8102E] dark:text-rose-300 text-[9px] font-bold">24/7 ER</span>}
-                          {b.bookingPaused && <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[9px] font-bold">{isUrdu ? 'عارضی بند' : 'Walk-In Only'}</span>}
-                          {b.wheelchairAccess && <Accessibility className="h-3.5 w-3.5 text-emerald-600" aria-label="Wheelchair Accessible" />}
+                        <span className="font-mono text-xs font-bold text-[#052E5C] dark:text-sky-400">{b.code}</span>
+                        <div className="flex items-center gap-2 text-[11px] font-medium">
+                          {b.hasEmergency247 && <span dir="ltr" className="text-[#C8102E] dark:text-rose-400 font-semibold">24/7 ER</span>}
+                          {b.bookingPaused && <span className="text-amber-700 dark:text-amber-300">{isUrdu ? 'عارضی بند' : 'Walk-In Only'}</span>}
+                          {b.wheelchairAccess && <Accessibility className="h-3.5 w-3.5 text-emerald-700" aria-label="Wheelchair Accessible" />}
                         </div>
                       </div>
                       <h3 className={cn('text-sm font-bold text-[#0E1626] dark:text-white', isUrdu && 'font-urdu leading-loose')}>
@@ -422,7 +422,7 @@ export function AppointmentsPageLive({ locale }: { locale: string }) {
                   type="button"
                   aria-expanded={showAllBuildings}
                   onClick={() => setShowAllBuildings((v) => !v)}
-                  className="px-5 py-2 rounded-full border border-[#D4DAE3] dark:border-zinc-700 bg-white dark:bg-[#121215] text-xs font-bold text-[#0B4F9E] dark:text-sky-400 hover:border-[#0B4F9E] hover:bg-[#0B4F9E]/5 transition-colors cursor-pointer tabular-nums"
+                  className="px-4 py-2 rounded-lg border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-[#121215] text-xs font-semibold text-[#0B4F9E] dark:text-sky-400 hover:border-[#0B4F9E] transition-colors cursor-pointer tabular-nums"
                 >
                   {showAllBuildings
                     ? (isUrdu ? 'کم بلڈنگز دکھائیں' : 'Show fewer buildings')
@@ -557,7 +557,7 @@ export function AppointmentsPageLive({ locale }: { locale: string }) {
                       type="button"
                       aria-expanded={showAllSpecialties}
                       onClick={() => setShowAllSpecialties((v) => !v)}
-                      className="px-4 py-1.5 rounded-full border border-[#D4DAE3] dark:border-zinc-700 bg-white dark:bg-[#121215] text-xs font-bold text-[#0B4F9E] dark:text-sky-400 hover:border-[#0B4F9E] transition-colors cursor-pointer"
+                      className="px-4 py-1.5 rounded-lg border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-[#121215] text-xs font-semibold text-[#0B4F9E] dark:text-sky-400 hover:border-[#0B4F9E] transition-colors cursor-pointer"
                     >
                       {showAllSpecialties
                         ? (isUrdu ? 'کم شعبے دکھائیں' : 'Show fewer departments')

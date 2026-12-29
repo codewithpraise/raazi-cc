@@ -195,16 +195,17 @@ function drawReceiptSlipOnDoc(
   doc.text(cfg.websiteAndSocial, pageW / 2, topY + 18.5, { align: 'center' })
   doc.text(cfg.uan, pageW / 2, topY + 22.5, { align: 'center' })
 
-  // Token # Strip
+  // Token # Strip (never print a fake Token # for pending/expired/unissued requests)
+  const isIssued = Boolean(appt.token_number) && !['pending_confirmation', 'expired', 'rejected', 'cancelled_by_patient', 'cancelled_by_staff'].includes(appt.status)
   const stripY = topY + 29
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(13)
-  doc.text(`Token # : ${safeStr(appt.token_number, appt.public_reference)}`, marginX + 4, stripY)
+  doc.setFontSize(isIssued ? 13 : 10.5)
+  doc.text(isIssued ? `Token # : ${safeStr(appt.token_number)}` : `Ref : ${appt.public_reference} (${formatStatusLabel(appt.status)})`, marginX + 4, stripY)
   doc.setFontSize(10.5)
-  doc.text('Hospital Receipt', pageW / 2 - 6, stripY, { align: 'center' })
+  doc.text(isIssued ? 'Hospital Receipt' : 'Booking Request (Unconfirmed)', pageW / 2 - 4, stripY, { align: 'center' })
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9.5)
-  doc.text(`Receipt # : ${safeStr(appt.receipt_number, appt.public_reference)}`, pageW / 2 + 28, stripY, { align: 'center' })
+  doc.text(`Receipt # : ${isIssued ? safeStr(appt.receipt_number, appt.public_reference) : 'Pending'}`, pageW / 2 + 30, stripY, { align: 'center' })
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(10)
   doc.text(`Fee : ${safeStr(appt.fee_display, cfg.defaultFeeLabel)}`, pageW - marginX - 4, stripY, { align: 'right' })

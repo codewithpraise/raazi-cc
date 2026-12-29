@@ -31,9 +31,10 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { safeApiFetch } from '@/lib/api-client'
-import { DigitalOpdToken } from './DigitalOpdToken'
+import { DigitalOpdToken, type LiveStatusTransitionPayload } from './DigitalOpdToken'
 import { DoctorAvatar } from './DoctorAvatar'
 import { LiveQueueTrackerTab } from './LiveQueueTrackerTab'
+import { fireAcceptanceNotification, syncLocalBookingHistoryRecord } from '@/lib/appointments/acceptance-notifications'
 import {
   DEFAULT_APPOINTMENT_CONTROLS,
   normalizeAppointmentControls,
@@ -192,6 +193,7 @@ export function BookingWizard({ locale }: { locale: string }) {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [bookingResult, setBookingResult] = useState<any | null>(null)
   const [deviceBookings, setDeviceBookings] = useState<any[]>([])
+  const [recentAcceptanceNotice, setRecentAcceptanceNotice] = useState<string | null>(null)
 
   // Determine ordered visible steps based on admin `hideDepartmentStep` toggle
   const stepSequence = useMemo<Array<'department' | 'doctor' | 'slot' | 'details' | 'pass'>>(() => {
@@ -205,7 +207,7 @@ export function BookingWizard({ locale }: { locale: string }) {
     doctor: { en: 'Doctor', ur: 'معالج' },
     slot: { en: 'Time Slot', ur: 'وقت' },
     details: { en: 'Patient Info', ur: 'مریض تفصیلات' },
-    pass: { en: 'Token Slip', ur: 'ٹوکن پرچی' },
+    pass: { en: 'Status & Token', ur: 'کیفیت و ٹوکن' },
   }
 
   const currentStepIndex = Math.max(0, stepSequence.indexOf(stage))
@@ -230,6 +232,66 @@ export function BookingWizard({ locale }: { locale: string }) {
       }
     } catch {}
   }, [])
+
+  // Automatically sync pending device bookings from server so "My Tokens" shows fresh status & issued tokens
+  const refreshDeviceBookingsStatus = useCallback(async (items: any[]) => {
+    const pendingItems = items.filter((it) => it && it.public_reference && it.status === 'pending_confirmation').slice(0, 6)
+    if (pendingItems.length === 0) return
+    let acceptedNowMsg: string | null = null
+    const patches = new Map<string, any>()
+    await Promise.all(
+      pendingItems.map(async (it) => {
+        try {
+          const res = await fetch(`/api/appointments/live-channel?ref=${encodeURIComponent(it.public_reference)}`, { cache: 'no-store' })
+          const json = await res.json()
+          if (!json?.success) return
+          const nextSt = String(json.status || it.status)
+          const nextTok = typeof json.tokenNumber === 'string' && json.tokenNumber.trim() ? json.tokenNumber.trim() : null
+          if (nextSt !== it.status || nextTok !== (it.token_number || null)) {
+            const p = {
+              status: nextSt,
+              token_number: nextTok,
+              receipt_number: json.receiptNumber || null,
+              visit_number: json.visitNumber || null,
+              building_code: json.buildingCode || it.building_code || null,
+              accepted_at: json.acceptedAt || null,
+            }
+            patches.set(String(it.public_reference).toUpperCase(), p)
+            syncLocalBookingHistoryRecord(it.public_reference, p)
+            if (nextSt === 'confirmed' || nextSt === 'checked_in') {
+              acceptedNowMsg = isUrdu
+                ? `اپوائنٹمنٹ منظور! ${it.public_reference} کے لیے ٹوکن ${nextTok || ''} جاری ہوگیا۔`
+                : `Accepted! Official Token # ${nextTok || ''} issued for ${it.public_reference}.`
+              fireAcceptanceNotification({
+                reference: it.public_reference,
+                status: nextSt,
+                tokenNumber: nextTok,
+                doctorName: it.doctor_name,
+                buildingCode: json.buildingCode || it.building_code,
+                isUrdu,
+                playSound: true,
+              })
+            }
+          }
+        } catch {}
+      })
+    )
+    if (patches.size > 0) {
+      setDeviceBookings((prev) =>
+        prev.map((x) => {
+          const p = patches.get(String(x.public_reference || '').toUpperCase())
+          return p ? { ...x, ...p } : x
+        })
+      )
+      if (acceptedNowMsg) setRecentAcceptanceNotice(acceptedNowMsg)
+    }
+  }, [isUrdu])
+
+  useEffect(() => {
+    if (activeTab === 'my_bookings' && deviceBookings.some((x) => x?.status === 'pending_confirmation')) {
+      refreshDeviceBookingsStatus(deviceBookings)
+    }
+  }, [activeTab, refreshDeviceBookingsStatus])
 
   // Auto-save non-CNIC draft in sessionStorage to prevent accidental loss on refresh
   useEffect(() => {
@@ -582,8 +644,10 @@ export function BookingWizard({ locale }: { locale: string }) {
           const existing = raw ? JSON.parse(raw) : []
           const record = {
             public_reference: data.public_reference,
-            token_number: data.token_number,
-            receipt_number: data.receipt_number,
+            token_number: data.token_number || null,
+            receipt_number: data.receipt_number || null,
+            visit_number: data.visit_number || null,
+            building_code: data.building_code || null,
             patient_name: formatPatientFullName(form.title, form.patientName),
             patient_phone: validation.normalizedPhone,
             doctor_name: data.doctor_name,
@@ -701,17 +765,17 @@ export function BookingWizard({ locale }: { locale: string }) {
         </div>
       )}
 
-      {/* Minimal Top Tab Bar (Zero Clutter) */}
-      <div className="border-b border-neutral-200 dark:border-zinc-800 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1">
+      {/* Minimal Editorial Tab Bar (Underline Tabs, Zero Pill Soup) */}
+      <div className="border-b border-neutral-200 dark:border-zinc-800 px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-5">
           <button
             type="button"
             onClick={() => setActiveTab('book')}
             className={cn(
-              'px-3.5 py-2 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer',
+              'py-3.5 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer -mb-px',
               activeTab === 'book'
-                ? 'bg-[#121215] text-white dark:bg-white dark:text-[#121215]'
-                : 'text-neutral-600 dark:text-zinc-400 hover:bg-neutral-100 dark:hover:bg-zinc-800'
+                ? 'border-[#0B4F9E] text-[#0B4F9E] dark:border-sky-400 dark:text-sky-400'
+                : 'border-transparent text-neutral-500 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white'
             )}
           >
             <Calendar className="h-3.5 w-3.5" />
@@ -723,10 +787,10 @@ export function BookingWizard({ locale }: { locale: string }) {
               type="button"
               onClick={() => setActiveTab('live_queue')}
               className={cn(
-                'px-3.5 py-2 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer',
+                'py-3.5 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer -mb-px',
                 activeTab === 'live_queue'
-                  ? 'bg-[#121215] text-white dark:bg-white dark:text-[#121215]'
-                  : 'text-neutral-600 dark:text-zinc-400 hover:bg-neutral-100 dark:hover:bg-zinc-800'
+                  ? 'border-[#0B4F9E] text-[#0B4F9E] dark:border-sky-400 dark:text-sky-400'
+                  : 'border-transparent text-neutral-500 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white'
               )}
             >
               <Activity className="h-3.5 w-3.5" />
@@ -739,18 +803,16 @@ export function BookingWizard({ locale }: { locale: string }) {
               type="button"
               onClick={() => setActiveTab('my_bookings')}
               className={cn(
-                'px-3.5 py-2 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer',
+                'py-3.5 text-xs font-semibold border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer -mb-px',
                 activeTab === 'my_bookings'
-                  ? 'bg-[#121215] text-white dark:bg-white dark:text-[#121215]'
-                  : 'text-neutral-600 dark:text-zinc-400 hover:bg-neutral-100 dark:hover:bg-zinc-800'
+                  ? 'border-[#0B4F9E] text-[#0B4F9E] dark:border-sky-400 dark:text-sky-400'
+                  : 'border-transparent text-neutral-500 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white'
               )}
             >
               <Smartphone className="h-3.5 w-3.5" />
               <span>{isUrdu ? 'میرے ٹوکن' : 'My Tokens'}</span>
               {deviceBookings.length > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#0B4F9E] text-white tabular-nums">
-                  {deviceBookings.length}
-                </span>
+                <span className="text-[11px] font-mono text-neutral-400 tabular-nums">({deviceBookings.length})</span>
               )}
             </button>
           )}
@@ -809,29 +871,65 @@ export function BookingWizard({ locale }: { locale: string }) {
             </div>
           ) : (
             <div className="space-y-4">
+              {recentAcceptanceNotice && (
+                <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>{recentAcceptanceNotice}</span>
+                  </span>
+                  <button type="button" onClick={() => setRecentAcceptanceNotice(null)} className="underline text-[11px] cursor-pointer">OK</button>
+                </div>
+              )}
               <div className="divide-y divide-neutral-200 dark:divide-zinc-800">
-                {displayedSavedBookings.map((item) => (
-                  <div key={item.public_reference} className="py-4 flex flex-wrap items-center justify-between gap-3">
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-sm font-bold text-[#0B4F9E] dark:text-sky-400 tabular-nums">
-                          Token {item.token_number || item.public_reference}
-                        </span>
-                        <span className="text-[11px] px-2 py-0.5 rounded-full border border-neutral-300 dark:border-zinc-700 text-neutral-600 dark:text-zinc-300 uppercase">
-                          {(item.status || 'pending').replace(/_/g, ' ')}
-                        </span>
+                {displayedSavedBookings.map((item) => {
+                  const st = String(item.status || 'pending_confirmation')
+                  const hasIssuedTok =
+                    Boolean(item.token_number) &&
+                    !['pending_confirmation', 'expired', 'rejected', 'cancelled_by_patient', 'cancelled_by_staff', 'rescheduled'].includes(st)
+                  return (
+                    <div key={item.public_reference} className="py-4 flex flex-wrap items-center justify-between gap-3">
+                      <div className="space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {hasIssuedTok ? (
+                            <span className="font-mono text-sm font-black text-[#0B4F9E] dark:text-sky-400 tabular-nums">
+                              Token #{item.token_number}
+                            </span>
+                          ) : (
+                            <span className="font-mono text-xs font-bold text-amber-800 dark:text-amber-300">
+                              Ref: {item.public_reference}
+                            </span>
+                          )}
+                          <span className={cn(
+                            'text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase',
+                            st === 'confirmed' || st === 'checked_in'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800'
+                              : st === 'expired' || st === 'rejected'
+                                ? 'bg-neutral-100 text-neutral-600 border-neutral-300 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700'
+                                : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800'
+                          )}>
+                            {st === 'pending_confirmation' ? (isUrdu ? 'منظوری کا انتظار' : 'Awaiting Acceptance') : st.replace(/_/g, ' ')}
+                          </span>
+                        </div>
+                        <div className="text-sm font-semibold">{item.doctor_name} <span className="text-neutral-400 font-normal">· {item.department_name}</span></div>
+                        <div className="text-xs text-neutral-500 tabular-nums">
+                          {item.appointment_date} · {item.start_time ? fmtTime(item.start_time) : ''}
+                          {hasIssuedTok ? ` · Ref: ${item.public_reference}` : ''}
+                        </div>
                       </div>
-                      <div className="text-sm font-semibold">{item.doctor_name} <span className="text-neutral-400 font-normal">· {item.department_name}</span></div>
-                      <div className="text-xs text-neutral-500 tabular-nums">{item.appointment_date} · {item.start_time ? fmtTime(item.start_time) : ''} · Ref: {item.public_reference}</div>
+                      <Link
+                        href={lHref(`/appointments/track?ref=${encodeURIComponent(item.public_reference)}&phone=${encodeURIComponent(item.patient_phone || '')}`)}
+                        className={cn(
+                          'px-3.5 py-2 rounded-full text-xs font-semibold transition-colors',
+                          hasIssuedTok
+                            ? 'bg-[#0B4F9E] text-white hover:bg-[#083c78]'
+                            : 'bg-[#121215] text-white hover:bg-[#0B4F9E]'
+                        )}
+                      >
+                        {hasIssuedTok ? (isUrdu ? 'رسید دیکھیں' : 'Open Token') : (isUrdu ? 'سٹیٹس چیک کریں' : 'Check Status')}
+                      </Link>
                     </div>
-                    <Link
-                      href={lHref(`/appointments/track?ref=${encodeURIComponent(item.public_reference)}&phone=${encodeURIComponent(item.patient_phone || '')}`)}
-                      className="px-3.5 py-2 rounded-full bg-[#121215] text-white text-xs font-semibold hover:bg-[#0B4F9E] transition-colors"
-                    >
-                      {isUrdu ? 'رسید دیکھیں' : 'Open Pass'}
-                    </Link>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
               {deviceBookings.length > INITIAL_SAVED_TOKENS_LIMIT && (
                 <div className="flex justify-center pt-1">
@@ -1043,9 +1141,9 @@ export function BookingWizard({ locale }: { locale: string }) {
                       </div>
 
                       {controls.antiScamBannerEnabled && (
-                        <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-neutral-600 dark:text-zinc-400 bg-neutral-100 dark:bg-zinc-800/80 px-3 py-1.5 rounded-full">
-                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                          <span>{isUrdu ? 'آن لائن بکنگ مفت ہے · فیس کاؤنٹر پر ادا کریں' : 'Free to book · No advance online payment'}</span>
+                        <div className="inline-flex items-center gap-1.5 text-xs text-neutral-500 dark:text-zinc-400">
+                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+                          <span>{isUrdu ? 'آن لائن بکنگ مفت ہے · فیس کاؤنٹر پر ادا کریں' : 'Free to book · Payable at counter'}</span>
                         </div>
                       )}
                     </div>
@@ -1243,11 +1341,11 @@ export function BookingWizard({ locale }: { locale: string }) {
                                     ? `مزید ${Math.min(INITIAL_DOCTOR_LIMIT, remainingDoctors)} دکھائیں`
                                     : `Show ${Math.min(INITIAL_DOCTOR_LIMIT, remainingDoctors)} more`}
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setDoctorLimit(filteredDoctors.length)}
-                                  className="px-5 py-2 rounded-full bg-[#0B4F9E] hover:bg-[#083c78] text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-xs tabular-nums"
-                                >
+                              <button
+                                type="button"
+                                onClick={() => setDoctorLimit(filteredDoctors.length)}
+                                className="px-5 py-2 rounded-lg bg-[#0B4F9E] hover:bg-[#083c78] text-white text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 tabular-nums"
+                              >
                                   <span>
                                     {isUrdu
                                       ? `تمام ${filteredDoctors.length} معالجین دیکھیں`
@@ -1413,8 +1511,8 @@ export function BookingWizard({ locale }: { locale: string }) {
                         </h2>
                         <p className="text-xs text-neutral-500 mt-0.5">
                           {isUrdu
-                            ? 'یہ معلومات آپ کی ہسپتال رسید / ٹوکن پر پرنٹ ہوں گی۔ * والے خانے لازمی ہیں۔'
-                            : 'Printed directly on your official Hospital Receipt. Fields marked * are required.'}
+                            ? 'یہ معلومات منظوری کے بعد آپ کی ہسپتال رسید پر پرنٹ ہوں گی۔ * والے خانے لازمی ہیں۔'
+                            : 'Used by reception to review your request and print your Hospital Receipt once accepted. Fields marked * are required.'}
                         </p>
                       </div>
 
@@ -1897,14 +1995,14 @@ export function BookingWizard({ locale }: { locale: string }) {
                           }
                         }}
                         className={cn(
-                          'px-6 py-3 rounded-full text-sm font-bold text-white transition-all inline-flex items-center gap-2',
+                          'px-6 py-2.5 rounded-lg text-sm font-semibold text-white transition-all inline-flex items-center gap-2',
                           validation.valid && !submitting
-                            ? 'bg-[#0B4F9E] hover:bg-[#083c78] cursor-pointer shadow-sm'
+                            ? 'bg-[#0B4F9E] hover:bg-[#083c78] cursor-pointer'
                             : 'bg-neutral-300 dark:bg-zinc-800 text-neutral-500 cursor-not-allowed'
                         )}
                       >
                         {submitting && <RefreshCw className="h-4 w-4 animate-spin" />}
-                        <span>{submitting ? (isUrdu ? 'محفوظ ہو رہا ہے...' : 'Submitting...') : (isUrdu ? 'اپوائنٹمنٹ جمع کروائیں' : 'Confirm & Get Token Slip')}</span>
+                        <span>{submitting ? (isUrdu ? 'محفوظ ہو رہا ہے...' : 'Submitting...') : (isUrdu ? 'درخواست جمع کروائیں' : 'Submit Booking Request')}</span>
                       </button>
                     </div>
                     {!validation.valid && (
@@ -1915,83 +2013,146 @@ export function BookingWizard({ locale }: { locale: string }) {
                   </form>
                 )}
 
-                {/* ─── STEP: OFFICIAL HOSPITAL RECEIPT & TOKEN SLIP ─── */}
-                {stage === 'pass' && bookingResult && (
-                  <div className="space-y-6">
-                    <div className="text-center space-y-1.5">
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        <span>
-                          {bookingResult.status === 'confirmed'
-                            ? (isUrdu ? 'تصدیق شدہ ٹوکن' : 'Confirmed Token Slip')
-                            : (isUrdu ? 'درخواست موصول — ٹوکن پرچی تیار ہے' : 'Request Received — Receipt Slip Ready')}
-                        </span>
+                {/* ─── STEP: REQUEST STATUS OR OFFICIAL CONFIRMED TOKEN SLIP ─── */}
+                {stage === 'pass' && bookingResult && (() => {
+                  const resStatus = String(bookingResult.status || 'pending_confirmation')
+                  const isAcceptedNow = !['pending_confirmation', 'expired', 'rejected', 'cancelled_by_patient', 'cancelled_by_staff'].includes(resStatus)
+                  const isPendingNow = resStatus === 'pending_confirmation'
+                  const handleLiveTransition = (next: LiveStatusTransitionPayload) => {
+                    setBookingResult((prev: any) =>
+                      prev
+                        ? {
+                            ...prev,
+                            status: next.status,
+                            token_number: next.tokenNumber ?? null,
+                            receipt_number: next.receiptNumber ?? prev.receipt_number ?? null,
+                            visit_number: next.visitNumber ?? prev.visit_number ?? null,
+                            building_code: next.buildingCode ?? prev.building_code ?? null,
+                            building_name: next.buildingName ?? prev.building_name ?? null,
+                            room_number: next.roomNumber ?? prev.room_number,
+                            fee_display: next.feeDisplay ?? prev.fee_display,
+                            accepted_at: next.acceptedAt ?? prev.accepted_at ?? null,
+                            token_issued_at: next.tokenIssuedAt ?? prev.token_issued_at ?? null,
+                            expired_at: next.expiredAt ?? prev.expired_at ?? null,
+                            cancellation_reason: next.cancellationReason ?? prev.cancellation_reason ?? null,
+                          }
+                        : prev
+                    )
+                    setDeviceBookings((prev) =>
+                      prev.map((item) =>
+                        item.public_reference === bookingResult.public_reference
+                          ? {
+                              ...item,
+                              status: next.status,
+                              token_number: next.tokenNumber ?? null,
+                              receipt_number: next.receiptNumber ?? null,
+                              visit_number: next.visitNumber ?? null,
+                            }
+                          : item
+                      )
+                    )
+                  }
+                  return (
+                    <div className="space-y-6">
+                      <div className="text-center space-y-1.5 print:hidden">
+                        <div className={cn(
+                          'text-[11px] font-semibold uppercase tracking-[0.09em]',
+                          isAcceptedNow
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : isPendingNow
+                              ? 'text-amber-700 dark:text-amber-400'
+                              : 'text-neutral-500 dark:text-zinc-400'
+                        )}>
+                          {isAcceptedNow
+                            ? (isUrdu ? 'منظور شدہ — باقاعدہ ٹوکن جاری ہوگیا' : 'Accepted — Official Token Issued')
+                            : isPendingNow
+                              ? (isUrdu ? 'درخواست موصول — منظوری کے بعد ٹوکن ملے گا' : 'Request Received — Pending Staff Acceptance')
+                              : resStatus.replace(/_/g, ' ')}
+                        </div>
+                        <h2 className={cn('text-xl sm:text-2xl font-bold', isUrdu && 'font-urdu')}>
+                          {isAcceptedNow
+                            ? (isUrdu ? 'آپ کی او پی ڈی رسید اور ٹوکن تیار ہے' : 'Your OPD Receipt & Queue Token')
+                            : isPendingNow
+                              ? (isUrdu ? 'چند منٹ بعد منظوری چیک کریں' : 'Check Back in a Few Minutes')
+                              : (isUrdu ? 'اپوائنٹمنٹ کی تازہ صورتحال' : 'Appointment Request Update')}
+                        </h2>
+                        <p className="text-xs text-neutral-500 max-w-xl mx-auto">
+                          {isAcceptedNow
+                            ? (isUrdu
+                                ? 'ہسپتال پہنچ کر کاؤنٹر پر یہ رسید یا کیو آر کوڈ دکھائیں۔ منسوخی کی صورت میں پہلے مطلع کریں تاکہ کسی دوسرے مریض کو وقت مل سکے۔'
+                                : 'Show this receipt or QR code at OPD reception. If plans change, cancel early so another patient can use this slot.')
+                            : isPendingNow
+                              ? (isUrdu
+                                  ? 'اس وقت کوئی ٹوکن جاری نہیں ہوا۔ برائے مہربانی عملے کی منظوری کا انتظار کریں — آپ یہیں سے خودکار اپڈیٹ یا نوٹیفکیشن حاصل کر سکتے ہیں۔'
+                                  : 'No Token # has been issued yet. Your token will appear automatically on this screen as soon as reception accepts your request.')
+                              : ''}
+                        </p>
                       </div>
-                      <h2 className={cn('text-xl sm:text-2xl font-bold', isUrdu && 'font-urdu')}>
-                        {isUrdu ? 'آپ کی او پی ڈی رسید تیار ہے' : 'Your OPD Receipt & Queue Token'}
-                      </h2>
-                      <p className="text-xs text-neutral-500">
-                        {isUrdu
-                          ? 'ہسپتال پہنچ کر کاؤنٹر پر یہ پرچی یا کیو آر کوڈ دکھائیں۔ منسوخی کی صورت میں کم از کم ۴ گھنٹے قبل مطلع کریں تاکہ دوسرے مریض کو وقت مل سکے۔'
-                          : 'Show this slip or QR code at OPD reception. If plans change, cancel early so another patient can use this slot.'}
-                      </p>
-                    </div>
 
-                    <DigitalOpdToken
-                      data={{
-                        public_reference: bookingResult.public_reference,
-                        token_number: bookingResult.token_number,
-                        receipt_number: bookingResult.receipt_number,
-                        visit_number: bookingResult.visit_number,
-                        mr_number: form.hasMrNumber ? form.mrNumber : bookingResult.appointment?.mr_number,
-                        patient_title: form.title,
-                        patient_name: form.patientName || bookingResult.appointment?.patient_name || 'Patient',
-                        guardian_relation: form.guardianRelation,
-                        guardian_name: form.guardianName,
-                        age_display: validation.age.display || bookingResult.appointment?.age_display,
-                        gender: form.gender || bookingResult.appointment?.gender,
-                        cnic: validation.formattedCnic || bookingResult.appointment?.cnic,
-                        is_guardian_cnic: form.isGuardianCnic || validation.age.isMinor,
-                        patient_phone: validation.normalizedPhone || bookingResult.appointment?.patient_phone_e164,
-                        patient_type: form.patientType,
-                        address: form.address,
-                        department_name: bookingResult.department_name,
-                        doctor_name: bookingResult.doctor_name,
-                        room_number: bookingResult.room_number,
-                        fee_display: bookingResult.fee_display,
-                        appointment_date: bookingResult.appointment_date,
-                        start_time: bookingResult.start_time,
-                        end_time: bookingResult.end_time,
-                        status: bookingResult.status,
-                        accessibility_needs: accessibilityNeeds,
-                        booking_source: 'online_guest',
-                        created_by_user: 'Online Booking Portal',
-                      }}
-                      receiptConfig={controls.receiptConfig}
-                      locale={locale}
-                    />
+                      <DigitalOpdToken
+                        data={{
+                          public_reference: bookingResult.public_reference,
+                          token_number: bookingResult.token_number ?? null,
+                          receipt_number: bookingResult.receipt_number ?? null,
+                          visit_number: bookingResult.visit_number ?? null,
+                          mr_number: form.hasMrNumber ? form.mrNumber : bookingResult.appointment?.mr_number,
+                          patient_title: form.title,
+                          patient_name: form.patientName || bookingResult.appointment?.patient_name || 'Patient',
+                          guardian_relation: form.guardianRelation,
+                          guardian_name: form.guardianName,
+                          age_display: validation.age.display || bookingResult.appointment?.age_display,
+                          gender: form.gender || bookingResult.appointment?.gender,
+                          cnic: validation.formattedCnic || bookingResult.appointment?.cnic,
+                          is_guardian_cnic: form.isGuardianCnic || validation.age.isMinor,
+                          patient_phone: validation.normalizedPhone || bookingResult.appointment?.patient_phone_e164,
+                          patient_type: form.patientType,
+                          address: form.address,
+                          department_name: bookingResult.department_name,
+                          doctor_name: bookingResult.doctor_name,
+                          building_code: bookingResult.building_code ?? null,
+                          building_name: bookingResult.building_name ?? null,
+                          room_number: bookingResult.room_number,
+                          fee_display: bookingResult.fee_display,
+                          appointment_date: bookingResult.appointment_date,
+                          start_time: bookingResult.start_time,
+                          end_time: bookingResult.end_time,
+                          status: resStatus,
+                          accepted_at: bookingResult.accepted_at ?? null,
+                          token_issued_at: bookingResult.token_issued_at ?? null,
+                          expired_at: bookingResult.expired_at ?? null,
+                          cancellation_reason: bookingResult.cancellation_reason ?? null,
+                          accessibility_needs: accessibilityNeeds,
+                          booking_source: 'online_guest',
+                          created_by_user: 'Online Booking Portal',
+                        }}
+                        receiptConfig={controls.receiptConfig}
+                        controls={controls}
+                        locale={locale}
+                        onStatusChange={handleLiveTransition}
+                      />
 
-                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2 print:hidden">
-                      {bookingResult.management_token && (
-                        <Link
-                          href={lHref(`/appointments/manage/${bookingResult.public_reference}?token=${bookingResult.management_token}`)}
-                          className="px-4 py-2 rounded-full border border-neutral-300 dark:border-zinc-700 text-xs font-semibold hover:bg-neutral-50 dark:hover:bg-zinc-800 inline-flex items-center gap-1.5"
+                      <div className="flex flex-wrap items-center justify-center gap-3 pt-2 print:hidden">
+                        {bookingResult.management_token && (
+                          <Link
+                            href={lHref(`/appointments/manage/${bookingResult.public_reference}?token=${bookingResult.management_token}`)}
+                            className="px-4 py-2 rounded-lg border border-neutral-300 dark:border-zinc-700 text-xs font-semibold hover:bg-neutral-50 dark:hover:bg-zinc-800 inline-flex items-center gap-1.5"
+                          >
+                            <Shield className="h-3.5 w-3.5" />
+                            <span>{isUrdu ? 'تبدیل / منسوخ کریں' : 'Reschedule / Cancel'}</span>
+                          </Link>
+                        )}
+                        <button
+                          type="button"
+                          onClick={resetWizard}
+                          className="px-5 py-2.5 rounded-lg bg-[#0B4F9E] text-white text-xs font-semibold hover:bg-[#083c78] inline-flex items-center gap-1.5 cursor-pointer"
                         >
-                          <Shield className="h-3.5 w-3.5" />
-                          <span>{isUrdu ? 'تبدیل / منسوخ کریں' : 'Reschedule / Cancel'}</span>
-                        </Link>
-                      )}
-                      <button
-                        type="button"
-                        onClick={resetWizard}
-                        className="px-5 py-2.5 rounded-full bg-[#0B4F9E] text-white text-xs font-bold hover:bg-[#083c78] inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <PlusCircle className="h-3.5 w-3.5" />
-                        <span>{isUrdu ? 'ایک اور اپوائنٹمنٹ' : 'Book Another'}</span>
-                      </button>
+                          <PlusCircle className="h-3.5 w-3.5" />
+                          <span>{isUrdu ? 'ایک اور اپوائنٹمنٹ' : 'Book Another'}</span>
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )
+                })()}
               </div>
             </>
           )}

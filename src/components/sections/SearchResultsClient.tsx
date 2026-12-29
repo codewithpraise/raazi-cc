@@ -286,12 +286,9 @@ export function SearchResultsClient({
         {!cleanQuery && (
           <div className="space-y-8">
             <div className="bg-white rounded-3xl border border-line p-6 sm:p-8 shadow-2xs">
-              <div className="flex items-center gap-2 mb-3">
-                <Sparkles className="w-4 h-4 text-[#0B4F9E]" />
-                <span className={cn('text-xs font-bold uppercase tracking-wider text-[#0B4F9E]', isUrdu && 'font-urdu')}>
-                  {isUrdu ? 'فوری تلاش اور مقبول شعبہ جات' : 'Popular Searches & Quick Filters'}
-                </span>
-              </div>
+              <p className={cn('text-[11px] font-semibold uppercase tracking-[0.09em] text-[#0B4F9E] mb-3', isUrdu && 'font-urdu tracking-normal text-xs')}>
+                {isUrdu ? 'فوری تلاش اور مقبول شعبہ جات' : 'Popular Searches & Quick Filters'}
+              </p>
               <div className="flex flex-wrap gap-2">
                 {[
                   { en: 'Cardiologist', ur: 'دل کا ڈاکٹر / امراض قلب', q: 'cardiology' },

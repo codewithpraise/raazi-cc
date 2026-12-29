@@ -20,7 +20,12 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { DigitalOpdToken, OpdPassData } from './DigitalOpdToken'
+import { DigitalOpdToken, OpdPassData, type LiveStatusTransitionPayload } from './DigitalOpdToken'
+import {
+  DEFAULT_APPOINTMENT_CONTROLS,
+  normalizeAppointmentControls,
+  type AppointmentSystemControls,
+} from '@/lib/appointments/controls-types'
 
 interface LocalHistoryItem {
   public_reference: string
@@ -52,6 +57,16 @@ export function AppointmentTrackingClient({ locale = 'en' }: AppointmentTracking
   const [appointment, setAppointment] = useState<OpdPassData | null>(null)
   const [deviceHistory, setDeviceHistory] = useState<LocalHistoryItem[]>([])
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false)
+  const [controls, setControls] = useState<AppointmentSystemControls>(DEFAULT_APPOINTMENT_CONTROLS)
+
+  useEffect(() => {
+    fetch('/api/appointments/controls', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((j) => {
+        if (j?.success && j.controls) setControls(normalizeAppointmentControls(j.controls))
+      })
+      .catch(() => {})
+  }, [])
 
   const isUrdu = locale === 'ur'
   const isRTL = isUrdu
@@ -184,9 +199,9 @@ export function AppointmentTrackingClient({ locale = 'en' }: AppointmentTracking
       <div className="bg-white dark:bg-[#121215] border border-neutral-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-sm">
         <div className="max-w-2xl mx-auto space-y-6">
           <div className="text-center space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0B4F9E] dark:text-sky-400 font-mono">
-              Raazi Patient Self-Service
-            </span>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0B4F9E] dark:text-sky-400">
+            Alkhidmat Raazi · Patient Tracking
+          </span>
             <h2 className={cn('text-2xl sm:text-3xl font-extrabold text-neutral-900 dark:text-zinc-100', isUrdu && 'font-urdu')}>
               {isUrdu ? 'او پی ڈی اپوائنٹمنٹ ٹریکنگ و ڈیجیٹل پاس' : 'Track Status & View Digital OPD Pass'}
             </h2>
@@ -200,35 +215,39 @@ export function AppointmentTrackingClient({ locale = 'en' }: AppointmentTracking
           <form onSubmit={handleFormSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-neutral-700 dark:text-zinc-300 mb-1">
+                <label htmlFor="track-ref-input" className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300 mb-1">
                   Reference Code *
                 </label>
                 <div className="relative">
                   <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none" />
                   <input
+                    id="track-ref-input"
+                    name="reference"
                     type="text"
                     required
                     value={refInput}
                     onChange={(e) => setRefInput(e.target.value.toUpperCase())}
                     placeholder="e.g. RZ-8A2F9C"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm font-mono font-bold focus:ring-2 focus:ring-[#0B4F9E] focus-visible:outline-none"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm font-mono font-bold focus:ring-2 focus:ring-[#0B4F9E] focus-visible:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-neutral-700 dark:text-zinc-300 mb-1">
-                  Patient Phone (for security verification) *
+                <label htmlFor="track-phone-input" className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300 mb-1">
+                  Patient Phone (for verification) *
                 </label>
                 <div className="relative">
                   <Phone className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none" />
                   <input
+                    id="track-phone-input"
+                    name="phone"
                     type="tel"
                     required
                     value={phoneInput}
                     onChange={(e) => setPhoneInput(e.target.value)}
                     placeholder="0300-1234567"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:ring-2 focus:ring-[#0B4F9E] focus-visible:outline-none"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:ring-2 focus:ring-[#0B4F9E] focus-visible:outline-none"
                   />
                 </div>
               </div>
@@ -320,110 +339,57 @@ export function AppointmentTrackingClient({ locale = 'en' }: AppointmentTracking
         </div>
       </div>
 
-      {/* Appointment Result Details */}
+      {/* Appointment Result Details (Pending / Expired / Declined / Confirmed handled cleanly by DigitalOpdToken) */}
       {appointment && (
-        <div className="space-y-6">
-          {/* Status Indicator Banner */}
-          {appointment.status === 'pending_confirmation' && (
-            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs sm:text-sm space-y-2">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="font-bold flex items-center gap-2 text-amber-800 dark:text-amber-300">
-                  <Clock className="h-4 w-4 shrink-0 text-amber-600" />
-                  <span>Request Under Review by Hospital Reception</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const matchedHistory = deviceHistory.find(
-                      (h) => h.public_reference === appointment.public_reference
-                    )
-                    const token = activeToken || matchedHistory?.management_token
-                    handleTrack(appointment.public_reference, phoneInput, token)
-                  }}
-                  disabled={loading || isRefreshing}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/20 text-amber-900 dark:text-amber-100 font-semibold text-xs hover:bg-amber-500/30 transition-colors shrink-0 cursor-pointer disabled:opacity-50"
-                >
-                  <RefreshCw className={cn("h-3.5 w-3.5", (loading || isRefreshing) && "animate-spin")} />
-                  <span>{isRefreshing ? 'Checking...' : 'Refresh Status'}</span>
-                </button>
-              </div>
-              <p className="leading-relaxed pl-6">
-                Your appointment request is currently in queue. Raazi OPD reception is reviewing consultant availability and will send a confirmation SMS. Please do NOT travel to the clinic until your status shows Confirmed.
-              </p>
-            </div>
-          )}
+        <div className="space-y-4">
+          <DigitalOpdToken
+            data={appointment}
+            controls={controls}
+            receiptConfig={controls.receiptConfig}
+            locale={locale}
+            onStatusChange={(next: LiveStatusTransitionPayload) => {
+              setAppointment((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      status: next.status,
+                      token_number: next.tokenNumber ?? null,
+                      receipt_number: next.receiptNumber ?? prev.receipt_number ?? null,
+                      visit_number: next.visitNumber ?? prev.visit_number ?? null,
+                      building_code: next.buildingCode ?? prev.building_code ?? null,
+                      building_name: next.buildingName ?? prev.building_name ?? null,
+                      room_number: next.roomNumber ?? prev.room_number,
+                      fee_display: next.feeDisplay ?? prev.fee_display,
+                      accepted_at: next.acceptedAt ?? prev.accepted_at ?? null,
+                      token_issued_at: next.tokenIssuedAt ?? prev.token_issued_at ?? null,
+                      expired_at: next.expiredAt ?? prev.expired_at ?? null,
+                      cancellation_reason: next.cancellationReason ?? prev.cancellation_reason ?? null,
+                    }
+                  : prev
+              )
+            }}
+          />
 
-          {appointment.status === 'rejected' && (
-            <div className="p-5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-950 dark:text-rose-200 text-xs sm:text-sm space-y-3">
-              <div className="font-bold flex items-center gap-2 text-rose-800 dark:text-rose-300 text-base">
-                <XCircle className="h-5 w-5 shrink-0 text-rose-600" />
-                <span>Appointment Request Declined by Hospital</span>
-              </div>
-              
-              <div className="bg-white/80 dark:bg-zinc-900/80 p-3.5 rounded-xl border border-rose-200 dark:border-rose-900/60 space-y-1.5">
-                <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider block">
-                  Official Reason
-                </span>
-                <p className="font-semibold text-neutral-900 dark:text-zinc-100">
-                  {appointment.cancellation_reason || 'OPD Clinic quota reached or consultant schedule adjusted.'}
-                </p>
-
-                {appointment.operational_notes && (
-                  <div className="pt-2 border-t border-neutral-100 dark:border-zinc-800">
-                    <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider block">
-                      Patient Guidance Note
-                    </span>
-                    <p className="text-neutral-700 dark:text-zinc-300 italic">
-                      {appointment.operational_notes}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex items-center gap-3 pt-1 flex-wrap">
-                <Link
-                  href={lHref('/appointments')}
-                  className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition-colors shadow-sm flex items-center gap-1.5"
-                >
-                  <span>Request Alternate Clinic Slot</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-                <a
-                  href="tel:051111122333"
-                  className="px-4 py-2 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors flex items-center gap-1.5"
-                >
-                  <Phone className="h-3.5 w-3.5" />
-                  <span>Call Reception (051-111-122-333)</span>
-                </a>
-              </div>
-            </div>
-          )}
-
-          {/* Render Digital OPD Token Pass if Confirmed or Checked In */}
           {(appointment.status === 'confirmed' ||
             appointment.status === 'checked_in' ||
             appointment.status === 'pending_confirmation') && (
-            <div className="pt-2 space-y-4">
-              <DigitalOpdToken data={appointment} locale={locale} />
-              
-              <div className="flex items-center justify-end px-2">
-                {(() => {
-                  const matchedHistory = deviceHistory.find(
-                    (h) => h.public_reference === appointment.public_reference
-                  )
-                  const token = activeToken || matchedHistory?.management_token
-                  const manageUrl = `/${locale === 'ur' ? 'ur/' : ''}appointments/manage/${appointment.public_reference}${token ? `?token=${encodeURIComponent(token)}` : ''}`
-                  return (
-                    <Link
-                      href={manageUrl}
-                      className="text-xs font-semibold text-[#0B4F9E] dark:text-sky-400 hover:underline inline-flex items-center gap-1.5 py-1 px-2.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-zinc-850 transition-colors"
-                    >
-                      <span>{isUrdu ? 'اپوائنٹمنٹ تبدیل یا منسوخ کریں' : 'Need to reschedule or cancel this consultation?'}</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  )
-                })()}
-              </div>
+            <div className="flex items-center justify-end px-2">
+              {(() => {
+                const matchedHistory = deviceHistory.find(
+                  (h) => h.public_reference === appointment.public_reference
+                )
+                const token = activeToken || matchedHistory?.management_token
+                const manageUrl = `/${locale === 'ur' ? 'ur/' : ''}appointments/manage/${appointment.public_reference}${token ? `?token=${encodeURIComponent(token)}` : ''}`
+                return (
+                  <Link
+                    href={manageUrl}
+                    className="text-xs font-semibold text-[#0B4F9E] dark:text-sky-400 hover:underline inline-flex items-center gap-1.5 py-1 px-2.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-zinc-850 transition-colors"
+                  >
+                    <span>{isUrdu ? 'اپوائنٹمنٹ تبدیل یا منسوخ کریں' : 'Need to reschedule or cancel this request?'}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                )
+              })()}
             </div>
           )}
         </div>

@@ -291,7 +291,7 @@ export function ConsultantBookingControls() {
       )}
 
       {/* Header & Subtitle */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-3xl bg-gradient-to-r from-[#0B4F9E]/10 via-sky-500/5 to-transparent border border-[#0B4F9E]/20">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-zinc-800 border-l-4 border-l-[#0B4F9E]">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0B4F9E] dark:text-sky-400 mb-1">
             <Sliders className="h-4 w-4" />

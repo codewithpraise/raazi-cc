@@ -30,6 +30,11 @@ export interface AppointmentSectionToggles {
   showHomeServicesFooter: boolean
   receiptShowLeftLogo: boolean
   receiptShowRightLogo: boolean
+  enableBrowserNotifications: boolean
+  showWhatsappShare: boolean
+  showCalendarButton: boolean
+  showChecklist: boolean
+  staffAlertSoundOnPending: boolean
 }
 
 export const DEFAULT_SECTION_TOGGLES: AppointmentSectionToggles = {
@@ -51,6 +56,11 @@ export const DEFAULT_SECTION_TOGGLES: AppointmentSectionToggles = {
   showHomeServicesFooter: true,
   receiptShowLeftLogo: true,
   receiptShowRightLogo: true,
+  enableBrowserNotifications: true,
+  showWhatsappShare: true,
+  showCalendarButton: true,
+  showChecklist: true,
+  staffAlertSoundOnPending: true,
 }
 
 export interface AppointmentSystemControls {
@@ -70,12 +80,35 @@ export interface AppointmentSystemControls {
   slotHoldSeconds: number
   arrivalGraceMinutes: number
   maxAdvanceDays: number
+  requireStaffApprovalForToken: boolean
+  autoExpirePendingRequests: boolean
+  expirePendingBasis: 'slot_end' | 'slot_start'
+  requestExpiryGraceMinutes: number
+  pendingPollSeconds: number
+  maxPendingPerPhonePerDay: number
+  pendingHeadlineEn: string
+  pendingHeadlineUr: string
+  pendingMessageEn: string
+  pendingMessageUr: string
+  pendingSlaEn: string
+  pendingSlaUr: string
+  expiredMessageEn: string
+  expiredMessageUr: string
+  quickDeclineReasons: string[]
   sectionToggles: AppointmentSectionToggles
   receiptConfig: PdfReceiptConfig
   tokenConfig: TokenConfig
   updatedAt: string | null
   updatedBy: string | null
 }
+
+export const DEFAULT_QUICK_DECLINE_REASONS = [
+  'Doctor called for emergency duty / surgery',
+  'OPD clinic quota full for this session',
+  'Doctor on leave today',
+  'Schedule adjusted — please pick an alternate time',
+  'Incomplete or invalid patient details',
+]
 
 export const DEFAULT_APPOINTMENT_CONTROLS: AppointmentSystemControls = {
   publicBookingState: 'enabled',
@@ -96,6 +129,25 @@ export const DEFAULT_APPOINTMENT_CONTROLS: AppointmentSystemControls = {
   slotHoldSeconds: 180,
   arrivalGraceMinutes: 15,
   maxAdvanceDays: 7,
+  requireStaffApprovalForToken: true,
+  autoExpirePendingRequests: true,
+  expirePendingBasis: 'slot_end',
+  requestExpiryGraceMinutes: 0,
+  pendingPollSeconds: 15,
+  maxPendingPerPhonePerDay: 3,
+  pendingHeadlineEn: 'Request Submitted — Awaiting Staff Acceptance',
+  pendingHeadlineUr: 'درخواست موصول — عملے کی منظوری کا انتظار ہے',
+  pendingMessageEn:
+    'Your official Token # will ONLY be generated once hospital reception accepts this request. Please check back here in a few minutes — or enable browser notifications below to get alerted right on this device.',
+  pendingMessageUr:
+    'آپ کا باقاعدہ ٹوکن نمبر صرف اس وقت جاری ہوگا جب ہسپتال کا عملہ اس درخواست کو منظور کرے گا۔ برائے مہربانی چند منٹ بعد اسی صفحے پر دوبارہ چیک کریں یا نیچے نوٹیفکیشن آن کر دیں۔',
+  pendingSlaEn: 'Usually reviewed within 10–15 minutes during OPD hours (Mon–Sat).',
+  pendingSlaUr: 'او پی ڈی اوقات (پیر تا ہفتہ) میں عموماً ۱۰ سے ۱۵ منٹ میں جائزہ لیا جاتا ہے۔',
+  expiredMessageEn:
+    'This booking request expired because the requested slot time passed before reception accepted it. No token was issued.',
+  expiredMessageUr:
+    'مقررہ وقت گزر جانے کی وجہ سے یہ درخواست ختم ہوگئی کیونکہ عملے کی منظوری نہیں ہوئی۔ کوئی ٹوکن جاری نہیں ہوا۔',
+  quickDeclineReasons: [...DEFAULT_QUICK_DECLINE_REASONS],
   sectionToggles: { ...DEFAULT_SECTION_TOGGLES },
   receiptConfig: { ...DEFAULT_PDF_RECEIPT_CONFIG },
   tokenConfig: { ...DEFAULT_TOKEN_CONFIG, buildings: DEFAULT_TOKEN_CONFIG.buildings.map((b) => ({ ...b, departments: [...b.departments] })) },
@@ -132,6 +184,11 @@ export function normalizeAppointmentControls(raw: any): AppointmentSystemControl
     showHomeServicesFooter: bool(st.showHomeServicesFooter, DEFAULT_SECTION_TOGGLES.showHomeServicesFooter),
     receiptShowLeftLogo: bool(st.receiptShowLeftLogo, DEFAULT_SECTION_TOGGLES.receiptShowLeftLogo),
     receiptShowRightLogo: bool(st.receiptShowRightLogo, DEFAULT_SECTION_TOGGLES.receiptShowRightLogo),
+    enableBrowserNotifications: bool(st.enableBrowserNotifications, DEFAULT_SECTION_TOGGLES.enableBrowserNotifications),
+    showWhatsappShare: bool(st.showWhatsappShare, DEFAULT_SECTION_TOGGLES.showWhatsappShare),
+    showCalendarButton: bool(st.showCalendarButton, DEFAULT_SECTION_TOGGLES.showCalendarButton),
+    showChecklist: bool(st.showChecklist, DEFAULT_SECTION_TOGGLES.showChecklist),
+    staffAlertSoundOnPending: bool(st.staffAlertSoundOnPending, DEFAULT_SECTION_TOGGLES.staffAlertSoundOnPending),
   }
 
   const receiptConfig: PdfReceiptConfig = {
@@ -176,6 +233,33 @@ export function normalizeAppointmentControls(raw: any): AppointmentSystemControl
       typeof src.maxAdvanceDays === 'number' && src.maxAdvanceDays >= 1 && src.maxAdvanceDays <= 30
         ? Math.round(src.maxAdvanceDays)
         : 7,
+    requireStaffApprovalForToken: bool(src.requireStaffApprovalForToken, true),
+    autoExpirePendingRequests: bool(src.autoExpirePendingRequests, true),
+    expirePendingBasis: src.expirePendingBasis === 'slot_start' ? 'slot_start' : 'slot_end',
+    requestExpiryGraceMinutes:
+      typeof src.requestExpiryGraceMinutes === 'number' && src.requestExpiryGraceMinutes >= 0 && src.requestExpiryGraceMinutes <= 120
+        ? Math.round(src.requestExpiryGraceMinutes)
+        : 0,
+    pendingPollSeconds:
+      typeof src.pendingPollSeconds === 'number' && src.pendingPollSeconds >= 10 && src.pendingPollSeconds <= 120
+        ? Math.round(src.pendingPollSeconds)
+        : 15,
+    maxPendingPerPhonePerDay:
+      typeof src.maxPendingPerPhonePerDay === 'number' && src.maxPendingPerPhonePerDay >= 1 && src.maxPendingPerPhonePerDay <= 10
+        ? Math.round(src.maxPendingPerPhonePerDay)
+        : 3,
+    pendingHeadlineEn: str(src.pendingHeadlineEn, DEFAULT_APPOINTMENT_CONTROLS.pendingHeadlineEn),
+    pendingHeadlineUr: str(src.pendingHeadlineUr, DEFAULT_APPOINTMENT_CONTROLS.pendingHeadlineUr),
+    pendingMessageEn: str(src.pendingMessageEn, DEFAULT_APPOINTMENT_CONTROLS.pendingMessageEn),
+    pendingMessageUr: str(src.pendingMessageUr, DEFAULT_APPOINTMENT_CONTROLS.pendingMessageUr),
+    pendingSlaEn: str(src.pendingSlaEn, DEFAULT_APPOINTMENT_CONTROLS.pendingSlaEn),
+    pendingSlaUr: str(src.pendingSlaUr, DEFAULT_APPOINTMENT_CONTROLS.pendingSlaUr),
+    expiredMessageEn: str(src.expiredMessageEn, DEFAULT_APPOINTMENT_CONTROLS.expiredMessageEn),
+    expiredMessageUr: str(src.expiredMessageUr, DEFAULT_APPOINTMENT_CONTROLS.expiredMessageUr),
+    quickDeclineReasons:
+      Array.isArray(src.quickDeclineReasons) && src.quickDeclineReasons.length > 0
+        ? src.quickDeclineReasons.map((x: unknown) => String(x || '').trim()).filter(Boolean).slice(0, 12)
+        : [...DEFAULT_QUICK_DECLINE_REASONS],
     sectionToggles,
     receiptConfig,
     tokenConfig: normalizeTokenConfig(src.tokenConfig),

@@ -42,7 +42,7 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
           <button
             type="button"
             onClick={() => reset()}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-navy-700 hover:bg-brand-navy-800 text-white text-xs font-bold transition-colors shadow-sm"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B4F9E] hover:bg-[#083c78] text-white text-xs font-bold transition-colors shadow-sm cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Try Again</span>

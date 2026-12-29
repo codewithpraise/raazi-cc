@@ -244,12 +244,11 @@ function ServicesDirectoryInner({ locale, services }: ServicesDirectoryClientPro
         )}
 
         {/* Diagnostic Laboratory Spotlight Banner */}
-        <div className="mb-8 p-6 rounded-3xl bg-gradient-to-r from-blue-900 via-brand-blue-900 to-indigo-950 text-white shadow-md relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="mb-8 p-6 rounded-2xl bg-[#052E5C] text-white border border-[#0B4F9E]/40 relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="relative z-10 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 py-0.5 px-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-bold text-sky-200 mb-2.5">
-              <Activity className="w-3.5 h-3.5" />
-              <span>{isUrdu ? 'آفیشل پیتھالوجی ٹیرف اور ٹیکنالوجی ۲۰۲۶' : 'Official Diagnostic Tariff & Analyzers 2026'}</span>
-            </div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.09em] text-sky-300 mb-2">
+              {isUrdu ? 'آفیشل پیتھالوجی ٹیرف اور ٹیکنالوجی ۲۰۲۶' : 'Official Diagnostic Tariff & Analyzers 2026'}
+            </p>
             <h2 className={cn('text-xl sm:text-2xl font-bold tracking-tight', isUrdu && 'font-urdu-heading')}>
               {isUrdu ? '۳۴۹ پیتھالوجی ٹیسٹ، رعایتی فیس اور رپورٹنگ اوقات (TAT)' : 'Search 349 Pathology Tests, Rates & Turnaround Times (TAT)'}
             </h2>

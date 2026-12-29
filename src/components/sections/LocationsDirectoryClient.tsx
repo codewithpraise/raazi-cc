@@ -93,8 +93,8 @@ export function LocationsDirectoryClient({ locale }: LocationsDirectoryClientPro
     <div className="bg-[#FAFAF7] dark:bg-[#09090C] text-neutral-900 dark:text-zinc-100 min-h-screen pt-3 pb-12 sm:pt-4 sm:pb-16 border-b border-[#E4E8EE] dark:border-zinc-800">
       <div className="container-site">
         
-        {/* Main Campus Hero Banner (Simplified per GG.4) */}
-        <div className="mb-6 sm:mb-8 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#052E5C] via-[#0B4F9E] to-[#052E5C] text-white shadow-xl relative overflow-hidden">
+        {/* Main Campus Hero Banner */}
+        <div className="mb-6 sm:mb-8 p-6 sm:p-8 rounded-2xl bg-[#052E5C] text-white border border-[#0B4F9E]/40 relative overflow-hidden">
           <div className="relative z-10 max-w-3xl">
             <h1 className={cn('text-2xl sm:text-4xl font-extrabold tracking-tight', isUrdu ? 'font-urdu-heading text-2xl sm:text-3xl leading-[1.6]' : 'font-heading')}>
               {isUrdu ? 'الخدمت رازی ہسپتال (مرکزی کیمپس)' : 'Alkhidmat Raazi Hospital (Main Campus)'}

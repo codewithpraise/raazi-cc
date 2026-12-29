@@ -75,6 +75,7 @@ import { ClinicDelayModal } from '@/components/appointments/ClinicDelayModal'
 import { ShiftHandoverModal } from '@/components/appointments/ShiftHandoverModal'
 import { DEFAULT_BUILDINGS, type BuildingTokenConfig, type ClinicDelayNotice } from '@/lib/appointments/buildings-types'
 import { ACCESSIBILITY_OPTIONS, PRIORITY_REASON_OPTIONS } from '@/lib/appointments/patient-helpers'
+import { formatRelativeMinutes } from '@/lib/appointments/acceptance-notifications'
 import {
   exportAppointmentsManifestPdf,
   exportHospitalReceiptSlipsPdf,
@@ -258,6 +259,7 @@ function StaffAppointmentsPortalContent() {
     checkedIn: number
     confirmed: number
     pending: number
+    expired?: number
     needsReschedule: number
     declined: number
     noShow: number
@@ -277,7 +279,7 @@ function StaffAppointmentsPortalContent() {
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [highlightedRef, setHighlightedRef] = useState<string | null>(null)
-  const [confirmationToast, setConfirmationToast] = useState<{ message: string; ref: string } | null>(null)
+  const [confirmationToast, setConfirmationToast] = useState<{ message: string; ref: string; waUrl?: string } | null>(null)
   const [actionErrorToast, setActionErrorToast] = useState<string | null>(null)
   const [batchConfirming, setBatchConfirming] = useState<boolean>(false)
 
@@ -1350,24 +1352,31 @@ function StaffAppointmentsPortalContent() {
         setPendingTotal((prev) => Math.max(0, prev - 1))
       }
 
+      // Merge server-returned appointment (captures newly issued token_number / receipt_number / visit_number / accepted_at!)
+      const serverAppt = data.appointment && typeof data.appointment === 'object' ? data.appointment : null
+      const issuedTok: string | null =
+        (typeof data.issuedTokenNumber === 'string' && data.issuedTokenNumber.trim()) ||
+        (serverAppt && typeof serverAppt.token_number === 'string' && serverAppt.token_number.trim()) ||
+        null
+
       setRoster((prev) => {
         const exists = prev.some((a) => a.id === appointmentId)
         if (exists) {
-          return prev.map((a) => (a.id === appointmentId ? { ...a, status: newStatus } : a))
+          return prev.map((a) =>
+            a.id === appointmentId ? { ...a, ...(serverAppt || {}), status: newStatus } : a
+          )
         }
         if (target) {
-          return [{ ...target, status: newStatus }, ...prev]
+          return [{ ...target, ...(serverAppt || {}), status: newStatus }, ...prev]
         }
         return prev
       })
 
-      // When confirming an appointment, ensure it is immediately visible in the table below
+      // When accepting a pending request, immediately show the newly issued Token # + 1-click WhatsApp share
       if (action === 'confirm' && target) {
-        // Automatically switch date if on a different date so the user immediately sees it
         if (date !== target.appointment_date && date !== 'all') {
           setDate(target.appointment_date)
         }
-        // If user was filtering by pending, reset to 'all' so confirmed item is visible
         if (statusFilter === 'pending_confirmation') {
           setStatusFilter('all')
         }
@@ -1377,11 +1386,15 @@ function StaffAppointmentsPortalContent() {
         setHighlightedRef(target.public_reference)
         setTimeout(() => setHighlightedRef(null), 8000)
 
+        const updatedTarget = { ...target, ...(serverAppt || {}), status: 'confirmed' }
         setConfirmationToast({
-          message: `Appointment ${target.public_reference} (${target.patient_name}) verified & confirmed! Active roster switched to ${target.appointment_date}.`,
+          message: issuedTok
+            ? `Accepted! Token #${issuedTok} issued for ${target.patient_name} (${target.public_reference}).`
+            : `Appointment ${target.public_reference} (${target.patient_name}) accepted & confirmed!`,
           ref: target.public_reference,
+          waUrl: getWhatsAppUrl(updatedTarget),
         })
-        setTimeout(() => setConfirmationToast(null), 8000)
+        setTimeout(() => setConfirmationToast(null), 10000)
       }
 
       await fetchRoster()
@@ -1590,18 +1603,13 @@ function StaffAppointmentsPortalContent() {
     setStatusFilter('all')
   }
 
-  // Generate OPD Token Code (e.g. OPD-CARD-9842)
+  // Display real server-issued Token # ONLY once accepted (never fabricate tokens for pending/expired requests)
   function getOpdTokenDisplay(appt: RosterAppointment, _index?: number) {
-    if (appt.token_number) return appt.token_number
-    const deptPrefix = (appt.department_name_snapshot || 'OPD')
-      .replace(/[^A-Za-z]/g, '')
-      .slice(0, 4)
-      .toUpperCase() || 'OPD'
-    const suffix = (appt.public_reference || '')
-      .replace(/[^A-Za-z0-9]/g, '')
-      .slice(-4)
-      .toUpperCase()
-    return `OPD-${deptPrefix}-${suffix}`
+    if (['pending_confirmation', 'expired', 'rejected', 'cancelled_by_patient', 'cancelled_by_staff', 'rescheduled'].includes(appt.status)) {
+      return appt.status === 'expired' ? 'Expired' : appt.status === 'rejected' ? 'Declined' : 'Pending'
+    }
+    if (appt.token_number && String(appt.token_number).trim() !== '') return String(appt.token_number).trim()
+    return 'Issued'
   }
 
   // Format clean friendly date avoiding raw UTC strings
@@ -1683,6 +1691,7 @@ function StaffAppointmentsPortalContent() {
   const reschedulingCount = dayStats ? dayStats.needsReschedule : roster.filter((a) => a.status === 'needs_rescheduling').length
   const rejectedCount = dayStats ? dayStats.declined : roster.filter((a) => a.status === 'rejected').length
   const noShowCount = dayStats ? dayStats.noShow : roster.filter((a) => a.status === 'no_show').length
+  const expiredCount = dayStats && typeof dayStats.expired === 'number' ? dayStats.expired : roster.filter((a) => a.status === 'expired').length
 
   // Print Daily Operational Sheet
   function handlePrintRoster() {
@@ -1693,10 +1702,11 @@ function StaffAppointmentsPortalContent() {
 
   // Helper: WhatsApp Link Generator
   function getWhatsAppUrl(appt: RosterAppointment) {
-    const cleanPhone = appt.patient_phone_e164.replace(/[^0-9]/g, '')
+    const cleanPhone = String(appt.patient_phone_e164 || '').replace(/[^0-9]/g, '')
     const timeFormatted = formatTime(appt.start_time)
+    const hasIssuedTok = Boolean(appt.token_number) && !['pending_confirmation', 'expired', 'rejected', 'cancelled_by_patient', 'cancelled_by_staff'].includes(appt.status)
     const text = encodeURIComponent(
-      `السلام علیکم / Greetings,\nAlkhidmat Raazi Hospital Rawalpindi OPD Desk:\n\nDear ${appt.patient_name}, regarding your appointment with ${appt.doctor_name_snapshot} (${appt.department_name_snapshot}) on ${appt.appointment_date} at ${timeFormatted}.\n\nReference: ${appt.public_reference}\nRoom: ${appt.room_number || 'OPD Consultation Room'}\nStatus: ${appt.status.replace(/_/g, ' ').toUpperCase()}\n\nPlease report to the reception desk 10 minutes prior. For assistance call 051-111-122-333.`
+      `السلام علیکم / Greetings,\nAlkhidmat Raazi Hospital Rawalpindi OPD Desk:\n\nDear ${appt.patient_name}, regarding your appointment with ${appt.doctor_name_snapshot} (${appt.department_name_snapshot}) on ${appt.appointment_date} at ${timeFormatted}.\n\n${hasIssuedTok ? `Official Token #: *${appt.token_number}*\n` : 'Status: Pending Review (No token issued yet)\n'}Reference: ${appt.public_reference}\nRoom: ${appt.room_number || 'OPD Consultation Room'}\nStatus: ${appt.status.replace(/_/g, ' ').toUpperCase()}\n\n${hasIssuedTok ? 'Please report to the reception desk 15 minutes prior.' : 'Please wait for acceptance confirmation before visiting.'} Helpline: 051-111-122-333.`
     )
     return `https://wa.me/${cleanPhone}?text=${text}`
   }
@@ -2299,7 +2309,7 @@ function StaffAppointmentsPortalContent() {
               </div>
 
               {/* Metrics Counters (Clicking filters to that status) */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 mb-6 print:hidden">
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-6 print:hidden">
                 <button
                   type="button"
                   onClick={() => setStatusFilter('all')}
@@ -2425,6 +2435,24 @@ function StaffAppointmentsPortalContent() {
                     {noShowCount}
                   </span>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter((prev) => prev === 'expired' ? 'all' : 'expired')}
+                  className={cn(
+                    'p-3.5 rounded-2xl border text-start transition-all cursor-pointer',
+                    statusFilter === 'expired'
+                      ? 'bg-slate-700 text-white border-slate-700 shadow-md'
+                      : 'bg-white dark:bg-[#121215] border-neutral-200 dark:border-zinc-800 hover:border-slate-400'
+                  )}
+                >
+                  <span className={cn('text-xs block font-semibold', statusFilter === 'expired' ? 'text-slate-200' : 'text-slate-500 dark:text-zinc-400')}>
+                    Expired
+                  </span>
+                  <span className={cn('text-2xl font-extrabold mt-1 block', statusFilter === 'expired' ? 'text-white' : 'text-slate-500 dark:text-zinc-400')}>
+                    {expiredCount}
+                  </span>
+                </button>
               </div>
 
               {/* LIVE QUEUE CALLING & CAPACITY HUD */}
@@ -2467,18 +2495,31 @@ function StaffAppointmentsPortalContent() {
 
               {/* LIVE CONFIRMATION ALERT BANNER */}
               {confirmationToast && (
-                <div className="mb-4 p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400 dark:border-emerald-600 text-emerald-900 dark:text-emerald-200 text-xs font-semibold flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2 duration-300 shadow-xs print:hidden">
+                <div className="mb-4 p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400 dark:border-emerald-600 text-emerald-900 dark:text-emerald-200 text-xs font-semibold flex flex-wrap items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2 duration-300 shadow-xs print:hidden">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>{confirmationToast.message}</span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmationToast(null)}
-                    className="text-emerald-700 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-white px-2 py-0.5 rounded-md text-xs cursor-pointer"
-                  >
-                    ✕
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {confirmationToast.waUrl && (
+                      <a
+                        href={confirmationToast.waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1"
+                      >
+                        <MessageSquare className="h-3 w-3" />
+                        <span>Send via WhatsApp</span>
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setConfirmationToast(null)}
+                      className="text-emerald-700 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-white px-2 py-0.5 rounded-md text-xs cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  </div>
                 </div>
               )}
 
@@ -2500,7 +2541,7 @@ function StaffAppointmentsPortalContent() {
                           </span>
                         </div>
                         <span className="text-[11px] text-amber-800 dark:text-amber-400 block mt-0.5">
-                          Submitted by patients on public booking portal — review and confirm to issue verified OPD tokens
+                          No Token # exists until staff accepts — requests auto-expire once the booked slot time passes
                         </span>
                       </div>
                     </div>
@@ -2513,7 +2554,7 @@ function StaffAppointmentsPortalContent() {
                         className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        <span>{batchConfirming ? 'Confirming...' : `Confirm All (${upcomingPending.length})`}</span>
+                        <span>{batchConfirming ? 'Issuing Tokens...' : `Accept All & Issue Tokens (${upcomingPending.length})`}</span>
                       </button>
                       <button
                         type="button"
@@ -2530,7 +2571,9 @@ function StaffAppointmentsPortalContent() {
                   </div>
 
                   <div className="space-y-2">
-                    {upcomingPending.slice(0, 3).map((item) => (
+                    {upcomingPending.slice(0, 3).map((item) => {
+                      const rel = formatRelativeMinutes(item.start_time)
+                      return (
                       <div
                         key={item.id}
                         className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-amber-200 dark:border-amber-900/50 flex flex-wrap items-center justify-between gap-3 text-xs shadow-xs"
@@ -2539,6 +2582,16 @@ function StaffAppointmentsPortalContent() {
                           <span className="font-mono font-bold text-neutral-900 dark:text-zinc-100 bg-neutral-100 dark:bg-zinc-800 px-2 py-0.5 rounded text-[11px]">
                             {item.public_reference}
                           </span>
+                          {rel.label && (
+                            <span className={cn(
+                              'px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums',
+                              rel.urgent
+                                ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
+                                : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                            )}>
+                              {rel.label}
+                            </span>
+                          )}
                           <span className="font-bold text-neutral-900 dark:text-zinc-100 text-sm">
                             {item.patient_name}
                           </span>
@@ -2559,7 +2612,7 @@ function StaffAppointmentsPortalContent() {
                             disabled={actionLoading === `${item.id}:confirm`}
                             className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition-colors shadow-xs cursor-pointer"
                           >
-                            {actionLoading === `${item.id}:confirm` ? 'Confirming...' : 'Confirm Now'}
+                            {actionLoading === `${item.id}:confirm` ? 'Issuing Token...' : 'Accept & Issue Token'}
                           </button>
                           <button
                             type="button"
@@ -2586,7 +2639,8 @@ function StaffAppointmentsPortalContent() {
                           </button>
                         </div>
                       </div>
-                    ))}
+                    )
+                    })}
                     {upcomingPending.length > 3 && (
                       <div className="text-center pt-1 text-[11px] text-amber-700 dark:text-amber-400 font-semibold">
                         + {upcomingPending.length - 3} more pending requests in queue
@@ -2822,8 +2876,15 @@ function StaffAppointmentsPortalContent() {
                                   <button
                                     type="button"
                                     onClick={() => setTokenModalAppt(appt)}
-                                    className="font-mono font-bold text-xs px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-zinc-800 text-neutral-900 dark:text-zinc-100 hover:bg-[#0B4F9E] hover:text-white transition-colors"
-                                    title="View Digital OPD Token"
+                                    className={cn(
+                                      'font-mono font-bold text-xs px-2 py-0.5 rounded-md transition-colors cursor-pointer',
+                                      appt.status === 'pending_confirmation'
+                                        ? 'bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-700'
+                                        : appt.status === 'expired'
+                                          ? 'bg-slate-100 dark:bg-zinc-800 text-slate-500 border border-slate-300/60'
+                                          : 'bg-neutral-100 dark:bg-zinc-800 text-neutral-900 dark:text-zinc-100 hover:bg-[#0B4F9E] hover:text-white'
+                                    )}
+                                    title={appt.status === 'pending_confirmation' ? 'No token issued yet — click to review request' : 'View Digital OPD Token'}
                                   >
                                     {tokenBadge}
                                   </button>
@@ -2937,6 +2998,8 @@ function StaffAppointmentsPortalContent() {
                                       ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300'
                                       : appt.status === 'rejected'
                                       ? 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300'
+                                      : appt.status === 'expired'
+                                      ? 'bg-slate-100 text-slate-700 border border-slate-300 dark:bg-zinc-800 dark:text-zinc-300'
                                       : appt.status === 'no_show'
                                       ? 'bg-neutral-100 text-neutral-600 dark:bg-zinc-800 dark:text-zinc-400'
                                       : 'bg-neutral-100 text-neutral-600 dark:bg-zinc-800 dark:text-zinc-400'
@@ -2961,9 +3024,9 @@ function StaffAppointmentsPortalContent() {
                                       <button
                                         onClick={() => handleStaffAction(appt.id, 'confirm', appt)}
                                         disabled={actionLoading === `${appt.id}:confirm`}
-                                        className="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold hover:bg-blue-700 transition-colors shadow-2xs cursor-pointer"
+                                        className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition-colors shadow-2xs cursor-pointer"
                                       >
-                                        Confirm
+                                        {actionLoading === `${appt.id}:confirm` ? 'Issuing...' : 'Accept & Issue'}
                                       </button>
                                       <button
                                         onClick={() => {
@@ -5135,9 +5198,9 @@ function StaffAppointmentsPortalContent() {
                           handleStaffAction(insightsModalAppt.id, 'confirm', insightsModalAppt)
                           setInsightsModalAppt(null)
                         }}
-                        className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-colors shadow-sm cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-colors shadow-sm cursor-pointer"
                       >
-                        Confirm Request
+                        Accept &amp; Issue Token
                       </button>
                     )}
 
