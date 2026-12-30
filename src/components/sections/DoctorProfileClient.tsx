@@ -251,9 +251,15 @@ export function DoctorProfileClient({
                         {locationText}
                       </span>
                       {doctor.blockCode === 'R-11' && (
-                        <span className={cn('block text-[11px] text-amber-600 dark:text-amber-400 font-medium mt-1 italic', isUrdu && 'font-urdu text-[11px]')}>
-                          {isUrdu ? 'آر ۱۱ الخدمت رازی ہسپتال کی عمارت ہے۔ گوگل میپس پر اندراج کا عمل جاری ہے۔' : 'R-11 is a Raazi Hospital building. Google Maps listing pending.'}
-                        </span>
+                        <a
+                          href="https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={cn('inline-flex items-center gap-1 text-[11px] text-[#0B4F9E] dark:text-sky-400 font-semibold mt-1 hover:underline', isUrdu && 'font-urdu text-[11px]')}
+                        >
+                          <span>{isUrdu ? 'گوگل میپس پر رازی ۱۱ (آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ) دیکھیں' : 'Open R-11 (Oncology Department & General Ward) in Google Maps'}</span>
+                          <ChevronRight className={cn('h-3 w-3', isRTL && 'rotate-180')} />
+                        </a>
                       )}
                       {blockRoomText && (
                         <div className="mt-1">
@@ -384,9 +390,15 @@ export function DoctorProfileClient({
                   </span>
                 </div>
                 {doctor.blockCode === 'R-11' && (
-                  <p className={cn('text-[11px] text-amber-600 dark:text-amber-400 font-medium italic', isUrdu && 'font-urdu text-[11px]')}>
-                    {isUrdu ? 'آر ۱۱ الخدمت رازی ہسپتال کی عمارت ہے۔ گوگل میپس پر اندراج کا عمل جاری ہے۔' : 'R-11 is a Raazi Hospital building. Google Maps listing pending.'}
-                  </p>
+                  <a
+                    href="https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn('text-[11px] text-[#0B4F9E] dark:text-sky-400 font-semibold hover:underline inline-flex items-center gap-1', isUrdu && 'font-urdu text-[11px]')}
+                  >
+                    <span>{isUrdu ? 'گوگل میپس پر رازی ۱۱ (آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ) کا راستہ دیکھیں' : 'Open R-11 (Oncology Department & General Ward) on Google Maps'}</span>
+                    <ChevronRight className={cn('h-3 w-3', isRTL && 'rotate-180')} />
+                  </a>
                 )}
                 <Link
                   href={localizedHref('/locations')}

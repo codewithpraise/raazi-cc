@@ -8,8 +8,7 @@
  *
  * HARD RULES COMPLIANCE:
  * - No invented room numbers, suites, or floor schemas.
- * - Only official R-# campus block codes.
- * - R-11 is marked "Location to be confirmed" with directions disabled.
+ * - Only official R-# campus block codes with verified Google Maps URLs.
  */
 
 export interface CampusBlock {
@@ -215,17 +214,17 @@ export const CAMPUS_BLOCKS: CampusBlock[] = [
   {
     id: 'block-r11',
     code: 'R-11',
-    nameEn: 'Al-Khidmat Raazi Hospital Raazi 11',
-    nameUr: 'الخدمت رازی ہسپتال رازی ۱۱',
-    descEn: 'Raazi Hospital R-11 building housing specialist outpatient clinics. Google Maps listing pending.',
-    descUr: 'الخدمت رازی ہسپتال بلڈنگ رازی ۱۱۔ گوگل میپس لسٹنگ کا عمل جاری ہے۔',
-    mapsUrl: '',
-    addressEn: 'Raazi 11, Satellite Town, Rawalpindi (Google Maps listing pending)',
-    addressUr: 'رازی ۱۱، سیٹلائٹ ٹاؤن، راولپنڈی (گوگل میپس لسٹنگ زیر تکمیل)',
+    nameEn: 'Al-Khidmat Raazi Hospital Raazi 11 — Oncology Department & General Ward',
+    nameUr: 'الخدمت رازی ہسپتال رازی ۱۱ — آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ',
+    descEn: 'Oncology Department and General Ward at Alkhidmat Raazi Hospital Raazi 11, alongside specialist outpatient clinics.',
+    descUr: 'الخدمت رازی ہسپتال رازی ۱۱ میں آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ سمیت ماہرین کی او پی ڈی کلینکس دستیاب ہیں۔',
+    mapsUrl: 'https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A',
+    addressEn: 'Raazi 11 (Oncology Department & General Ward), Satellite Town, Rawalpindi',
+    addressUr: 'رازی ۱۱ (آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ)، سیٹلائٹ ٹاؤن، راولپنڈی',
     phone: '051-111-122-333',
-    categoryEn: 'Hospital Building (Maps Pending)',
-    categoryUr: 'ہسپتال بلڈنگ (میپ زیر تکمیل)',
-    isConfirmed: false,
+    categoryEn: 'Oncology Department & General Ward',
+    categoryUr: 'آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ',
+    isConfirmed: true,
     imageUrl: null,
   },
 ]

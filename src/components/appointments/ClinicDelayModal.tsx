@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { AlertTriangle, Clock, X, Copy, CheckCircle2, Radio, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { safeApiFetch, getStaffAuthBearerHeaders } from '@/lib/api-client'
@@ -34,6 +34,15 @@ export function ClinicDelayModal({
   const [saving, setSaving] = useState(false)
   const [copied, setCopied] = useState(false)
   const [err, setErr] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
 
   if (!open) return null
 
@@ -84,19 +93,35 @@ export function ClinicDelayModal({
   } ${messageEn ? messageEn + ' ' : ''}Thank you for your patience. Helpline: 051-111-122-333`
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="w-full max-w-xl rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-zinc-800 shadow-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-neutral-200 dark:border-zinc-800 flex items-center justify-between">
+    <div
+      className="fixed inset-0 z-[9999] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto overscroll-contain"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Broadcast Delay or Clinic Alert"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div
+        className="w-full max-w-xl max-h-[calc(100dvh-3rem)] flex flex-col rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-zinc-800 shadow-2xl overflow-hidden my-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="shrink-0 px-5 py-4 border-b border-neutral-200 dark:border-zinc-800 flex items-center justify-between bg-neutral-50/95 dark:bg-zinc-900/95">
           <div className="flex items-center gap-2 text-sm font-extrabold text-neutral-900 dark:text-white">
-            <Radio className="w-4 h-4 text-amber-500 animate-pulse" />
+            <Radio className="w-4 h-4 text-amber-500" />
             <span>Broadcast Delay / Clinic Alert</span>
           </div>
-          <button type="button" onClick={onClose} className="p-1 text-neutral-400 hover:text-neutral-700 cursor-pointer">
-            <X className="w-4 h-4" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close delay alert modal"
+            className="p-2 rounded-lg text-neutral-500 hover:text-neutral-900 dark:text-zinc-400 dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-5 space-y-4 text-xs max-h-[80vh] overflow-y-auto">
+        <div className="p-5 space-y-4 text-xs flex-1 overflow-y-auto">
           <p className="text-neutral-500 dark:text-zinc-400">
             Immediately displays on <strong>waiting-room TV screens</strong> and the <strong>online appointments page</strong> in English &amp; Urdu.
           </p>
@@ -222,6 +247,16 @@ export function ClinicDelayModal({
               ))}
             </div>
           )}
+
+          <div className="pt-3 border-t border-neutral-200 dark:border-zinc-800 flex justify-start">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-200 font-semibold cursor-pointer hover:bg-neutral-50 dark:hover:bg-zinc-800"
+            >
+              Close
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -179,7 +179,7 @@ function getDefaultBuildingsPhp() {
         ['code' => 'R-6', 'prefix' => 'R6', 'nameEn' => 'Al-Khidmat Raazi Hospital Surgical Block', 'nameUr' => 'الخدمت رازی ہسپتال سرجیکل بلاک', 'categoryEn' => 'Surgical Complex (50-Bed)', 'categoryUr' => 'سرجیکل کمپلیکس', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-6 Surgical Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 38, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['General & Laparoscopic Surgery', 'Cardiology & Interventional Cardiology', 'Orthopaedics & Trauma Surgery', 'Ear, Nose & Throat (ENT) Surgery', 'Radiology & Diagnostic Imaging', 'Emergency & Outpatient Services']],
         ['code' => 'R-9', 'prefix' => 'R9', 'nameEn' => 'Poly Clinic & Diagnostic Collection Center', 'nameUr' => 'پولی کلینک و تشخیصی کلیکشن سینٹر', 'categoryEn' => 'Polyclinic & Lab Collection (Daniyal Plaza)', 'categoryUr' => 'پولی کلینک و لیب کلیکشن', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-9 Polyclinic Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 39, 'addressEn' => 'Daniyal Plaza, Chandni Chowk, Rawalpindi', 'addressUr' => 'دانیال پلازہ، چاندنی چوک، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/Lkq2Vwf9GNY4zKgH9?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['General Medicine & Allied', 'Anaesthesiology & Pain Medicine', 'Dermatology & Cosmetology', 'Gastroenterology & Hepatology', 'Nephrology & Dialysis Unit', 'Neurosurgery & Spine Center', 'Rheumatology & Autoimmune Disorders', 'Urology & Renal Transplantation', 'Neurology & Stroke Care', 'Plastic & Reconstructive Surgery', 'Pulmonology & Respiratory Medicine']],
         ['code' => 'R-10', 'prefix' => 'R10', 'nameEn' => 'Alkhidmat Raazi Children Hospital', 'nameUr' => 'الخدمت رازی اطفال ہسپتال', 'categoryEn' => 'Children Hospital (24/7)', 'categoryUr' => 'اطفال ہسپتال (۲۴/۷)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-10 Peads Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 28, 'addressEn' => 'Chandni Chowk, Block B, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، بلاک بی، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/LjqDb9KhNEmRjM377?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['Pediatrics & Neonatal Intensive Care (NICU)', 'Pediatric Surgery', 'Physiotherapy & Rehabilitation', 'Urology & Renal Transplantation', 'Orthopaedics & Trauma Surgery', 'Emergency & Outpatient Services', 'Clinical Psychology & Behavioral Sciences', 'Psychiatry & Mental Health']],
-        ['code' => 'R-11', 'prefix' => 'R11', 'nameEn' => 'Al-Khidmat Raazi Hospital Raazi 11', 'nameUr' => 'الخدمت رازی ہسپتال رازی ۱۱', 'categoryEn' => 'Hospital Building (Maps Pending)', 'categoryUr' => 'ہسپتال بلڈنگ (میپ زیر تکمیل)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-11 Desk', 'hasEmergency247' => false, 'isConfirmed' => false, 'isCustom' => false, 'doctorCountSeed' => 3, 'addressEn' => 'Raazi 11, Satellite Town, Rawalpindi (Google Maps listing pending)', 'addressUr' => 'رازی ۱۱، سیٹلائٹ ٹاؤن، راولپنڈی (گوگل میپس لسٹنگ زیر تکمیل)', 'phone' => '051-111-122-333', 'mapsUrl' => '', 'wheelchairAccess' => true, 'departments' => ['Audiology & Speech Therapy', 'Nephrology & Dialysis Unit', 'Medical Oncology & Cancer Care']],
+        ['code' => 'R-11', 'prefix' => 'R11', 'nameEn' => 'Al-Khidmat Raazi Hospital Raazi 11 — Oncology Department & General Ward', 'nameUr' => 'الخدمت رازی ہسپتال رازی ۱۱ — آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ', 'categoryEn' => 'Oncology Department & General Ward', 'categoryUr' => 'آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-11 Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 3, 'addressEn' => 'Raazi 11 (Oncology Department & General Ward), Satellite Town, Rawalpindi', 'addressUr' => 'رازی ۱۱ (آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ)، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A', 'wheelchairAccess' => true, 'departments' => ['Medical Oncology & Cancer Care', 'Audiology & Speech Therapy', 'Nephrology & Dialysis Unit']],
     ];
 }
 
@@ -302,14 +302,45 @@ function normalizeTokenConfigPhp($raw) {
         }
         $syncedNames = array_map(function($dc) { return $dc['nameEn']; }, $deptConfigs);
         $mapsUrl = $safeUrlPhp($rb['mapsUrl'] ?? '', $db['mapsUrl'] ?? '');
+        $bNameEn = trim((string)($rb['nameEn'] ?? ($db['nameEn'] ?? $code)));
+        $bNameUr = trim((string)($rb['nameUr'] ?? ($db['nameUr'] ?? $code)));
+        $bCategoryEn = trim((string)($rb['categoryEn'] ?? ($db['categoryEn'] ?? 'Hospital Building')));
+        $bCategoryUr = trim((string)($rb['categoryUr'] ?? ($db['categoryUr'] ?? '')));
+        $bAddressEn = trim((string)($rb['addressEn'] ?? ($db['addressEn'] ?? '')));
+        $bAddressUr = trim((string)($rb['addressUr'] ?? ($db['addressUr'] ?? '')));
+        $bIsConfirmed = array_key_exists('isConfirmed', $rb) ? (bool)$rb['isConfirmed'] : ($mapsUrl !== '' || ($db ? (bool)$db['isConfirmed'] : true));
+        if ($code === 'R-11') {
+            if ($mapsUrl === '' || strpos($mapsUrl, 'K2iTy2GYaCPRfqNNA') !== false) {
+                $mapsUrl = 'https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A';
+            }
+            $bIsConfirmed = true;
+            if ($bNameEn === '' || strcasecmp($bNameEn, 'Al-Khidmat Raazi Hospital Raazi 11') === 0 || stripos($bNameEn, 'Audiology Clinic') !== false) {
+                $bNameEn = 'Al-Khidmat Raazi Hospital Raazi 11 — Oncology Department & General Ward';
+            }
+            if ($bNameUr === '' || $bNameUr === 'الخدمت رازی ہسپتال رازی ۱۱' || strpos($bNameUr, 'آڈیولوجی کلینک') !== false) {
+                $bNameUr = 'الخدمت رازی ہسپتال رازی ۱۱ — آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ';
+            }
+            if (stripos($bCategoryEn, 'Maps Pending') !== false || stripos($bCategoryEn, 'Outpatient Specialist Building') !== false || $bCategoryEn === '') {
+                $bCategoryEn = 'Oncology Department & General Ward';
+            }
+            if (strpos($bCategoryUr, 'میپ زیر تکمیل') !== false || strpos($bCategoryUr, 'اسپیشلسٹ او پی ڈی بلڈنگ') !== false || $bCategoryUr === '') {
+                $bCategoryUr = 'آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ';
+            }
+            if (stripos($bAddressEn, 'listing pending') !== false || $bAddressEn === 'Raazi 11, Satellite Town, Rawalpindi' || $bAddressEn === '') {
+                $bAddressEn = 'Raazi 11 (Oncology Department & General Ward), Satellite Town, Rawalpindi';
+            }
+            if (strpos($bAddressUr, 'لسٹنگ زیر تکمیل') !== false || $bAddressUr === 'رازی ۱۱، سیٹلائٹ ٹاؤن، راولپنڈی' || $bAddressUr === '') {
+                $bAddressUr = 'رازی ۱۱ (آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ)، سیٹلائٹ ٹاؤن، راولپنڈی';
+            }
+        }
 
         $buildings[] = [
             'code' => $code,
             'prefix' => $pfx !== '' ? $pfx : preg_replace('/[^A-Z0-9]/', '', $code),
-            'nameEn' => substr(trim((string)($rb['nameEn'] ?? ($db['nameEn'] ?? $code))), 0, 140),
-            'nameUr' => substr(trim((string)($rb['nameUr'] ?? ($db['nameUr'] ?? $code))), 0, 140),
-            'categoryEn' => substr(trim((string)($rb['categoryEn'] ?? ($db['categoryEn'] ?? 'Hospital Building'))), 0, 100),
-            'categoryUr' => substr(trim((string)($rb['categoryUr'] ?? ($db['categoryUr'] ?? ''))), 0, 100),
+            'nameEn' => substr($bNameEn, 0, 140),
+            'nameUr' => substr($bNameUr, 0, 140),
+            'categoryEn' => substr($bCategoryEn, 0, 100),
+            'categoryUr' => substr($bCategoryUr, 0, 100),
             'enabled' => array_key_exists('enabled', $rb) ? (bool)$rb['enabled'] : true,
             'bookingPaused' => array_key_exists('bookingPaused', $rb) ? (bool)$rb['bookingPaused'] : false,
             'pauseNoteEn' => substr(trim((string)($rb['pauseNoteEn'] ?? '')), 0, 260),
@@ -317,11 +348,11 @@ function normalizeTokenConfigPhp($raw) {
             'startNumber' => $bStart,
             'counterLabel' => substr(trim((string)($rb['counterLabel'] ?? ($db['counterLabel'] ?? ($code . ' Desk')))), 0, 64),
             'hasEmergency247' => array_key_exists('hasEmergency247', $rb) ? (bool)$rb['hasEmergency247'] : !empty($db['hasEmergency247']),
-            'isConfirmed' => array_key_exists('isConfirmed', $rb) ? (bool)$rb['isConfirmed'] : ($mapsUrl !== '' || ($db ? (bool)$db['isConfirmed'] : true)),
+            'isConfirmed' => $bIsConfirmed,
             'isCustom' => array_key_exists('isCustom', $rb) ? (bool)$rb['isCustom'] : ($db === null),
             'doctorCountSeed' => isset($rb['doctorCountSeed']) ? intval($rb['doctorCountSeed']) : intval($db['doctorCountSeed'] ?? 0),
-            'addressEn' => substr(trim((string)($rb['addressEn'] ?? ($db['addressEn'] ?? ''))), 0, 200),
-            'addressUr' => substr(trim((string)($rb['addressUr'] ?? ($db['addressUr'] ?? ''))), 0, 200),
+            'addressEn' => substr($bAddressEn, 0, 200),
+            'addressUr' => substr($bAddressUr, 0, 200),
             'phone' => substr(trim((string)($rb['phone'] ?? ($db['phone'] ?? '051-111-122-333'))), 0, 40),
             'mapsUrl' => $mapsUrl,
             'nearestGate' => substr(trim((string)($rb['nearestGate'] ?? '')), 0, 80),
@@ -3712,16 +3743,31 @@ if ($routeNoQuery === 'public/doctors') {
             || stripos($locNameRaw, 'R-11 Building') !== false
             || strcasecmp(trim($locNameRaw), 'Razi 11') === 0
             || strcasecmp(trim($locNameRaw), 'Raazi 11') === 0) {
-            $cleanDoc['displayLocationName'] = 'Al-Khidmat Raazi Hospital Raazi 11';
-            $cleanDoc['displayLocationNameUr'] = 'الخدمت رازی ہسپتال رازی ۱۱';
-            if (isset($cleanDoc['blockName']) && (stripos((string)$cleanDoc['blockName'], 'Audiology Clinic') !== false || stripos((string)$cleanDoc['blockName'], 'R-11 Building') !== false || stripos((string)$cleanDoc['blockName'], 'Razi 11') !== false)) {
-                $cleanDoc['blockName'] = 'Al-Khidmat Raazi Hospital Raazi 11';
+            $docSpecDept = (string)($cleanDoc['specialty'] ?? '') . ' ' . (string)($cleanDoc['department'] ?? '') . ' ' . (string)($cleanDoc['departmentName'] ?? '');
+            $isOncologyR11 = (stripos($docSpecDept, 'oncolog') !== false || stripos($docSpecDept, 'cancer') !== false);
+            $r11En = $isOncologyR11 ? 'Al-Khidmat Raazi Hospital Raazi 11 — Oncology Department & General Ward' : 'Al-Khidmat Raazi Hospital Raazi 11';
+            $r11Ur = $isOncologyR11 ? 'الخدمت رازی ہسپتال رازی ۱۱ — آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ' : 'الخدمت رازی ہسپتال رازی ۱۱';
+            $cleanDoc['displayLocationName'] = $r11En;
+            $cleanDoc['displayLocationNameUr'] = $r11Ur;
+            $cleanDoc['locationStatus'] = 'confirmed_mapped';
+            $cleanDoc['mapUrl'] = 'https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A';
+            if (isset($cleanDoc['blockName']) && ($isOncologyR11 || stripos((string)$cleanDoc['blockName'], 'Audiology Clinic') !== false || stripos((string)$cleanDoc['blockName'], 'R-11 Building') !== false || stripos((string)$cleanDoc['blockName'], 'Razi 11') !== false)) {
+                $cleanDoc['blockName'] = $r11En;
             }
-            if (isset($cleanDoc['locationBlockEn']) && (stripos((string)$cleanDoc['locationBlockEn'], 'Audiology Clinic') !== false || stripos((string)$cleanDoc['locationBlockEn'], 'Razi 11') !== false)) {
-                $cleanDoc['locationBlockEn'] = 'R-11 · Al-Khidmat Raazi Hospital Raazi 11';
+            if (isset($cleanDoc['blockNameUr']) && ($isOncologyR11 || strpos((string)$cleanDoc['blockNameUr'], 'آڈیولوجی کلینک') !== false || strpos((string)$cleanDoc['blockNameUr'], 'آر ۱۱ بلڈنگ') !== false)) {
+                $cleanDoc['blockNameUr'] = $r11Ur;
             }
-            if (isset($cleanDoc['locationEn']) && (stripos((string)$cleanDoc['locationEn'], 'Audiology Clinic') !== false || stripos((string)$cleanDoc['locationEn'], 'Razi 11') !== false)) {
-                $cleanDoc['locationEn'] = 'R-11 · Al-Khidmat Raazi Hospital Raazi 11';
+            if (isset($cleanDoc['locationBlockEn']) && ($isOncologyR11 || stripos((string)$cleanDoc['locationBlockEn'], 'Audiology Clinic') !== false || stripos((string)$cleanDoc['locationBlockEn'], 'Razi 11') !== false)) {
+                $cleanDoc['locationBlockEn'] = 'R-11 · ' . $r11En;
+            }
+            if (isset($cleanDoc['locationBlockUr']) && ($isOncologyR11 || strpos((string)$cleanDoc['locationBlockUr'], 'آڈیولوجی کلینک') !== false)) {
+                $cleanDoc['locationBlockUr'] = 'R-11 · ' . $r11Ur;
+            }
+            if (isset($cleanDoc['locationEn']) && ($isOncologyR11 || stripos((string)$cleanDoc['locationEn'], 'Audiology Clinic') !== false || stripos((string)$cleanDoc['locationEn'], 'Razi 11') !== false)) {
+                $cleanDoc['locationEn'] = 'R-11 · ' . $r11En;
+            }
+            if (isset($cleanDoc['locationUr']) && ($isOncologyR11 || strpos((string)$cleanDoc['locationUr'], 'آڈیولوجی کلینک') !== false)) {
+                $cleanDoc['locationUr'] = 'R-11 · ' . $r11Ur;
             }
         }
         if (empty($cleanDoc['mapUrl'])) {

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { X, Download, Printer, ClipboardList } from 'lucide-react'
 
 export interface ShiftRow {
@@ -44,6 +44,16 @@ export function ShiftHandoverModal({
   buildingFilter,
 }: ShiftHandoverModalProps) {
   const [notes, setNotes] = useState('')
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
   if (!open) return null
 
   const total = rows.length
@@ -93,19 +103,35 @@ export function ShiftHandoverModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 print:static print:bg-white print:p-0">
-      <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-zinc-800 shadow-2xl overflow-hidden print:border-0 print:shadow-none">
-        <div className="px-5 py-4 border-b border-neutral-200 dark:border-zinc-800 flex items-center justify-between print:hidden">
+    <div
+      className="fixed inset-0 z-[9999] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto overscroll-contain print:static print:bg-white print:p-0"
+      role="dialog"
+      aria-modal="true"
+      aria-label="End-of-Shift Handover and Reconciliation"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div
+        className="w-full max-w-2xl max-h-[calc(100dvh-3rem)] flex flex-col rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-zinc-800 shadow-2xl overflow-hidden my-auto print:max-h-none print:border-0 print:shadow-none"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="shrink-0 px-5 py-4 border-b border-neutral-200 dark:border-zinc-800 flex items-center justify-between bg-neutral-50/95 dark:bg-zinc-900/95 print:hidden">
           <div className="flex items-center gap-2 text-sm font-extrabold text-neutral-900 dark:text-white">
             <ClipboardList className="w-4 h-4 text-[#0B4F9E]" />
             <span>End-of-Shift Handover &amp; Reconciliation</span>
           </div>
-          <button type="button" onClick={onClose} className="p-1 text-neutral-400 hover:text-neutral-700 cursor-pointer">
-            <X className="w-4 h-4" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close shift summary"
+            className="p-2 rounded-lg text-neutral-500 hover:text-neutral-900 dark:text-zinc-400 dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-5 space-y-4 text-xs max-h-[82vh] overflow-y-auto print:max-h-none">
+        <div className="p-5 space-y-4 text-xs flex-1 overflow-y-auto print:max-h-none print:overflow-visible">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-neutral-200 dark:border-zinc-800">
             <div>
               <div className="font-bold text-sm text-neutral-900 dark:text-white">Alkhidmat Raazi Hospital — Shift Summary</div>
@@ -175,21 +201,30 @@ export function ShiftHandoverModal({
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 pt-2 print:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-neutral-200 dark:border-zinc-800 print:hidden">
             <button
               type="button"
-              onClick={exportCsv}
-              className="px-4 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-neutral-50 dark:hover:bg-zinc-800"
+              onClick={onClose}
+              className="px-4 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-200 font-semibold cursor-pointer hover:bg-neutral-50 dark:hover:bg-zinc-800"
             >
-              <Download className="w-3.5 h-3.5 text-emerald-600" /> Export CSV
+              Close
             </button>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="px-4 py-2 rounded-xl bg-[#0B4F9E] text-white font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#083c78]"
-            >
-              <Printer className="w-3.5 h-3.5" /> Print 1-Page Slip
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={exportCsv}
+                className="px-4 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-neutral-50 dark:hover:bg-zinc-800"
+              >
+                <Download className="w-3.5 h-3.5 text-emerald-600" /> Export CSV
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="px-4 py-2 rounded-xl bg-[#0B4F9E] text-white font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#083c78]"
+              >
+                <Printer className="w-3.5 h-3.5" /> Print 1-Page Slip
+              </button>
+            </div>
           </div>
         </div>
       </div>

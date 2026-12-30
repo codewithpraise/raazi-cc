@@ -254,7 +254,7 @@ function makeBuilding(
 
 /**
  * Authoritative default campus buildings grounded verbatim in src/lib/data/locations.ts
- * and the 151-doctor seed audit. Note: R-11 Google Maps link is intentionally empty until confirmed.
+ * and the 151-doctor seed audit. Includes the verified Raazi 11 (R-11) Google Maps listing.
  */
 export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
@@ -450,21 +450,21 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-11',
     prefix: 'R11',
-    nameEn: 'Al-Khidmat Raazi Hospital Raazi 11',
-    nameUr: 'الخدمت رازی ہسپتال رازی ۱۱',
-    categoryEn: 'Hospital Building (Maps Pending)',
-    categoryUr: 'ہسپتال بلڈنگ (میپ زیر تکمیل)',
+    nameEn: 'Al-Khidmat Raazi Hospital Raazi 11 — Oncology Department & General Ward',
+    nameUr: 'الخدمت رازی ہسپتال رازی ۱۱ — آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ',
+    categoryEn: 'Oncology Department & General Ward',
+    categoryUr: 'آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ',
     enabled: true,
     startNumber: 1,
     counterLabel: 'R-11 Desk',
     hasEmergency247: false,
-    isConfirmed: false,
+    isConfirmed: true,
     doctorCountSeed: 3,
-    addressEn: 'Raazi 11, Satellite Town, Rawalpindi (Google Maps listing pending)',
-    addressUr: 'رازی ۱۱، سیٹلائٹ ٹاؤن، راولپنڈی (گوگل میپس لسٹنگ زیر تکمیل)',
+    addressEn: 'Raazi 11 (Oncology Department & General Ward), Satellite Town, Rawalpindi',
+    addressUr: 'رازی ۱۱ (آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ)، سیٹلائٹ ٹاؤن، راولپنڈی',
     phone: '051-111-122-333',
-    mapsUrl: '',
-    departments: ['Audiology & Speech Therapy', 'Nephrology & Dialysis Unit', 'Medical Oncology & Cancer Care'],
+    mapsUrl: 'https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A',
+    departments: ['Medical Oncology & Cancer Care', 'Audiology & Speech Therapy', 'Nephrology & Dialysis Unit'],
   }),
 ]
 
@@ -609,15 +609,41 @@ export function normalizeTokenConfig(raw: any): TokenConfig {
       : []
     const deptConfigs = normalizeDeptConfigs(code, rb.departmentConfigs, legacyNames)
     const syncedNames = deptConfigs.map((d) => d.nameEn)
-    const mapsUrl = sanitizeSafeUrl(rb.mapsUrl, def?.mapsUrl ?? '')
+    let mapsUrl = sanitizeSafeUrl(rb.mapsUrl, def?.mapsUrl ?? '')
+    let nameEn = String(rb.nameEn || def?.nameEn || code).trim().slice(0, 140)
+    let nameUr = String(rb.nameUr || def?.nameUr || code).trim().slice(0, 140)
+    let categoryEn = String(rb.categoryEn || def?.categoryEn || 'Hospital Building').trim().slice(0, 100)
+    let categoryUr = String(rb.categoryUr || def?.categoryUr || '').trim().slice(0, 100)
+    let addressEn = String(rb.addressEn ?? def?.addressEn ?? '').trim().slice(0, 200)
+    let addressUr = String(rb.addressUr ?? def?.addressUr ?? '').trim().slice(0, 200)
+    let isConfirmed = typeof rb.isConfirmed === 'boolean' ? rb.isConfirmed : Boolean(mapsUrl || (def?.isConfirmed ?? true))
+
+    if (code === 'R-11') {
+      if (!mapsUrl || mapsUrl.includes('K2iTy2GYaCPRfqNNA')) mapsUrl = 'https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A'
+      isConfirmed = true
+      if (!nameEn || /^Al-Khidmat Raazi Hospital Raazi 11$/i.test(nameEn) || /audiology clinic/i.test(nameEn)) {
+        nameEn = 'Al-Khidmat Raazi Hospital Raazi 11 — Oncology Department & General Ward'
+      }
+      if (!nameUr || nameUr === 'الخدمت رازی ہسپتال رازی ۱۱' || nameUr.includes('آڈیولوجی کلینک')) {
+        nameUr = 'الخدمت رازی ہسپتال رازی ۱۱ — آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ'
+      }
+      if (/maps pending|outpatient specialist building/i.test(categoryEn) || !categoryEn) categoryEn = 'Oncology Department & General Ward'
+      if (categoryUr.includes('میپ زیر تکمیل') || categoryUr.includes('اسپیشلسٹ او پی ڈی بلڈنگ') || !categoryUr) categoryUr = 'آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ'
+      if (/listing pending/i.test(addressEn) || addressEn === 'Raazi 11, Satellite Town, Rawalpindi' || !addressEn) {
+        addressEn = 'Raazi 11 (Oncology Department & General Ward), Satellite Town, Rawalpindi'
+      }
+      if (addressUr.includes('لسٹنگ زیر تکمیل') || addressUr === 'رازی ۱۱، سیٹلائٹ ٹاؤن، راولپنڈی' || !addressUr) {
+        addressUr = 'رازی ۱۱ (آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ)، سیٹلائٹ ٹاؤن، راولپنڈی'
+      }
+    }
 
     buildings.push({
       code,
       prefix: cleanPrefix || code.replace(/[^A-Z0-9]/g, ''),
-      nameEn: String(rb.nameEn || def?.nameEn || code).trim().slice(0, 140),
-      nameUr: String(rb.nameUr || def?.nameUr || code).trim().slice(0, 140),
-      categoryEn: String(rb.categoryEn || def?.categoryEn || 'Hospital Building').trim().slice(0, 100),
-      categoryUr: String(rb.categoryUr || def?.categoryUr || '').trim().slice(0, 100),
+      nameEn,
+      nameUr,
+      categoryEn,
+      categoryUr,
       enabled: typeof rb.enabled === 'boolean' ? rb.enabled : true,
       bookingPaused: typeof rb.bookingPaused === 'boolean' ? rb.bookingPaused : false,
       pauseNoteEn: String(rb.pauseNoteEn || '').trim().slice(0, 260),
@@ -625,11 +651,11 @@ export function normalizeTokenConfig(raw: any): TokenConfig {
       startNumber: Number.isFinite(bStart) && bStart >= 1 && bStart <= 9999 ? Math.floor(bStart) : 1,
       counterLabel: String(rb.counterLabel || def?.counterLabel || `${code} Desk`).trim().slice(0, 64),
       hasEmergency247: typeof rb.hasEmergency247 === 'boolean' ? rb.hasEmergency247 : Boolean(def?.hasEmergency247),
-      isConfirmed: typeof rb.isConfirmed === 'boolean' ? rb.isConfirmed : Boolean(mapsUrl || (def?.isConfirmed ?? true)),
+      isConfirmed,
       isCustom: typeof rb.isCustom === 'boolean' ? rb.isCustom : !def,
       doctorCountSeed: typeof rb.doctorCountSeed === 'number' ? rb.doctorCountSeed : def?.doctorCountSeed ?? 0,
-      addressEn: String(rb.addressEn ?? def?.addressEn ?? '').trim().slice(0, 200),
-      addressUr: String(rb.addressUr ?? def?.addressUr ?? '').trim().slice(0, 200),
+      addressEn,
+      addressUr,
       phone: String(rb.phone ?? def?.phone ?? '051-111-122-333').trim().slice(0, 40),
       mapsUrl,
       nearestGate: String(rb.nearestGate || '').trim().slice(0, 80),

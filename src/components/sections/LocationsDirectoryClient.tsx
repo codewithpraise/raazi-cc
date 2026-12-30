@@ -329,11 +329,8 @@ export function LocationsDirectoryClient({ locale }: LocationsDirectoryClientPro
                           className="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 text-xs font-semibold flex items-center justify-center gap-2 cursor-not-allowed"
                         >
                           <Navigation className="w-3.5 h-3.5" />
-                          <span>{isUrdu ? 'گوگل میپس لسٹنگ زیر تکمیل' : 'Google Maps listing pending'}</span>
+                          <span>{isUrdu ? 'گوگل میپس لنک جلد شامل ہوگا' : 'Google Maps link coming soon'}</span>
                         </button>
-                        <p className={cn('text-[11px] text-amber-600 dark:text-amber-400 text-center font-medium italic', isUrdu && 'font-urdu text-[11px]')}>
-                          {isUrdu ? 'آر ۱۱ الخدمت رازی ہسپتال کی بلڈنگ ہے۔ گوگل میپس لسٹنگ کا عمل جاری ہے۔' : 'R-11 is a Raazi Hospital building. Google Maps listing pending.'}
-                        </p>
                       </div>
                     )}
                   </div>

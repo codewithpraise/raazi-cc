@@ -19,6 +19,7 @@ import {
   PlusCircle,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Stethoscope,
   Printer,
   QrCode,
@@ -187,8 +188,21 @@ function StaffAppointmentsPortalContent() {
   const [showDelayModal, setShowDelayModal] = useState(false)
   const [showHandoverModal, setShowHandoverModal] = useState(false)
   const [showShortcutsModal, setShowShortcutsModal] = useState(false)
+  const [openHeaderMenu, setOpenHeaderMenu] = useState<'alerts' | 'export' | null>(null)
+  const headerMenuRef = useRef<HTMLDivElement | null>(null)
   const [priorityPickerReason, setPriorityPickerReason] = useState('')
   const broadcastRef = useRef<BroadcastChannel | null>(null)
+
+  useEffect(() => {
+    if (!openHeaderMenu) return
+    const onDocClick = (e: MouseEvent) => {
+      if (headerMenuRef.current && !headerMenuRef.current.contains(e.target as Node)) {
+        setOpenHeaderMenu(null)
+      }
+    }
+    document.addEventListener('mousedown', onDocClick)
+    return () => document.removeEventListener('mousedown', onDocClick)
+  }, [openHeaderMenu])
 
   useEffect(() => {
     safeApiFetch('/api/appointments/controls')
@@ -206,6 +220,7 @@ function StaffAppointmentsPortalContent() {
       const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase()
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target as HTMLElement | null)?.isContentEditable
       if (e.key === 'Escape') {
+        setOpenHeaderMenu(null)
         setShowDelayModal(false)
         setShowHandoverModal(false)
         setShowShortcutsModal(false)
@@ -1861,157 +1876,190 @@ function StaffAppointmentsPortalContent() {
                   </h1>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {/* Schedule Manager link hidden from appointment portal; centralized in CMS */}
-
+                <div ref={headerMenuRef} className="flex flex-wrap items-center gap-2">
                   <button
+                    type="button"
                     onClick={() => {
+                      setOpenHeaderMenu(null)
                       setShowScannerModal(true)
                       setScannerError(null)
                       setScannerInputRef('')
                       setScannerTab('camera')
                     }}
-                    className="px-3.5 py-2 rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-[#0B4F9E] dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/40 text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-[#0B4F9E] hover:bg-[#083c78] text-white text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
                     title="Scan Patient OPD QR Code"
                   >
-                    <QrCode className="h-4 w-4 text-[#0B4F9E] dark:text-sky-400" />
-                    <span>Scan Patient QR</span>
+                    <QrCode className="h-4 w-4" />
+                    <span>Scan QR</span>
                   </button>
 
-                  <button
-                    onClick={() => {
-                      if (activeSessions.length > 0 && !driftSessionId) {
-                        setDriftSessionId(activeSessions[0]!.id)
-                      }
-                      setShowDriftModal(true)
-                      setDriftError(null)
-                      setDriftSuccessMsg(null)
-                    }}
-                    className="px-3.5 py-2 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
-                    title="Manage Clinic Delays, Consultation Overruns & Doctor Emergency Departure"
-                  >
-                    <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                    <span>Clinic Delays & Emergency</span>
-                  </button>
-
-                  <button
-                    onClick={() => setViewMode('consultant_controls')}
-                    className="px-3.5 py-2 rounded-xl border border-indigo-300 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
-                    title="Manage Doctor Online Booking Visibility & Per-Day Slot Durations"
-                  >
-                    <Sliders className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                    <span>Doctor Booking & Slots</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('walkin_desk')}
-                    className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
-                    title="Register Walk-In or Phone Patient in the Unified Fair Queue"
-                  >
-                    <PlusCircle className="h-4 w-4" />
-                    <span>Walk-In Desk</span>
-                  </button>
-
-                  <button
-                    onClick={handleOpenBookModal}
-                    className="px-3.5 py-2 rounded-xl bg-[#0B4F9E] text-white text-xs font-bold hover:bg-[#083c78] transition-colors shadow-xs flex items-center gap-2"
-                  >
-                    <PlusCircle className="h-4 w-4" />
-                    <span>Quick Book</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      exportAppointmentsManifestPdf(
-                        upcomingPending.length > 0 ? upcomingPending : roster.filter((r) => r.status === 'pending_confirmation'),
-                        {
-                          title: 'Pending Appointments Manifest',
-                          dateLabel: date,
-                          operatorName: currentUser?.name,
-                          filename: `raazi-pending-appointments-${date}.pdf`,
-                        }
-                      )
-                    }
-                    className="px-3 py-2 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-xs font-bold hover:bg-amber-100 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
-                    title="Download PDF of all Pending appointments with tokens"
-                  >
-                    <FileText className="h-4 w-4 text-amber-600" />
-                    <span className="hidden xl:inline">Pending PDF</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      exportAppointmentsManifestPdf(
-                        roster.filter((r) => r.status === 'confirmed' || r.status === 'checked_in' || r.status === 'in_consultation'),
-                        {
-                          title: 'Confirmed Appointments Manifest',
-                          dateLabel: date,
-                          operatorName: currentUser?.name,
-                          filename: `raazi-confirmed-appointments-${date}.pdf`,
-                          includeIndividualSlips: false,
-                        }
-                      )
-                    }
-                    className="px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-xs font-bold hover:bg-emerald-100 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
-                    title="Download PDF of Confirmed appointments with tokens"
-                  >
-                    <FileText className="h-4 w-4 text-emerald-600" />
-                    <span className="hidden xl:inline">Confirmed PDF</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      exportHospitalReceiptSlipsPdf(
-                        roster.filter((r) => ['pending_confirmation', 'confirmed', 'checked_in'].includes(r.status)),
-                        {},
-                        `raazi-token-slips-${date}.pdf`
-                      )
-                    }
-                    className="px-3 py-2 rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-[#0B4F9E] dark:text-sky-200 text-xs font-bold hover:bg-sky-100 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
-                    title="Download full printable Half-A4 Hospital Receipt Slips PDF"
-                  >
-                    <Download className="h-4 w-4 text-[#0B4F9E]" />
-                    <span className="hidden xl:inline">All Slips PDF</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => exportAppointmentsCsv(roster, `raazi-appointments-${date}.csv`)}
-                    className="px-3 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-neutral-700 dark:text-zinc-300 text-xs font-bold hover:bg-neutral-50 dark:hover:bg-zinc-700 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
-                    title="Export Full Roster to CSV Spreadsheet"
-                  >
-                    <Download className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                    <span className="hidden sm:inline">CSV</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowDelayModal(true)}
-                    className={cn(
-                      'px-3 py-2 rounded-xl border text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer',
-                      clinicDelays.length > 0
-                        ? 'border-amber-400 bg-amber-500/15 text-amber-800 dark:text-amber-200'
-                        : 'border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-neutral-700 dark:text-zinc-300 hover:bg-neutral-50 dark:hover:bg-zinc-700'
+                  {/* Unified Alerts Menu (Broadcast TV/Lobby Alert + Session Delay/Emergency) */}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setOpenHeaderMenu((m) => (m === 'alerts' ? null : 'alerts'))}
+                      aria-expanded={openHeaderMenu === 'alerts'}
+                      className={cn(
+                        'px-3 py-2 rounded-xl border text-xs font-bold transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer',
+                        clinicDelays.length > 0
+                          ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200'
+                          : 'border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-neutral-700 dark:text-zinc-200 hover:bg-neutral-50 dark:hover:bg-zinc-700'
+                      )}
+                      title="Clinic delays, emergency departures, and live TV alerts"
+                    >
+                      <Radio className={cn('h-4 w-4', clinicDelays.length > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-neutral-500')} />
+                      <span>Alerts{clinicDelays.length > 0 ? ` (${clinicDelays.length})` : ''}</span>
+                      <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', openHeaderMenu === 'alerts' && 'rotate-180')} />
+                    </button>
+                    {openHeaderMenu === 'alerts' && (
+                      <div className="absolute right-0 mt-1.5 w-64 rounded-xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-zinc-800 shadow-xl py-1.5 z-[60]">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenHeaderMenu(null)
+                            setShowDelayModal(true)
+                          }}
+                          className="w-full px-3.5 py-2.5 text-left hover:bg-neutral-50 dark:hover:bg-zinc-800/70 flex items-start gap-2.5 cursor-pointer"
+                        >
+                          <Radio className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+                          <div>
+                            <div className="text-xs font-bold text-neutral-900 dark:text-zinc-100">Broadcast TV / Lobby Alert</div>
+                            <div className="text-[11px] text-neutral-500 dark:text-zinc-400">Notify waiting rooms &amp; online page</div>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenHeaderMenu(null)
+                            if (activeSessions.length > 0 && !driftSessionId) {
+                              setDriftSessionId(activeSessions[0]!.id)
+                            }
+                            setShowDriftModal(true)
+                            setDriftError(null)
+                            setDriftSuccessMsg(null)
+                          }}
+                          className="w-full px-3.5 py-2.5 text-left hover:bg-neutral-50 dark:hover:bg-zinc-800/70 flex items-start gap-2.5 cursor-pointer"
+                        >
+                          <Clock className="h-4 w-4 text-[#0B4F9E] dark:text-sky-400 shrink-0 mt-0.5" />
+                          <div>
+                            <div className="text-xs font-bold text-neutral-900 dark:text-zinc-100">Session Delay / Emergency</div>
+                            <div className="text-[11px] text-neutral-500 dark:text-zinc-400">Shift slots or pause a doctor session</div>
+                          </div>
+                        </button>
+                      </div>
                     )}
-                    title="Broadcast running-late delay or alert to TV boards"
-                  >
-                    <Radio className={cn('h-4 w-4', clinicDelays.length > 0 ? 'text-amber-500 animate-pulse' : 'text-neutral-500')} />
-                    <span className="hidden lg:inline">{clinicDelays.length > 0 ? `Alerts (${clinicDelays.length})` : 'Delay Alert'}</span>
-                  </button>
+                  </div>
 
                   <button
                     type="button"
-                    onClick={() => setShowHandoverModal(true)}
-                    className="px-3 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-neutral-700 dark:text-zinc-300 text-xs font-bold hover:bg-neutral-50 dark:hover:bg-zinc-700 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+                    onClick={() => {
+                      setOpenHeaderMenu(null)
+                      setShowHandoverModal(true)
+                    }}
+                    className="px-3 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-neutral-700 dark:text-zinc-200 text-xs font-bold hover:bg-neutral-50 dark:hover:bg-zinc-700 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
                     title="End-of-Shift Handover Summary & Reconciliation"
                   >
-                    <ClipboardList className="h-4 w-4 text-indigo-500" />
-                    <span className="hidden lg:inline">Shift Summary</span>
+                    <ClipboardList className="h-4 w-4 text-neutral-500" />
+                    <span className="hidden sm:inline">Shift Summary</span>
                   </button>
+
+                  {/* Unified Export & Print Menu */}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setOpenHeaderMenu((m) => (m === 'export' ? null : 'export'))}
+                      aria-expanded={openHeaderMenu === 'export'}
+                      className="px-3 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-neutral-700 dark:text-zinc-200 text-xs font-bold hover:bg-neutral-50 dark:hover:bg-zinc-700 transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+                      title="Export PDFs, CSV, or Print Roster"
+                    >
+                      <Download className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                      <span>Export</span>
+                      <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', openHeaderMenu === 'export' && 'rotate-180')} />
+                    </button>
+                    {openHeaderMenu === 'export' && (
+                      <div className="absolute right-0 mt-1.5 w-56 rounded-xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-zinc-800 shadow-xl py-1.5 z-[60]">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenHeaderMenu(null)
+                            exportAppointmentsManifestPdf(
+                              upcomingPending.length > 0 ? upcomingPending : roster.filter((r) => r.status === 'pending_confirmation'),
+                              {
+                                title: 'Pending Appointments Manifest',
+                                dateLabel: date,
+                                operatorName: currentUser?.name,
+                                filename: `raazi-pending-appointments-${date}.pdf`,
+                              }
+                            )
+                          }}
+                          className="w-full px-3.5 py-2 text-left text-xs font-semibold text-neutral-800 dark:text-zinc-200 hover:bg-neutral-50 dark:hover:bg-zinc-800/70 flex items-center gap-2 cursor-pointer"
+                        >
+                          <FileText className="h-3.5 w-3.5 text-amber-600" />
+                          <span>Pending Requests PDF</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenHeaderMenu(null)
+                            exportAppointmentsManifestPdf(
+                              roster.filter((r) => r.status === 'confirmed' || r.status === 'checked_in' || r.status === 'in_consultation'),
+                              {
+                                title: 'Confirmed Appointments Manifest',
+                                dateLabel: date,
+                                operatorName: currentUser?.name,
+                                filename: `raazi-confirmed-appointments-${date}.pdf`,
+                                includeIndividualSlips: false,
+                              }
+                            )
+                          }}
+                          className="w-full px-3.5 py-2 text-left text-xs font-semibold text-neutral-800 dark:text-zinc-200 hover:bg-neutral-50 dark:hover:bg-zinc-800/70 flex items-center gap-2 cursor-pointer"
+                        >
+                          <FileText className="h-3.5 w-3.5 text-emerald-600" />
+                          <span>Confirmed Tokens PDF</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenHeaderMenu(null)
+                            exportHospitalReceiptSlipsPdf(
+                              roster.filter((r) => ['pending_confirmation', 'confirmed', 'checked_in'].includes(r.status)),
+                              {},
+                              `raazi-token-slips-${date}.pdf`
+                            )
+                          }}
+                          className="w-full px-3.5 py-2 text-left text-xs font-semibold text-neutral-800 dark:text-zinc-200 hover:bg-neutral-50 dark:hover:bg-zinc-800/70 flex items-center gap-2 cursor-pointer"
+                        >
+                          <Download className="h-3.5 w-3.5 text-[#0B4F9E]" />
+                          <span>All Token Slips PDF</span>
+                        </button>
+                        <div className="my-1 border-t border-neutral-100 dark:border-zinc-800" />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenHeaderMenu(null)
+                            exportAppointmentsCsv(roster, `raazi-appointments-${date}.csv`)
+                          }}
+                          className="w-full px-3.5 py-2 text-left text-xs font-semibold text-neutral-800 dark:text-zinc-200 hover:bg-neutral-50 dark:hover:bg-zinc-800/70 flex items-center gap-2 cursor-pointer"
+                        >
+                          <Download className="h-3.5 w-3.5 text-emerald-600" />
+                          <span>Roster CSV</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenHeaderMenu(null)
+                            handlePrintRoster()
+                          }}
+                          className="w-full px-3.5 py-2 text-left text-xs font-semibold text-neutral-800 dark:text-zinc-200 hover:bg-neutral-50 dark:hover:bg-zinc-800/70 flex items-center gap-2 cursor-pointer"
+                        >
+                          <Printer className="h-3.5 w-3.5 text-neutral-600 dark:text-zinc-400" />
+                          <span>Print Daily Roster</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="h-5 w-px bg-neutral-200 dark:bg-zinc-800 mx-0.5 hidden sm:block" />
 
                   <button
                     type="button"
@@ -2024,36 +2072,30 @@ function StaffAppointmentsPortalContent() {
                   </button>
 
                   <button
-                    onClick={handlePrintRoster}
-                    className="px-3 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-neutral-700 dark:text-zinc-300 text-xs font-bold hover:bg-neutral-50 dark:hover:bg-zinc-700 transition-colors shadow-xs flex items-center gap-1.5"
-                    title="Print Daily Operational Roster Sheet"
-                  >
-                    <Printer className="h-4 w-4 text-neutral-600 dark:text-zinc-400" />
-                    <span className="hidden sm:inline">Print Roster</span>
-                  </button>
-
-                  <button
+                    type="button"
                     onClick={() => { void fetchRoster({ force: true }) }}
-                    className="p-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-neutral-100 dark:hover:bg-zinc-700 text-neutral-600 dark:text-zinc-300 transition-colors shadow-xs"
+                    className="p-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-neutral-100 dark:hover:bg-zinc-700 text-neutral-600 dark:text-zinc-300 transition-colors shadow-xs cursor-pointer"
                     title="Refresh Roster"
+                    aria-label="Refresh roster"
                   >
                     <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin text-[#0B4F9E]')} />
                   </button>
 
                   <button
+                    type="button"
                     onClick={handleLogout}
-                    className="p-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-rose-50 text-neutral-500 hover:text-rose-600 transition-colors shadow-xs"
+                    className="p-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-neutral-500 hover:text-rose-600 transition-colors shadow-xs cursor-pointer"
                     title="Sign Out Operator"
+                    aria-label="Sign out"
                   >
                     <LogOut className="h-4 w-4" />
                   </button>
                 </div>
               </div>
 
-              {/* Operational View Switcher: Daily Roster vs. Incoming Online Queue vs. History vs. Analytics */}
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-6 p-1.5 bg-neutral-200/60 dark:bg-zinc-800/60 rounded-2xl print:hidden">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {/* Tab 1: Daily Operational Roster */}
+              {/* Primary Navigation Tabs — single clean scrollable row */}
+              <div className="flex items-center justify-between gap-2 mb-4 p-1.5 bg-neutral-200/60 dark:bg-zinc-800/60 rounded-2xl print:hidden overflow-x-auto">
+                <div className="flex items-center gap-1 min-w-max">
                   <button
                     type="button"
                     onClick={() => {
@@ -2061,23 +2103,22 @@ function StaffAppointmentsPortalContent() {
                       setStatusFilter('all')
                     }}
                     className={cn(
-                      'px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer',
+                      'px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer',
                       viewMode === 'daily_roster'
                         ? 'bg-[#0B4F9E] text-white shadow-sm'
-                        : 'text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white'
+                        : 'text-neutral-600 dark:text-zinc-300 hover:text-neutral-900 dark:hover:text-white'
                     )}
                   >
-                    <CalendarDays className="h-4 w-4" />
-                    <span>Daily Operational Roster</span>
+                    <CalendarDays className="h-3.5 w-3.5" />
+                    <span>Roster</span>
                     <span className={cn(
-                      'px-2 py-0.5 rounded-md text-[10px] font-bold font-mono',
-                      viewMode === 'daily_roster' ? 'bg-white/20 text-white' : 'bg-neutral-300 dark:bg-zinc-700 text-neutral-800 dark:text-zinc-200'
+                      'px-1.5 py-0.5 rounded text-[10px] font-bold font-mono',
+                      viewMode === 'daily_roster' ? 'bg-white/20 text-white' : 'bg-neutral-300/80 dark:bg-zinc-700 text-neutral-800 dark:text-zinc-200'
                     )}>
-                      {date === 'all' ? 'All Dates' : date === getLocalPakistanDate() ? 'Today' : date}
+                      {date === 'all' ? 'All' : date === getLocalPakistanDate() ? 'Today' : date}
                     </span>
                   </button>
 
-                  {/* Tab 2: Incoming Online Requests Queue */}
                   <button
                     type="button"
                     onClick={() => {
@@ -2085,27 +2126,26 @@ function StaffAppointmentsPortalContent() {
                       setStatusFilter('all')
                     }}
                     className={cn(
-                      'px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer relative',
+                      'px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer',
                       viewMode === 'pending_queue'
                         ? 'bg-[#0B4F9E] text-white shadow-sm'
-                        : 'text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white'
+                        : 'text-neutral-600 dark:text-zinc-300 hover:text-neutral-900 dark:hover:text-white'
                     )}
                   >
-                    <Clock className="h-4 w-4" />
-                    <span>Incoming Online Requests Queue</span>
+                    <Clock className="h-3.5 w-3.5" />
+                    <span>Online Requests</span>
                     {pendingTotal > 0 && (
                       <span className={cn(
-                        'px-2 py-0.5 rounded-full text-[10px] font-extrabold',
+                        'px-1.5 py-0.5 rounded text-[10px] font-extrabold font-mono',
                         viewMode === 'pending_queue'
-                          ? 'bg-amber-400 text-neutral-950'
-                          : 'bg-amber-500 text-white animate-pulse'
+                          ? 'bg-amber-300 text-neutral-950'
+                          : 'bg-amber-500 text-white'
                       )}>
-                        {pendingTotal} NEW
+                        {pendingTotal}
                       </span>
                     )}
                   </button>
 
-                  {/* Tab 3: Walk-In & Phone Booking Desk (Unified Queue) */}
                   <button
                     type="button"
                     onClick={() => {
@@ -2113,14 +2153,14 @@ function StaffAppointmentsPortalContent() {
                       setStatusFilter('all')
                     }}
                     className={cn(
-                      'px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer',
+                      'px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer',
                       viewMode === 'walkin_desk'
                         ? 'bg-emerald-600 text-white shadow-sm'
-                        : 'text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white'
+                        : 'text-neutral-600 dark:text-zinc-300 hover:text-neutral-900 dark:hover:text-white'
                     )}
                   >
-                    <PlusCircle className="h-4 w-4" />
-                    <span>Walk-In &amp; Phone Desk</span>
+                    <PlusCircle className="h-3.5 w-3.5" />
+                    <span>Walk-In Desk</span>
                   </button>
 
                   <button
@@ -2130,14 +2170,14 @@ function StaffAppointmentsPortalContent() {
                       setStatusFilter('all')
                     }}
                     className={cn(
-                      'px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer',
+                      'px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer',
                       viewMode === 'history'
                         ? 'bg-emerald-600 text-white shadow-sm'
-                        : 'text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white'
+                        : 'text-neutral-600 dark:text-zinc-300 hover:text-neutral-900 dark:hover:text-white'
                     )}
                   >
-                    <CheckCircle2 className="h-4 w-4" />
-                    <span>Completed & Concluded History ({completedCount})</span>
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span>History ({completedCount})</span>
                   </button>
 
                   <button
@@ -2147,14 +2187,14 @@ function StaffAppointmentsPortalContent() {
                       setStatusFilter('all')
                     }}
                     className={cn(
-                      'px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer',
+                      'px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer',
                       viewMode === 'analytics'
-                        ? 'bg-purple-600 text-white shadow-sm'
-                        : 'text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white'
+                        ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 shadow-sm'
+                        : 'text-neutral-600 dark:text-zinc-300 hover:text-neutral-900 dark:hover:text-white'
                     )}
                   >
-                    <BarChart3 className="h-4 w-4" />
-                    <span>Analytics & Clinical Insights</span>
+                    <BarChart3 className="h-3.5 w-3.5" />
+                    <span>Analytics</span>
                   </button>
 
                   <button
@@ -2164,14 +2204,14 @@ function StaffAppointmentsPortalContent() {
                       setStatusFilter('all')
                     }}
                     className={cn(
-                      'px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer',
+                      'px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer',
                       viewMode === 'consultant_controls'
                         ? 'bg-[#0B4F9E] text-white shadow-sm'
-                        : 'text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white'
+                        : 'text-neutral-600 dark:text-zinc-300 hover:text-neutral-900 dark:hover:text-white'
                     )}
                   >
-                    <Sliders className="h-4 w-4" />
-                    <span>Doctors & Depts</span>
+                    <Sliders className="h-3.5 w-3.5" />
+                    <span>Doctors &amp; Depts</span>
                   </button>
 
                   <button
@@ -2181,13 +2221,13 @@ function StaffAppointmentsPortalContent() {
                       setStatusFilter('all')
                     }}
                     className={cn(
-                      'px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer',
+                      'px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer',
                       viewMode === 'building_tokens'
                         ? 'bg-[#0B4F9E] text-white shadow-sm'
-                        : 'text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white'
+                        : 'text-neutral-600 dark:text-zinc-300 hover:text-neutral-900 dark:hover:text-white'
                     )}
                   >
-                    <Building2 className="h-4 w-4" />
+                    <Building2 className="h-3.5 w-3.5" />
                     <span>Buildings &amp; Tokens</span>
                   </button>
 
@@ -2198,20 +2238,20 @@ function StaffAppointmentsPortalContent() {
                       setStatusFilter('all')
                     }}
                     className={cn(
-                      'px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer',
+                      'px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer',
                       viewMode === 'settings_safety'
                         ? 'bg-[#121215] text-white dark:bg-white dark:text-[#121215] shadow-sm'
-                        : 'text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white'
+                        : 'text-neutral-600 dark:text-zinc-300 hover:text-neutral-900 dark:hover:text-white'
                     )}
                   >
-                    <ShieldCheck className="h-4 w-4" />
-                    <span>Settings & Backups</span>
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <span>Settings</span>
                   </button>
                 </div>
 
-                {/* Last Updated Indicator */}
-                <div className="flex items-center gap-2 px-3 py-1 text-[11px] text-neutral-500 dark:text-zinc-400">
-                  <span className="hidden sm:inline">Updated {lastRefreshedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+                {/* Last Updated Timestamp */}
+                <div className="hidden xl:flex items-center px-2.5 text-[11px] font-mono text-neutral-500 dark:text-zinc-400 whitespace-nowrap shrink-0">
+                  {lastRefreshedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                 </div>
               </div>
 
@@ -2219,9 +2259,9 @@ function StaffAppointmentsPortalContent() {
               <div className="mb-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-zinc-800 shadow-xs flex flex-wrap items-center justify-between gap-3 print:hidden">
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
                     <span>Live Sync</span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[10px] font-mono tabular-nums">
+                    <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[10px] font-mono tabular-nums">
                       {Math.max(1, terminalsOnline.length)} PC{Math.max(1, terminalsOnline.length) === 1 ? '' : 's'} online
                     </span>
                   </div>
@@ -3163,7 +3203,7 @@ function StaffAppointmentsPortalContent() {
           {/* ═══════════════════════════════════════════════════════════════════ */}
           {tokenModalAppt && (
             <div
-              className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
+              className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
               onClick={(e) => {
                 if (e.target === e.currentTarget) setTokenModalAppt(null)
               }}
@@ -3306,7 +3346,7 @@ function StaffAppointmentsPortalContent() {
           {/* ═══════════════════════════════════════════════════════════════════ */}
           {showBookModal && (
             <div
-              className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
+              className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
               onClick={(e) => {
                 if (e.target === e.currentTarget) setShowBookModal(false)
               }}
@@ -3923,7 +3963,7 @@ function StaffAppointmentsPortalContent() {
           {/* ═══════════════════════════════════════════════════════════════════ */}
           {showScannerModal && (
             <div
-              className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
+              className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
               onClick={(e) => {
                 if (e.target === e.currentTarget) setShowScannerModal(false)
               }}
@@ -4099,7 +4139,7 @@ function StaffAppointmentsPortalContent() {
           {/* ═══════════════════════════════════════════════════════════════════ */}
           {insightsModalAppt && (
             <div
-              className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
+              className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
               onClick={(e) => {
                 if (e.target === e.currentTarget) setInsightsModalAppt(null)
               }}
@@ -4248,7 +4288,7 @@ function StaffAppointmentsPortalContent() {
           {/* ═══════════════════════════════════════════════════════════════════ */}
           {declineTarget && (
             <div
-              className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
+              className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
               onClick={(e) => {
                 if (e.target === e.currentTarget) setDeclineTarget(null)
               }}
@@ -4353,7 +4393,7 @@ function StaffAppointmentsPortalContent() {
           {/* ═══════════════════════════════════════════════════════════════════ */}
           {cancelTarget && (
             <div
-              className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
+              className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
               onClick={(e) => {
                 if (e.target === e.currentTarget) setCancelTarget(null)
               }}
@@ -4466,7 +4506,7 @@ function StaffAppointmentsPortalContent() {
           {/* ═══════════════════════════════════════════════════════════════════ */}
           {advisoryTarget && (
             <div
-              className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
+              className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
               onClick={(e) => {
                 if (e.target === e.currentTarget) setAdvisoryTarget(null)
               }}
@@ -4624,7 +4664,7 @@ function StaffAppointmentsPortalContent() {
           {/* ═══════════════════════════════════════════════════════════════════ */}
           {showDriftModal && (
             <div
-              className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
+              className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
               onClick={(e) => {
                 if (e.target === e.currentTarget) setShowDriftModal(false)
               }}
@@ -4953,7 +4993,7 @@ function StaffAppointmentsPortalContent() {
           {/* ═══════════════════════════════════════════════════════════════════ */}
           {insightsModalAppt && (
             <div
-              className="fixed inset-0 z-[220] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
+              className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
               onClick={(e) => {
                 if (e.target === e.currentTarget) setInsightsModalAppt(null)
               }}
@@ -5265,27 +5305,49 @@ function StaffAppointmentsPortalContent() {
           />
 
           {showShortcutsModal && (
-            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-              <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-zinc-800 p-5 space-y-3 text-xs shadow-2xl">
-                <div className="flex items-center justify-between">
+            <div
+              className="fixed inset-0 z-[9999] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto overscroll-contain"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Desk Keyboard Shortcuts"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setShowShortcutsModal(false)
+              }}
+            >
+              <div
+                className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#121215] border border-neutral-200 dark:border-zinc-800 overflow-hidden text-xs shadow-2xl my-auto"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="px-5 py-3.5 border-b border-neutral-200 dark:border-zinc-800 bg-neutral-50/95 dark:bg-zinc-900/95 flex items-center justify-between">
                   <span className="font-extrabold text-sm text-neutral-900 dark:text-white inline-flex items-center gap-2"><Keyboard className="w-4 h-4 text-[#0B4F9E]" /> Desk Keyboard Shortcuts</span>
-                  <button type="button" onClick={() => setShowShortcutsModal(false)} className="p-1 text-neutral-400 hover:text-neutral-700 cursor-pointer"><X className="w-4 h-4" /></button>
+                  <button type="button" onClick={() => setShowShortcutsModal(false)} aria-label="Close shortcuts" className="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:text-zinc-400 dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-zinc-800 cursor-pointer"><X className="w-4 h-4" /></button>
                 </div>
-                <div className="divide-y divide-neutral-100 dark:divide-zinc-800">
-                  {[
-                    ['N', 'Call next waiting token'],
-                    ['W', 'Open Walk-In & Phone Desk'],
-                    ['B', 'Open Buildings & Tokens Engine'],
-                    ['S', 'Open Shift Handover Summary'],
-                    ['L', 'Open Delay / Alert Broadcast'],
-                    ['?', 'Show / hide this legend'],
-                    ['Esc', 'Close open modal'],
-                  ].map(([k, desc]) => (
-                    <div key={k} className="py-2 flex items-center justify-between gap-2">
-                      <span className="text-neutral-600 dark:text-zinc-300">{desc}</span>
-                      <kbd className="px-2 py-0.5 rounded bg-neutral-100 dark:bg-zinc-800 border border-neutral-300 dark:border-zinc-700 font-mono font-bold text-[11px]">{k}</kbd>
-                    </div>
-                  ))}
+                <div className="p-5 space-y-3">
+                  <div className="divide-y divide-neutral-100 dark:divide-zinc-800">
+                    {[
+                      ['N', 'Call next waiting token'],
+                      ['W', 'Open Walk-In Desk'],
+                      ['B', 'Open Buildings & Tokens'],
+                      ['S', 'Open Shift Summary'],
+                      ['L', 'Broadcast Delay Alert'],
+                      ['?', 'Show / hide shortcuts'],
+                      ['Esc', 'Close open modal'],
+                    ].map(([k, desc]) => (
+                      <div key={k} className="py-2 flex items-center justify-between gap-2">
+                        <span className="text-neutral-600 dark:text-zinc-300">{desc}</span>
+                        <kbd className="px-2 py-0.5 rounded bg-neutral-100 dark:bg-zinc-800 border border-neutral-300 dark:border-zinc-700 font-mono font-bold text-[11px]">{k}</kbd>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="pt-2 border-t border-neutral-200 dark:border-zinc-800 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setShowShortcutsModal(false)}
+                      className="px-4 py-1.5 rounded-lg border border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-200 font-semibold cursor-pointer hover:bg-neutral-50 dark:hover:bg-zinc-800"
+                    >
+                      Close
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
