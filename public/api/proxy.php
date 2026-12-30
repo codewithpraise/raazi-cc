@@ -5609,6 +5609,36 @@ if ($routeNoQuery === 'admin/content-studio' || $routeNoQuery === 'public/conten
             }
         }
 
+        // One-time restore of official Mission & Vision lines accidentally overwritten by legacy CMS defaults
+        if (is_array($studioData) && !empty($studioData)) {
+            $mvFixed = false;
+            if (trim((string)($studioData['visionStatementEn'] ?? '')) === 'A 250-bed tertiary care healthcare landmark on Chandni Chowk, Satellite Town, delivering compassionate clinical excellence to every patient regardless of financial means.') {
+                $studioData['visionStatementEn'] = 'A Hospital with excellent professional services to community in accordance with the principles of Islam.';
+                $mvFixed = true;
+            }
+            if (trim((string)($studioData['visionStatementUr'] ?? '')) === 'چاندنی چوک سیٹلائٹ ٹاؤن راولپنڈی میں ۲۵۰ بستروں پر مشتمل جدید تدریسی ہسپتال جہاں مالی حیثیت سے قطع نظر ہر مریض کو اعلیٰ ترین علاج فراہم کیا جاتا ہے۔') {
+                $studioData['visionStatementUr'] = 'اصولِ اسلام کے عین مطابق معاشرے کو بہترین پیشہ ورانہ طبی سہولیات فراہم کرنے والا ہسپتال۔';
+                $mvFixed = true;
+            }
+            if (trim((string)($studioData['missionHeadlineUr'] ?? '')) === '۲۰ سالہ قابلِ اعتماد شفا، جدید سرجری اور شریعہ کے مطابق زکوٰۃ نگہداشت') {
+                $studioData['missionHeadlineUr'] = 'معیاری طبی خدمات مناسب اور بلا منافع لاگت پر فراہم کرنا';
+                $mvFixed = true;
+            }
+            if (trim((string)($studioData['footerMissionEn'] ?? '')) === 'Delivering compassionate, clinical excellence through modern medical technology and Shariah-compliant Zakat assistance to the people of Rawalpindi and Islamabad.') {
+                $studioData['footerMissionEn'] = 'To provide quality healthcare services at an affordable cost (not for profit)';
+                $mvFixed = true;
+            }
+            if (trim((string)($studioData['footerVisionEn'] ?? '')) === 'To be the premier humanitarian teaching hospital, recognized for patient-centered compassion, advanced surgical care, and ethical healthcare leadership.') {
+                $studioData['footerVisionEn'] = 'A Hospital with excellent professional services to community in accordance with the principles of Islam.';
+                $mvFixed = true;
+            }
+            if ($mvFixed) {
+                $studioData['heroMissionVisionRestoredV1'] = true;
+                $encMv = json_encode($studioData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+                if ($encMv) saveProtectedJsonRaw($studioFile, $studioVaultFile, $encMv);
+            }
+        }
+
         // Live brand standardization & stale 159 count cleanup on read (preserves all client edits on disk)
         $sanitizeStudioText = function($v, $k = '') use (&$sanitizeStudioText) {
             if (is_string($v)) {

@@ -68,6 +68,37 @@ function sanitizeStudioBranding(val: any, key = ''): any {
     if (/^(https?:\/\/|mailto:|\/)/i.test(val.trim()) || val.includes('@')) {
       return val
     }
+    const trimmed = val.trim()
+    if (
+      key === 'visionStatementEn' &&
+      trimmed === 'A 250-bed tertiary care healthcare landmark on Chandni Chowk, Satellite Town, delivering compassionate clinical excellence to every patient regardless of financial means.'
+    ) {
+      return 'A Hospital with excellent professional services to community in accordance with the principles of Islam.'
+    }
+    if (
+      key === 'visionStatementUr' &&
+      trimmed === 'چاندنی چوک سیٹلائٹ ٹاؤن راولپنڈی میں ۲۵۰ بستروں پر مشتمل جدید تدریسی ہسپتال جہاں مالی حیثیت سے قطع نظر ہر مریض کو اعلیٰ ترین علاج فراہم کیا جاتا ہے۔'
+    ) {
+      return 'اصولِ اسلام کے عین مطابق معاشرے کو بہترین پیشہ ورانہ طبی سہولیات فراہم کرنے والا ہسپتال۔'
+    }
+    if (
+      key === 'missionHeadlineUr' &&
+      trimmed === '۲۰ سالہ قابلِ اعتماد شفا، جدید سرجری اور شریعہ کے مطابق زکوٰۃ نگہداشت'
+    ) {
+      return 'معیاری طبی خدمات مناسب اور بلا منافع لاگت پر فراہم کرنا'
+    }
+    if (
+      key === 'footerMissionEn' &&
+      trimmed === 'Delivering compassionate, clinical excellence through modern medical technology and Shariah-compliant Zakat assistance to the people of Rawalpindi and Islamabad.'
+    ) {
+      return 'To provide quality healthcare services at an affordable cost (not for profit)'
+    }
+    if (
+      key === 'footerVisionEn' &&
+      trimmed === 'To be the premier humanitarian teaching hospital, recognized for patient-centered compassion, advanced surgical care, and ethical healthcare leadership.'
+    ) {
+      return 'A Hospital with excellent professional services to community in accordance with the principles of Islam.'
+    }
     return val
       .replace(/(?<![/@.\w-])(?:Alkhidmat|Al Khidmat|Al-khidmat)\s+Raazi\b(?![\w.])/g, 'Al-Khidmat Raazi')
       .replace(/(?<![/@.\w-])(?:ALKHIDMAT|AL KHIDMAT|AL-KHIDMAT)\s+RAAZI\b(?![\w.])/g, 'AL-KHIDMAT RAAZI')
