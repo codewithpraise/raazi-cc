@@ -63,7 +63,7 @@ export function DoctorScheduleManagerDashboardCard() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                 <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#f8fafc', margin: 0, letterSpacing: '-0.01em' }}>
-                  Alkhidmat Raazi Hospital — Digital Operations Center
+                  Al-Khidmat Raazi Hospital — Digital Operations Center
                 </h2>
                 <div
                   style={{
@@ -207,7 +207,7 @@ export function DoctorScheduleManagerDashboardCard() {
               <Stethoscope style={{ width: 16, height: 16, color: '#38bdf8' }} />
               <span style={{ fontSize: '11px', fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Consultant Faculty</span>
             </div>
-            <div style={{ fontSize: '20px', fontWeight: 700, color: '#f8fafc' }}>159 Doctors</div>
+            <div style={{ fontSize: '20px', fontWeight: 700, color: '#f8fafc' }}>152 Doctors</div>
             <span style={{ fontSize: '12px', color: '#64748b' }}>Authoritative clinic profiles</span>
           </div>
 
@@ -276,7 +276,7 @@ export function DoctorScheduleManagerDashboardCard() {
                 }}
               >
                 <Stethoscope style={{ width: 14, height: 14, color: '#38bdf8' }} />
-                <span>Doctor Profiles (159)</span>
+                <span>Doctor Profiles (152)</span>
               </Link>
 
               <Link

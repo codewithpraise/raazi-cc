@@ -1,5 +1,5 @@
 /**
- * Alkhidmat Raazi Hospital — Zero-Bloat Patient Helpers
+ * Al-Khidmat Raazi Hospital — Zero-Bloat Patient Helpers
  *  - .ics calendar export (RFC 5545)
  *  - WhatsApp pre-filled bilingual share link (family-friendly)
  *  - Building wayfinding resolver (staff overrides merged with verified locations.ts URLs; never fabricates R-11)
@@ -49,7 +49,7 @@ export function getVerifiedBuildingWayfinding(
   const mapsUrl = (custom?.mapsUrl || repo?.mapsUrl || '').trim()
   return {
     code: c,
-    nameEn: custom?.nameEn || repo?.nameEn || `Alkhidmat Raazi Hospital (${c})`,
+    nameEn: custom?.nameEn || repo?.nameEn || `Al-Khidmat Raazi Hospital (${c})`,
     nameUr: custom?.nameUr || repo?.nameUr || `الخدمت رازی ہسپتال (${c})`,
     addressEn: custom?.addressEn || repo?.addressEn || 'Chandni Chowk, Satellite Town, Rawalpindi',
     addressUr: custom?.addressUr || repo?.addressUr || 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی',
@@ -115,7 +115,7 @@ export function buildAppointmentIcs(input: CalendarInviteInput): string {
   const isConfirmed = Boolean(input.tokenNumber) && input.status !== 'pending_confirmation' && input.status !== 'expired' && input.status !== 'rejected'
   const locParts = [
     input.buildingCode ? `${input.buildingCode}` : '',
-    input.buildingName || 'Alkhidmat Raazi Hospital',
+    input.buildingName || 'Al-Khidmat Raazi Hospital',
     input.roomNumber || '',
     'Chandni Chowk, Satellite Town, Rawalpindi',
   ].filter(Boolean)
@@ -206,8 +206,8 @@ export function buildWhatsAppShareUrl(opts: {
       ]
     : [
         isAccepted
-          ? `*Alkhidmat Raazi Hospital Rawalpindi — OPD Token*`
-          : `*Alkhidmat Raazi Hospital Rawalpindi — Booking Request (Pending)*`,
+          ? `*Al-Khidmat Raazi Hospital Rawalpindi — OPD Token*`
+          : `*Al-Khidmat Raazi Hospital Rawalpindi — Booking Request (Pending)*`,
         isAccepted
           ? `Token: *${opts.tokenNumber}*`
           : `Status: Awaiting Reception Acceptance (Token not issued yet)`,

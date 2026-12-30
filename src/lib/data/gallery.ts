@@ -311,7 +311,7 @@ export const GALLERY_DATA: GalleryItem[] = [
   // 18. Exterior - Surgical Block R6
   {
     id: 'r6-surgical-block',
-    titleEn: 'Alkhidmat Raazi Surgical Block (R-6)',
+    titleEn: 'Al-Khidmat Raazi Surgical Block (R-6)',
     titleUr: 'الخدمت رازی سرجیکل بلاک (آر ۶)',
     category: 'exterior',
     categoryLabelEn: 'Campus & Facilities',

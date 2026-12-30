@@ -14,10 +14,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: isUrdu
       ? 'مریض پورٹل و ای سروسز — الخدمت رازی ہسپتال راولپنڈی'
-      : 'Patient Portal & E-Services — Alkhidmat Raazi Hospital Rawalpindi',
+      : 'Patient Portal & E-Services — Al-Khidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'آن لائن لیب ٹیسٹ رپورٹس، اپوائنٹمنٹ بکنگ اور ای فارمیسی سروسز۔'
-      : 'Access online diagnostic lab reports, specialist appointments, and doorstep e-pharmacy services at Alkhidmat Raazi Hospital Rawalpindi.',
+      : 'Access online diagnostic lab reports, specialist appointments, and doorstep e-pharmacy services at Al-Khidmat Raazi Hospital Rawalpindi.',
   }
 }
 

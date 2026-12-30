@@ -441,7 +441,7 @@ export function ConsultantBookingControls() {
             </span>
           ) : (
             <span className="px-2.5 py-0.5 rounded-lg bg-neutral-200 dark:bg-zinc-800 text-neutral-600 dark:text-zinc-400 font-semibold">
-              Scope: All 152 Consultants Hospital-Wide
+              Scope: All {consultants.length > 0 ? consultants.length : 152} Consultants Hospital-Wide
             </span>
           )}
         </div>

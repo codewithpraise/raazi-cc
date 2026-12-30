@@ -1,5 +1,5 @@
 /**
- * Alkhidmat Raazi Hospital Rawalpindi — Multi-Building, Department & Token Engine
+ * Al-Khidmat Raazi Hospital Rawalpindi — Multi-Building, Department & Token Engine
  *
  * Defaults grounded strictly in:
  *  - src/lib/data/locations.ts (official R-# codes, names, addresses, verified Google Maps links)
@@ -260,7 +260,7 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-1',
     prefix: 'R1',
-    nameEn: 'Alkhidmat Raazi Admin Block',
+    nameEn: 'Al-Khidmat Raazi Admin Block',
     nameUr: 'الخدمت رازی ایڈمن بلاک',
     categoryEn: 'Administration & Executive OPD',
     categoryUr: 'انتظامیہ و ایگزیکٹو او پی ڈی',
@@ -279,7 +279,7 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-2',
     prefix: 'R2',
-    nameEn: 'Alkhidmat Raazi Polyclinic II (Raazi 2)',
+    nameEn: 'Al-Khidmat Raazi Polyclinic II (Raazi 2)',
     nameUr: 'الخدمت رازی پولی کلینک ۲ (رازی ۲)',
     categoryEn: 'Outpatient Polyclinic',
     categoryUr: 'پولی کلینک او پی ڈی',
@@ -317,7 +317,7 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-4',
     prefix: 'R4',
-    nameEn: 'Al Khidmat Raazi Diagnostic Center',
+    nameEn: 'Al-Khidmat Raazi Diagnostic Center',
     nameUr: 'الخدمت رازی تشخیصی مرکز',
     categoryEn: 'Diagnostics (24/7 Lab & Imaging)',
     categoryUr: 'تشخیص (۲۴/۷)',
@@ -338,7 +338,7 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-5',
     prefix: 'R5',
-    nameEn: 'Alkhidmat Raazi Gyne Block',
+    nameEn: 'Al-Khidmat Raazi Gyne Block',
     nameUr: 'الخدمت رازی گائنی بلاک',
     categoryEn: 'Maternal Care (24/7)',
     categoryUr: 'زچگی نگہداشت (۲۴/۷)',
@@ -422,7 +422,7 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-10',
     prefix: 'R10',
-    nameEn: 'Alkhidmat Raazi Children Hospital',
+    nameEn: 'Al-Khidmat Raazi Children Hospital',
     nameUr: 'الخدمت رازی اطفال ہسپتال',
     categoryEn: 'Children Hospital (24/7)',
     categoryUr: 'اطفال ہسپتال (۲۴/۷)',
@@ -450,8 +450,8 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-11',
     prefix: 'R11',
-    nameEn: 'Al-Khidmat Raazi Hospital Raazi 11 — Oncology Department & General Ward',
-    nameUr: 'الخدمت رازی ہسپتال رازی ۱۱ — آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ',
+    nameEn: 'Al-Khidmat Raazi Oncology Department and General Ward',
+    nameUr: 'الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ',
     categoryEn: 'Oncology Department & General Ward',
     categoryUr: 'آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ',
     enabled: true,
@@ -621,11 +621,11 @@ export function normalizeTokenConfig(raw: any): TokenConfig {
     if (code === 'R-11') {
       if (!mapsUrl || mapsUrl.includes('K2iTy2GYaCPRfqNNA')) mapsUrl = 'https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A'
       isConfirmed = true
-      if (!nameEn || /^Al-Khidmat Raazi Hospital Raazi 11$/i.test(nameEn) || /audiology clinic/i.test(nameEn)) {
-        nameEn = 'Al-Khidmat Raazi Hospital Raazi 11 — Oncology Department & General Ward'
+      if (!nameEn || /^Al-Khidmat Raazi Hospital Raazi 11/i.test(nameEn) || /audiology clinic/i.test(nameEn)) {
+        nameEn = 'Al-Khidmat Raazi Oncology Department and General Ward'
       }
-      if (!nameUr || nameUr === 'الخدمت رازی ہسپتال رازی ۱۱' || nameUr.includes('آڈیولوجی کلینک')) {
-        nameUr = 'الخدمت رازی ہسپتال رازی ۱۱ — آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ'
+      if (!nameUr || nameUr.startsWith('الخدمت رازی ہسپتال رازی ۱۱') || nameUr.includes('آڈیولوجی کلینک')) {
+        nameUr = 'الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ'
       }
       if (/maps pending|outpatient specialist building/i.test(categoryEn) || !categoryEn) categoryEn = 'Oncology Department & General Ward'
       if (categoryUr.includes('میپ زیر تکمیل') || categoryUr.includes('اسپیشلسٹ او پی ڈی بلڈنگ') || !categoryUr) categoryUr = 'آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ'

@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: isUrdu
       ? 'چوبیس گھنٹے ایمرجنسی و ایمبولینس — الخدمت رازی ہسپتال راولپنڈی'
-      : '24/7 Emergency & Ambulance Helpline — Alkhidmat Raazi Hospital',
+      : '24/7 Emergency & Ambulance Helpline — Al-Khidmat Raazi Hospital',
     description: isUrdu
       ? 'فوری طبی ہنگامی امداد کے لیے ابھی کال کریں: 051111122333۔ ٹراما سینٹر چاندنی چوک راولپنڈی ہمہ وقت الرٹ۔'
       : 'Immediate 24/7 emergency response, ambulance dispatch, and trauma triage at Chandni Chowk, Rawalpindi. Call 051 111 122 333.',
@@ -48,9 +48,9 @@ export default async function EmergencyPage({
       code: 'R-5',
       titleEn: 'Gynae Emergency',
       titleUr: 'گائنی ایمرجنسی',
-      descEn: 'Dedicated maternal and obstetric emergency care at Alkhidmat Raazi Gyne Block.',
+      descEn: 'Dedicated maternal and obstetric emergency care at Al-Khidmat Raazi Gyne Block.',
       descUr: 'الخدمت رازی گائنی بلاک (R-5)، زچگی و گائنی ایمرجنسی خدمات۔',
-      buildingNameEn: 'Alkhidmat Raazi Gyne Block (Block R-5)',
+      buildingNameEn: 'Al-Khidmat Raazi Gyne Block (Block R-5)',
       buildingNameUr: 'الخدمت رازی گائنی بلاک (بلاک R-5)',
       imageUrl: '/media/locations/block-r5-gyne-block.webp',
       mapsUrl: 'https://maps.app.goo.gl/6p3aNUvxty5GaCPUA?g_st=aw',
@@ -72,7 +72,7 @@ export default async function EmergencyPage({
       titleUr: 'بچوں کی ایمرجنسی',
       descEn: 'All types of peadiatric emergencies managed, 24/7 under care of dedicated peadiatric doctors.',
       descUr: 'الخدمت رازی بچوں کا ہسپتال (R-10)، چوبیس گھنٹے اطفال ایمرجنسی و پی آئی سی یو۔',
-      buildingNameEn: 'Alkhidmat Raazi Children Hospital (Block R-10)',
+      buildingNameEn: 'Al-Khidmat Raazi Children Hospital (Block R-10)',
       buildingNameUr: 'الخدمت رازی بچوں کا ہسپتال (بلاک R-10)',
       imageUrl: '/media/locations/block-r10-children-hospital.webp',
       mapsUrl: 'https://maps.app.goo.gl/LjqDb9KhNEmRjM377?g_st=aw',

@@ -137,7 +137,7 @@ export function PatientPortalLoginClient({ locale }: PatientPortalLoginClientPro
                   <p className={cn('text-xs text-emerald-700 dark:text-emerald-300/90 mt-0.5', isUrdu && 'font-urdu text-xs')}>
                     {isUrdu
                       ? 'الخدمت رازی ہسپتال راولپنڈی ہاسپٹل انفارمیشن سسٹم میں آپ کا ریکارڈ فعال ہے۔'
-                      : 'Your record is verified and active on Alkhidmat Raazi Hospital HMIS.'}
+                      : 'Your record is verified and active on Al-Khidmat Raazi Hospital HMIS.'}
                   </p>
                 </div>
               </div>

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "siteName": "Raazi Hospital",
-    "siteDescription": "Alkhidmat Raazi Hospital Rawalpindi — Quality healthcare for all. Find doctors, services, and locations across our facilities.",
+    "siteDescription": "Al-Khidmat Raazi Hospital Rawalpindi — Quality healthcare for all. Find doctors, services, and locations across our facilities.",
     "siteKeywords": "Raazi Hospital, Alkhidmat, Rawalpindi, hospital, doctors, healthcare, medical, appointment"
   },
   "nav": {
@@ -23,7 +23,7 @@
   "hero": {
     "tagline": "Your Health. Our Purpose.",
     "heading": "How can we\nhelp you today?",
-    "subheading": "Alkhidmat Raazi Hospital has served Rawalpindi since 2006 with 250 beds, 130+ specialists, and round-the-clock emergency care.",
+    "subheading": "Al-Khidmat Raazi Hospital has served Rawalpindi since 2006 with 250 beds, 130+ specialists, and round-the-clock emergency care.",
     "findDoctor": "Find a Doctor",
     "findService": "Find a Service",
     "findLocation": "Find a Location",
@@ -247,7 +247,7 @@
     "patients": "For Patients",
     "connect": "Connect",
     "legal": "Legal",
-    "copyright": "© {year} Alkhidmat Raazi Hospital, Rawalpindi. All rights reserved.",
+    "copyright": "© {year} Al-Khidmat Raazi Hospital, Rawalpindi. All rights reserved.",
     "alkhidmatNote": "An initiative of Alkhidmat Foundation Pakistan.",
     "emergencyFooter": "Emergency: 051 111 122 333 (24/7)",
     "phcLicensed": "Licensed by Punjab Healthcare Commission",

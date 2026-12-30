@@ -1,5 +1,5 @@
 /**
- * Alkhidmat Raazi Hospital — Shared Appointment Controls & Receipt Config (Client + Server Safe)
+ * Al-Khidmat Raazi Hospital — Shared Appointment Controls & Receipt Config (Client + Server Safe)
  * Defaults honor confirmed hospital policy:
  *  - publicBookingState: 'enabled'
  *  - hideDepartmentStep: true  (Doctor-first 4-step flow right away; toggleable back to 5-step)
@@ -116,7 +116,7 @@ export const DEFAULT_APPOINTMENT_CONTROLS: AppointmentSystemControls = {
   pauseHeadlineEn: 'Online Appointments Are Temporarily Unavailable',
   pauseHeadlineUr: 'آن لائن اپوائنٹمنٹس عارضی طور پر بند ہیں',
   pauseReasonEn:
-    'Online appointment booking is paused for now. Please visit Alkhidmat Raazi Hospital OPD Reception Desk directly for consultation tokens, or call our UAN helpline for assistance.',
+    'Online appointment booking is paused for now. Please visit Al-Khidmat Raazi Hospital OPD Reception Desk directly for consultation tokens, or call our UAN helpline for assistance.',
   pauseReasonUr:
     'آن لائن اپوائنٹمنٹ سسٹم عارضی طور پر دستیاب نہیں ہے۔ براہ کرم معائنہ اور ٹوکن کے لیے الخدمت رازی ہسپتال کے او پی ڈی استقبالیہ پر تشریف لائیں یا ہماری ہیلپ لائن پر کال کریں۔',
   pauseReturnEta: null,

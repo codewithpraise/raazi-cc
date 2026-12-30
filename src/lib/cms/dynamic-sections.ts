@@ -1,5 +1,5 @@
 /**
- * ALKHIDMAT RAAZI HOSPITAL — DYNAMIC CMS SECTIONS (CLIENT & SERVER SAFE)
+ * AL-KHIDMAT RAAZI HOSPITAL — DYNAMIC CMS SECTIONS (CLIENT & SERVER SAFE)
  *
  * Pure data types and baseline defaults for dynamic page sections
  * Safe to import in both Client Components ('use client') and Server Components.
@@ -178,7 +178,7 @@ export const DEFAULT_CAREER_SECTIONS: DynamicCmsSection[] = [
     badgeEn: 'Our Culture',
     badgeUr: 'ہمارا ماحول',
     contentEn:
-      'Join our team of dedicated healthcare professionals serving the twin cities. At Alkhidmat Raazi Hospital, we provide clinical training, merit-based career progression, and an ethical, collaborative hospital environment.',
+      'Join our team of dedicated healthcare professionals serving the twin cities. At Al-Khidmat Raazi Hospital, we provide clinical training, merit-based career progression, and an ethical, collaborative hospital environment.',
     contentUr:
       'راولپنڈی و اسلام آباد کے عوام کی خدمت کے لیے ہماری پرعزم میڈیکل ٹیم کا حصہ بنیں۔ الخدمت رازی ہسپتال میں ہم کلینیکل تربیت، میرٹ کی بنیاد پر ترقی اور اسلامی اقدار پر مبنی بہترین ماحول فراہم کرتے ہیں۔',
     imageUrl: null,
@@ -218,7 +218,7 @@ export const DEFAULT_NEWS_SECTIONS: DynamicCmsSection[] = [
     badgeEn: 'Official Newsroom',
     badgeUr: 'سرکاری پریس روم',
     contentEn:
-      'Stay informed on new clinical services, visiting consultant schedules, free community medical camps, and health advisories directly from Alkhidmat Raazi Hospital administration.',
+      'Stay informed on new clinical services, visiting consultant schedules, free community medical camps, and health advisories directly from Al-Khidmat Raazi Hospital administration.',
     contentUr:
       'الخدمت رازی ہسپتال کے نئے کلینیکل شعبہ جات، وزٹنگ کنسلٹنٹس، مفت طبی کیمپس اور صحت سے متعلق اہم رہنمائی سے باخبر رہیں۔',
     imageUrl: null,

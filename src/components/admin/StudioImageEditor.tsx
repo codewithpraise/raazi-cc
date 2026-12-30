@@ -53,7 +53,7 @@ const HOSPITAL_MEDIA_PRESETS = [
   { label: 'Neonatal Incubator (NICU) Suite', url: '/media/gallery/raazi-neonatal-incubator-suite.webp', category: 'facility' },
   { label: 'Inpatient Executive Ward', url: '/media/gallery/raazi-inpatient-executive-ward.webp', category: 'facility' },
   { label: 'Consultant OPD Wing', url: '/media/gallery/raazi-consultant-opd-wing.webp', category: 'facility' },
-  { label: 'Alkhidmat Raazi Official Seal', url: '/media/branding/alkhidmat-raazi-hospital-logo.webp', category: 'badge' },
+  { label: 'Al-Khidmat Raazi Official Seal', url: '/media/branding/alkhidmat-raazi-hospital-logo.webp', category: 'badge' },
   { label: 'Hospital Architectural Elevation', url: '/media/gallery/raazi-hospital-architectural-elevation.webp', category: 'facility' },
 ]
 

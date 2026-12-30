@@ -1,5 +1,5 @@
 /**
- * ALKHIDMAT RAAZI HOSPITAL — Additional CMS Collections & Globals
+ * AL-KHIDMAT RAAZI HOSPITAL — Additional CMS Collections & Globals
  *
  * This file defines:
  * - ImpactReports collection  — annual impact data and public PDF reports
@@ -292,7 +292,7 @@ export const Homepage: GlobalConfig = {
               type: 'text',
               label: 'Welcome Badge Text',
               localized: true,
-              admin: { description: 'e.g. "Welcome to Alkhidmat Raazi Hospital Rawalpindi"' },
+              admin: { description: 'e.g. "Welcome to Al-Khidmat Raazi Hospital Rawalpindi"' },
             },
             {
               name: 'heroHeadline',
@@ -349,7 +349,7 @@ export const Homepage: GlobalConfig = {
               type: 'text',
               label: 'Section Sub-heading',
               localized: true,
-              admin: { description: 'e.g. "Verified clinical specialists and consultant physicians at Alkhidmat Raazi Hospital."' },
+              admin: { description: 'e.g. "Verified clinical specialists and consultant physicians at Al-Khidmat Raazi Hospital."' },
             },
             {
               name: 'featuredDoctors',

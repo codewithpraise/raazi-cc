@@ -333,7 +333,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                           </span>
                         </div>
                         <h3 className={cn('font-bold text-base text-neutral-900', isUrdu && 'font-urdu text-urdu-base')}>
-                          {isUrdu ? 'الخدمت رازی تشخیصی مرکز' : 'Al Khidmat Raazi Diagnostic Center'}
+                          {isUrdu ? 'الخدمت رازی تشخیصی مرکز' : 'Al-Khidmat Raazi Diagnostic Center'}
                         </h3>
                         <p className={cn('text-xs text-neutral-600 mt-1.5 leading-relaxed', isUrdu && 'font-urdu text-[12px]')}>
                           {isUrdu
@@ -367,7 +367,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                           </span>
                         </div>
                         <h3 className={cn('font-bold text-base text-neutral-900', isUrdu && 'font-urdu text-urdu-base')}>
-                          {isUrdu ? 'الخدمت رازی گائنی بلاک' : 'Alkhidmat Raazi Gyne Block'}
+                          {isUrdu ? 'الخدمت رازی گائنی بلاک' : 'Al-Khidmat Raazi Gyne Block'}
                         </h3>
                         <p className={cn('text-xs text-neutral-600 mt-1.5 leading-relaxed', isUrdu && 'font-urdu text-[12px]')}>
                           {isUrdu

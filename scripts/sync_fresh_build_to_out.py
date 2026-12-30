@@ -51,18 +51,30 @@ if os.path.exists(appChunksDir):
         shutil.copytree(encoded, plain)
     print("   ✓ Mirrored [locale] chunk directories")
 
-# 3. Deploy ALL freshly compiled HTML pages from .next/server/app to out/
-print("3. Deploying ALL freshly built HTML files from .next/server/app to out/ ...")
+# 3. Deploy ALL freshly compiled HTML pages from .next/server/app to out/ (with inline /_next/image & cache-buster rewrite)
+import urllib.parse
+print("3. Deploying ALL freshly built HTML files from .next/server/app to out/ ...", flush=True)
 deployed_pages = 0
+modified_count = 0
+pattern = re.compile(r'src="/_next/image\?url=([^&"]+?)(?:&[^"]*)?"')
+cb_pattern = re.compile(r'\?v=\d+')
+new_v = f"v={int(time.time() * 1000)}"
+
+def rep_src(m):
+    raw = m.group(1)
+    target = urllib.parse.unquote(raw)
+    if not target.startswith("http") and not target.startswith("/"):
+        target = "/" + target
+    return f'src="{target}"'
 
 # Remove any exposed /admin directory from out/ so /admin strictly returns 404
 for stale_admin in [os.path.join(outDir, "admin"), os.path.join(outDir, "admin.html")]:
     if os.path.isdir(stale_admin):
         shutil.rmtree(stale_admin, ignore_errors=True)
-        print(f"   ✓ Removed exposed directory: {stale_admin}")
+        print(f"   ✓ Removed exposed directory: {stale_admin}", flush=True)
     elif os.path.isfile(stale_admin):
         os.remove(stale_admin)
-        print(f"   ✓ Removed exposed file: {stale_admin}")
+        print(f"   ✓ Removed exposed file: {stale_admin}", flush=True)
 
 def write_out_html(dest_rel, html_content):
     dest_path = os.path.join(outDir, dest_rel.replace("/", os.sep))
@@ -86,7 +98,7 @@ if os.path.exists(serverAppDir):
                 if f.endswith(".html"):
                     os.remove(os.path.join(root, f))
                     purged_html += 1
-        print(f"   ✓ Cleared {purged_html} stale HTML files from out/ prior to syncing {fresh_html_count} compiled pages")
+        print(f"   ✓ Cleared {purged_html} stale HTML files from out/ prior to syncing {fresh_html_count} compiled pages", flush=True)
         # Prune stale empty directories left behind from renamed/removed slugs so Apache never hits empty dirs
         pruned_dirs = 0
         for root_dir_walk, _, _ in os.walk(outDir, topdown=False):
@@ -100,7 +112,7 @@ if os.path.exists(serverAppDir):
             except OSError:
                 pass
         if pruned_dirs:
-            print(f"   ✓ Pruned {pruned_dirs} stale empty directories from out/")
+            print(f"   ✓ Pruned {pruned_dirs} stale empty directories from out/", flush=True)
 
     for root, dirs, files in os.walk(serverAppDir):
         rel_root = os.path.relpath(root, serverAppDir).replace("\\", "/")
@@ -120,9 +132,18 @@ if os.path.exists(serverAppDir):
             src_path = os.path.join(root, fname)
             rel_file = f"{rel_root}/{fname}" if rel_root else fname
 
-            # Skip root placeholder en/ur fallback artifacts if not real route
+            # Read & rewrite ONCE in memory (eliminates second full disk pass across 1,411 HTML files!)
             with open(src_path, "r", encoding="utf-8", errors="ignore") as sf:
                 html_content = sf.read()
+            was_mod = False
+            if '/_next/image?url=' in html_content:
+                html_content = pattern.sub(rep_src, html_content)
+                was_mod = True
+            if '?v=' in html_content:
+                html_content = cb_pattern.sub(f'?{new_v}', html_content)
+                was_mod = True
+            if was_mod:
+                modified_count += 1
 
             # Map en.html -> index.html, en.html, en/index.html
             if rel_file == "en.html":
@@ -150,74 +171,20 @@ if os.path.exists(serverAppDir):
                 for dest in [rel_file, f"{stem}/index.html"]:
                     write_out_html(dest, html_content)
                 deployed_pages += 1
-                if deployed_pages % 50 == 0:
-                    print(f"   ... deployed {deployed_pages} pages", flush=True)
             elif rel_file == "_not-found.html":
                 write_out_html("404.html", html_content)
                 deployed_pages += 1
+            if deployed_pages % 100 == 0 and deployed_pages > 0:
+                print(f"   ... deployed {deployed_pages} pages", flush=True)
 
-print(f"   ✓ Dynamically deployed {deployed_pages} freshly compiled pages across all routes and locales", flush=True)
+print(f"   ✓ Dynamically deployed {deployed_pages} freshly compiled pages ({modified_count} rewritten inline with direct images and cache busters)", flush=True)
 
 # 4. Copy public/api/proxy.php to out/api/proxy.php
 proxy_src = os.path.join(rootDir, "public", "api", "proxy.php")
 proxy_dest = os.path.join(outDir, "api", "proxy.php")
 os.makedirs(os.path.dirname(proxy_dest), exist_ok=True)
 shutil.copyfile(proxy_src, proxy_dest)
-print("4. Synchronized out/api/proxy.php")
-
-import urllib.parse
-import concurrent.futures
-
-# 5. Rewrite /_next/image to direct static paths in out/ HTML files
-print("5. Rewriting /_next/image paths in HTML files ...", flush=True)
-pattern = re.compile(r'src="/_next/image\?url=([^&"]+?)(?:&[^"]*)?"')
-
-def rep_src(m):
-    raw = m.group(1)
-    target = urllib.parse.unquote(raw)
-    if not target.startswith("http") and not target.startswith("/"):
-        target = "/" + target
-    return f'src="{target}"'
-
-new_v = f"v={int(time.time() * 1000)}"
-cb_pattern = re.compile(r'\?v=\d+')
-html_files = [
-    os.path.join(r, f)
-    for r, _, fs in os.walk(outDir)
-    for f in fs
-    if f.endswith(".html")
-]
-
-def _rewrite_html(hpath):
-    try:
-        with open(hpath, "r", encoding="utf-8", errors="ignore") as fp:
-            content = fp.read()
-        modified = False
-        if '/_next/image?url=' in content:
-            content = pattern.sub(rep_src, content)
-            modified = True
-        if '?v=' in content:
-            content = cb_pattern.sub(f'?{new_v}', content)
-            modified = True
-        if modified:
-            with open(hpath, "w", encoding="utf-8") as fp:
-                fp.write(content)
-            return 1
-        return 0
-    except Exception as e:
-        print(f"   ⚠️ Error processing {hpath}: {e}", flush=True)
-        return 0
-
-html_count = 0
-modified_count = 0
-with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
-    for res in pool.map(_rewrite_html, html_files):
-        modified_count += res
-        html_count += 1
-        if html_count % 300 == 0 or html_count == len(html_files):
-            print(f"   Processed {html_count}/{len(html_files)} HTML files...", flush=True)
-
-print(f"   ✓ Scanned {html_count} HTML files, updated {modified_count} files with direct images and cache busters", flush=True)
+print("4. Synchronized out/api/proxy.php", flush=True)
 
 # 6. Regenerate fresh production sitemap.xml and robots.txt for https://alkhidmatraazi.com
 print("6. Generating fresh production sitemap.xml & robots.txt for https://alkhidmatraazi.com ...", flush=True)

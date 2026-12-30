@@ -89,7 +89,7 @@ export default async function PrivacyPage({ params }: Props) {
             <p className={isUrdu ? 'font-urdu text-base text-neutral-600 leading-relaxed' : 'text-base text-neutral-600 leading-relaxed'}>
               {isUrdu
                 ? 'الخدمت رازی ہسپتال پاکستان میڈیکل اینڈ ڈینٹل کونسل (PMDC) اور پنجاب ہیلتھ کیئر کمیشن (PHC) کے اخلاقی اور قانونی ضوابط کے تحت مریضوں کے ڈیٹا کے مکمل تحفظ کا پابند ہے۔'
-                : 'Alkhidmat Raazi Hospital adheres to the highest statutory and clinical confidentiality standards established by the Punjab Healthcare Commission (PHC) and PMDC.'}
+                : 'Al-Khidmat Raazi Hospital adheres to the highest statutory and clinical confidentiality standards established by the Punjab Healthcare Commission (PHC) and PMDC.'}
             </p>
           </div>
 
@@ -109,7 +109,7 @@ export default async function PrivacyPage({ params }: Props) {
           <div className="mt-8 text-xs text-neutral-500 text-center">
             {isUrdu
               ? 'آخری تجدید: اکتوبر ۲۰۲۶ • الخدمت رازی ہسپتال راولپنڈی'
-              : 'Last Updated: October 2026 • Alkhidmat Raazi Hospital Rawalpindi'}
+              : 'Last Updated: October 2026 • Al-Khidmat Raazi Hospital Rawalpindi'}
           </div>
         </div>
       </div>

@@ -14,10 +14,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: isUrdu
       ? 'اپوائنٹمنٹ بک کریں | الخدمت رازی ہسپتال راولپنڈی'
-      : 'Book OPD Appointment | Alkhidmat Raazi Hospital Rawalpindi',
+      : 'Book OPD Appointment | Al-Khidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'الخدمت رازی ہسپتال راولپنڈی میں ماہر معالجین سے او پی ڈی اپوائنٹمنٹ آن لائن حاصل کریں۔ محفوظ اور تیز رفتار سروس۔'
-      : 'Schedule an OPD consultation with verified specialist consultants at Alkhidmat Raazi Hospital, Rawalpindi. Real-time capacity and safe request coordination.',
+      : 'Schedule an OPD consultation with verified specialist consultants at Al-Khidmat Raazi Hospital, Rawalpindi. Real-time capacity and safe request coordination.',
   }
 }
 

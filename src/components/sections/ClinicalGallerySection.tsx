@@ -80,7 +80,7 @@ export function ClinicalGallerySection({ locale }: ClinicalGallerySectionProps) 
                 'galleryTitleEn',
                 'galleryTitleUr',
                 isUrdu,
-                isUrdu ? 'ہسپتال کی اندرونی جھلکیاں و سہولیات' : 'Inside Alkhidmat Raazi Hospital'
+                isUrdu ? 'ہسپتال کی اندرونی جھلکیاں و سہولیات' : 'Inside Al-Khidmat Raazi Hospital'
               )}
             </h2>
 

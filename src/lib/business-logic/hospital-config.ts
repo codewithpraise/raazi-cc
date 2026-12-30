@@ -37,7 +37,7 @@ export interface FacilityOperationalConfig {
 
 export const HOSPITAL_CONFIG = {
   institution: {
-    nameEn: 'Alkhidmat Raazi Hospital',
+    nameEn: 'Al-Khidmat Raazi Hospital',
     nameUr: 'الخدمت رازی ہسپتال',
     networkEn: 'Alkhidmat Foundation Pakistan',
     networkUr: 'الخدمت فاؤنڈیشن پاکستان',
@@ -140,7 +140,7 @@ export const HOSPITAL_CONFIG = {
   campusBlocks: [
     {
       code: 'R-1',
-      nameEn: 'Alkhidmat Raazi Admin Block',
+      nameEn: 'Al-Khidmat Raazi Admin Block',
       nameUr: 'الخدمت رازی ایڈمن بلاک',
       descEn: 'Hospital executive administration, human resources, donor relations, and medical directorate.',
       descUr: 'ہسپتال انتظامیہ، ہیومن ریسورس، اور میڈیکل ڈائریکٹوریٹ۔',
@@ -148,7 +148,7 @@ export const HOSPITAL_CONFIG = {
     },
     {
       code: 'R-2',
-      nameEn: 'Alkhidmat Raazi Polyclinic II',
+      nameEn: 'Al-Khidmat Raazi Polyclinic II',
       nameUr: 'الخدمت رازی پولی کلینک ۲',
       descEn: 'Consultant outpatient clinics across medicine, cardiology, dermatology, dental, and allied specialties.',
       descUr: 'کارڈیالوجی، میڈیسن، ڈرماتولوجی اور ڈینٹل سپیشلسٹ او پی ڈی کلینکس۔',
@@ -164,7 +164,7 @@ export const HOSPITAL_CONFIG = {
     },
     {
       code: 'R-4',
-      nameEn: 'Al Khidmat Raazi Diagnostic Center',
+      nameEn: 'Al-Khidmat Raazi Diagnostic Center',
       nameUr: 'الخدمت رازی تشخیصی مرکز',
       descEn: '24/7 automated pathology laboratory, digital X-Ray, ultrasound sonography, and molecular diagnostics.',
       descUr: 'چوبیس گھنٹے خودکار پیتھالوجی لیب، الٹراساؤنڈ اور ڈیجیٹل ایکسرے۔',
@@ -172,7 +172,7 @@ export const HOSPITAL_CONFIG = {
     },
     {
       code: 'R-5',
-      nameEn: 'Alkhidmat Raazi Gyne Block',
+      nameEn: 'Al-Khidmat Raazi Gyne Block',
       nameUr: 'الخدمت رازی گائنی بلاک',
       descEn: 'Dedicated maternal health facility with labor suites, high-risk delivery wards, and antenatal clinics.',
       descUr: 'مخصوص زچگی بلاک، لیبر روم، اور ۲۴ گھنٹے گائنی ایمرجنسی۔',
@@ -188,7 +188,7 @@ export const HOSPITAL_CONFIG = {
     },
     {
       code: 'R-9',
-      nameEn: 'Al Khidmat Raazi Polyclinic & Collection Center',
+      nameEn: 'Al-Khidmat Raazi Polyclinic & Collection Center',
       nameUr: 'الخدمت رازی پولی کلینک و کلیکشن سنٹر',
       descEn: 'Outpatient consultant chambers and computerized blood collection point at Daniyal Plaza.',
       descUr: 'دانیال پلازہ میں سپیشلسٹ او پی ڈی کلینکس اور لیب کلیکشن پوائنٹ۔',
@@ -196,7 +196,7 @@ export const HOSPITAL_CONFIG = {
     },
     {
       code: 'R-10',
-      nameEn: 'Alkhidmat Raazi Children Hospital',
+      nameEn: 'Al-Khidmat Raazi Children Hospital',
       nameUr: 'الخدمت رازی اطفال ہسپتال',
       descEn: 'All types of peadiatric emergencies managed, 24/7 under care of dedicated peadiatric doctors',
       descUr: 'چوبیس گھنٹے اطفال ایمرجنسی، ماہر چائلڈ سپیشلسٹ ڈاکٹرز کی زیر نگرانی تمام ایمرجنسیز کا مکمل علاج۔',
@@ -208,7 +208,7 @@ export const HOSPITAL_CONFIG = {
     {
       id: 'main-hospital',
       slug: 'main-hospital',
-      nameEn: 'Alkhidmat Raazi Hospital (Main Campus)',
+      nameEn: 'Al-Khidmat Raazi Hospital (Main Campus)',
       nameUr: 'الخدمت رازی ہسپتال (مرکزی کیمپس)',
       typeEn: 'Tertiary Care Hospital & 24/7 Emergency',
       typeUr: 'جامع نگہداشت ہسپتال و ۲۴/۷ ایمرجنسی',

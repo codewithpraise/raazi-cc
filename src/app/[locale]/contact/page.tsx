@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${isUrdu ? 'رابطہ و معلومات' : 'Contact & Helpline'} | ${HOSPITAL_CONFIG.institution.nameEn}`,
     description: isUrdu
       ? 'الخدمت رازی ہسپتال راولپنڈی سے رابطہ کریں۔ ۲۴ گھنٹے ایمرجنسی ہیلپ لائن، او پی ڈی تقرری اور ہسپتال کا پتہ۔'
-      : 'Contact Alkhidmat Raazi Hospital Rawalpindi. 24/7 Emergency Helpline, OPD appointments, telephone extensions, and location map.',
+      : 'Contact Al-Khidmat Raazi Hospital Rawalpindi. 24/7 Emergency Helpline, OPD appointments, telephone extensions, and location map.',
   }
 }
 
@@ -140,7 +140,7 @@ export default async function ContactPage({ params }: Props) {
               <p className={isUrdu ? 'font-urdu text-base text-neutral-600 dark:text-zinc-300 leading-relaxed' : 'text-base sm:text-lg text-neutral-600 dark:text-zinc-300 leading-relaxed'}>
                 {isUrdu
                   ? 'الخدمت رازی ہسپتال راولپنڈی سے فوری رابطہ کریں۔ ایمرجنسی، ڈاکٹرز کے اوقات، لیب رپورٹس یا زکوٰۃ ویلفیئر فنڈ سے متعلق ہماری ٹیم چوبیس گھنٹے رہنمائی کے لیے تیار ہے۔'
-                  : 'Connect with Alkhidmat Raazi Hospital Rawalpindi. Round-the-clock emergency desk, OPD schedule desk, laboratory reporting, and welfare admissions.'}
+                  : 'Connect with Al-Khidmat Raazi Hospital Rawalpindi. Round-the-clock emergency desk, OPD schedule desk, laboratory reporting, and welfare admissions.'}
               </p>
             </div>
 
@@ -216,7 +216,7 @@ export default async function ContactPage({ params }: Props) {
                   {isUrdu ? 'مرکزی ہسپتال مقام' : 'Main Hospital Campus'}
                 </span>
                 <h3 className={isUrdu ? 'font-urdu text-2xl font-bold text-neutral-900 dark:text-white mb-3' : 'text-2xl font-bold text-neutral-900 dark:text-white mb-3'}>
-                  {isUrdu ? 'الخدمت رازی ہسپتال — چاندنی چوک' : 'Alkhidmat Raazi Hospital — Chandni Chowk'}
+                  {isUrdu ? 'الخدمت رازی ہسپتال — چاندنی چوک' : 'Al-Khidmat Raazi Hospital — Chandni Chowk'}
                 </h3>
                 <p className={isUrdu ? 'font-urdu text-sm text-neutral-600 dark:text-zinc-300 mb-6' : 'text-sm text-neutral-600 dark:text-zinc-300 mb-6'}>
                   <LiveStudioText

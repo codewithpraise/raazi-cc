@@ -239,7 +239,7 @@ const ALL_PUBLIC_PAGES = [
   { path: '/portal', label: 'Patient Digital Portal', category: 'Patients' },
   { path: '/gallery', label: 'Clinical Media Gallery', category: 'Campus' },
   { path: '/licenses', label: 'PHC Licenses & Accreditations', category: 'Institutional' },
-  { path: '/about', label: 'About Alkhidmat Raazi Hospital', category: 'Institutional' },
+  { path: '/about', label: 'About Al-Khidmat Raazi Hospital', category: 'Institutional' },
   { path: '/management', label: 'Hospital Management & Board', category: 'Institutional' },
   { path: '/impact', label: '20 Years Humanitarian Impact', category: 'Impact' },
   { path: '/donate', label: 'Alkhidmat Zakat & Donation Fund', category: 'Impact' },
@@ -463,7 +463,7 @@ function ContentStudioInner() {
   ])
 
   const [hospitalOverviewNavItems, setHospitalOverviewNavItems] = useState([
-    { href: '/about', labelEn: 'About Alkhidmat Raazi', labelUr: 'ہمارے بارے میں (ویژن و مشن)' },
+    { href: '/about', labelEn: 'About Al-Khidmat Raazi', labelUr: 'ہمارے بارے میں (ویژن و مشن)' },
     { href: '/management', labelEn: 'Our Management', labelUr: 'ہماری انتظامیہ' },
     { href: '/locations', labelEn: 'Campus Locations & Map (R-1 to R-10)', labelUr: 'کیمپس بلاکس و لوکیشن نقشہ' },
     { href: '/departments', labelEn: 'Clinical Departments Directory', labelUr: 'طبی شعبہ جات ڈائریکٹری' },
@@ -511,7 +511,7 @@ function ContentStudioInner() {
   const [galleryNoticeUr, setGalleryNoticeUr] = useState('تمام تصاویر مریضوں کے پرائیویسی حقوق اور طبی اخلاقیات کے مطابق لی گئی ہیں۔')
 
   // Section 3: Hero Section
-  const [heroEyebrowEn, setHeroEyebrowEn] = useState('Welcome to Alkhidmat Raazi Hospital Rawalpindi.')
+  const [heroEyebrowEn, setHeroEyebrowEn] = useState('Welcome to Al-Khidmat Raazi Hospital Rawalpindi.')
   const [heroEyebrowUr, setHeroEyebrowUr] = useState('الخدمت رازی ہسپتال راولپنڈی میں خوش آمدید')
   const [missionHeadlineEn, setMissionHeadlineEn] = useState('To provide quality healthcare services at an affordable cost (not for profit)')
   const [missionHeadlineUr, setMissionHeadlineUr] = useState('۲۰ سالہ قابلِ اعتماد شفا، جدید سرجری اور شریعہ کے مطابق زکوٰۃ نگہداشت')
@@ -525,7 +525,7 @@ function ContentStudioInner() {
   const [secondaryCtaUrl, setSecondaryCtaUrl] = useState('/management')
 
   // Section 4: Fast Doctor Search & Symptom Triage Bar
-  const [searchPlaceholderEn, setSearchPlaceholderEn] = useState('Search 159 verified consultants by doctor name, specialty, or condition...')
+  const [searchPlaceholderEn, setSearchPlaceholderEn] = useState('Search verified consultants by doctor name, specialty, or condition...')
   const [searchPlaceholderUr, setSearchPlaceholderUr] = useState('ڈاکٹر کا نام، شعبہ یا بیماری لکھ کر تلاش کریں...')
   const [symptomTags, setSymptomTags] = useState<string[]>([
     'Heart / دل',
@@ -716,9 +716,9 @@ function ContentStudioInner() {
   // 8. SETTINGS STATE (Navbar, Footer, SEO, Theme)
   // ═══════════════════════════════════════════════════════════════════════════
   const [canonicalBaseUrl, setCanonicalBaseUrl] = useState('https://alkhidmatraazi.com')
-  const [seoTitleEn, setSeoTitleEn] = useState('Alkhidmat Raazi Hospital Rawalpindi — 24/7 Specialist Healthcare')
+  const [seoTitleEn, setSeoTitleEn] = useState('Al-Khidmat Raazi Hospital Rawalpindi — 24/7 Specialist Healthcare')
   const [seoTitleUr, setSeoTitleUr] = useState('الخدمت رازی ہسپتال راولپنڈی — چوبیس گھنٹے معیاری علاج')
-  const [seoDescEn, setSeoDescEn] = useState('250-bed modern tertiary care hospital on Chandni Chowk, Satellite Town Rawalpindi. 159+ PM&DC recognized consultants, 24/7 emergency, automated laboratory, and Shariah Zakat assistance.')
+  const [seoDescEn, setSeoDescEn] = useState('250-bed modern tertiary care hospital on Chandni Chowk, Satellite Town Rawalpindi. PM&DC recognized consultants, 24/7 emergency, automated laboratory, and Shariah Zakat assistance.')
   const [footerMissionEn, setFooterMissionEn] = useState('Delivering compassionate, clinical excellence through modern medical technology and Shariah-compliant Zakat assistance to the people of Rawalpindi and Islamabad.')
   const [footerMissionUr, setFooterMissionUr] = useState('معیاری طبی خدمات مناسب اور بلا منافع لاگت پر فراہم کرنا')
   const [footerVisionEn, setVisionEn] = useState('To be the premier humanitarian teaching hospital, recognized for patient-centered compassion, advanced surgical care, and ethical healthcare leadership.')
@@ -749,7 +749,7 @@ function ContentStudioInner() {
   // ABOUT PAGE STATE (/about) — 2006 STORY, 250 BEDS, AL-RAZI LEGACY, PHC & SECTIONS
   // ═══════════════════════════════════════════════════════════════════════════
   const [aboutSections, setAboutSections] = useState<DynamicCmsSection[]>(DEFAULT_ABOUT_SECTIONS)
-  const [aboutTitleEn, setAboutTitleEn] = useState('Alkhidmat Raazi Hospital Rawalpindi — At a glance')
+  const [aboutTitleEn, setAboutTitleEn] = useState('Al-Khidmat Raazi Hospital Rawalpindi — At a glance')
   const [aboutTitleUr, setAboutTitleUr] = useState('الخدمت رازی ہسپتال راولپنڈی — ایک نظر میں')
   const [aboutHeritageHeadingEn, setAboutHeritageHeadingEn] = useState('Two Decades of Healing in the Twin Cities')
   const [aboutHeritageHeadingUr, setAboutHeritageHeadingUr] = useState('راولپنڈی و اسلام آباد کے لاکھوں شہریوں کا قابل اعتماد شفا خانہ')
@@ -758,9 +758,9 @@ function ContentStudioInner() {
   const [aboutPhcHeadingEn, setAboutPhcHeadingEn] = useState('Punjab Healthcare Commission Certified')
   const [aboutPhcHeadingUr, setAboutPhcHeadingUr] = useState('پنجاب ہیلتھ کیئر کمیشن سے منظور شدہ')
   const [aboutHeroImage, setAboutHeroImage] = useState('/media/gallery/raazi-hospital-main-entry.webp')
-  const [careerTitleEn, setCareerTitleEn] = useState('Careers at Alkhidmat Raazi Hospital')
+  const [careerTitleEn, setCareerTitleEn] = useState('Careers at Al-Khidmat Raazi Hospital')
   const [careerTitleUr, setCareerTitleUr] = useState('الخدمت رازی ہسپتال میں کیریئر کے مواقع')
-  const [careerExcerptEn, setCareerExcerptEn] = useState('Join our mission of compassionate, high-standard patient care. Explore clinical and administrative career opportunities at Alkhidmat Raazi Hospital Rawalpindi.')
+  const [careerExcerptEn, setCareerExcerptEn] = useState('Join our mission of compassionate, high-standard patient care. Explore clinical and administrative career opportunities at Al-Khidmat Raazi Hospital Rawalpindi.')
   const [careerExcerptUr, setCareerExcerptUr] = useState('انسانیت کی خدمت اور شاندار طبی ماحول میں شمولیت اختیار کریں۔ پنجاب ہیلتھ کیئر کمیشن سے تصدیق شدہ کیٹگری-۱ ہسپتال میں کیریئر رہنمائی۔')
   const [careerHeroImage, setCareerHeroImage] = useState('')
   const [careerBlockOrder, setCareerBlockOrder] = useState<CareerPageBlockId[]>(DEFAULT_CAREER_BLOCK_ORDER)
@@ -802,7 +802,7 @@ function ContentStudioInner() {
 
   const [careerCvHeadingEn, setCareerCvHeadingEn] = useState('Submit Your CV for Upcoming Opportunities')
   const [careerCvHeadingUr, setCareerCvHeadingUr] = useState('مستقبل کے مواقع کے لیے سی وی ارسال کریں')
-  const [careerCvBodyEn, setCareerCvBodyEn] = useState('Alkhidmat Raazi Hospital continuously accepts qualified applications for medical consultants, nursing officers, and clinical support staff for upcoming departmental rosters.')
+  const [careerCvBodyEn, setCareerCvBodyEn] = useState('Al-Khidmat Raazi Hospital continuously accepts qualified applications for medical consultants, nursing officers, and clinical support staff for upcoming departmental rosters.')
   const [careerCvBodyUr, setCareerCvBodyUr] = useState('الخدمت رازی ہسپتال میں ڈاکٹرز، نرسنگ اور پیرامیڈیکل اسٹاف کی بھرتی وقتاً فوقتاً کی جاتی ہے۔ اپنا اپڈیٹ شدہ سی وی محکمہ ہیومن ریسورسز کو ارسال کریں۔')
   const [careerHrHeadingEn, setCareerHrHeadingEn] = useState('Connect with Human Resources')
   const [careerHrHeadingUr, setCareerHrHeadingUr] = useState('محکمہ ہیومن ریسورسز سے رابطہ')
@@ -865,7 +865,7 @@ function ContentStudioInner() {
   // ═══════════════════════════════════════════════════════════════════════════
   // 9. OTHER PUBLIC PAGES STATE
   // ═══════════════════════════════════════════════════════════════════════════
-  const [aboutIntroEn, setAboutIntroEn] = useState('Alkhidmat Raazi Hospital began its journey in 2006 with nothing more than a small OPD and a big dream to serve humanity. By the grace of Allah and the selfless support of generous donors, that humble beginning has today transformed into a 250-Bed healthcare institution, trusted and respected by all communities far and wide. At Raazi Hospital, healthcare is not a business — it is a service. Every medical facility is offered on a strictly cost-only, non-profit basis, ensuring that quality treatment remains within reach for all. The true soul of Raazi Hospital lies in its compassion: those who cannot afford treatment are never turned away. Instead, they are cared for Fi Sabeelillah, with dignity, mercy, and hope.')
+  const [aboutIntroEn, setAboutIntroEn] = useState('Al-Khidmat Raazi Hospital began its journey in 2006 with nothing more than a small OPD and a big dream to serve humanity. By the grace of Allah and the selfless support of generous donors, that humble beginning has today transformed into a 250-Bed healthcare institution, trusted and respected by all communities far and wide. At Raazi Hospital, healthcare is not a business — it is a service. Every medical facility is offered on a strictly cost-only, non-profit basis, ensuring that quality treatment remains within reach for all. The true soul of Raazi Hospital lies in its compassion: those who cannot afford treatment are never turned away. Instead, they are cared for Fi Sabeelillah, with dignity, mercy, and hope.')
   const [aboutIntroUr, setAboutIntroUr] = useState('الخدمت رازی ہسپتال نے ۲۰۰۶ میں ایک چھوٹے او پی ڈی اور انسانیت کی خدمت کے بڑے عزم کے ساتھ اپنے سفر کا آغاز کیا۔ اللہ تعالیٰ کے فضل و کرم اور مخیر حضرات کے بے لوث تعاون سے، یہ عاجزانہ شروعات آج ۲۵۰ بستروں کے ایک ایسے جدید ہسپتال میں تبدیل ہو چکی ہے جس پر دور و نزدیک کی تمام برادریاں بھرپور اعتماد کرتی ہیں۔ رازی ہسپتال میں علاج کوئی کاروبار نہیں بلکہ ایک خدمت ہے۔ ہر طبی سہولت بلا منافع، محض لاگت کی بنیاد پر فراہم کی جاتی ہے تاکہ معیاری علاج ہر خاص و عام کی پہنچ میں رہے۔ رازی ہسپتال کی اصل روح اس کے جذبۂ ہمدردی میں پنہاں ہے: علاج کے اخراجات برداشت نہ کر سکنے والوں کو کبھی مایوس نہیں لوٹایا جاتا، بلکہ انہیں فی سبیل اللہ عزت، شفقت اور امید کے ساتھ مکمل طبی نگہداشت فراہم کی جاتی ہے۔')
   const [aboutMissionEn, setAboutMissionEn] = useState('To provide comprehensive, compassionate, and high-standard medical treatment to all segments of society without discrimination.')
   const [aboutMissionUr, setAboutMissionUr] = useState('بغیر کسی تفریق کے معاشرے کے تمام طبقات کو اعلیٰ ترین، معیاری اور ہمدردانہ طبی علاج فراہم کرنا۔')
@@ -885,7 +885,7 @@ function ContentStudioInner() {
 
   const [legalPrivacyPolicyEn, setLegalPrivacyPolicyEn] = useState('Patient records and clinical communications are strictly protected under Punjab Healthcare Commission privacy frameworks.')
   const [legalPrivacyPolicyUr, setLegalPrivacyPolicyUr] = useState('مریضوں کا طبی ریکارڈ اور ذاتی معلومات پنجاب ہیلتھ کیئر کمیشن کے رازداری کے قوانین کے تحت محفوظ رکھی جاتی ہیں۔')
-  const [legalTermsEn, setLegalTermsEn] = useState('Appointment scheduling on this portal constitutes a confirmed consultation slot at Alkhidmat Raazi Hospital Rawalpindi.')
+  const [legalTermsEn, setLegalTermsEn] = useState('Appointment scheduling on this portal constitutes a confirmed consultation slot at Al-Khidmat Raazi Hospital Rawalpindi.')
   const [legalTermsUr, setLegalTermsUr] = useState('اس پورٹل پر بک کی گئی اپوائنٹمنٹ الخدمت رازی ہسپتال راولپنڈی میں او پی ڈی چیک اپ کی تصدیق شدہ درخواست ہے۔')
   const [legalPatientRightsEn, setLegalPatientRightsEn] = useState('Right to informed consent, dignified care, transparent billing, and second medical opinion.')
   const [legalPatientRightsUr, setLegalPatientRightsUr] = useState('عزت و احترام، باخبر رضامندی، شفاف اخراجات اور دوسری طبی رائے حاصل کرنے کا بنیادی حق۔')
@@ -932,7 +932,7 @@ function ContentStudioInner() {
         subtitleUr: 'کلینیکل طب کے بانی اور مریض کے وقار کے علمبردار',
         badgeEn: 'Historical Heritage',
         badgeUr: 'تاریخی ورثہ',
-        contentEn: 'Named after the greatest clinician of the Islamic Golden Age, Alkhidmat Raazi Hospital honors the timeless principles of scientific observation, empirical diagnosis, and compassionate charity. Abu Bakr al-Razi insisted that healing must never be denied to those without wealth.',
+        contentEn: 'Named after the greatest clinician of the Islamic Golden Age, Al-Khidmat Raazi Hospital honors the timeless principles of scientific observation, empirical diagnosis, and compassionate charity. Abu Bakr al-Razi insisted that healing must never be denied to those without wealth.',
         contentUr: 'اسلامی تاریخ کے عظیم ترین طبیب کے نام سے منسوب، رازی ہسپتال سائنسی تحقیق، درست تشخیص اور بلا تفریق ہمدردی کے اصولوں پر قائم ہے۔ الرازی کا واضح فرمان تھا کہ علاج کسی دولت مند کا حق نہیں بلکہ ہر انسان کی بنیادی ضرورت ہے۔',
         ctaTextEn: 'Read Complete Heritage',
         ctaUrl: '/about',
@@ -1137,7 +1137,7 @@ function ContentStudioInner() {
         subtitleUr: 'شعبہ ایمرجنسی و انتہائی نگہداشت',
         badgeEn: 'Walk-In Interview',
         badgeUr: 'فوری ضرورت',
-        contentEn: 'Alkhidmat Raazi Hospital is seeking dedicated, PM&DC-registered Medical Officers with experience in emergency triage, patient resuscitation, and critical care management. Competitive compensation, CME allowances, and ethical clinical environment.',
+        contentEn: 'Al-Khidmat Raazi Hospital is seeking dedicated, PM&DC-registered Medical Officers with experience in emergency triage, patient resuscitation, and critical care management. Competitive compensation, CME allowances, and ethical clinical environment.',
         contentUr: 'الخدمت رازی ہسپتال راولپنڈی کو ایمرجنسی ٹرائی ایج، آئی سی یو اور وارڈز کے لیے تجربہ کار اور پی ایم اینڈ ڈی سی سے تصدیق شدہ میڈیکل آفیسرز کی فوری ضرورت ہے۔ پرکشش تنخواہ اور شاندار طبی ماحول۔',
         ctaTextEn: 'Send CV to jobs@alkhidmat.com',
         ctaUrl: 'mailto:jobs@alkhidmat.com?subject=Application%20for%20Medical%20Officer%20Role',
@@ -1258,7 +1258,7 @@ function ContentStudioInner() {
         subtitleUr: 'الخدمت فلاحی طبی خدمات',
         badgeEn: 'Free Public Camp',
         badgeUr: 'مفت طبی کیمپ',
-        contentEn: 'Alkhidmat Raazi Hospital Rawalpindi announces a free medical camp featuring complimentary blood glucose screening, cataract evaluation, specialist OPD consultations, and subsidized medicines for deserving families. Date: Sunday 9:00 AM to 3:00 PM at Main Hospital Complex.',
+        contentEn: 'Al-Khidmat Raazi Hospital Rawalpindi announces a free medical camp featuring complimentary blood glucose screening, cataract evaluation, specialist OPD consultations, and subsidized medicines for deserving families. Date: Sunday 9:00 AM to 3:00 PM at Main Hospital Complex.',
         contentUr: 'الخدمت رازی ہسپتال راولپنڈی کے زیر اہتمام اتوار کو مفت میڈیکل کیمپ کا انعقاد۔ ماہر امراض چشم اور شوگر سپیشلسٹ کے مفت معائنے، فری بی ایس آر ٹیسٹ اور مفت ادویات کی فراہمی۔',
         ctaTextEn: 'Inquire via 051 111 122 333',
         ctaUrl: 'tel:051111122333',
@@ -2388,7 +2388,7 @@ function ContentStudioInner() {
       setBannerTextEn('')
       setBannerTextUr('')
       setBannerLink('')
-      setHeroEyebrowEn('Welcome to Alkhidmat Raazi Hospital Rawalpindi.')
+      setHeroEyebrowEn('Welcome to Al-Khidmat Raazi Hospital Rawalpindi.')
       setMissionHeadlineEn('To provide quality healthcare services at an affordable cost (not for profit)')
       setVisionStatementEn('A 250-bed tertiary care healthcare landmark on Chandni Chowk, Satellite Town, delivering compassionate clinical excellence to every patient regardless of financial means.')
       setPrimaryCtaLabelEn('Learn More')
@@ -2725,7 +2725,7 @@ function ContentStudioInner() {
         return {
           id: 'header',
           label: '1. Page Header & Introduction',
-          description: `${careerTitleEn || 'Careers at Alkhidmat Raazi Hospital'} · Icon: ${logoLabel}`,
+          description: `${careerTitleEn || 'Careers at Al-Khidmat Raazi Hospital'} · Icon: ${logoLabel}`,
           imageCount: imgs.length,
           imagePosition: careerHeaderImagePosition,
           onPositionChange: (pos: StudioImagePosition) => {
@@ -3117,7 +3117,7 @@ function ContentStudioInner() {
                     <div className="flex items-center justify-center gap-2.5 flex-wrap">
                       {iconNode && careerHeaderLogoPosition === 'inline' && iconNode}
                       <span className="text-sm font-bold text-neutral-900">
-                        {careerTitleEn || 'Careers at Alkhidmat Raazi Hospital'}
+                        {careerTitleEn || 'Careers at Al-Khidmat Raazi Hospital'}
                       </span>
                     </div>
                     {iconNode && careerHeaderLogoPosition === 'below-title' && (
@@ -6795,7 +6795,7 @@ function ContentStudioInner() {
                     Site Architecture
                   </div>
                   <div className="text-[11px] text-slate-500 font-medium truncate">
-                    Alkhidmat Raazi · {navItems.length} Studios
+                    Al-Khidmat Raazi · {navItems.length} Studios
                   </div>
                 </div>
               ) : (
@@ -7337,7 +7337,7 @@ function ContentStudioInner() {
                               />
                             </div>
                             <div>
-                              <span className="text-xs font-black text-white block leading-tight">Alkhidmat Raazi Hospital</span>
+                              <span className="text-xs font-black text-white block leading-tight">Al-Khidmat Raazi Hospital</span>
                               <span className="text-[10px] text-sky-400 font-semibold">Rawalpindi · Not-for-Profit</span>
                             </div>
                           </div>
@@ -8895,7 +8895,7 @@ function ContentStudioInner() {
                     </div>
 
                     <p className="text-xs text-slate-300 leading-relaxed">
-                      Standardized institutional footer providing Alkhidmat Raazi mission & vision statements, official UAN hotline, 4-tier navigation matrix, verified social media channels, and Punjab Healthcare Commission (PHC) accreditation badge.
+                      Standardized institutional footer providing Al-Khidmat Raazi mission & vision statements, official UAN hotline, 4-tier navigation matrix, verified social media channels, and Punjab Healthcare Commission (PHC) accreditation badge.
                     </p>
 
                     {/* 1. Mission & Vision */}
@@ -9170,7 +9170,7 @@ function ContentStudioInner() {
               )}
 
               {/* ═══════════════════════════════════════════════════════════ */}
-              {/* TAB 2: CONSULTANTS & SPECIALIST DIRECTORY (159 DOCTORS)     */}
+              {/* TAB 2: CONSULTANTS & SPECIALIST DIRECTORY                  */}
               {/* ═══════════════════════════════════════════════════════════ */}
               {activeTab === 'doctors' && (
                 <div className="w-full max-w-[1550px] space-y-8 pb-16">

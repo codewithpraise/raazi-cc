@@ -22,10 +22,10 @@ export async function generateMetadata({ params }: CareerPageProps): Promise<Met
   return {
     title: isUrdu
       ? 'کیریئر کے مواقع | الخدمت رازی ہسپتال راولپنڈی'
-      : 'Careers at Alkhidmat Raazi Hospital | Rawalpindi',
+      : 'Careers at Al-Khidmat Raazi Hospital | Rawalpindi',
     description: isUrdu
       ? 'الخدمت رازی ہسپتال راولپنڈی میں کیریئر اور ملازمت کے مواقع۔'
-      : 'Career opportunities and staff vacancies at Alkhidmat Raazi Hospital Rawalpindi.',
+      : 'Career opportunities and staff vacancies at Al-Khidmat Raazi Hospital Rawalpindi.',
     alternates: {
       canonical,
       languages: { en: '/career', ur: '/ur/career' },

@@ -146,7 +146,7 @@ export function PatientFeedbackForm({ locale = 'en' }: PatientFeedbackFormProps)
     const ccEmail = 'chairman@alkhidmatraazi.com'
     const subject = `Patient Feedback & Complaint Form — ${fullName} (${department !== 'Select Department' ? department : visitType})`
 
-    const bodyText = `ALKHIDMAT RAAZI HOSPITAL RAWALPINDI
+    const bodyText = `AL-KHIDMAT RAAZI HOSPITAL RAWALPINDI
 PATIENT FEEDBACK & COMPLAINT SUBMISSION
 ==================================================
 
@@ -170,7 +170,7 @@ EXPERIENCE DETAILS:
 ${description.trim() ? description.trim() : 'No additional comments provided.'}
 
 ==================================================
-Submitted securely via Alkhidmat Raazi Hospital Portal
+Submitted securely via Al-Khidmat Raazi Hospital Portal
 Confidentiality Protected under PHC Standards`
 
     const encodedSubject = encodeURIComponent(subject)

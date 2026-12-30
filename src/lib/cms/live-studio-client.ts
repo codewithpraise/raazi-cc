@@ -60,11 +60,36 @@ let lastFetchedAt = 0
 let inFlightPromise: Promise<Record<string, any> | null> | null = null
 const listeners = new Set<(data: Record<string, any> | null) => void>()
 
+function sanitizeStudioBranding(val: any, key = ''): any {
+  if (typeof val === 'string') {
+    if (/(url|href|link|email|slug|id|image|logo|video|path|phone|whatsapp|facebook|youtube|instagram|linkedin|tiktok)/i.test(key)) {
+      return val
+    }
+    if (/^(https?:\/\/|mailto:|\/)/i.test(val.trim()) || val.includes('@')) {
+      return val
+    }
+    return val
+      .replace(/(?<![/@.\w-])(?:Alkhidmat|Al Khidmat|Al-khidmat)\s+Raazi\b(?![\w.])/g, 'Al-Khidmat Raazi')
+      .replace(/(?<![/@.\w-])(?:ALKHIDMAT|AL KHIDMAT|AL-KHIDMAT)\s+RAAZI\b(?![\w.])/g, 'AL-KHIDMAT RAAZI')
+      .replace(/\b159\+?\s+(verified\s+consultants?|PM&DC\s+recognized)/gi, '$1')
+  }
+  if (Array.isArray(val)) return val.map((item) => sanitizeStudioBranding(item, key))
+  if (val && typeof val === 'object') {
+    const out: Record<string, any> = {}
+    for (const [k, v] of Object.entries(val)) {
+      out[k] = sanitizeStudioBranding(v, k)
+    }
+    return out
+  }
+  return val
+}
+
 function notifyListeners(next: Record<string, any> | null) {
-  cachedStudio = next
+  const clean = next ? sanitizeStudioBranding(next) : null
+  cachedStudio = clean
   for (const listener of listeners) {
     try {
-      listener(next)
+      listener(clean)
     } catch {}
   }
 }

@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: isUrdu
       ? 'طبی سہولیات و شعبہ جات — الخدمت رازی ہسپتال راولپنڈی'
-      : 'Clinical Services Directory — Alkhidmat Raazi Hospital Rawalpindi',
+      : 'Clinical Services Directory — Al-Khidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'چوبیس گھنٹے ایمرجنسی، ڈیجیٹل ریڈیالوجی، خودکار پیتھالوجی لیب اور فارمیسی۔'
       : 'Explore 24/7 emergency, automated pathology, digital imaging, and pharmacy at Raazi Hospital.',

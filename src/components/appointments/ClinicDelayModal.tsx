@@ -84,7 +84,7 @@ export function ClinicDelayModal({
     }
   }
 
-  const bulkMsg = `Alkhidmat Raazi Hospital Update: ${label} is ${
+  const bulkMsg = `Al-Khidmat Raazi Hospital Update: ${label} is ${
     status === 'emergency'
       ? 'temporarily paused while the consultant attends an emergency.'
       : status === 'paused'

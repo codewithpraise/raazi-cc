@@ -79,7 +79,7 @@ export const PATIENT_GUIDE_STEPS: GuideStep[] = [
     subtitleEn: 'Alkhidmat Patient Welfare Desk',
     subtitleUr: 'الخدمت مریض فلاحی شعبہ',
     pointsEn: [
-      'Alkhidmat Raazi operates a dedicated Patient Welfare Desk in the Main Lobby',
+      'Al-Khidmat Raazi operates a dedicated Patient Welfare Desk in the Main Lobby',
       'Deserving patients unable to afford treatment, medicines, or surgery receive verified Zakat subsidy',
       'Please present CNIC and proof of income/hardship to the Welfare Officer',
       'Welfare approvals are processed with strict privacy, compassion, and dignity'

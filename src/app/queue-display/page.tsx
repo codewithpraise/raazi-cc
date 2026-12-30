@@ -3,8 +3,8 @@ import type { Metadata } from 'next'
 import { QueueBoardClient } from '@/components/appointments/QueueBoardClient'
 
 export const metadata: Metadata = {
-  title: 'Live OPD Queue Display — Alkhidmat Raazi Hospital',
-  description: 'Anonymized waiting-room queue display board for Alkhidmat Raazi Hospital Rawalpindi.',
+  title: 'Live OPD Queue Display — Al-Khidmat Raazi Hospital',
+  description: 'Anonymized waiting-room queue display board for Al-Khidmat Raazi Hospital Rawalpindi.',
   robots: { index: false, follow: false },
 }
 

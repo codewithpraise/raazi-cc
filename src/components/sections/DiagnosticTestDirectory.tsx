@@ -108,7 +108,7 @@ export function DiagnosticTestDirectory({ locale }: DiagnosticTestDirectoryProps
         <div className="shrink-0 flex flex-col sm:flex-row gap-3">
           <button
             type="button"
-            onClick={() => confirmExternal('http://124.109.36.27/HMIS/pathology/Patient_Search_Final_Report.aspx', 'Alkhidmat Raazi Lab Portal', 'الخدمت رازی آن لائن لیب پورٹل', isUrdu)}
+            onClick={() => confirmExternal('http://124.109.36.27/HMIS/pathology/Patient_Search_Final_Report.aspx', 'Al-Khidmat Raazi Lab Portal', 'الخدمت رازی آن لائن لیب پورٹل', isUrdu)}
             className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl btn-blue text-white font-semibold text-xs transition-all shadow-md active:scale-95 cursor-pointer"
           >
             <FileText className="w-4 h-4" />

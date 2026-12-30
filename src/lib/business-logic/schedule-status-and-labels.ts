@@ -1612,7 +1612,7 @@ export function parseAndMergeLlmOrBackupJson<T extends ScopedJsonMergeDoctorLike
 }
 
 export function buildChatGptSchedulePrompt(sampleDept = 'Clubfoot'): string {
-  return `Generate a JSON file for Alkhidmat Raazi Hospital Schedule Manager using this exact schema.
+  return `Generate a JSON file for Al-Khidmat Raazi Hospital Schedule Manager using this exact schema.
 Rules:
 1. If updating ONLY one department/specialty of a multi-department doctor (for example "Clubfoot" or "Pain Management" for a doctor who also sits in another department), ALWAYS set "department" so other departments are NOT overwritten.
 2. For OT days, use "OT Day". For off/leave days, use "Off Today". Other valid statuses: "Call Before Visit", "Not Confirmed", "By Appointment", "Revised Off".

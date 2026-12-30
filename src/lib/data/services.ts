@@ -159,13 +159,13 @@ export const SERVICES_DATA: ClinicalService[] = [
   {
     id: 'diagnostic-centre',
     slug: 'diagnostic-centre',
-    nameEn: 'Alkhidmat Raazi Diagnostic & Blood Bank',
+    nameEn: 'Al-Khidmat Raazi Diagnostic & Blood Bank',
     nameUr: 'الخدمت رازی ڈائگنوسٹک و بلڈ بینک',
     categoryEn: 'Diagnostics',
     categoryUr: 'تشخیص و لیب',
     plainDescriptionEn: 'Comprehensive 349 verified blood, urine, hormone, and culture tests with official 2026 TAT reporting speeds and subsidized non-profit rates.',
     plainDescriptionUr: 'خون، پیشاب، ہارمونز اور کلچر کے ۳۴۹ مصدقہ ٹیسٹ جن کی مستند رپورٹس جدید ترین خودکار مشینوں سے اسی روز فراہم کی جاتی ہیں۔',
-    fullDescriptionEn: 'Equipped with advanced automated diagnostic analyzers and an integrated blood bank, Alkhidmat Raazi Diagnostics delivers comprehensive diagnostic testing with barcode tracking and accurate turnaround times.',
+    fullDescriptionEn: 'Equipped with advanced automated diagnostic analyzers and an integrated blood bank, Al-Khidmat Raazi Diagnostics delivers comprehensive diagnostic testing with barcode tracking and accurate turnaround times.',
     fullDescriptionUr: 'جدید ترین خودکار تشخیصی اینالائزرز اور بلڈ بینک کی سہولیات سے لیس، الخدمت رازی ڈائگنوسٹکس بارکوڈ ٹریکنگ کے تحت بروقت اور مستند ٹیسٹنگ کی خدمات فراہم کرتا ہے۔',
     highlightsEn: [
       'Advanced automated diagnostic analyzers and fully integrated blood bank',
@@ -294,7 +294,7 @@ export const SERVICES_DATA: ClinicalService[] = [
   {
     id: 'pharmacy',
     slug: 'pharmacy',
-    nameEn: 'Alkhidmat Raazi Pharmacy',
+    nameEn: 'Al-Khidmat Raazi Pharmacy',
     nameUr: 'الخدمت رازی فارمیسی',
     categoryEn: 'Medicines & Supplies',
     categoryUr: 'ادویات و ڈسپنسری',

@@ -846,7 +846,7 @@ export function DonateSection({ locale }: DonateSectionProps) {
               {customZakatStatement ||
                 (isUrdu
                   ? 'الخدمت رازی ہسپتال راولپنڈی کے تمام عطیات اور زکوٰۃ پنجاب چیریٹی کمیشن اور شریعہ بورڈ کے منظور شدہ فریم ورک کے تحت خرچ کیے جاتے ہیں۔'
-                  : 'All contributions to Alkhidmat Raazi Hospital Rawalpindi are administered under statutory Punjab Charity Commission registration and Shariah Supervisory Board compliance.')}
+                  : 'All contributions to Al-Khidmat Raazi Hospital Rawalpindi are administered under statutory Punjab Charity Commission registration and Shariah Supervisory Board compliance.')}
             </p>
           </div>
 

@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : `${doctor.nameEn} — ${doctor.specialtyEn} | Raazi Hospital Rawalpindi`,
     description: isUrdu
       ? `${doctor.nameUr}، ${doctor.designationUr}۔ تعلیمی قابلیت: ${doctor.qualifications}۔ الخدمت رازی ہسپتال راولپنڈی۔`
-      : `${doctor.nameEn}, ${doctor.designationEn} at Alkhidmat Raazi Hospital Rawalpindi. ${doctor.qualifications}.`,
+      : `${doctor.nameEn}, ${doctor.designationEn} at Al-Khidmat Raazi Hospital Rawalpindi. ${doctor.qualifications}.`,
   }
 }
 
@@ -67,13 +67,13 @@ export default async function DoctorProfilePage({ params }: Props) {
       : undefined,
     hospitalAffiliation: {
       '@type': 'Hospital',
-      name: 'Alkhidmat Raazi Hospital Rawalpindi',
+      name: 'Al-Khidmat Raazi Hospital Rawalpindi',
       url: 'https://alkhidmatraazi.com',
       telephone: '+92-51-111-122-333',
     },
     worksFor: {
       '@type': 'Hospital',
-      name: 'Alkhidmat Raazi Hospital Rawalpindi',
+      name: 'Al-Khidmat Raazi Hospital Rawalpindi',
       url: 'https://alkhidmatraazi.com',
     },
     telephone: '+92-51-111-122-333',

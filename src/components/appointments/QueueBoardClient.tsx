@@ -150,10 +150,10 @@ export function QueueBoardClient() {
       <header className="px-6 py-4 bg-[#071226] border-b border-[#1A2E52] flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="h-12 w-12 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0">
-            <img src="/media/branding/alkhidmat-raazi-hospital-logo.png" alt="Alkhidmat Raazi Hospital" className="h-full w-full object-contain" />
+            <img src="/media/branding/alkhidmat-raazi-hospital-logo.png" alt="Al-Khidmat Raazi Hospital" className="h-full w-full object-contain" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight">Alkhidmat Raazi Hospital — Live Queue</h1>
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight">Al-Khidmat Raazi Hospital — Live Queue</h1>
             <p className="text-xs text-sky-300 flex items-center gap-2">
               <Building2 className="w-3.5 h-3.5" />
               <span>

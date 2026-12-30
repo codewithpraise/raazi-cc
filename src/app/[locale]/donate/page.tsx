@@ -18,10 +18,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: isUrdu
       ? 'عطیات و زکوٰۃ پورٹل — الخدمت رازی ہسپتال راولپنڈی'
-      : 'Donate & Zakat Portal — Alkhidmat Raazi Hospital Rawalpindi',
+      : 'Donate & Zakat Portal — Al-Khidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'آپ کا عطیہ اور زکوٰۃ نادار مریضوں کو مفت علاج، آپریشن اور ادویات فراہم کرتا ہے۔ شریعہ کمپلائنٹ زکوٰۃ فنڈ۔'
-      : 'Support subsidized and free medical treatments for underprivileged patients at Alkhidmat Raazi Hospital. Zakat eligible.',
+      : 'Support subsidized and free medical treatments for underprivileged patients at Al-Khidmat Raazi Hospital. Zakat eligible.',
   }
 }
 

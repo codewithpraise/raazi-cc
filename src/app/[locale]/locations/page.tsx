@@ -15,10 +15,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: isUrdu
       ? 'ہسپتال کے مقامات و کیمپس ڈائریکٹری — الخدمت رازی ہسپتال راولپنڈی'
-      : 'Hospital Locations & Campus Blocks Directory — Alkhidmat Raazi Hospital Rawalpindi',
+      : 'Hospital Locations & Campus Blocks Directory — Al-Khidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'چاندنی چوک راولپنڈی میں رازی ہسپتال کے تمام بلاکس (R-1 تا R-10)، نقشہ جات، فون نمبرز اور کنسلٹنٹس ڈائریکٹری۔'
-      : 'Official campus blocks (R-1 to R-10) directory with verified Google Maps links, consultant allocations, and directions for Alkhidmat Raazi Hospital Rawalpindi.',
+      : 'Official campus blocks (R-1 to R-10) directory with verified Google Maps links, consultant allocations, and directions for Al-Khidmat Raazi Hospital Rawalpindi.',
   }
 }
 

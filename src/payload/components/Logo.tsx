@@ -29,7 +29,7 @@ export function Logo() {
       >
         <img
           src="/media/branding/alkhidmat-raazi-hospital-logo.png"
-          alt="Alkhidmat Raazi Hospital Logo"
+          alt="Al-Khidmat Raazi Hospital Logo"
           style={{
             width: '100%',
             height: '100%',
@@ -60,7 +60,7 @@ export function Logo() {
             letterSpacing: '-0.01em',
           }}
         >
-          Alkhidmat Raazi
+          Al-Khidmat Raazi
         </div>
         <div
           style={{

@@ -20,10 +20,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: isUrdu
       ? 'طبی شعبہ جات — الخدمت رازی ہسپتال راولپنڈی'
-      : 'Clinical Departments Directory — Alkhidmat Raazi Hospital',
+      : 'Clinical Departments Directory — Al-Khidmat Raazi Hospital',
     description: isUrdu
       ? 'راولپنڈی میں مستند طبی و جراحی شعبہ جات۔ امراض قلب، اطفال، گائنی، سرجری اور جدید آئی سی یو۔'
-      : 'Explore clinical and surgical departments at Alkhidmat Raazi Hospital Rawalpindi with certified specialists.',
+      : 'Explore clinical and surgical departments at Al-Khidmat Raazi Hospital Rawalpindi with certified specialists.',
   }
 }
 

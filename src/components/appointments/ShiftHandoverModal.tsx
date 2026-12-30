@@ -134,7 +134,7 @@ export function ShiftHandoverModal({
         <div className="p-5 space-y-4 text-xs flex-1 overflow-y-auto print:max-h-none print:overflow-visible">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-neutral-200 dark:border-zinc-800">
             <div>
-              <div className="font-bold text-sm text-neutral-900 dark:text-white">Alkhidmat Raazi Hospital — Shift Summary</div>
+              <div className="font-bold text-sm text-neutral-900 dark:text-white">Al-Khidmat Raazi Hospital — Shift Summary</div>
               <div className="text-[11px] text-neutral-500">
                 Operator: <strong>{staffName}</strong> · Counter: <strong>{counterLabel}</strong> · Block: <strong>{buildingFilter}</strong>
               </div>

@@ -1,5 +1,5 @@
 /**
- * Alkhidmat Raazi Hospital — Shared Patient Intake Schema & Validation
+ * Al-Khidmat Raazi Hospital — Shared Patient Intake Schema & Validation
  * Used by Patient Booking Wizard, Reception Walk-In Form, and API validation routes.
  * Mirrors exact rules enforced server-side in public/api/proxy.php.
  */

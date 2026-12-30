@@ -258,7 +258,7 @@ export const ALL_SITE_PAGES: SitePage[] = [
   },
   {
     id: 'page-about',
-    titleEn: 'About Alkhidmat Raazi Hospital',
+    titleEn: 'About Al-Khidmat Raazi Hospital',
     titleUr: 'ہمارا تعارف اور طبی مشن',
     descEn: 'Non-profit healthcare philosophy, clinical ethics, and history',
     descUr: 'غیر منافع بخش طبی فلسفہ، اخلاقیات اور راولپنڈی میں تاریخ',
@@ -400,7 +400,7 @@ export function AllPagesModal({ isOpen, onClose, locale }: AllPagesModalProps) {
             className="relative w-full max-w-4xl max-h-[88vh] bg-white dark:bg-[#121215] rounded-3xl shadow-2xl border border-slate-200/90 dark:border-zinc-800 flex flex-col z-10 overflow-hidden"
             role="dialog"
             aria-modal="true"
-            aria-label={isUrdu ? 'الخدمت رازی سائٹ ڈائریکٹری' : 'Alkhidmat Raazi Site Directory'}
+            aria-label={isUrdu ? 'الخدمت رازی سائٹ ڈائریکٹری' : 'Al-Khidmat Raazi Site Directory'}
           >
             {/* Header */}
             <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-4 bg-slate-50/70 dark:bg-zinc-900/80 shrink-0">
@@ -410,7 +410,7 @@ export function AllPagesModal({ isOpen, onClose, locale }: AllPagesModalProps) {
                 </div>
                 <div>
                   <h2 className={cn('text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight', isUrdu && 'font-urdu text-sm sm:text-base')}>
-                    {isUrdu ? 'الخدمت رازی ہسپتال — تمام صفحات و خدمات' : 'Alkhidmat Raazi — All Hospital Pages & Services'}
+                    {isUrdu ? 'الخدمت رازی ہسپتال — تمام صفحات و خدمات' : 'Al-Khidmat Raazi — All Hospital Pages & Services'}
                   </h2>
                   <p className={cn('text-xs text-slate-500 dark:text-zinc-400 mt-0.5', isUrdu && 'font-urdu text-[11px]')}>
                     {isUrdu

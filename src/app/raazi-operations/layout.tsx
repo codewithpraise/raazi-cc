@@ -11,7 +11,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: 'Raazi Hospital Operations & Administration',
-  description: 'Authorized administrative and operational management portal for Alkhidmat Raazi Hospital Rawalpindi.',
+  description: 'Authorized administrative and operational management portal for Al-Khidmat Raazi Hospital Rawalpindi.',
   robots: {
     index: false,
     follow: false,

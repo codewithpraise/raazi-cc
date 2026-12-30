@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: isUrdu
       ? 'ہوم سیمپلنگ | الخدمت رازی ہسپتال راولپنڈی'
-      : 'Home Sampling | Alkhidmat Raazi Hospital Rawalpindi',
+      : 'Home Sampling | Al-Khidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'رازی ای-لیب آپ کے گھر سے لیب نمونے حاصل کرنے کی سہولت فراہم کرتی ہے۔ بکنگ کے لیے رابطہ کریں۔'
       : 'Raazi E-Lab collects lab samples from your home. Contact 0301-1106666 to book a home visit.',

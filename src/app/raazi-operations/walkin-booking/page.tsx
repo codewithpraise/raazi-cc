@@ -3,7 +3,7 @@ import { AdminAuthGuard } from '@/components/admin/AdminAuthGuard'
 import { StaffWalkInBookingClient } from '@/components/appointments/StaffWalkInBookingClient'
 
 export const metadata: Metadata = {
-  title: 'Staff Walk-In Booking Desk | Alkhidmat Raazi Hospital',
+  title: 'Staff Walk-In Booking Desk | Al-Khidmat Raazi Hospital',
   robots: { index: false, follow: false },
 }
 

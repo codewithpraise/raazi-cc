@@ -1548,7 +1548,7 @@ export function BookingWizard({ locale }: { locale: string }) {
                     {controls.sectionToggles.showMrnLookup && (
                       <div className="p-3.5 rounded-2xl border border-neutral-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs">
                         <span className="font-semibold text-neutral-800 dark:text-zinc-200">
-                          {isUrdu ? 'کیا آپ کے پاس پہلے سے ایم آر نمبر (MR #) ہے؟' : 'Have an Alkhidmat Raazi MR #?'}
+                          {isUrdu ? 'کیا آپ کے پاس پہلے سے ایم آر نمبر (MR #) ہے؟' : 'Have an Al-Khidmat Raazi MR #?'}
                         </span>
                         <div className="flex gap-1.5">
                           {[false, true].map((val) => (
@@ -1970,7 +1970,7 @@ export function BookingWizard({ locale }: { locale: string }) {
                         <span className={cn('leading-relaxed', isUrdu && 'font-urdu')}>
                           {isUrdu
                             ? 'میں تصدیق کرتا ہوں کہ درج شدہ معلومات درست ہیں۔ او پی ڈی ٹائم میں طبی ضرورت کے باعث تبدیلی ممکن ہے اور میں استقبالیہ سے رابطے کی اجازت دیتا ہوں۔'
-                            : 'I confirm these details are accurate and understand clinic timings may adjust for emergencies. Alkhidmat Raazi reception may contact me regarding this appointment.'}
+                            : 'I confirm these details are accurate and understand clinic timings may adjust for emergencies. Al-Khidmat Raazi reception may contact me regarding this appointment.'}
                         </span>
                       </label>
                       {fieldError('consentGiven') && <p className="text-[11px] text-[#C8102E] mt-1 pl-6">{fieldError('consentGiven')}</p>}

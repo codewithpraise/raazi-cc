@@ -1762,7 +1762,7 @@ function StaffAppointmentsPortalContent() {
                   <ShieldCheck className="h-8 w-8" />
                 </div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#0B4F9E] mb-1">
-                  Alkhidmat Raazi Hospital Rawalpindi
+                  Al-Khidmat Raazi Hospital Rawalpindi
                 </div>
                 <h2 className="text-xl font-extrabold text-neutral-900 dark:text-zinc-100">
                   OPD Clinic Reception Desk
@@ -2342,7 +2342,7 @@ function StaffAppointmentsPortalContent() {
                   {/* Printable Title Bar (Visible ONLY on printouts) */}
               <div className="hidden print:block mb-4 border-b-2 border-black pb-3">
                 <div className="text-center">
-                  <h1 className="text-xl font-bold uppercase tracking-wider">Alkhidmat Raazi Hospital Rawalpindi</h1>
+                  <h1 className="text-xl font-bold uppercase tracking-wider">Al-Khidmat Raazi Hospital Rawalpindi</h1>
                   <h2 className="text-sm font-semibold">Outpatient Department (OPD) Daily Operational Roster</h2>
                   <p className="text-xs text-neutral-600 mt-1">Date: {date} · Generated at: {new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Karachi' })}</p>
                 </div>
@@ -3235,7 +3235,7 @@ function StaffAppointmentsPortalContent() {
                   {/* Hospital Header */}
                   <div className="border-b border-dashed border-neutral-300 dark:border-zinc-800 pb-2.5">
                     <div className="text-[10px] font-bold tracking-widest text-[#0B4F9E] dark:text-sky-400 uppercase mb-0.5">
-                      Alkhidmat Raazi Hospital Rawalpindi
+                      Al-Khidmat Raazi Hospital Rawalpindi
                     </div>
                     <div className="text-[11px] text-neutral-500 dark:text-zinc-400 font-medium">
                       Outpatient Clinic Consultation Token Slip

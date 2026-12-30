@@ -148,16 +148,28 @@ export function mergeLiveApiDoctor(baseDoc: Doctor | undefined, apiDoc: any): Do
     cardImageUrl: resolvedCardImageUrl,
     hasImage: effectiveHasImage,
     displayLocationName: (() => {
-      const raw = apiDoc?.displayLocationName || doc.displayLocationName || 'Al-Khidmat Raazi Hospital'
-      return /audiology\s*clinic|r-11\s*building|^\s*raa?zi\s*11\s*$/i.test(raw) ? 'Al-Khidmat Raazi Hospital Raazi 11' : raw
+      const code = String(apiDoc?.appointmentNote || apiDoc?.displayLocationCode || doc.displayLocationCode || '').toUpperCase().trim()
+      const raw = String(apiDoc?.displayLocationName || doc.displayLocationName || 'Al-Khidmat Raazi Hospital')
+      if (code === 'R-11' || /audiology\s*clinic|r-11\s*building|^\s*raa?zi\s*11\s*$|oncology\s*department\s*(?:&|and)\s*general\s*ward/i.test(raw)) {
+        return 'Al-Khidmat Raazi Oncology Department and General Ward'
+      }
+      return raw.replace(/\bAl[\s-]?[Kk]hidmat\s+Raazi\b/g, 'Al-Khidmat Raazi')
     })(),
     displayLocationNameUr: (() => {
-      const raw = apiDoc?.displayLocationNameUr || doc.displayLocationNameUr || 'الخدمت رازی ہسپتال'
-      return /audiology\s*clinic|r-11\s*building|آر\s*۱۱\s*بلڈنگ|^\s*رازی\s*۱۱\s*$/i.test(raw) ? 'الخدمت رازی ہسپتال رازی ۱۱' : raw
+      const code = String(apiDoc?.appointmentNote || apiDoc?.displayLocationCode || doc.displayLocationCode || '').toUpperCase().trim()
+      const raw = String(apiDoc?.displayLocationNameUr || doc.displayLocationNameUr || 'الخدمت رازی ہسپتال')
+      if (code === 'R-11' || /audiology\s*clinic|r-11\s*building|آر\s*۱۱\s*بلڈنگ|^\s*رازی\s*۱۱\s*$|آنکولوجی\s*ڈیپارٹمنٹ/i.test(raw)) {
+        return 'الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ'
+      }
+      return raw
     })(),
     displayLocationCode: normalizeLocationCode(apiDoc?.appointmentNote || apiDoc?.displayLocationCode || doc.displayLocationCode || 'OPD') || 'OPD',
     appointmentNote: normalizeLocationCode(apiDoc?.appointmentNote || doc.appointmentNote || '') || doc.appointmentNote || '',
-    mapUrl: apiDoc?.mapUrl || doc.mapUrl || 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27?g_st=aw',
+    mapUrl: (() => {
+      const code = String(apiDoc?.appointmentNote || apiDoc?.displayLocationCode || doc.displayLocationCode || '').toUpperCase().trim()
+      if (code === 'R-11') return 'https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A'
+      return apiDoc?.mapUrl || doc.mapUrl || 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27?g_st=aw'
+    })(),
     facilitySlug: apiDoc?.facilitySlug || doc.facilitySlug || 'main-hospital',
     isActive: apiDoc?.isActive !== undefined ? apiDoc.isActive : true,
     verified: apiDoc?.verified !== undefined ? apiDoc.verified : (doc.verified ?? true),

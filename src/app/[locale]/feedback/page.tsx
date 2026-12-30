@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${isUrdu ? 'شکایات و کوالٹی فیڈبیک' : 'Patient Feedback & Complaint Form'} | ${HOSPITAL_CONFIG.institution.nameEn}`,
     description: isUrdu
       ? 'الخدمت رازی ہسپتال میں مریضوں کے مسائل، تجاویز اور شکایات کے فوری ازالے کا پورٹل۔'
-      : 'Official patient feedback and complaint submission portal at Alkhidmat Raazi Hospital Rawalpindi.',
+      : 'Official patient feedback and complaint submission portal at Al-Khidmat Raazi Hospital Rawalpindi.',
   }
 }
 

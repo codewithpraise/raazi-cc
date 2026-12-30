@@ -1,5 +1,5 @@
 /**
- * ALKHIDMAT RAAZI HOSPITAL — DYNAMIC DAILY DOCTOR SCHEDULE RESOLVER
+ * AL-KHIDMAT RAAZI HOSPITAL — DYNAMIC DAILY DOCTOR SCHEDULE RESOLVER
  *
  * Resolves doctor OPD timings dynamically according to the current Pakistan Standard Time (PKT, UTC+5) day.
  *

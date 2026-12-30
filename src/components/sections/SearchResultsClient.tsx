@@ -205,7 +205,7 @@ export function SearchResultsClient({
     if (!cleanQuery) return rows
     if (isLocationQuery) {
       rows.push({
-        facilityNameEn: 'Alkhidmat Raazi Hospital',
+        facilityNameEn: 'Al-Khidmat Raazi Hospital',
         facilityNameUr: 'الخدمت رازی ہسپتال',
         unitNameEn: 'Campus & Locations Directory (All 10 Blocks R-1 to R-10)',
         unitNameUr: 'کیمپس اور تمام ۱۰ بلاکس (R-1 تا R-10)',
@@ -228,7 +228,7 @@ export function SearchResultsClient({
         matchesTerm(b.addressEn)
       ) {
         rows.push({
-          facilityNameEn: 'Alkhidmat Raazi Hospital',
+          facilityNameEn: 'Al-Khidmat Raazi Hospital',
           facilityNameUr: 'الخدمت رازی ہسپتال',
           unitNameEn: b.nameEn,
           unitNameUr: b.nameUr,
@@ -389,7 +389,7 @@ export function SearchResultsClient({
                     {isUrdu ? '۲۴ گھنٹے ایمرجنسی خدمات' : '24/7 Round-the-Clock Critical Care'}
                   </span>
                   <h3 className={cn('text-xl sm:text-2xl font-bold', isUrdu && 'font-urdu')}>
-                    {isUrdu ? 'رازی ہسپتال راولپنڈی — فوری اور ہنگامی نگہداشت' : 'Alkhidmat Raazi Hospital — Emergency & Trauma Centre'}
+                    {isUrdu ? 'رازی ہسپتال راولپنڈی — فوری اور ہنگامی نگہداشت' : 'Al-Khidmat Raazi Hospital — Emergency & Trauma Centre'}
                   </h3>
                   <p className={cn('text-xs sm:text-sm text-white/80 mt-1 max-w-2xl', isUrdu && 'font-urdu text-xs')}>
                     {isUrdu

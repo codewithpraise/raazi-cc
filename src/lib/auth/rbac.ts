@@ -1,5 +1,5 @@
 /**
- * Alkhidmat Raazi Hospital — Simple Hierarchical RBAC & Permissions Engine
+ * Al-Khidmat Raazi Hospital — Simple Hierarchical RBAC & Permissions Engine
  * Deny-by-default server & UI permission checks shared across Visual CMS and Appointment Portal.
  */
 

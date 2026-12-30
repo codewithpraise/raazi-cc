@@ -122,7 +122,7 @@ export function ScheduleLoginClient({ redirectTarget }: ScheduleLoginClientProps
           <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-white p-1 border border-zinc-700/60 flex items-center justify-center shadow-lg">
             <Image
               src="/media/branding/alkhidmat-raazi-hospital-logo.png"
-              alt="Alkhidmat Raazi Hospital"
+              alt="Al-Khidmat Raazi Hospital"
               width={36}
               height={36}
               className="object-contain"
@@ -133,7 +133,7 @@ export function ScheduleLoginClient({ redirectTarget }: ScheduleLoginClientProps
           <div>
             <div className="flex items-center gap-2">
               <span className="text-sm font-black tracking-wider text-white uppercase group-hover:text-sky-400 transition-colors">
-                Alkhidmat Raazi Hospital
+                Al-Khidmat Raazi Hospital
               </span>
               <span className="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-blue-950/80 text-blue-300 border border-blue-800/50">
                 Rawalpindi

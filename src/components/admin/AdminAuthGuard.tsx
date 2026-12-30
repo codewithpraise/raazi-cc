@@ -125,7 +125,7 @@ export function AdminAuthGuard({
           <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-white p-1 border border-zinc-700/60 flex items-center justify-center shadow-lg">
             <Image
               src="/media/branding/alkhidmat-raazi-hospital-logo.png"
-              alt="Alkhidmat Raazi Hospital"
+              alt="Al-Khidmat Raazi Hospital"
               width={36}
               height={36}
               className="object-contain"
@@ -135,7 +135,7 @@ export function AdminAuthGuard({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-black tracking-tight text-white">Alkhidmat Raazi Hospital</span>
+              <span className="text-sm font-black tracking-tight text-white">Al-Khidmat Raazi Hospital</span>
               <span className="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-[#C8102E]/20 text-[#f87171] border border-[#C8102E]/40">
                 Staff Security
               </span>
@@ -192,7 +192,7 @@ export function AdminAuthGuard({
       {/* Footer */}
       <footer className="w-full max-w-4xl pt-6 border-t border-zinc-800/80 text-center">
         <p className="text-[11px] text-zinc-400">
-          Alkhidmat Raazi Hospital Rawalpindi · Authorized Operations Portal · Confidential System
+          Al-Khidmat Raazi Hospital Rawalpindi · Authorized Operations Portal · Confidential System
         </p>
       </footer>
     </div>

@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Alkhidmat Raazi Hospital Rawalpindi',
+    name: 'Al-Khidmat Raazi Hospital Rawalpindi',
     short_name: 'Raazi Hospital',
     description: 'Leading tertiary healthcare, 24/7 emergency & trauma, clinical diagnostics, and patient welfare in Rawalpindi & Islamabad.',
     start_url: '/',
