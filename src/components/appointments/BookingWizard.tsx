@@ -40,6 +40,7 @@ import { DigitalOpdToken, type LiveStatusTransitionPayload } from './DigitalOpdT
 import { DoctorAvatar } from './DoctorAvatar'
 import { LiveQueueTrackerTab } from './LiveQueueTrackerTab'
 import { fireAcceptanceNotification, syncLocalBookingHistoryRecord } from '@/lib/appointments/acceptance-notifications'
+import { DOCTORS_DATA } from '@/lib/data/doctors'
 import {
   DEFAULT_APPOINTMENT_CONTROLS,
   normalizeAppointmentControls,
@@ -200,6 +201,7 @@ export function BookingWizard({ locale }: { locale: string }) {
   const [bookingResult, setBookingResult] = useState<any | null>(null)
   const [deviceBookings, setDeviceBookings] = useState<any[]>([])
   const [recentAcceptanceNotice, setRecentAcceptanceNotice] = useState<string | null>(null)
+  const preselectAppliedRef = useRef<boolean>(false)
 
   // Determine ordered visible steps based on admin `hideDepartmentStep` toggle
   const stepSequence = useMemo<Array<'department' | 'doctor' | 'slot' | 'details' | 'pass'>>(() => {
@@ -337,8 +339,12 @@ export function BookingWizard({ locale }: { locale: string }) {
 
       setControls(nextControls)
       setControlsLoaded(true)
+      const hasDoctorParam =
+        typeof window !== 'undefined' &&
+        Boolean(new URLSearchParams(window.location.search).get('doctor')?.trim())
       setStage((prev) => {
         if (prev === 'pass' || prev === 'details' || prev === 'slot') return prev
+        if (hasDoctorParam && !preselectAppliedRef.current) return 'slot'
         return nextControls.hideDepartmentStep ? 'doctor' : 'department'
       })
 
@@ -370,6 +376,95 @@ export function BookingWizard({ locale }: { locale: string }) {
   useEffect(() => {
     loadBookingData()
   }, [loadBookingData])
+
+  // Pre-select doctor when arriving from a Consultant Card (/appointments?doctor=<slug>) — even if 0 slots are open
+  useEffect(() => {
+    if (typeof window === 'undefined' || preselectAppliedRef.current || loading) return
+    const params = new URLSearchParams(window.location.search)
+    const rawParam = (params.get('doctor') || params.get('doctorName') || '').trim()
+    if (!rawParam) {
+      preselectAppliedRef.current = true
+      return
+    }
+
+    const norm = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/\b(prof|asso|assoc|asst|dr|mr|mrs|ms|pt|brig|maj|col|gen|lt)\b\.?/g, ' ')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()
+    const targetLower = rawParam.toLowerCase()
+    const targetCleanSlug = targetLower.replace(/^dr-/, '')
+    const targetNorm = norm(rawParam)
+
+    const matchedLive = doctors.find((d) => {
+      const slug = String(d.slug || '').toLowerCase().trim()
+      const slugClean = slug.replace(/^dr-/, '')
+      const idStr = String(d.id || '')
+      const nameNorm = norm(d.name || '')
+      return (
+        (slug && (slug === targetLower || slugClean === targetCleanSlug)) ||
+        idStr === rawParam ||
+        (targetNorm && nameNorm && (nameNorm === targetNorm || nameNorm.includes(targetNorm) || targetNorm.includes(nameNorm)))
+      )
+    })
+
+    if (matchedLive) {
+      setSelectedDoctor(matchedLive)
+      setSelectedSlot(null)
+      setActiveTab('book')
+      setStage('slot')
+      preselectAppliedRef.current = true
+      return
+    }
+
+    // Fallback to DOCTORS_DATA if this consultant is not yet synced into the live appointment catalog
+    const matchedStatic = DOCTORS_DATA.find((d) => {
+      const slug = String(d.slug || '').toLowerCase().trim()
+      const slugClean = slug.replace(/^dr-/, '')
+      const nameNorm = norm(d.displayName || d.name || '')
+      return (
+        (slug && (slug === targetLower || slugClean === targetCleanSlug)) ||
+        d.id === rawParam ||
+        (targetNorm && nameNorm && (nameNorm === targetNorm || nameNorm.includes(targetNorm) || targetNorm.includes(nameNorm)))
+      )
+    })
+
+    if (matchedStatic) {
+      setSelectedDoctor({
+        id: 0,
+        slug: matchedStatic.slug,
+        name: matchedStatic.displayName || matchedStatic.name,
+        designation: matchedStatic.designation || matchedStatic.specialty,
+        image_url: matchedStatic.portraitUrl || matchedStatic.imageUrl || null,
+        department_name: matchedStatic.department || matchedStatic.specialty,
+        active_slots: 0,
+        isActive: true,
+      })
+      setSelectedSlot(null)
+      setActiveTab('book')
+      setStage('slot')
+      preselectAppliedRef.current = true
+      return
+    }
+
+    // Last-resort display so user still sees the requested doctor even if slug didn't match seed
+    const prettyName = rawParam
+      .replace(/[-_]+/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase())
+    setSelectedDoctor({
+      id: 0,
+      slug: rawParam,
+      name: prettyName,
+      department_name: 'OPD Consultant',
+      active_slots: 0,
+      isActive: true,
+    })
+    setSelectedSlot(null)
+    setActiveTab('book')
+    setStage('slot')
+    preselectAppliedRef.current = true
+  }, [doctors, loading])
 
   // Smooth scroll to wizard top when stage changes
   const isInitialMount = useRef(true)
@@ -1408,25 +1503,25 @@ export function BookingWizard({ locale }: { locale: string }) {
                           )}
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
                           {visibleDoctorCards.map((doc) => {
-                            const isSelected = selectedDoctor?.id === doc.id
+                            const isSelected = selectedDoctor?.id === doc.id && (doc.id !== 0 || selectedDoctor?.slug === doc.slug)
                             return (
                               <div
-                                key={doc.id}
+                                key={doc.id || doc.slug || doc.name}
                                 onClick={() => {
                                   setSelectedDoctor(doc)
                                   setSelectedSlot(null)
                                   setStage('slot')
                                 }}
                                 className={cn(
-                                  'group rounded-2xl border bg-white dark:bg-zinc-900/60 overflow-hidden flex flex-col transition-all duration-200 cursor-pointer hover:shadow-md hover:-translate-y-0.5',
+                                  'group h-full rounded-2xl border bg-white dark:bg-zinc-900/60 overflow-hidden flex flex-col transition-all duration-200 cursor-pointer hover:shadow-md hover:-translate-y-0.5',
                                   isSelected
                                     ? 'border-[#0B4F9E] ring-2 ring-[#0B4F9E]/15 shadow-sm'
                                     : 'border-neutral-200/90 dark:border-zinc-800 hover:border-[#0B4F9E]/50'
                                 )}
                               >
-                                <div className="relative aspect-[4/3.8] w-full bg-[#F3F6FA] dark:bg-zinc-900 overflow-hidden border-b border-neutral-100 dark:border-zinc-800">
+                                <div className="relative aspect-square w-full bg-[#F3F6FA] dark:bg-zinc-900 overflow-hidden border-b border-neutral-100 dark:border-zinc-800 shrink-0">
                                   <DoctorAvatar
                                     src={doc.image_url}
                                     name={doc.name}
@@ -1434,14 +1529,14 @@ export function BookingWizard({ locale }: { locale: string }) {
                                     className="transition-transform duration-300 group-hover:scale-[1.03]"
                                   />
                                 </div>
-                                <div className="p-4 flex-1 flex flex-col items-center text-center gap-1">
-                                  <h3 className="font-bold text-sm text-[#052E5C] dark:text-white leading-snug line-clamp-2 group-hover:text-[#0B4F9E] dark:group-hover:text-sky-400">
+                                <div className="p-4 flex-1 flex flex-col items-center text-center">
+                                  <h3 className="font-bold text-sm text-[#052E5C] dark:text-white leading-snug line-clamp-2 min-h-[2.5rem] flex items-center justify-center group-hover:text-[#0B4F9E] dark:group-hover:text-sky-400">
                                     {doc.name}
                                   </h3>
-                                  <p className="text-xs text-neutral-500 dark:text-zinc-400 line-clamp-1">
+                                  <p className="text-xs text-neutral-500 dark:text-zinc-400 line-clamp-1 min-h-[1rem] mt-1">
                                     {doc.department_name || 'OPD Consultant'}
                                   </p>
-                                  <div className="text-[11px] font-medium tabular-nums pt-0.5 pb-2.5 text-neutral-500 dark:text-zinc-400">
+                                  <div className="text-[11px] font-medium tabular-nums min-h-[1.25rem] mt-1 mb-3 text-neutral-500 dark:text-zinc-400 flex items-center justify-center">
                                     {doc.liveSlots > 0 ? (
                                       <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
                                         {isUrdu ? `${doc.liveSlots} اوقات دستیاب` : `${doc.liveSlots} slots open`}

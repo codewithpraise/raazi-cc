@@ -2,6 +2,7 @@
 
 import { useState, useEffect, memo } from 'react'
 import { createPortal } from 'react-dom'
+import Link from 'next/link'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -1179,43 +1180,27 @@ function DoctorCardComponent({ doctor, isUrdu = false, priority = false }: Docto
               <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
             </button>
 
-            {/* Appointment Button: stops propagation so modal does NOT open */}
-            {!showUan ? (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setShowUan(true)
-                }}
-                className={cn(
-                  'btn-awwwards-primary group py-1.5 px-2.5 sm:px-3 rounded-xl shrink-0 whitespace-nowrap',
-                  'text-xs font-semibold text-white',
-                  'flex items-center justify-center gap-1.5 cursor-pointer active:scale-95',
-                  isUrdu && 'font-urdu'
-                )}
-                title={isUrdu ? 'ملاقات کا وقت لیں' : 'Appointment'}
-              >
-                <Calendar className="w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-110 shrink-0" />
-                <span className="whitespace-nowrap">
-                  {isUrdu ? 'اپوائنٹمنٹ' : 'Appointment'}
-                </span>
-              </button>
-            ) : (
-              <a
-                href="tel:051111122333"
-                onClick={(e) => e.stopPropagation()}
-                className={cn(
-                  'btn-awwwards-crimson group py-1.5 px-2.5 rounded-xl shrink-0 whitespace-nowrap',
-                  'text-xs font-bold font-mono text-white',
-                  'flex items-center justify-center gap-1.5 active:scale-95 animate-in fade-in duration-150',
-                  isUrdu && 'font-urdu'
-                )}
-                aria-label="Call Hospital UAN 051-111-122-333"
-              >
-                <Phone className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110" />
-                <span className="whitespace-nowrap">051-111-122-333</span>
-              </a>
-            )}
+            {/* Appointment Button: navigates directly to /appointments with this doctor pre-selected */}
+            <Link
+              href={(() => {
+                const docKey = doctor.slug || doctor.nameEn || doctor.displayName || ''
+                const base = isUrdu ? '/ur/appointments' : '/appointments'
+                return docKey ? `${base}?doctor=${encodeURIComponent(docKey)}` : base
+              })()}
+              onClick={(e) => e.stopPropagation()}
+              className={cn(
+                'btn-awwwards-primary group py-1.5 px-2.5 sm:px-3 rounded-xl shrink-0 whitespace-nowrap',
+                'text-xs font-semibold text-white',
+                'flex items-center justify-center gap-1.5 cursor-pointer active:scale-95',
+                isUrdu && 'font-urdu'
+              )}
+              title={isUrdu ? 'ملاقات کا وقت لیں' : 'Book Appointment'}
+            >
+              <Calendar className="w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-110 shrink-0" />
+              <span className="whitespace-nowrap">
+                {isUrdu ? 'اپوائنٹمنٹ' : 'Appointment'}
+              </span>
+            </Link>
           </div>
 
         </div>

@@ -25,10 +25,10 @@ interface DoctorAvatarProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<DoctorAvatarProps['size']>, string> = {
-  sm: 'w-9 h-9 rounded-lg',
-  md: 'w-12 h-12 rounded-xl',
-  lg: 'w-14 h-14 rounded-2xl',
-  card: 'w-full h-full rounded-none border-0',
+  sm: 'w-9 h-9 rounded-lg border border-neutral-200 dark:border-zinc-700',
+  md: 'w-12 h-12 rounded-xl border border-neutral-200 dark:border-zinc-700',
+  lg: 'w-14 h-14 rounded-2xl border border-neutral-200 dark:border-zinc-700',
+  card: 'absolute inset-0 w-full h-full rounded-none border-0',
 }
 
 export function DoctorAvatar({ src, name, gender, className, size = 'md' }: DoctorAvatarProps) {
@@ -59,7 +59,7 @@ export function DoctorAvatar({ src, name, gender, className, size = 'md' }: Doct
       }}
       className={cn(
         SIZE_CLASSES[size],
-        'object-cover object-top border border-neutral-200 dark:border-zinc-700 bg-[#F3F6FA] dark:bg-zinc-800 shrink-0',
+        'block object-cover object-top bg-[#F3F6FA] dark:bg-zinc-800 shrink-0',
         className
       )}
     />
