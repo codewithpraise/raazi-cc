@@ -1,5 +1,5 @@
 /**
- * AL-KHIDMAT RAAZI HOSPITAL RAWALPINDI
+ * ALKHIDMAT RAAZI HOSPITAL RAWALPINDI
  * Mappings from doctor slug to official profile card image graphic in /media/doctors/cards/
  * Generated from official client assets
  */

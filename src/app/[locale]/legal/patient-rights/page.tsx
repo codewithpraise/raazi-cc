@@ -116,7 +116,7 @@ export default async function PatientRightsPage({ params }: Props) {
             <p className={isUrdu ? 'font-urdu text-base text-neutral-600 leading-relaxed' : 'text-base text-neutral-600 leading-relaxed'}>
               {isUrdu
                 ? 'الخدمت رازی ہسپتال میں ہر مریض کی حفاظت، حرمت اور باوقار علاج ہماری اولین ترجیح ہے۔ یہ دستاویز مریض اور ہسپتال کے مابین باہمی اعتماد کا سنگ بنیاد ہے۔'
-                : 'At Al-Khidmat Raazi Hospital, every patient is treated with dignity, safety, and utmost medical integrity. This charter delineates the rights you are guaranteed, and the responsibilities required for effective healing.'}
+                : 'At Alkhidmat Raazi Hospital, every patient is treated with dignity, safety, and utmost medical integrity. This charter delineates the rights you are guaranteed, and the responsibilities required for effective healing.'}
             </p>
           </div>
 

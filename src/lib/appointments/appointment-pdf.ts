@@ -1,5 +1,5 @@
 /**
- * Al-Khidmat Raazi Hospital — Offline-Safe Appointments PDF & CSV Generator
+ * Alkhidmat Raazi Hospital — Offline-Safe Appointments PDF & CSV Generator
  * Builds:
  *  1. Roster Manifest PDF (Pending / Confirmed / All Active / Custom Selection)
  *  2. Full Printable Hospital Receipt / Token Slips PDF (2 Half-A4 slips per A4 page)
@@ -27,7 +27,7 @@ export interface PdfReceiptConfig {
 }
 
 export const DEFAULT_PDF_RECEIPT_CONFIG: PdfReceiptConfig = {
-  hospitalName: 'Al-Khidmat Raazi Hospital Rawalpindi',
+  hospitalName: 'Alkhidmat Raazi Hospital Rawalpindi',
   address: '24 B-1, Satellite Town, Rawalpindi',
   websiteAndSocial: 'www.alkhidmatraazi.com | Fb: AlkhidmatRaazi',
   uan: 'UAN: 051-111 122 333',

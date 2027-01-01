@@ -2234,7 +2234,7 @@ export const DailyRosterPdfModal: React.FC<DailyRosterPdfModalProps> = ({
                           </div>
                           <div>
                             <div className="font-black text-[13px] leading-tight uppercase tracking-tight" style={{ color: '#0B4F9E' }}>
-                              Al-Khidmat Raazi Hospital Rawalpindi
+                              Alkhidmat Raazi Hospital Rawalpindi
                             </div>
                             <div className="font-bold text-[8.5px] leading-tight text-zinc-600 uppercase">
                               Special Sunday OPD Consultant Clinic Schedule · Live Synchronized

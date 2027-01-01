@@ -30,10 +30,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: isUrdu
       ? 'مریض رہنما و ہدایات — الخدمت رازی ہسپتال راولپنڈی'
-      : 'Patient & Visitor Guide — Al-Khidmat Raazi Hospital Rawalpindi',
+      : 'Patient & Visitor Guide — Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'ہسپتال آمد سے قبل ضروری ہدایات، دستاویزات کی فہرست، داخلہ و ڈسچارج کا طریقہ کار اور مستحقین کے لیے زکوٰۃ فنڈ۔'
-      : 'Everything patients and families need to know before visiting Al-Khidmat Raazi Hospital: OPD tokens, admissions, and welfare support.',
+      : 'Everything patients and families need to know before visiting Alkhidmat Raazi Hospital: OPD tokens, admissions, and welfare support.',
   }
 }
 

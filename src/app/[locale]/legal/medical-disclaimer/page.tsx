@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: isUrdu
       ? 'طبی معلوماتی دستبرداری (ڈسکلیمر) — الخدمت رازی ہسپتال راولپنڈی'
-      : 'Medical Information Disclaimer — Al-Khidmat Raazi Hospital Rawalpindi',
+      : 'Medical Information Disclaimer — Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'رازی ہسپتال کی ویب سائٹ پر فراہم کردہ معلومات صرف عوامی آگاہی اور رہنمائی کے لیے ہیں۔ یہ کسی ڈاکٹر کے براہ راست معائنے کا نعم البدل نہیں۔'
       : 'Medical disclaimer for the Raazi Hospital digital platform. Content is for informational and wayfinding guidance only, not a clinical diagnostic consultation.',
@@ -90,7 +90,7 @@ export default async function MedicalDisclaimerPage({ params }: Props) {
                 {isUrdu ? 'طبی معلوماتی دستبرداری (Medical Disclaimer)' : 'Medical Information & Clinical Advice Disclaimer'}
               </h1>
               <p className={cn('text-xs text-neutral-400 mt-1 font-mono', isRTL && 'text-right')}>
-                Last reviewed: October 2026 · Al-Khidmat Raazi Hospital Legal & Clinical Compliance
+                Last reviewed: October 2026 · Alkhidmat Raazi Hospital Legal & Clinical Compliance
               </p>
             </div>
 
@@ -102,7 +102,7 @@ export default async function MedicalDisclaimerPage({ params }: Props) {
                 <p>
                   {isUrdu
                     ? 'اس ویب سائٹ پر موجود تمام تحریری مواد، نظام الاوقات، کلینک گائیڈز اور عمومی طبی رہنمائی صرف معلوماتی اور رہنمائی کے مقاصد کے لیے فراہم کی گئی ہے۔ یہ کسی مستند ڈاکٹر کے کلینیکل معائنے، تفصیلی تشخیص، یا ادویات کے نسخے کا متبادل نہیں ہے۔'
-                    : 'The content presented on the Al-Khidmat Raazi Hospital digital platform—including doctor directories, department descriptions, service guidance, and visit preparation instructions—is published solely for public general information, discovery, and facility navigation. None of the content constitutes formal clinical diagnosis, individualized medical treatment, or personalized healthcare advice.'}
+                    : 'The content presented on the Alkhidmat Raazi Hospital digital platform—including doctor directories, department descriptions, service guidance, and visit preparation instructions—is published solely for public general information, discovery, and facility navigation. None of the content constitutes formal clinical diagnosis, individualized medical treatment, or personalized healthcare advice.'}
                 </p>
               </section>
 
@@ -113,7 +113,7 @@ export default async function MedicalDisclaimerPage({ params }: Props) {
                 <p>
                   {isUrdu
                     ? 'ویب سائٹ کے ذریعے سروس تلاش کرنے، رابطہ فارم پر پیغام بھیجنے یا اوقات کار دیکھنے سے ڈاکٹر اور مریض کا باقاعدہ قانونی یا کلینیکل تعلق قائم نہیں ہوتا۔ جب تک مریض خود ہسپتال تشریف لا کر ڈاکٹر سے براہ راست معائنہ نہ کروا لے، تب تک علاج شروع نہیں سمجھا جائے گا۔'
-                    : 'Accessing, browsing, or transmitting inquiries through this platform does not establish a formal doctor-patient or hospital-patient relationship. A patient relationship with Al-Khidmat Raazi Hospital begins only upon physical registration, clinical intake, or in-person consultation with a PMDC-registered healthcare professional at our hospital.'}
+                    : 'Accessing, browsing, or transmitting inquiries through this platform does not establish a formal doctor-patient or hospital-patient relationship. A patient relationship with Alkhidmat Raazi Hospital begins only upon physical registration, clinical intake, or in-person consultation with a PMDC-registered healthcare professional at our hospital.'}
                 </p>
               </section>
 
@@ -135,7 +135,7 @@ export default async function MedicalDisclaimerPage({ params }: Props) {
                 <p>
                   {isUrdu
                     ? 'اگرچہ الخدمت رازی ہسپتال ڈاکٹروں کے کلینک اوقات اور فیس کی درستگی کو برقرار رکھنے کی ہر ممکن کوشش کرتا ہے، تاہم ڈاکٹروں کی ہنگامی مصروفیات یا ایمرجنسی سرجری کی وجہ سے شیڈول میں وقتی تبدیلی ممکن ہے۔ کسی بھی مخصوص ڈاکٹر کو دکھانے سے قبل ہسپتال استقبالیہ پر فون (051-111-122-333) کر کے تصدیق کی جا سکتی ہے۔'
-                    : 'While Al-Khidmat Raazi Hospital strives to keep consultant clinic timings, department locations, and contact details accurate and verified, clinical schedules remain subject to emergency on-call commitments. Patients are encouraged to verify consultant availability with the main reception at 051-111-122-333 prior to travelling.'}
+                    : 'While Alkhidmat Raazi Hospital strives to keep consultant clinic timings, department locations, and contact details accurate and verified, clinical schedules remain subject to emergency on-call commitments. Patients are encouraged to verify consultant availability with the main reception at 051-111-122-333 prior to travelling.'}
                 </p>
               </section>
 
@@ -146,7 +146,7 @@ export default async function MedicalDisclaimerPage({ params }: Props) {
                 <p>
                   {isUrdu
                     ? 'طبی معلومات یا ہسپتال قوانین کے حوالے سے سوالات کے لیے میڈیکل سپرنٹنڈنٹ آفس یا مرکزی استقبالیہ (25/24-B-1 چاندنی چوک، راولپنڈی) سے دفتری اوقات میں رجوع کیا جا سکتا ہے۔'
-                    : 'For institutional clarification regarding medical policies, please contact the Medical Administration Office, Al-Khidmat Raazi Hospital, 25/24-B-1 Chandni Chowk, Satellite Town, Rawalpindi, or email info@alkhidmatraazi.com.'}
+                    : 'For institutional clarification regarding medical policies, please contact the Medical Administration Office, Alkhidmat Raazi Hospital, 25/24-B-1 Chandni Chowk, Satellite Town, Rawalpindi, or email info@alkhidmatraazi.com.'}
                 </p>
               </section>
             </div>

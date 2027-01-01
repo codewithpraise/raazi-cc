@@ -1,5 +1,5 @@
 /**
- * Al-Khidmat Raazi Hospital Rawalpindi — Multi-Building, Department & Token Engine
+ * Alkhidmat Raazi Hospital Rawalpindi — Multi-Building, Department & Token Engine
  *
  * Defaults grounded strictly in:
  *  - src/lib/data/locations.ts (official R-# codes, names, addresses, verified Google Maps links)
@@ -260,7 +260,7 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-1',
     prefix: 'R1',
-    nameEn: 'Al-Khidmat Raazi Admin Block',
+    nameEn: 'Alkhidmat Raazi Admin Block',
     nameUr: 'الخدمت رازی ایڈمن بلاک',
     categoryEn: 'Administration & Executive OPD',
     categoryUr: 'انتظامیہ و ایگزیکٹو او پی ڈی',
@@ -279,7 +279,7 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-2',
     prefix: 'R2',
-    nameEn: 'Al-Khidmat Raazi Polyclinic II (Raazi 2)',
+    nameEn: 'Alkhidmat Raazi Polyclinic II (Raazi 2)',
     nameUr: 'الخدمت رازی پولی کلینک ۲ (رازی ۲)',
     categoryEn: 'Outpatient Polyclinic',
     categoryUr: 'پولی کلینک او پی ڈی',
@@ -298,7 +298,7 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-3',
     prefix: 'R3',
-    nameEn: 'Al-Khidmat Raazi Eye Clinic',
+    nameEn: 'Alkhidmat Raazi Eye Clinic',
     nameUr: 'الخدمت رازی آئی کلینک',
     categoryEn: 'Ophthalmology & Eye Surgery',
     categoryUr: 'امراض چشم و آئی سرجری',
@@ -317,7 +317,7 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-4',
     prefix: 'R4',
-    nameEn: 'Al-Khidmat Raazi Diagnostic Center',
+    nameEn: 'Alkhidmat Raazi Diagnostic Center',
     nameUr: 'الخدمت رازی تشخیصی مرکز',
     categoryEn: 'Diagnostics (24/7 Lab & Imaging)',
     categoryUr: 'تشخیص (۲۴/۷)',
@@ -338,7 +338,7 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-5',
     prefix: 'R5',
-    nameEn: 'Al-Khidmat Raazi Gyne Block',
+    nameEn: 'Alkhidmat Raazi Gyne Block',
     nameUr: 'الخدمت رازی گائنی بلاک',
     categoryEn: 'Maternal Care (24/7)',
     categoryUr: 'زچگی نگہداشت (۲۴/۷)',
@@ -365,7 +365,7 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-6',
     prefix: 'R6',
-    nameEn: 'Al-Khidmat Raazi Hospital Surgical Block',
+    nameEn: 'Alkhidmat Raazi Hospital Surgical Block',
     nameUr: 'الخدمت رازی ہسپتال سرجیکل بلاک',
     categoryEn: 'Surgical Complex (50-Bed)',
     categoryUr: 'سرجیکل کمپلیکس',
@@ -422,7 +422,7 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-10',
     prefix: 'R10',
-    nameEn: 'Al-Khidmat Raazi Children Hospital',
+    nameEn: 'Alkhidmat Raazi Children Hospital',
     nameUr: 'الخدمت رازی اطفال ہسپتال',
     categoryEn: 'Children Hospital (24/7)',
     categoryUr: 'اطفال ہسپتال (۲۴/۷)',
@@ -450,7 +450,7 @@ export const DEFAULT_BUILDINGS: BuildingTokenConfig[] = [
   makeBuilding({
     code: 'R-11',
     prefix: 'R11',
-    nameEn: 'Al-Khidmat Raazi Oncology Department and General Ward',
+    nameEn: 'Alkhidmat Raazi Oncology Department and General Ward',
     nameUr: 'الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ',
     categoryEn: 'Oncology Department & General Ward',
     categoryUr: 'آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ',
@@ -621,8 +621,8 @@ export function normalizeTokenConfig(raw: any): TokenConfig {
     if (code === 'R-11') {
       if (!mapsUrl || mapsUrl.includes('K2iTy2GYaCPRfqNNA')) mapsUrl = 'https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A'
       isConfirmed = true
-      if (!nameEn || /^Al-Khidmat Raazi Hospital Raazi 11/i.test(nameEn) || /audiology clinic/i.test(nameEn)) {
-        nameEn = 'Al-Khidmat Raazi Oncology Department and General Ward'
+      if (!nameEn || /^Alkhidmat Raazi Hospital Raazi 11/i.test(nameEn) || /audiology clinic/i.test(nameEn)) {
+        nameEn = 'Alkhidmat Raazi Oncology Department and General Ward'
       }
       if (!nameUr || nameUr.startsWith('الخدمت رازی ہسپتال رازی ۱۱') || nameUr.includes('آڈیولوجی کلینک')) {
         nameUr = 'الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ'

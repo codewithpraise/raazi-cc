@@ -17,10 +17,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: isUrdu
       ? 'ہوم سروسز | الخدمت رازی ہسپتال راولپنڈی'
-      : 'Home Services | Al-Khidmat Raazi Hospital Rawalpindi',
+      : 'Home Services | Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'الخدمت رازی ہسپتال کی ہوم سروسز: ہوم سیمپلنگ اور ادویات کی ہوم ڈلیوری۔'
-      : 'Direct home healthcare services from Al-Khidmat Raazi Hospital: Home Sampling and Medicine Home Delivery.',
+      : 'Direct home healthcare services from Alkhidmat Raazi Hospital: Home Sampling and Medicine Home Delivery.',
   }
 }
 
@@ -67,7 +67,7 @@ export default async function EServicesIndexPage({ params }: PageProps) {
             )}>
               {isUrdu
                 ? 'الخدمت رازی ہسپتال راولپنڈی کی جانب سے مریضوں کی سہولت کے لیے گھر پر فراہم کی جانے والی طبی خدمات۔'
-                : 'Direct home healthcare and support services provided by Al-Khidmat Raazi Hospital Rawalpindi.'}
+                : 'Direct home healthcare and support services provided by Alkhidmat Raazi Hospital Rawalpindi.'}
             </p>
           </div>
 

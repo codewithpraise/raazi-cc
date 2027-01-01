@@ -23,10 +23,10 @@ export const NEWS_DATA: NewsArticle[] = [
     categoryEn: 'Hospital Operations',
     categoryUr: 'ہسپتال اپ ڈیٹس',
     date: 'September 24, 2026',
-    excerptEn: 'Al-Khidmat Raazi Hospital has upgraded its central diagnostic laboratory with high-throughput analyzers, reducing reporting turnaround times for acute cardiac and renal profiles.',
+    excerptEn: 'Alkhidmat Raazi Hospital has upgraded its central diagnostic laboratory with high-throughput analyzers, reducing reporting turnaround times for acute cardiac and renal profiles.',
     excerptUr: 'الخدمت رازی ہسپتال نے تشخیصی لیبارٹری میں جدید خودکار مشینیں نصب کر دی ہیں جن سے دل اور گردوں کے ہنگامی ٹیسٹس کی رپورٹس مزید تیزی اور درستگی سے فراہم ہوں گی۔',
     bodyEn: [
-      'As part of ongoing patient care enhancements, Al-Khidmat Raazi Hospital has completed the installation and validation of advanced automated diagnostic equipment at the Chandni Chowk main campus laboratory.',
+      'As part of ongoing patient care enhancements, Alkhidmat Raazi Hospital has completed the installation and validation of advanced automated diagnostic equipment at the Chandni Chowk main campus laboratory.',
       'The newly integrated analytical platform expands testing capacity to over 800 tests per hour while adhering to strict internal quality controls. Routine renal, hepatic, and cardiac biomarker results are now processed within verified same-day turnarounds.',
       'Patients may collect printed reports from the ground floor delivery desk or view verified digital reports through our SMS notification link.'
     ],

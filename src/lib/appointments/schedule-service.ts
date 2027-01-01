@@ -1206,7 +1206,7 @@ export async function createClinicSession(
     ) VALUES (
       $1, $2, $3,
       $4, $5,
-      1, 'Al-Khidmat Raazi Hospital Rawalpindi',
+      1, 'Alkhidmat Raazi Hospital Rawalpindi',
       $6, $7, $8,
       $9, $10,
       'request_to_confirm', 'scheduled', 0, true,

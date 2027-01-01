@@ -50,7 +50,7 @@ const HERO_SLIDES: CarouselSlide[] = [
   {
     type: 'video',
     src: 'https://www.youtube-nocookie.com/embed/0c7_AwrUvZk?rel=0&playsinline=1&autoplay=1&mute=1',
-    titleEn: 'Al-Khidmat Raazi Hospital Rawalpindi — Introduction',
+    titleEn: 'Alkhidmat Raazi Hospital Rawalpindi — Introduction',
     titleUr: 'الخدمت رازی ہسپتال راولپنڈی — باضابطہ تعارف',
   },
   {
@@ -99,7 +99,7 @@ export function HeroSection({ locale, cmsData }: HeroSectionProps) {
       .map((s: any, i: number) => ({
         type: 'image' as const,
         src: String(s.image).trim(),
-        titleEn: String(s.titleEn || HERO_SLIDES[i + 1]?.titleEn || 'Al-Khidmat Raazi Hospital'),
+        titleEn: String(s.titleEn || HERO_SLIDES[i + 1]?.titleEn || 'Alkhidmat Raazi Hospital'),
         titleUr: String(s.titleUr || HERO_SLIDES[i + 1]?.titleUr || 'الخدمت رازی ہسپتال'),
       }))
 
@@ -108,7 +108,7 @@ export function HeroSection({ locale, cmsData }: HeroSectionProps) {
       {
         type: 'video',
         src: `https://www.youtube-nocookie.com/embed/${heroVideoId}?rel=0&playsinline=1&autoplay=1&mute=1`,
-        titleEn: String(videoMeta?.titleEn || 'Al-Khidmat Raazi Hospital Rawalpindi — Introduction'),
+        titleEn: String(videoMeta?.titleEn || 'Alkhidmat Raazi Hospital Rawalpindi — Introduction'),
         titleUr: String(videoMeta?.titleUr || 'الخدمت رازی ہسپتال راولپنڈی — باضابطہ تعارف'),
       },
       ...(imageSlidesFromStudio.length > 0 ? imageSlidesFromStudio : HERO_SLIDES.slice(1)),
@@ -540,7 +540,7 @@ export function HeroSection({ locale, cmsData }: HeroSectionProps) {
   return (
     <section
       className="relative z-30 bg-transparent overflow-visible transition-colors pt-6 pb-8 sm:pt-8 sm:pb-10 lg:pt-10 lg:pb-12"
-      aria-label={isUrdu ? 'الخدمت رازی ہسپتال — مشن و ویژن' : 'Al-Khidmat Raazi Hospital — Mission & Vision'}
+      aria-label={isUrdu ? 'الخدمت رازی ہسپتال — مشن و ویژن' : 'Alkhidmat Raazi Hospital — Mission & Vision'}
     >
       {/* ── SUBTLE LOWER-LEFT BACKGROUND ACCENT (SINGLE SOFT GENTLE WAVE ONLY) ── */}
       <div
@@ -607,7 +607,7 @@ export function HeroSection({ locale, cmsData }: HeroSectionProps) {
                   'heroEyebrowEn',
                   'heroEyebrowUr',
                   isUrdu,
-                  cmsData?.welcomeBadge || (isUrdu ? 'الخدمت رازی ہسپتال راولپنڈی میں خوش آمدید' : 'Welcome to Al-Khidmat Raazi Hospital Rawalpindi')
+                  cmsData?.welcomeBadge || (isUrdu ? 'الخدمت رازی ہسپتال راولپنڈی میں خوش آمدید' : 'Welcome to Alkhidmat Raazi Hospital Rawalpindi')
                 )}
               </span>
             </div>

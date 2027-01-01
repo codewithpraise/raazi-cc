@@ -248,7 +248,7 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
     year: '2024-25',
     titleEn: 'Dedicated Children Hospital (R-10) & Category I License',
     titleUr: 'الخدمت اطفال ہسپتال (آر ۱۰) اور کیٹیگری ۱ لائسنس',
-    descEn: 'Established Al-Khidmat Raazi Children Hospital with Pediatric ICU (PICU), and secured Punjab Healthcare Commission Category I Regular License.',
+    descEn: 'Established Alkhidmat Raazi Children Hospital with Pediatric ICU (PICU), and secured Punjab Healthcare Commission Category I Regular License.',
     descUr: 'پیڈیاٹرک آئی سی یو سے لیس اطفال ہسپتال اور پنجاب ہیلتھ کیئر کمیشن کا باضابطہ ریگولر لائسنس۔'
   }
 ]

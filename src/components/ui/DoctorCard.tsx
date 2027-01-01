@@ -1118,7 +1118,7 @@ function DoctorCardComponent({ doctor, isUrdu = false, priority = false }: Docto
               {(() => {
                 const rawLocText = isUrdu
                   ? (doctor.displayLocationNameUr || doctor.displayLocationName || 'الخدمت رازی ہسپتال')
-                  : (doctor.displayLocationName || 'Al-Khidmat Raazi Hospital')
+                  : (doctor.displayLocationName || 'Alkhidmat Raazi Hospital')
                 const resolvedDayRoom =
                   schedule.todayLocationCode ||
                   (doctor.displayLocationCode && doctor.displayLocationCode !== 'OPD' ? doctor.displayLocationCode : '')
@@ -1127,8 +1127,8 @@ function DoctorCardComponent({ doctor, isUrdu = false, priority = false }: Docto
                   String(doctor.displayLocationCode || '').toUpperCase() === 'R-11' ||
                   /audiology\s*clinic|r-11\s*building|^\s*raa?zi\s*11\s*$|oncology\s*department\s*(?:&|and)\s*general\s*ward/i.test(rawLocText)
                 const locText = isR11Loc
-                  ? (isUrdu ? 'الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ' : 'Al-Khidmat Raazi Oncology Department and General Ward')
-                  : rawLocText.replace(/\bAl[\s-]?[Kk]hidmat\s+Raazi\b/g, 'Al-Khidmat Raazi')
+                  ? (isUrdu ? 'الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ' : 'Alkhidmat Raazi Oncology Department and General Ward')
+                  : rawLocText.replace(/\bAl[\s-]?[Kk]hidmat\s+Raazi\b/g, 'Alkhidmat Raazi')
                 const effectiveMapUrl = isR11Loc
                   ? 'https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A'
                   : (doctor.mapUrl || 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27?g_st=aw')
@@ -1365,7 +1365,7 @@ function DoctorCardComponent({ doctor, isUrdu = false, priority = false }: Docto
                         <div className="pt-2 border-t border-neutral-800 space-y-1.5 text-xs text-neutral-300">
                           <div className="flex items-center gap-2 justify-center sm:justify-start flex-wrap">
                             <MapPin className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                            <span>{((String(doctor.displayLocationCode || '').toUpperCase() === 'R-11' || /audiology\s*clinic|r-11\s*building|^\s*raa?zi\s*11\s*$|oncology\s*department\s*(?:&|and)\s*general\s*ward/i.test(doctor.displayLocationName || '')) ? 'Al-Khidmat Raazi Oncology Department and General Ward' : String(doctor.displayLocationName || 'Al-Khidmat Raazi Hospital Rawalpindi').replace(/\bAl[\s-]?[Kk]hidmat\s+Raazi\b/g, 'Al-Khidmat Raazi'))}</span>
+                            <span>{((String(doctor.displayLocationCode || '').toUpperCase() === 'R-11' || /audiology\s*clinic|r-11\s*building|^\s*raa?zi\s*11\s*$|oncology\s*department\s*(?:&|and)\s*general\s*ward/i.test(doctor.displayLocationName || '')) ? 'Alkhidmat Raazi Oncology Department and General Ward' : String(doctor.displayLocationName || 'Alkhidmat Raazi Hospital Rawalpindi').replace(/\bAl[\s-]?[Kk]hidmat\s+Raazi\b/g, 'Alkhidmat Raazi'))}</span>
                             {(schedule.todayLocationCode || (doctor.displayLocationCode && doctor.displayLocationCode !== 'OPD')) && (
                               <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-800 text-sky-300 border border-zinc-700">
                                 {schedule.todayLocationCode || doctor.displayLocationCode}

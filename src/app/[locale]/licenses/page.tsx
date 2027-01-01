@@ -19,14 +19,14 @@ export async function generateMetadata({ params }: LicensesPageProps): Promise<M
   return {
     title: isUrdu
       ? 'قانونی لائسنس اور کوالٹی سرٹیفیکیشنز | الخدمت رازی ہسپتال راولپنڈی'
-      : 'Regulatory Licenses & Accreditations | Al-Khidmat Raazi Hospital Rawalpindi',
+      : 'Regulatory Licenses & Accreditations | Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'پنجاب ہیلتھ کیئر کمیشن (پی ایچ سی) ریگولر کیٹیگری ۱ لائسنس #39521 اور آئی ایس او ۹۰۰۱:۲۰۱۵ سرٹیفیکیشن۔'
-      : 'Verified Punjab Healthcare Commission (PHC Category I #39521), ISO 9001:2015, and CPSP accreditation details for Al-Khidmat Raazi Hospital Rawalpindi.',
+      : 'Verified Punjab Healthcare Commission (PHC Category I #39521), ISO 9001:2015, and CPSP accreditation details for Alkhidmat Raazi Hospital Rawalpindi.',
     openGraph: {
       title: isUrdu
         ? 'قانونی لائسنس اور کوالٹی سرٹیفیکیشنز | الخدمت رازی ہسپتال'
-        : 'Regulatory Licenses & Accreditations | Al-Khidmat Raazi Hospital',
+        : 'Regulatory Licenses & Accreditations | Alkhidmat Raazi Hospital',
       description: isUrdu
         ? 'پنجاب ہیلتھ کیئر کمیشن ریگولر لائسنس اور آئی ایس او سرٹیفیکیشن۔'
         : 'Official PHC Category I licenses and ISO quality certificates.',

@@ -201,7 +201,7 @@ const PAGES_DIRECTORY: PageItem[] = [
   // ── About & Governance ──
   {
     id: 'p-about',
-    titleEn: 'About Al-Khidmat Raazi Hospital',
+    titleEn: 'About Alkhidmat Raazi Hospital',
     titleUr: 'تعارف الخدمت رازی ہسپتال',
     descEn: 'Mission, governance, Shariah oversight, community trust',
     descUr: 'تاریخ، مشن، فلاحی منشور اور انتظامیہ کا تعارف',

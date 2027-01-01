@@ -1,5 +1,5 @@
 /**
- * AL-KHIDMAT RAAZI HOSPITAL RAWALPINDI
+ * ALKHIDMAT RAAZI HOSPITAL RAWALPINDI
  * UNIFIED SEARCH & DISCOVERY ENGINE (HIGH-RELEVANCE MULTI-SOURCE INDEX)
  *
  * Sourced 1:1 from verified hospital platforms:
@@ -226,7 +226,7 @@ const PLATFORM_PAGES: SearchResultItem[] = [
   },
   {
     id: 'page-about',
-    titleEn: 'About Al-Khidmat Raazi Hospital',
+    titleEn: 'About Alkhidmat Raazi Hospital',
     titleUr: 'الخدمت رازی ہسپتال کا تعارف و تاریخ',
     subtitleEn: '250-Bed Non-Profit Tertiary Care Hospital · Mission, History & Foundation Leadership',
     subtitleUr: '۲۵۰ بستروں پر مشتمل فلاحی تدریسی و تشخیصی ہسپتال کا قیام و تاریخ',

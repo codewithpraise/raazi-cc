@@ -632,7 +632,7 @@ export function Header() {
             >
               <Image
                 src="/media/branding/alkhidmat-raazi-hospital-logo.png"
-                alt="Al-Khidmat Raazi Hospital Rawalpindi"
+                alt="Alkhidmat Raazi Hospital Rawalpindi"
                 width={48}
                 height={48}
                 priority
@@ -645,7 +645,7 @@ export function Header() {
                 'font-extrabold text-[#0E1626] dark:text-white text-xs sm:text-base leading-tight tracking-tight whitespace-nowrap',
                 isUrdu ? 'font-urdu text-sm sm:text-lg' : 'font-heading'
               )}>
-                {isUrdu ? 'الخدمت رازی ہسپتال' : 'Al-Khidmat Raazi Hospital'}
+                {isUrdu ? 'الخدمت رازی ہسپتال' : 'Alkhidmat Raazi Hospital'}
               </span>
               <span className={cn(
                 'text-[9px] sm:text-[11px] font-semibold tracking-wider whitespace-nowrap hidden xs:inline',
@@ -1051,7 +1051,7 @@ export function Header() {
                   >
                     <Image
                       src="/media/branding/alkhidmat-raazi-hospital-logo.png"
-                      alt="Al-Khidmat Raazi Hospital Logo"
+                      alt="Alkhidmat Raazi Hospital Logo"
                       width={40}
                       height={40}
                       priority
@@ -1061,7 +1061,7 @@ export function Header() {
                   </div>
                   <div>
                     <h2 className={cn('text-sm font-bold text-neutral-900 dark:text-white', isUrdu && 'font-urdu-heading')}>
-                      {isUrdu ? 'الخدمت رازی ہسپتال' : 'Al-Khidmat Raazi Hospital'}
+                      {isUrdu ? 'الخدمت رازی ہسپتال' : 'Alkhidmat Raazi Hospital'}
                     </h2>
                     <span className="text-[10px] text-neutral-500 dark:text-zinc-400 block font-mono">
                       Rawalpindi
@@ -1608,7 +1608,7 @@ export function Header() {
                   >
                     <span className="flex items-center gap-2.5">
                       <Building2 className="w-4 h-4 text-[#0061af] shrink-0" />
-                      <span>{isUrdu ? 'ہمارے بارے میں (ویژن و مشن)' : 'About Al-Khidmat Raazi'}</span>
+                      <span>{isUrdu ? 'ہمارے بارے میں (ویژن و مشن)' : 'About Alkhidmat Raazi'}</span>
                     </span>
                     <ChevronRight className="w-3.5 h-3.5 opacity-40" />
                   </Link>

@@ -41,7 +41,7 @@ export async function seedPilotSessionsAndSlots() {
         department_id: 1,
         department_name: 'Cardiology',
         facility_id: 1,
-        facility_name: 'Al-Khidmat Raazi Hospital Rawalpindi',
+        facility_name: 'Alkhidmat Raazi Hospital Rawalpindi',
         day_of_week: 1, // Monday
         start_time: '10:00:00',
         end_time: '13:00:00',
@@ -56,7 +56,7 @@ export async function seedPilotSessionsAndSlots() {
         department_id: 2,
         department_name: 'Pediatrics',
         facility_id: 1,
-        facility_name: 'Al-Khidmat Raazi Hospital Rawalpindi',
+        facility_name: 'Alkhidmat Raazi Hospital Rawalpindi',
         day_of_week: 2, // Tuesday
         start_time: '09:00:00',
         end_time: '12:00:00',
@@ -71,7 +71,7 @@ export async function seedPilotSessionsAndSlots() {
         department_id: 3,
         department_name: 'Gynecology & Obstetrics',
         facility_id: 1,
-        facility_name: 'Al-Khidmat Raazi Hospital Rawalpindi',
+        facility_name: 'Alkhidmat Raazi Hospital Rawalpindi',
         day_of_week: 3, // Wednesday
         start_time: '11:00:00',
         end_time: '14:00:00',

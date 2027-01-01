@@ -1297,7 +1297,7 @@ export default function DynamicScheduleManagementPage() {
                   <ShieldCheck className="h-8 w-8" />
                 </div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#0B4F9E] mb-1">
-                  Al-Khidmat Raazi Hospital Rawalpindi
+                  Alkhidmat Raazi Hospital Rawalpindi
                 </div>
                 <h2 className="text-xl font-extrabold text-neutral-900 dark:text-zinc-100">
                   Doctor Roster & Schedule Desk

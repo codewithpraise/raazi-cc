@@ -158,12 +158,12 @@ export default async function LocaleLayout({ children, params }: Props) {
                 {
                   '@type': 'Hospital',
                   '@id': 'https://alkhidmatraazi.com/#hospital',
-                  name: 'Al-Khidmat Raazi Hospital Rawalpindi',
+                  name: 'Alkhidmat Raazi Hospital Rawalpindi',
                   alternateName: [
                     'الخدمت رازی ہسپتال راولپنڈی',
                     'Raazi Hospital',
                     'Alkhidmat Hospital Rawalpindi',
-                    'Al-Khidmat Raazi Hospital',
+                    'Alkhidmat Raazi Hospital',
                   ],
                   url: 'https://alkhidmatraazi.com',
                   logo: 'https://alkhidmatraazi.com/favicon.png',
@@ -172,7 +172,7 @@ export default async function LocaleLayout({ children, params }: Props) {
                   emergencyTelephone: '+92-51-111-122-333',
                   priceRange: '$$',
                   description:
-                    'Al-Khidmat Raazi Hospital is a 250-bed non-profit hospital in Rawalpindi, Pakistan, providing 24/7 emergency resuscitation, PM&DC-verified specialist consultants, modern diagnostic laboratory, inpatient ICU/NICU, and subsidized surgical care.',
+                    'Alkhidmat Raazi Hospital is a 250-bed non-profit hospital in Rawalpindi, Pakistan, providing 24/7 emergency resuscitation, PM&DC-verified specialist consultants, modern diagnostic laboratory, inpatient ICU/NICU, and subsidized surgical care.',
                   parentOrganization: {
                     '@type': 'NGO',
                     name: 'Alkhidmat Foundation Pakistan',
@@ -180,7 +180,7 @@ export default async function LocaleLayout({ children, params }: Props) {
                   },
                   address: {
                     '@type': 'PostalAddress',
-                    streetAddress: 'Al-Khidmat Raazi Hospital, Commercial Market, Satellite Town',
+                    streetAddress: 'Alkhidmat Raazi Hospital, Commercial Market, Satellite Town',
                     addressLocality: 'Rawalpindi',
                     addressRegion: 'Punjab',
                     postalCode: '46000',
@@ -215,7 +215,7 @@ export default async function LocaleLayout({ children, params }: Props) {
                     },
                     {
                       '@type': 'MedicalProcedure',
-                      name: 'Al-Khidmat Raazi Diagnostic & Blood Bank',
+                      name: 'Alkhidmat Raazi Diagnostic & Blood Bank',
                     },
                     {
                       '@type': 'MedicalProcedure',
@@ -252,7 +252,7 @@ export default async function LocaleLayout({ children, params }: Props) {
                   '@type': 'WebSite',
                   '@id': 'https://alkhidmatraazi.com/#website',
                   url: 'https://alkhidmatraazi.com',
-                  name: 'Al-Khidmat Raazi Hospital Rawalpindi',
+                  name: 'Alkhidmat Raazi Hospital Rawalpindi',
                   publisher: {
                     '@id': 'https://alkhidmatraazi.com/#hospital',
                   },
@@ -272,18 +272,18 @@ export default async function LocaleLayout({ children, params }: Props) {
                   mainEntity: [
                     {
                       '@type': 'Question',
-                      name: 'Where is Al-Khidmat Raazi Hospital located in Rawalpindi?',
+                      name: 'Where is Alkhidmat Raazi Hospital located in Rawalpindi?',
                       acceptedAnswer: {
                         '@type': 'Answer',
-                        text: 'Al-Khidmat Raazi Hospital main surgical and inpatient facility is centrally located at Commercial Market, Satellite Town, Rawalpindi, Punjab 46000. It also operates the specialized Raazi Children Hospital in Satellite Town and the Raazi Poly Clinic and Diagnostic Center in Chaklala Scheme III.',
+                        text: 'Alkhidmat Raazi Hospital main surgical and inpatient facility is centrally located at Commercial Market, Satellite Town, Rawalpindi, Punjab 46000. It also operates the specialized Raazi Children Hospital in Satellite Town and the Raazi Poly Clinic and Diagnostic Center in Chaklala Scheme III.',
                       },
                     },
                     {
                       '@type': 'Question',
-                      name: 'Is emergency service open 24/7 at Al-Khidmat Raazi Hospital?',
+                      name: 'Is emergency service open 24/7 at Alkhidmat Raazi Hospital?',
                       acceptedAnswer: {
                         '@type': 'Answer',
-                        text: 'Yes, Al-Khidmat Raazi Hospital provides 24/7 round-the-clock emergency, acute trauma resuscitation, labor room, critical care ICU/NICU, and ambulance transfer services reachable immediately via helpline (051) 111-122-333.',
+                        text: 'Yes, Alkhidmat Raazi Hospital provides 24/7 round-the-clock emergency, acute trauma resuscitation, labor room, critical care ICU/NICU, and ambulance transfer services reachable immediately via helpline (051) 111-122-333.',
                       },
                     },
                     {
@@ -291,7 +291,7 @@ export default async function LocaleLayout({ children, params }: Props) {
                       name: 'How do I check my laboratory test reports online?',
                       acceptedAnswer: {
                         '@type': 'Answer',
-                        text: 'Patients can view and download their verified pathology and lab reports online 24/7 through the official Al-Khidmat Raazi lab report portal at http://124.109.36.27/HMIS/pathology/Patient_Search_Final_Report.aspx using their MR Number and invoice token.',
+                        text: 'Patients can view and download their verified pathology and lab reports online 24/7 through the official Alkhidmat Raazi lab report portal at http://124.109.36.27/HMIS/pathology/Patient_Search_Final_Report.aspx using their MR Number and invoice token.',
                       },
                     },
                     {
@@ -304,7 +304,7 @@ export default async function LocaleLayout({ children, params }: Props) {
                     },
                     {
                       '@type': 'Question',
-                      name: 'Does Al-Khidmat Raazi Hospital provide Zakat or financial assistance to deserving patients?',
+                      name: 'Does Alkhidmat Raazi Hospital provide Zakat or financial assistance to deserving patients?',
                       acceptedAnswer: {
                         '@type': 'Answer',
                         text: 'Yes, through Alkhidmat Foundation Pakistan, Shariah-compliant Zakat and healthcare subsidies cover surgical procedures, medications, ICU care, and lab diagnostics for underprivileged and deserving patients.',

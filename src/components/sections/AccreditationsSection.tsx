@@ -49,7 +49,7 @@ export function AccreditationsSection({ locale }: AccreditationsSectionProps) {
             {isUrdu
               ? 'الخدمت رازی ہسپتال راولپنڈی پنجاب ہیلتھ کیئر کمیشن (پی ایچ سی) کے ریگولر کیٹیگری ۱ لائسنس اور آئی ایس او ۹۰۰۱:۲۰۱۵ سرٹیفیکیشن کے تحت خدمات انجام دے رہا ہے۔ تمام متعلقہ لائسنسز عوام کے معائنے کے لیے دستیاب ہیں۔'
               : (phcCustomSummary ||
-                `Al-Khidmat Raazi Hospital operates under the stringent clinical governance standards of the Punjab Healthcare Commission (PHC Regular Category I License #${phcNo}), ISO 9001:2015, PBTA Category A, and the College of Physicians & Surgeons Pakistan (CPSP).`)}
+                `Alkhidmat Raazi Hospital operates under the stringent clinical governance standards of the Punjab Healthcare Commission (PHC Regular Category I License #${phcNo}), ISO 9001:2015, PBTA Category A, and the College of Physicians & Surgeons Pakistan (CPSP).`)}
           </p>
         </div>
 
@@ -127,7 +127,7 @@ export function AccreditationsSection({ locale }: AccreditationsSectionProps) {
               <span>Independent Quality Assurance & Infection Control Directorate</span>
             </h4>
             <p className="text-xs sm:text-sm text-sky-100/80 mt-1.5 leading-relaxed">
-              Every operating theatre, blood transfusion service, and intensive care bed at Al-Khidmat Raazi Hospital is audited for strict microbiological sterility, bio-medical waste segregation, and PM&DC / PHC standards.
+              Every operating theatre, blood transfusion service, and intensive care bed at Alkhidmat Raazi Hospital is audited for strict microbiological sterility, bio-medical waste segregation, and PM&DC / PHC standards.
             </p>
           </div>
 

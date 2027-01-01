@@ -74,7 +74,7 @@ export function DoctorProfileClient({
   const contactPhone = doctor.contactPhone || '051-111-122-333'
   const locationText = isUrdu
     ? doctor.locationUr || doctor.displayLocationNameUr || 'الخدمت رازی ہسپتال'
-    : doctor.locationEn || doctor.displayLocationName || 'Al-Khidmat Raazi Hospital'
+    : doctor.locationEn || doctor.displayLocationName || 'Alkhidmat Raazi Hospital'
   const blockRoomText =
     schedule.todayLocationCode ||
     (doctor.displayLocationCode && doctor.displayLocationCode !== 'OPD' ? doctor.displayLocationCode : '') ||
@@ -257,7 +257,7 @@ export function DoctorProfileClient({
                           rel="noopener noreferrer"
                           className={cn('inline-flex items-center gap-1 text-[11px] text-[#0B4F9E] dark:text-sky-400 font-semibold mt-1 hover:underline', isUrdu && 'font-urdu text-[11px]')}
                         >
-                          <span>{isUrdu ? 'گوگل میپس پر الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ دیکھیں' : 'Open Al-Khidmat Raazi Oncology Department and General Ward in Google Maps'}</span>
+                          <span>{isUrdu ? 'گوگل میپس پر الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ دیکھیں' : 'Open Alkhidmat Raazi Oncology Department and General Ward in Google Maps'}</span>
                           <ChevronRight className={cn('h-3 w-3', isRTL && 'rotate-180')} />
                         </a>
                       )}
@@ -396,7 +396,7 @@ export function DoctorProfileClient({
                     rel="noopener noreferrer"
                     className={cn('text-[11px] text-[#0B4F9E] dark:text-sky-400 font-semibold hover:underline inline-flex items-center gap-1', isUrdu && 'font-urdu text-[11px]')}
                   >
-                    <span>{isUrdu ? 'گوگل میپس پر الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ کا راستہ دیکھیں' : 'Open Al-Khidmat Raazi Oncology Department and General Ward on Google Maps'}</span>
+                    <span>{isUrdu ? 'گوگل میپس پر الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ کا راستہ دیکھیں' : 'Open Alkhidmat Raazi Oncology Department and General Ward on Google Maps'}</span>
                     <ChevronRight className={cn('h-3 w-3', isRTL && 'rotate-180')} />
                   </a>
                 )}

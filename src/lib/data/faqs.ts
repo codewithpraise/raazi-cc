@@ -45,7 +45,7 @@ export const FAQS_DATA: FAQItem[] = [
     category: 'locations',
     questionEn: 'Where is the main hospital located and how do I reach it?',
     questionUr: 'مرکزی ہسپتال کہاں واقع ہے اور وہاں کیسے پہنچا جائے؟',
-    answerEn: 'Al-Khidmat Raazi Hospital is situated at 25/24-B-1, Chandni Chowk, Satellite Town, Rawalpindi. It is conveniently accessible via Murree Road and the Chandni Chowk Metro Bus Station.',
+    answerEn: 'Alkhidmat Raazi Hospital is situated at 25/24-B-1, Chandni Chowk, Satellite Town, Rawalpindi. It is conveniently accessible via Murree Road and the Chandni Chowk Metro Bus Station.',
     answerUr: 'الخدمت رازی ہسپتال ۲۵/۲۴-بی-۱، چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی میں واقع ہے۔ یہ مری روڈ اور چاندنی چوک میٹرو بس اسٹیشن سے بالکل قریب ہے۔',
   },
   {

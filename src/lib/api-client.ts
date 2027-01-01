@@ -1,5 +1,5 @@
 /**
- * Al-Khidmat Raazi Hospital — Resilient Same-Origin API Client
+ * Alkhidmat Raazi Hospital — Resilient Same-Origin API Client
  * Guaranteed safe JSON parsing and direct cPanel origin resolution (https://alkhidmatraazi.com)
  * Prevents "Unexpected token '<', <!DOCTYPE... is not valid JSON" errors everywhere.
  */

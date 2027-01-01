@@ -100,7 +100,7 @@ export function Footer() {
               <div className="h-14 w-14 rounded-2xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-xl border border-white/20 group-hover:scale-105 transition-transform duration-300 overflow-hidden">
                 <Image
                   src="/media/branding/alkhidmat-raazi-hospital-logo.png"
-                  alt="Al-Khidmat Raazi Hospital Logo"
+                  alt="Alkhidmat Raazi Hospital Logo"
                   className="h-full w-full object-contain"
                   width={56}
                   height={56}
@@ -110,7 +110,7 @@ export function Footer() {
               </div>
               <div className={isRTL ? 'text-right' : ''}>
                 <div className={cn('font-bold text-white text-lg leading-tight tracking-tight', locale === 'ur' ? 'font-urdu-heading text-xl leading-snug' : 'font-heading')}>
-                  {locale === 'ur' ? 'الخدمت رازی ہسپتال' : 'Al-Khidmat Raazi Hospital'}
+                  {locale === 'ur' ? 'الخدمت رازی ہسپتال' : 'Alkhidmat Raazi Hospital'}
                 </div>
                 <div className={cn('text-sky-400 font-semibold leading-tight mt-0.5', locale === 'ur' ? 'font-urdu text-xs' : 'text-[11px] uppercase tracking-wider')}>
                   {locale === 'ur' ? 'راولپنڈی · غیر منافع بخش طبی خدمت' : 'Rawalpindi · Not-for-Profit Healthcare'}

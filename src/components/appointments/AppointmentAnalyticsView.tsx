@@ -148,7 +148,7 @@ export function AppointmentAnalyticsView({ isUrdu = false }: AppointmentAnalytic
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-[#0B4F9E] dark:text-sky-400 mb-1">
             <BarChart3 className="h-4 w-4" />
-            <span>Al-Khidmat Raazi Hospital · OPD Intelligence</span>
+            <span>Alkhidmat Raazi Hospital · OPD Intelligence</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-neutral-900 dark:text-zinc-100 tracking-tight">
             Clinical Operations & Appointment Analytics

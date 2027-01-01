@@ -28,6 +28,11 @@ import {
   Shield,
   ArrowRight,
   MapPin,
+  User,
+  Users,
+  CreditCard,
+  Building2,
+  Check,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { safeApiFetch } from '@/lib/api-client'
@@ -144,7 +149,7 @@ const EMPTY_FORM: PatientIntakeFields = {
 }
 
 const DRAFT_KEY = 'raazi_appt_intake_draft_v2'
-const INITIAL_DOCTOR_LIMIT = 12
+const INITIAL_DOCTOR_LIMIT = 8
 const INITIAL_DEPT_LIMIT = 12
 const INITIAL_CHIP_LIMIT = 8
 const INITIAL_SAVED_TOKENS_LIMIT = 5
@@ -177,6 +182,7 @@ export function BookingWizard({ locale }: { locale: string }) {
   const [showAllSavedTokens, setShowAllSavedTokens] = useState<boolean>(false)
   const [selectedDoctor, setSelectedDoctor] = useState<CatalogDoctor | null>(null)
   const [selectedDateTab, setSelectedDateTab] = useState<string>('')
+  const [calendarMonth, setCalendarMonth] = useState<string>('') // YYYY-MM
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null)
   const [holdExpiresAt, setHoldExpiresAt] = useState<number | null>(null)
   const [holdCountdown, setHoldCountdown] = useState<number>(0)
@@ -500,14 +506,48 @@ export function BookingWizard({ locale }: { locale: string }) {
   const availableDates = useMemo(() => {
     return Array.from(new Set(doctorSlots.map((s) => s.slot_date).filter((d) => d && d >= todayPktStr)))
       .sort()
-      .slice(0, 5)
+      .slice(0, 31)
   }, [doctorSlots, todayPktStr])
+
+  const availableDateSet = useMemo(() => new Set(availableDates), [availableDates])
 
   useEffect(() => {
     if (availableDates.length > 0 && (!selectedDateTab || !availableDates.includes(selectedDateTab))) {
       setSelectedDateTab(availableDates[0]!)
+      setCalendarMonth(availableDates[0]!.slice(0, 7))
+    } else if (!calendarMonth) {
+      setCalendarMonth(todayPktStr.slice(0, 7))
     }
-  }, [availableDates, selectedDateTab])
+  }, [availableDates, selectedDateTab, calendarMonth, todayPktStr])
+
+  const calendarCells = useMemo(() => {
+    const ym = calendarMonth && /^\d{4}-\d{2}$/.test(calendarMonth) ? calendarMonth : todayPktStr.slice(0, 7)
+    const [yStr, mStr] = ym.split('-')
+    const year = Number(yStr) || new Date().getFullYear()
+    const monthIdx = (Number(mStr) || 1) - 1
+    const firstDay = new Date(Date.UTC(year, monthIdx, 1))
+    const startWeekday = firstDay.getUTCDay()
+    const daysInMonth = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate()
+    const cells: Array<{ dateStr: string; day: number } | null> = []
+    for (let i = 0; i < startWeekday; i++) cells.push(null)
+    for (let d = 1; d <= daysInMonth; d++) {
+      cells.push({
+        dateStr: `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+        day: d,
+      })
+    }
+    const label = firstDay.toLocaleDateString(isUrdu ? 'ur-PK' : 'en-US', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    })
+    return { ym, year, monthIdx, cells, label }
+  }, [calendarMonth, todayPktStr, isUrdu])
+
+  const shiftCalendarMonth = (delta: number) => {
+    const next = new Date(Date.UTC(calendarCells.year, calendarCells.monthIdx + delta, 1))
+    setCalendarMonth(`${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, '0')}`)
+  }
 
   const activeDateShifts = useMemo(() => {
     const morning: Slot[] = []
@@ -555,10 +595,12 @@ export function BookingWizard({ locale }: { locale: string }) {
     })
   }
 
-  async function handleSelectSlotAndContinue(slot: Slot) {
+  async function handleSelectSlot(slot: Slot, advance = false) {
     setSelectedSlot(slot)
     setSubmitError(null)
-    setStage('details')
+    if (advance) {
+      setStage('details')
+    }
     // Best-effort 180s soft checkout hold (prevents simultaneous web vs reception double-booking)
     try {
       const res = await safeApiFetch('/api/appointments/hold-slot', {
@@ -1018,30 +1060,75 @@ export function BookingWizard({ locale }: { locale: string }) {
             </div>
           ) : (
             <>
-              {/* Hairline Progress Bar (HEVA Health pattern) */}
-              <div className="relative h-1 w-full bg-neutral-100 dark:bg-zinc-800">
-                <div
-                  className="h-full bg-[#0B4F9E] transition-all duration-300"
-                  style={{ width: `${progressPct}%` }}
-                />
-              </div>
-              <div className="px-6 sm:px-8 pt-4 pb-3 border-b border-neutral-100 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-mono font-bold tracking-wider uppercase text-[#0B4F9E] dark:text-sky-400 tabular-nums">
-                  {isUrdu ? `مرحلہ ${currentStepIndex + 1} از ${stepSequence.length}` : `STEP ${currentStepIndex + 1} OF ${stepSequence.length}`}
-                </span>
-                <div className="flex items-center gap-2 sm:gap-4 text-[11px] font-medium text-neutral-400 overflow-x-auto">
-                  {stepSequence.map((key, idx) => (
-                    <span
-                      key={key}
-                      className={cn(
-                        'whitespace-nowrap',
-                        idx === currentStepIndex && 'text-neutral-900 dark:text-white font-bold',
-                        idx < currentStepIndex && 'text-emerald-600 dark:text-emerald-400'
-                      )}
-                    >
-                      {idx + 1}. {isUrdu ? stepMeta[key]!.ur : stepMeta[key]!.en}
-                    </span>
-                  ))}
+              {/* Connected Circular Stepper */}
+              <div className="px-5 sm:px-10 pt-6 pb-5 border-b border-neutral-100 dark:border-zinc-800/80 bg-[#F8FAFD] dark:bg-zinc-900/30">
+                <div className="max-w-3xl mx-auto flex items-start justify-between gap-1 sm:gap-2">
+                  {stepSequence.map((key, idx) => {
+                    const isActive = idx === currentStepIndex
+                    const isDone = idx < currentStepIndex
+                    const StepIcon =
+                      key === 'department'
+                        ? Building2
+                        : key === 'doctor'
+                          ? Stethoscope
+                          : key === 'slot'
+                            ? Clock
+                            : key === 'details'
+                              ? User
+                              : CheckCircle2
+                    const canClickBack = isDone && stage !== 'pass'
+                    return (
+                      <React.Fragment key={key}>
+                        <button
+                          type="button"
+                          disabled={!canClickBack}
+                          onClick={() => {
+                            if (canClickBack) setStage(key)
+                          }}
+                          className={cn(
+                            'flex flex-col items-center gap-2 min-w-0 shrink-0 group focus:outline-none',
+                            canClickBack ? 'cursor-pointer' : 'cursor-default'
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              'w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-200 border',
+                              isActive
+                                ? 'bg-[#0B4F9E] border-[#0B4F9E] text-white shadow-sm ring-4 ring-[#0B4F9E]/12'
+                                : isDone
+                                  ? 'bg-[#0B4F9E]/10 border-[#0B4F9E]/30 text-[#0B4F9E] dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-700'
+                                  : 'bg-white dark:bg-zinc-900 border-neutral-200 dark:border-zinc-700 text-neutral-400'
+                            )}
+                          >
+                            {isDone ? <Check className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" /> : <StepIcon className="w-4 h-4 sm:w-5 sm:h-5" />}
+                          </span>
+                          <span
+                            className={cn(
+                              'text-[11px] sm:text-xs font-semibold text-center whitespace-nowrap transition-colors',
+                              isActive
+                                ? 'text-[#052E5C] dark:text-white'
+                                : isDone
+                                  ? 'text-[#0B4F9E] dark:text-sky-400'
+                                  : 'text-neutral-400 dark:text-zinc-500',
+                              isUrdu && 'font-urdu'
+                            )}
+                          >
+                            {isUrdu ? stepMeta[key]!.ur : stepMeta[key]!.en}
+                          </span>
+                        </button>
+                        {idx < stepSequence.length - 1 && (
+                          <div className="flex-1 pt-5 sm:pt-[22px] px-1 min-w-[12px]">
+                            <div
+                              className={cn(
+                                'h-[2px] w-full rounded-full transition-colors duration-300',
+                                idx < currentStepIndex ? 'bg-[#0B4F9E]' : 'bg-neutral-200 dark:bg-zinc-800'
+                              )}
+                            />
+                          </div>
+                        )}
+                      </React.Fragment>
+                    )
+                  })}
                 </div>
               </div>
 
@@ -1118,34 +1205,62 @@ export function BookingWizard({ locale }: { locale: string }) {
                 {/* ─── STEP: DOCTOR (Step 1 when hideDepartmentStep is TRUE) ─── */}
                 {stage === 'doctor' && (
                   <div className="space-y-5">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
+                    {/* Section Header: Our Doctors + View All Doctors */}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         {!controls.hideDepartmentStep && (
                           <button
                             type="button"
                             onClick={() => setStage('department')}
-                            className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-[#0B4F9E] mb-2 cursor-pointer"
+                            className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-[#0B4F9E] mb-1.5 cursor-pointer"
                           >
                             <ChevronLeft className={cn('h-3.5 w-3.5', isRTL && 'rotate-180')} />
                             <span>{isUrdu ? 'شعبہ تبدیل کریں' : 'Change Department'}</span>
                           </button>
                         )}
-                        <h2 className={cn('text-xl sm:text-2xl font-bold tracking-tight', isUrdu && 'font-urdu')}>
-                          {isUrdu ? 'اپنے ڈاکٹر کا انتخاب کریں' : 'Choose Your Doctor'}
-                        </h2>
-                        <p className="text-sm text-neutral-500 mt-1">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-8 h-8 rounded-xl bg-[#0B4F9E]/10 text-[#0B4F9E] dark:bg-sky-950/60 dark:text-sky-300 flex items-center justify-center shrink-0">
+                            <Users className="w-4 h-4" />
+                          </span>
+                          <h2 className={cn('text-xl sm:text-2xl font-bold tracking-tight text-[#052E5C] dark:text-white', isUrdu && 'font-urdu')}>
+                            {isUrdu ? 'ہمارے ماہر ڈاکٹرز' : 'Our Doctors'}
+                          </h2>
+                        </div>
+                        <p className="text-xs sm:text-sm text-neutral-500 mt-1">
                           {isUrdu
-                            ? 'نام، شعبہ، یا مرض کی بنیاد پر تلاش کریں۔ آن لائن اور واک اِن مریض یکساں قطار میں دیکھے جاتے ہیں۔'
-                            : 'Search by doctor name, specialty, or concern. Online and walk-in tokens share one fair ordered queue.'}
+                            ? 'ڈاکٹر منتخب کریں اور دستیاب وقت دیکھیں۔ آن لائن اور واک اِن مریض یکساں قطار میں دیکھے جاتے ہیں۔'
+                            : 'Select a consultant to view available dates & time slots. Online and walk-in patients share one fair queue.'}
                         </p>
                       </div>
 
-                      {controls.antiScamBannerEnabled && (
-                        <div className="inline-flex items-center gap-1.5 text-xs text-neutral-500 dark:text-zinc-400">
-                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
-                          <span>{isUrdu ? 'آن لائن بکنگ مفت ہے · فیس کاؤنٹر پر ادا کریں' : 'Free to book · Payable at counter'}</span>
-                        </div>
-                      )}
+                      <div className="flex items-center gap-3">
+                        {controls.antiScamBannerEnabled && (
+                          <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-neutral-500 dark:text-zinc-400">
+                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+                            <span>{isUrdu ? 'آن لائن بکنگ مفت · فیس کاؤنٹر پر' : 'Free to book · Pay at counter'}</span>
+                          </span>
+                        )}
+                        {filteredDoctors.length > INITIAL_DOCTOR_LIMIT && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDoctorLimit((prev) => (prev < filteredDoctors.length ? filteredDoctors.length : INITIAL_DOCTOR_LIMIT))
+                            }
+                            className="px-4 py-2 rounded-full border border-[#0B4F9E]/30 bg-white dark:bg-zinc-900 text-xs font-bold text-[#0B4F9E] dark:text-sky-300 hover:bg-[#0B4F9E] hover:text-white hover:border-[#0B4F9E] transition-colors inline-flex items-center gap-1.5 cursor-pointer tabular-nums"
+                          >
+                            <span>
+                              {doctorLimit < filteredDoctors.length
+                                ? isUrdu
+                                  ? `تمام ${filteredDoctors.length} ڈاکٹرز`
+                                  : `View All Doctors`
+                                : isUrdu
+                                  ? 'کم دکھائیں'
+                                  : 'Show Fewer'}
+                            </span>
+                            <ArrowRight className={cn('h-3.5 w-3.5', isRTL && 'rotate-180')} />
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     {/* Unified Direct Search Bar */}
@@ -1293,39 +1408,70 @@ export function BookingWizard({ locale }: { locale: string }) {
                           )}
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          {visibleDoctorCards.map((doc) => (
-                            <button
-                              key={doc.id}
-                              type="button"
-                              onClick={() => {
-                                setSelectedDoctor(doc)
-                                setSelectedSlot(null)
-                                setStage('slot')
-                              }}
-                              className="p-4 text-start rounded-2xl border border-neutral-200 dark:border-zinc-800 hover:border-[#0B4F9E] dark:hover:border-sky-500 hover:shadow-sm transition-all flex items-center justify-between gap-3 cursor-pointer group bg-white dark:bg-zinc-900/40"
-                            >
-                              <div className="flex items-center gap-3.5 min-w-0">
-                                <DoctorAvatar src={doc.image_url} name={doc.name} size="md" />
-                                <div className="min-w-0">
-                                  <div className="font-bold text-sm text-neutral-900 dark:text-white truncate group-hover:text-[#0B4F9E] dark:group-hover:text-sky-400">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                          {visibleDoctorCards.map((doc) => {
+                            const isSelected = selectedDoctor?.id === doc.id
+                            return (
+                              <div
+                                key={doc.id}
+                                onClick={() => {
+                                  setSelectedDoctor(doc)
+                                  setSelectedSlot(null)
+                                  setStage('slot')
+                                }}
+                                className={cn(
+                                  'group rounded-2xl border bg-white dark:bg-zinc-900/60 overflow-hidden flex flex-col transition-all duration-200 cursor-pointer hover:shadow-md hover:-translate-y-0.5',
+                                  isSelected
+                                    ? 'border-[#0B4F9E] ring-2 ring-[#0B4F9E]/15 shadow-sm'
+                                    : 'border-neutral-200/90 dark:border-zinc-800 hover:border-[#0B4F9E]/50'
+                                )}
+                              >
+                                <div className="relative aspect-[4/3.8] w-full bg-[#F3F6FA] dark:bg-zinc-900 overflow-hidden border-b border-neutral-100 dark:border-zinc-800">
+                                  <DoctorAvatar
+                                    src={doc.image_url}
+                                    name={doc.name}
+                                    size="card"
+                                    className="transition-transform duration-300 group-hover:scale-[1.03]"
+                                  />
+                                </div>
+                                <div className="p-4 flex-1 flex flex-col items-center text-center gap-1">
+                                  <h3 className="font-bold text-sm text-[#052E5C] dark:text-white leading-snug line-clamp-2 group-hover:text-[#0B4F9E] dark:group-hover:text-sky-400">
                                     {doc.name}
+                                  </h3>
+                                  <p className="text-xs text-neutral-500 dark:text-zinc-400 line-clamp-1">
+                                    {doc.department_name || 'OPD Consultant'}
+                                  </p>
+                                  <div className="text-[11px] font-medium tabular-nums pt-0.5 pb-2.5 text-neutral-500 dark:text-zinc-400">
+                                    {doc.liveSlots > 0 ? (
+                                      <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                                        {isUrdu ? `${doc.liveSlots} اوقات دستیاب` : `${doc.liveSlots} slots open`}
+                                      </span>
+                                    ) : (
+                                      <span>{isUrdu ? 'اوقات دیکھیں' : 'Check timings'}</span>
+                                    )}
                                   </div>
-                                  <div className="text-xs text-neutral-500 truncate mt-0.5">
-                                    {doc.department_name || 'OPD'}{doc.designation ? ` · ${doc.designation}` : ''}
-                                  </div>
-                                  <div className="flex items-center gap-2 mt-1 text-[11px] tabular-nums">
-                                    <span className={cn('font-semibold', doc.liveSlots > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-400')}>
-                                      {doc.liveSlots > 0 ? `${doc.liveSlots} slots open` : (isUrdu ? 'اوقات دیکھیں' : 'Check timings')}
-                                    </span>
-                                    <span className="text-neutral-300">·</span>
-                                    <span className="text-neutral-600 dark:text-zinc-400">{feeLabel(doc.fee_display)}</span>
-                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation()
+                                      setSelectedDoctor(doc)
+                                      setSelectedSlot(null)
+                                      setStage('slot')
+                                    }}
+                                    className={cn(
+                                      'mt-auto w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer',
+                                      isSelected
+                                        ? 'bg-[#0B4F9E] border-[#0B4F9E] text-white'
+                                        : 'bg-white dark:bg-zinc-900 border-neutral-200 dark:border-zinc-700 text-[#052E5C] dark:text-zinc-100 group-hover:bg-[#0B4F9E] group-hover:border-[#0B4F9E] group-hover:text-white'
+                                    )}
+                                  >
+                                    <span>{isSelected ? (isUrdu ? 'منتخب شدہ' : 'Selected') : (isUrdu ? 'ڈاکٹر منتخب کریں' : 'Select Doctor')}</span>
+                                    {isSelected && <Check className="w-3.5 h-3.5" />}
+                                  </button>
                                 </div>
                               </div>
-                              <ChevronRight className={cn('h-4 w-4 text-neutral-300 group-hover:text-[#0B4F9E] shrink-0 transition-transform group-hover:translate-x-0.5', isRTL && 'rotate-180')} />
-                            </button>
-                          ))}
+                            )
+                          })}
                         </div>
 
                         {filteredDoctors.length > INITIAL_DOCTOR_LIMIT && (
@@ -1370,29 +1516,29 @@ export function BookingWizard({ locale }: { locale: string }) {
                   </div>
                 )}
 
-                {/* ─── STEP: DATE & TIME SLOT ─── */}
+                {/* ─── STEP: DATE & TIME SLOT (Split Monthly Calendar + Time Grid) ─── */}
                 {stage === 'slot' && (
-                  <div className="space-y-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <button
-                          type="button"
-                          onClick={() => setStage('doctor')}
-                          className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-[#0B4F9E] mb-2 cursor-pointer"
-                        >
-                          <ChevronLeft className={cn('h-3.5 w-3.5', isRTL && 'rotate-180')} />
-                          <span>{isUrdu ? 'ڈاکٹر تبدیل کریں' : 'Change Doctor'}</span>
-                        </button>
-                        <div className="flex items-center gap-3">
-                          {selectedDoctor && <DoctorAvatar src={selectedDoctor.image_url} name={selectedDoctor.name} size="md" />}
-                          <div>
-                            <h2 className="text-xl font-bold tracking-tight">{selectedDoctor?.name || 'Select Time'}</h2>
-                            <p className="text-xs text-neutral-500">
-                              {selectedDoctor?.department_name} · {feeLabel(selectedDoctor?.fee_display)}
-                            </p>
-                          </div>
+                  <div className="space-y-6">
+                    <div className="rounded-2xl border border-neutral-200/90 dark:border-zinc-800 bg-[#F8FAFD] dark:bg-zinc-900/40 p-4 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        {selectedDoctor && <DoctorAvatar src={selectedDoctor.image_url} name={selectedDoctor.name} size="lg" />}
+                        <div className="min-w-0">
+                          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[#052E5C] dark:text-white truncate">
+                            {selectedDoctor?.name || 'Select Time'}
+                          </h2>
+                          <p className="text-xs text-neutral-500 dark:text-zinc-400 truncate mt-0.5">
+                            {selectedDoctor?.department_name} · {feeLabel(selectedDoctor?.fee_display)}
+                          </p>
                         </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => setStage('doctor')}
+                        className="px-3.5 py-2 rounded-full border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold text-neutral-700 dark:text-zinc-200 hover:border-[#0B4F9E] hover:text-[#0B4F9E] inline-flex items-center gap-1 cursor-pointer shrink-0"
+                      >
+                        <ChevronLeft className={cn('h-3.5 w-3.5', isRTL && 'rotate-180')} />
+                        <span>{isUrdu ? 'ڈاکٹر تبدیل کریں' : 'Change Doctor'}</span>
+                      </button>
                     </div>
 
                     {availableDates.length === 0 ? (
@@ -1412,127 +1558,224 @@ export function BookingWizard({ locale }: { locale: string }) {
                       </div>
                     ) : (
                       <>
-                        {/* Horizontal Snap-Scroll Date Strip */}
-                        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 snap-x">
-                          {availableDates.map((dStr) => {
-                            const active = selectedDateTab === dStr
-                            const openCount = doctorSlots.filter((s) => s.slot_date === dStr && !s.is_past && !s.is_booked && s.available_capacity > 0).length
-                            return (
-                              <button
-                                key={dStr}
-                                type="button"
-                                onClick={() => setSelectedDateTab(dStr)}
-                                className={cn(
-                                  'snap-start min-w-[104px] px-4 py-3 rounded-2xl border text-center transition-all cursor-pointer shrink-0',
-                                  active
-                                    ? 'bg-[#0B4F9E] text-white border-[#0B4F9E]'
-                                    : 'border-neutral-200 dark:border-zinc-800 hover:border-neutral-400 text-neutral-800 dark:text-zinc-200'
+                        <div className="rounded-2xl border border-neutral-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-[#121215]">
+                          <div className="px-5 py-3.5 bg-[#0B4F9E]/[0.05] dark:bg-zinc-900 border-b border-neutral-200/80 dark:border-zinc-800 flex items-center gap-2 text-sm font-bold text-[#052E5C] dark:text-white">
+                            <Calendar className="h-4 w-4 text-[#0B4F9E]" />
+                            <span>{isUrdu ? 'تاریخ اور وقت منتخب کریں' : 'Select Appointment Date & Time'}</span>
+                          </div>
+
+                          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-neutral-100 dark:divide-zinc-800">
+                            {/* Left: Interactive Monthly Calendar */}
+                            <div className="lg:col-span-5 p-5 space-y-4">
+                              <div className="flex items-center justify-between">
+                                <button
+                                  type="button"
+                                  onClick={() => shiftCalendarMonth(-1)}
+                                  aria-label="Previous month"
+                                  className="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-zinc-800 text-neutral-600 dark:text-zinc-300 cursor-pointer"
+                                >
+                                  <ChevronLeft className={cn('w-4 h-4', isRTL && 'rotate-180')} />
+                                </button>
+                                <span className="text-sm font-bold text-[#052E5C] dark:text-white">{calendarCells.label}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => shiftCalendarMonth(1)}
+                                  aria-label="Next month"
+                                  className="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-zinc-800 text-neutral-600 dark:text-zinc-300 cursor-pointer"
+                                >
+                                  <ChevronRight className={cn('w-4 h-4', isRTL && 'rotate-180')} />
+                                </button>
+                              </div>
+
+                              <div className="grid grid-cols-7 gap-1 text-center">
+                                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((wd) => (
+                                  <div key={wd} className="text-[11px] font-semibold text-neutral-400 pb-1.5">
+                                    {wd}
+                                  </div>
+                                ))}
+                                {calendarCells.cells.map((cell, idx) => {
+                                  if (!cell) return <div key={`empty-${idx}`} />
+                                  const hasSlots = availableDateSet.has(cell.dateStr)
+                                  const isActive = selectedDateTab === cell.dateStr
+                                  return (
+                                    <button
+                                      key={cell.dateStr}
+                                      type="button"
+                                      disabled={!hasSlots}
+                                      onClick={() => {
+                                        setSelectedDateTab(cell.dateStr)
+                                        setSelectedSlot(null)
+                                      }}
+                                      className={cn(
+                                        'relative h-9 w-9 mx-auto rounded-full text-xs font-semibold tabular-nums flex items-center justify-center transition-all',
+                                        isActive
+                                          ? 'bg-[#0B4F9E] text-white font-bold shadow-xs cursor-pointer'
+                                          : hasSlots
+                                            ? 'text-neutral-900 dark:text-zinc-100 hover:bg-[#0B4F9E]/10 cursor-pointer'
+                                            : 'text-neutral-300 dark:text-zinc-700 cursor-not-allowed'
+                                      )}
+                                    >
+                                      {cell.day}
+                                      {hasSlots && !isActive && (
+                                        <span className="absolute bottom-1 h-1 w-1 rounded-full bg-[#0B4F9E]" />
+                                      )}
+                                    </button>
+                                  )
+                                })}
+                              </div>
+
+                              <div className="pt-2 border-t border-neutral-100 dark:border-zinc-800 flex flex-wrap gap-1.5">
+                                {availableDates.slice(0, 5).map((dStr) => (
+                                  <button
+                                    key={dStr}
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedDateTab(dStr)
+                                      setCalendarMonth(dStr.slice(0, 7))
+                                      setSelectedSlot(null)
+                                    }}
+                                    className={cn(
+                                      'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer tabular-nums',
+                                      selectedDateTab === dStr
+                                        ? 'bg-[#0B4F9E] text-white border-[#0B4F9E]'
+                                        : 'border-neutral-200 dark:border-zinc-700 text-neutral-600 dark:text-zinc-300 hover:border-[#0B4F9E]'
+                                    )}
+                                  >
+                                    {fmtDayLabel(dStr)} · {fmtDateShort(dStr)}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Right: Available Time Slots */}
+                            <div className="lg:col-span-7 p-5 space-y-5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-sm font-bold text-[#052E5C] dark:text-white">
+                                  {isUrdu ? 'دستیاب اوقات' : 'Available Time Slots'}
+                                </span>
+                                {selectedDateTab && (
+                                  <span className="text-xs font-medium text-neutral-500 tabular-nums">
+                                    {fmtDayLabel(selectedDateTab)}, {fmtDateShort(selectedDateTab)}
+                                  </span>
                                 )}
-                              >
-                                <div className={cn('text-[11px] font-bold uppercase', active ? 'text-sky-100' : 'text-neutral-500')}>{fmtDayLabel(dStr)}</div>
-                                <div className="text-sm font-extrabold mt-0.5 tabular-nums">{fmtDateShort(dStr)}</div>
-                                <div className={cn('text-[10px] mt-1 tabular-nums', active ? 'text-white/90' : 'text-emerald-600 dark:text-emerald-400 font-semibold')}>
-                                  {openCount > 0 ? `${openCount} open` : 'Full'}
-                                </div>
-                              </button>
-                            )
-                          })}
+                              </div>
+
+                              {[
+                                { id: 'morning', label: isUrdu ? 'صبح کی کلینک' : 'Morning', icon: Sun, items: activeDateShifts.morning },
+                                { id: 'afternoon', label: isUrdu ? 'دوپہر کی کلینک' : 'Afternoon', icon: CloudSun, items: activeDateShifts.afternoon },
+                                { id: 'evening', label: isUrdu ? 'شام کی کلینک' : 'Evening', icon: Moon, items: activeDateShifts.evening },
+                              ]
+                                .filter((sh) => sh.items.length > 0)
+                                .map((shift) => {
+                                  const ShIcon = shift.icon
+                                  return (
+                                    <div key={shift.id} className="space-y-2">
+                                      <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
+                                        <ShIcon className="h-3.5 w-3.5 text-[#0B4F9E]" />
+                                        <span>{shift.label}</span>
+                                      </div>
+                                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                                        {shift.items.map((s) => {
+                                          const isPast = Boolean(s.is_past) || new Date(s.start_time).getTime() <= Date.now()
+                                          const isBooked = !isPast && (Boolean(s.is_booked) || s.available_capacity <= 0)
+                                          const isHeld = !isPast && !isBooked && Boolean(s.is_held)
+                                          const disabled = isPast || isBooked || isHeld
+                                          const chosen = selectedSlot?.slot_id === s.slot_id
+                                          return (
+                                            <button
+                                              key={s.slot_id}
+                                              type="button"
+                                              disabled={disabled}
+                                              onClick={() => handleSelectSlot(s, false)}
+                                              className={cn(
+                                                'min-h-[44px] px-3 py-2.5 rounded-xl border text-xs font-bold tabular-nums transition-all cursor-pointer',
+                                                disabled
+                                                  ? 'border-neutral-200 dark:border-zinc-800 bg-neutral-100 dark:bg-zinc-900 text-neutral-400 cursor-not-allowed line-through'
+                                                  : chosen
+                                                    ? 'bg-[#0B4F9E] text-white border-[#0B4F9E] shadow-xs'
+                                                    : 'bg-[#F8FAFD] dark:bg-zinc-900 border-neutral-200 dark:border-zinc-700 hover:border-[#0B4F9E] hover:bg-[#0B4F9E]/5 text-[#052E5C] dark:text-zinc-100'
+                                              )}
+                                            >
+                                              {fmtTime(s.start_time)}
+                                              {isHeld && <span className="block text-[9px] no-underline font-normal">Held</span>}
+                                              {isBooked && <span className="block text-[9px] no-underline font-normal">Booked</span>}
+                                            </button>
+                                          )
+                                        })}
+                                      </div>
+                                    </div>
+                                  )
+                                })}
+                            </div>
+                          </div>
                         </div>
 
-                        {/* Grouped Shifts */}
-                        <div className="space-y-4">
-                          {[
-                            { id: 'morning', label: isUrdu ? 'صبح کی کلینک' : 'Morning', icon: Sun, items: activeDateShifts.morning },
-                            { id: 'afternoon', label: isUrdu ? 'دوپہر کی کلینک' : 'Afternoon', icon: CloudSun, items: activeDateShifts.afternoon },
-                            { id: 'evening', label: isUrdu ? 'شام کی کلینک' : 'Evening', icon: Moon, items: activeDateShifts.evening },
-                          ]
-                            .filter((sh) => sh.items.length > 0)
-                            .map((shift) => {
-                              const ShIcon = shift.icon
-                              return (
-                                <div key={shift.id} className="space-y-2.5">
-                                  <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-700 dark:text-zinc-300">
-                                    <ShIcon className="h-3.5 w-3.5 text-[#0B4F9E]" />
-                                    <span>{shift.label}</span>
-                                  </div>
-                                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
-                                    {shift.items.map((s) => {
-                                      const isPast = Boolean(s.is_past) || new Date(s.start_time).getTime() <= Date.now()
-                                      const isBooked = !isPast && (Boolean(s.is_booked) || s.available_capacity <= 0)
-                                      const isHeld = !isPast && !isBooked && Boolean(s.is_held)
-                                      const disabled = isPast || isBooked || isHeld
-                                      const chosen = selectedSlot?.slot_id === s.slot_id
-                                      return (
-                                        <button
-                                          key={s.slot_id}
-                                          type="button"
-                                          disabled={disabled}
-                                          onClick={() => handleSelectSlotAndContinue(s)}
-                                          className={cn(
-                                            'min-h-[46px] px-2 py-2.5 rounded-xl border text-xs font-bold tabular-nums transition-all cursor-pointer',
-                                            disabled
-                                              ? 'border-neutral-200 dark:border-zinc-800 bg-neutral-100 dark:bg-zinc-900 text-neutral-400 cursor-not-allowed line-through'
-                                              : chosen
-                                                ? 'bg-[#0B4F9E] text-white border-[#0B4F9E]'
-                                                : 'border-neutral-200 dark:border-zinc-700 hover:border-[#0B4F9E] hover:bg-[#0B4F9E]/5 text-neutral-900 dark:text-zinc-100'
-                                          )}
-                                        >
-                                          {fmtTime(s.start_time)}
-                                          {isHeld && <span className="block text-[9px] no-underline font-normal">Held</span>}
-                                          {isBooked && <span className="block text-[9px] no-underline font-normal">Booked</span>}
-                                        </button>
-                                      )
-                                    })}
-                                  </div>
-                                </div>
-                              )
-                            })}
+                        {/* Bottom Navigation Row */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setStage('doctor')}
+                            className="px-5 py-2.5 rounded-full border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold text-neutral-700 dark:text-zinc-200 hover:bg-neutral-50 dark:hover:bg-zinc-800 inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <ChevronLeft className={cn('h-3.5 w-3.5', isRTL && 'rotate-180')} />
+                            <span>{isUrdu ? 'واپس' : 'Back'}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={!selectedSlot}
+                            onClick={() => {
+                              if (selectedSlot) setStage('details')
+                            }}
+                            className={cn(
+                              'px-7 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white transition-all inline-flex items-center gap-2',
+                              selectedSlot
+                                ? 'bg-[#052E5C] hover:bg-[#0B4F9E] cursor-pointer shadow-xs'
+                                : 'bg-neutral-300 dark:bg-zinc-800 text-neutral-500 cursor-not-allowed'
+                            )}
+                          >
+                            <span>{isUrdu ? 'معلومات درج کریں' : 'Continue to Details'}</span>
+                            <ArrowRight className={cn('h-4 w-4', isRTL && 'rotate-180')} />
+                          </button>
                         </div>
                       </>
                     )}
                   </div>
                 )}
 
-                {/* ─── STEP: PATIENT INFORMATION (STRICT VALIDATED HARD GATE) ─── */}
+                {/* ─── STEP: PATIENT INFORMATION (CALM, ESSENTIAL-ONLY REFERENCE LAYOUT) ─── */}
                 {stage === 'details' && selectedSlot && (
-                  <form onSubmit={handleSubmit} noValidate className="space-y-6">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <button
-                          type="button"
-                          onClick={() => setStage('slot')}
-                          className="inline-flex items-center gap-1 text-xs text-neutral-500 hover:text-[#0B4F9E] mb-1.5 cursor-pointer"
-                        >
-                          <ChevronLeft className={cn('h-3.5 w-3.5', isRTL && 'rotate-180')} />
-                          <span>{isUrdu ? 'وقت تبدیل کریں' : 'Change Time'}</span>
-                        </button>
-                        <h2 className={cn('text-xl sm:text-2xl font-bold tracking-tight', isUrdu && 'font-urdu')}>
-                          {isUrdu ? 'مریض کی ضروری معلومات' : 'Patient Details'}
-                        </h2>
-                        <p className="text-xs text-neutral-500 mt-0.5">
-                          {isUrdu
-                            ? 'یہ معلومات منظوری کے بعد آپ کی ہسپتال رسید پر پرنٹ ہوں گی۔ * والے خانے لازمی ہیں۔'
-                            : 'Used by reception to review your request and print your Hospital Receipt once accepted. Fields marked * are required.'}
-                        </p>
+                  <form onSubmit={handleSubmit} noValidate className="max-w-2xl mx-auto space-y-6 py-2">
+                    {/* Clean Header */}
+                    <div className="text-center space-y-2">
+                      <div className="w-14 h-14 mx-auto rounded-full bg-[#0B4F9E]/10 text-[#0B4F9E] dark:bg-sky-950/60 dark:text-sky-300 flex items-center justify-center">
+                        <User className="w-6 h-6" />
                       </div>
-
+                      <h2 className={cn('text-2xl sm:text-3xl font-extrabold tracking-tight text-[#052E5C] dark:text-white', isUrdu && 'font-urdu')}>
+                        {isUrdu ? 'مریض کی معلومات' : 'Patient Information'}
+                      </h2>
+                      <p className="text-xs sm:text-sm text-neutral-500 dark:text-zinc-400 max-w-md mx-auto">
+                        {isUrdu
+                          ? 'اپنی درخواست مکمل کرنے کے لیے ضروری تفصیلات درج کریں۔'
+                          : 'Please fill in the following details to submit your booking request.'}
+                      </p>
                       {holdCountdown > 0 && (
-                        <span className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-3 py-1 rounded-full tabular-nums">
+                        <span className="inline-block text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-3 py-0.5 rounded-full tabular-nums">
                           Slot held · {Math.floor(holdCountdown / 60)}:{String(holdCountdown % 60).padStart(2, '0')}
                         </span>
                       )}
                     </div>
 
-                    {/* Selected Appointment Summary Rule */}
-                    <div className="py-3 px-4 rounded-2xl bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    {/* Selected Appointment Summary Bar */}
+                    <div className="py-3 px-4 rounded-2xl bg-[#F8FAFD] dark:bg-zinc-900 border border-neutral-200/90 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <DoctorAvatar src={selectedDoctor?.image_url} name={selectedSlot.doctor_name} size="sm" />
                         <div className="min-w-0">
-                          <strong className="text-neutral-900 dark:text-white">{selectedSlot.doctor_name}</strong>
-                          <span className="text-neutral-500"> · {selectedSlot.department_name}</span>
+                          <div className="font-bold text-[#052E5C] dark:text-white truncate">{selectedSlot.doctor_name}</div>
+                          <div className="text-neutral-500 truncate">{selectedSlot.department_name}</div>
                         </div>
                       </div>
-                      <div className="font-mono font-semibold text-[#0B4F9E] dark:text-sky-400 tabular-nums">
+                      <div className="font-mono font-semibold text-[#0B4F9E] dark:text-sky-400 tabular-nums text-[11px] sm:text-xs">
                         {selectedSlot.slot_date} · {fmtTime(selectedSlot.start_time)} · {feeLabel(selectedSlot.fee_display)}
                       </div>
                     </div>
@@ -1544,419 +1787,437 @@ export function BookingWizard({ locale }: { locale: string }) {
                       </div>
                     )}
 
-                    {/* Conditional Returning Patient MR# Toggle (AKUH pattern) */}
-                    {controls.sectionToggles.showMrnLookup && (
-                      <div className="p-3.5 rounded-2xl border border-neutral-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-                        <span className="font-semibold text-neutral-800 dark:text-zinc-200">
-                          {isUrdu ? 'کیا آپ کے پاس پہلے سے ایم آر نمبر (MR #) ہے؟' : 'Have an Al-Khidmat Raazi MR #?'}
-                        </span>
-                        <div className="flex gap-1.5">
-                          {[false, true].map((val) => (
-                            <button
-                              key={String(val)}
-                              type="button"
-                              onClick={() => {
-                                setForm((f) => ({ ...f, hasMrNumber: val, mrNumber: val ? f.mrNumber : '' }))
-                                setTouched((t) => ({ ...t, mrNumber: true }))
-                              }}
-                              className={cn(
-                                'px-3.5 py-1.5 rounded-full font-semibold border cursor-pointer',
-                                form.hasMrNumber === val
-                                  ? 'bg-[#121215] text-white border-[#121215] dark:bg-white dark:text-[#121215]'
-                                  : 'border-neutral-300 dark:border-zinc-700 text-neutral-600 dark:text-zinc-300'
-                              )}
-                            >
-                              {val ? (isUrdu ? 'جی ہاں' : 'Yes') : (isUrdu ? 'نہیں' : 'No, New Patient')}
-                            </button>
-                          ))}
-                        </div>
-                        {form.hasMrNumber && (
-                          <div className="w-full pt-1">
-                            <input
-                              id="patient-mrn-input"
-                              type="text"
-                              value={form.mrNumber}
-                              onBlur={() => setTouched((t) => ({ ...t, mrNumber: true }))}
-                              onChange={(e) => setForm((f) => ({ ...f, mrNumber: e.target.value.toUpperCase() }))}
-                              placeholder="e.g. AKRH-000000-26"
-                              className={cn(
-                                'w-full sm:w-72 px-3.5 py-2.5 rounded-xl border text-sm font-mono uppercase bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#121215]',
-                                fieldError('mrNumber') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
-                              )}
-                            />
-                            {fieldError('mrNumber') && <p className="text-[11px] text-[#C8102E] mt-1">{fieldError('mrNumber')}</p>}
+                    {/* Clean Soft Card: Your Information */}
+                    <div className="rounded-2xl border border-neutral-200 dark:border-zinc-800 bg-white dark:bg-[#121215] overflow-hidden shadow-xs">
+                      <div className="px-5 py-3 bg-[#0B4F9E]/[0.05] dark:bg-zinc-900 border-b border-neutral-200/80 dark:border-zinc-800 flex items-center gap-2 text-sm font-bold text-[#052E5C] dark:text-white">
+                        <User className="w-4 h-4 text-[#0B4F9E]" />
+                        <span>{isUrdu ? 'آپ کی معلومات' : 'Your Information'}</span>
+                      </div>
+
+                      <div className="p-5 sm:p-6 space-y-5">
+                        {/* Essential 2-Column Grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          {/* Full Name * (with compact Title prefix) */}
+                          <div className="space-y-1.5">
+                            <label htmlFor="patient-name-input" className="block text-xs font-bold text-[#052E5C] dark:text-zinc-200">
+                              {isUrdu ? 'مکمل نام *' : 'Full Name *'}
+                            </label>
+                            <div className={cn(
+                              'flex items-center rounded-xl border bg-white dark:bg-zinc-900 overflow-hidden focus-within:ring-2 focus-within:ring-[#0B4F9E]/25 focus-within:border-[#0B4F9E]',
+                              fieldError('patientName') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
+                            )}>
+                              <select
+                                aria-label="Title"
+                                value={form.title}
+                                onChange={(e) => setForm((f) => ({ ...f, title: e.target.value as any }))}
+                                className="px-2.5 py-2.5 bg-neutral-50 dark:bg-zinc-800 text-xs font-semibold text-neutral-700 dark:text-zinc-200 border-e border-neutral-200 dark:border-zinc-700 focus:outline-none"
+                              >
+                                {PATIENT_TITLES.map((t) => (
+                                  <option key={t} value={t}>{t}</option>
+                                ))}
+                              </select>
+                              <User className="w-4 h-4 text-neutral-400 ms-2.5 shrink-0" />
+                              <input
+                                id="patient-name-input"
+                                type="text"
+                                value={form.patientName}
+                                onBlur={() => setTouched((t) => ({ ...t, patientName: true }))}
+                                onChange={(e) => setForm((f) => ({ ...f, patientName: e.target.value }))}
+                                placeholder={isUrdu ? 'اپنا مکمل نام لکھیں' : 'Enter your full name'}
+                                className="w-full px-2.5 py-2.5 text-sm bg-transparent focus:outline-none"
+                              />
+                            </div>
+                            {fieldError('patientName') && <p className="text-[11px] text-[#C8102E]">{fieldError('patientName')}</p>}
                           </div>
-                        )}
-                      </div>
-                    )}
 
-                    {/* Core Patient Info Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
-                      {/* Title + Full Name */}
-                      <div className="sm:col-span-3 space-y-1">
-                        <label className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300">Title *</label>
-                        <select
-                          value={form.title}
-                          onChange={(e) => setForm((f) => ({ ...f, title: e.target.value as any }))}
-                          className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#121215]"
-                        >
-                          {PATIENT_TITLES.map((t) => (
-                            <option key={t} value={t}>{t}</option>
-                          ))}
-                        </select>
-                      </div>
+                          {/* Phone Number * */}
+                          <div className="space-y-1.5">
+                            <label htmlFor="patient-phone-input" className="block text-xs font-bold text-[#052E5C] dark:text-zinc-200">
+                              {isUrdu ? 'موبائل نمبر *' : 'Phone Number *'}
+                            </label>
+                            <div className={cn(
+                              'flex items-center rounded-xl border bg-white dark:bg-zinc-900 overflow-hidden focus-within:ring-2 focus-within:ring-[#0B4F9E]/25 focus-within:border-[#0B4F9E]',
+                              fieldError('phone') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
+                            )}>
+                              <Phone className="w-4 h-4 text-neutral-400 ms-3 shrink-0" />
+                              <input
+                                id="patient-phone-input"
+                                type="tel"
+                                inputMode="tel"
+                                value={form.phone}
+                                onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
+                                onChange={(e) => setForm((f) => ({ ...f, phone: formatPakMobileInput(e.target.value) }))}
+                                placeholder="03XX-XXXXXXX"
+                                className="w-full px-2.5 py-2.5 text-sm font-mono tabular-nums bg-transparent focus:outline-none"
+                              />
+                            </div>
+                            {fieldError('phone') && <p className="text-[11px] text-[#C8102E]">{fieldError('phone')}</p>}
+                          </div>
 
-                      <div className="sm:col-span-9 space-y-1">
-                        <label htmlFor="patient-name-input" className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300">
-                          {isUrdu ? 'مریض کا مکمل نام *' : 'Patient Full Name *'}
-                        </label>
-                        <input
-                          id="patient-name-input"
-                          type="text"
-                          value={form.patientName}
-                          onBlur={() => setTouched((t) => ({ ...t, patientName: true }))}
-                          onChange={(e) => setForm((f) => ({ ...f, patientName: e.target.value }))}
-                          placeholder={isUrdu ? 'شناختی کارڈ کے مطابق نام' : 'As on CNIC / B-Form'}
-                          className={cn(
-                            'w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#121215]',
-                            fieldError('patientName') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
+                          {/* CNIC / B-Form */}
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <label htmlFor="patient-cnic-input" className="text-xs font-bold text-[#052E5C] dark:text-zinc-200">
+                                {validation.age.valid && validation.age.isMinor
+                                  ? 'B-Form / Guardian CNIC'
+                                  : isUrdu ? 'شناختی کارڈ نمبر' : 'CNIC Number'}
+                                {controls.sectionToggles.requireCnicForAdults ? ' *' : ''}
+                              </label>
+                              {validation.age.valid && validation.age.isMinor && (
+                                <label className="text-[11px] text-neutral-500 inline-flex items-center gap-1 cursor-pointer">
+                                  <input
+                                    type="checkbox"
+                                    checked={form.isGuardianCnic}
+                                    onChange={(e) => setForm((f) => ({ ...f, isGuardianCnic: e.target.checked }))}
+                                  />
+                                  Guardian
+                                </label>
+                              )}
+                            </div>
+                            <div className={cn(
+                              'flex items-center rounded-xl border bg-white dark:bg-zinc-900 overflow-hidden focus-within:ring-2 focus-within:ring-[#0B4F9E]/25 focus-within:border-[#0B4F9E]',
+                              fieldError('cnic') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
+                            )}>
+                              <CreditCard className="w-4 h-4 text-neutral-400 ms-3 shrink-0" />
+                              <input
+                                id="patient-cnic-input"
+                                type="text"
+                                inputMode="numeric"
+                                value={form.cnic}
+                                onBlur={() => setTouched((t) => ({ ...t, cnic: true }))}
+                                onChange={(e) => setForm((f) => ({ ...f, cnic: formatCnicInput(e.target.value) }))}
+                                placeholder="XXXXX-XXXXXXX-X"
+                                className="w-full px-2.5 py-2.5 text-sm font-mono tabular-nums bg-transparent focus:outline-none"
+                              />
+                            </div>
+                            {fieldError('cnic') && <p className="text-[11px] text-[#C8102E]">{fieldError('cnic')}</p>}
+                            {!fieldError('cnic') && fieldWarn('cnic') && (
+                              <p className="text-[11px] text-amber-700 dark:text-amber-400">{fieldWarn('cnic')}</p>
+                            )}
+                          </div>
+
+                          {/* Father / Guardian Name */}
+                          <div className="space-y-1.5">
+                            <label htmlFor="guardian-name-input" className="block text-xs font-bold text-[#052E5C] dark:text-zinc-200">
+                              {isUrdu ? 'والد / شوہر / سرپرست' : 'Father / Guardian Name'}
+                              {(validation.age.valid && validation.age.isMinor) || controls.sectionToggles.requireGuardianForAdults ? ' *' : ''}
+                            </label>
+                            <div className={cn(
+                              'flex items-center rounded-xl border bg-white dark:bg-zinc-900 overflow-hidden focus-within:ring-2 focus-within:ring-[#0B4F9E]/25 focus-within:border-[#0B4F9E]',
+                              fieldError('guardianName') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
+                            )}>
+                              <select
+                                aria-label="Relation"
+                                value={form.guardianRelation}
+                                onChange={(e) => setForm((f) => ({ ...f, guardianRelation: e.target.value as any }))}
+                                className="px-2 py-2.5 bg-neutral-50 dark:bg-zinc-800 text-xs font-semibold text-neutral-700 dark:text-zinc-200 border-e border-neutral-200 dark:border-zinc-700 focus:outline-none"
+                              >
+                                {GUARDIAN_RELATIONS.map((r) => (
+                                  <option key={r} value={r}>{r}</option>
+                                ))}
+                              </select>
+                              <Users className="w-4 h-4 text-neutral-400 ms-2.5 shrink-0" />
+                              <input
+                                id="guardian-name-input"
+                                type="text"
+                                value={form.guardianName}
+                                onBlur={() => setTouched((t) => ({ ...t, guardianName: true }))}
+                                onChange={(e) => setForm((f) => ({ ...f, guardianName: e.target.value }))}
+                                placeholder={isUrdu ? 'والد یا سرپرست کا نام' : 'Father or guardian name'}
+                                className="w-full px-2.5 py-2.5 text-sm bg-transparent focus:outline-none"
+                              />
+                            </div>
+                            {fieldError('guardianName') && <p className="text-[11px] text-[#C8102E]">{fieldError('guardianName')}</p>}
+                          </div>
+
+                          {/* Age / DOB * */}
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <label htmlFor="patient-age-input" className="text-xs font-bold text-[#052E5C] dark:text-zinc-200">
+                                {isUrdu ? 'عمر / تاریخ پیدائش *' : 'Age / Date of Birth *'}
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => setForm((f) => ({ ...f, ageMode: f.ageMode === 'age' ? 'dob' : 'age' }))}
+                                className="text-[11px] font-semibold text-[#0B4F9E] hover:underline cursor-pointer"
+                              >
+                                {form.ageMode === 'age' ? (isUrdu ? 'تاریخ پیدائش' : 'Use DOB') : (isUrdu ? 'عمر لکھیں' : 'Use Age')}
+                              </button>
+                            </div>
+                            {form.ageMode === 'dob' ? (
+                              <input
+                                id="patient-age-input"
+                                type="date"
+                                max={todayPktStr}
+                                value={form.dob}
+                                onBlur={() => setTouched((t) => ({ ...t, age: true }))}
+                                onChange={(e) => setForm((f) => ({ ...f, dob: e.target.value }))}
+                                className={cn(
+                                  'w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white dark:bg-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B4F9E]/25 focus:border-[#0B4F9E]',
+                                  fieldError('age') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
+                                )}
+                              />
+                            ) : (
+                              <div className="grid grid-cols-3 gap-2">
+                                <input
+                                  id="patient-age-input"
+                                  type="number"
+                                  inputMode="numeric"
+                                  min={0}
+                                  max={125}
+                                  placeholder="Yrs"
+                                  value={form.ageYears}
+                                  onBlur={() => setTouched((t) => ({ ...t, age: true }))}
+                                  onChange={(e) => setForm((f) => ({ ...f, ageYears: e.target.value }))}
+                                  className={cn(
+                                    'px-2.5 py-2.5 rounded-xl border text-sm bg-white dark:bg-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B4F9E]/25 focus:border-[#0B4F9E]',
+                                    fieldError('age') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
+                                  )}
+                                />
+                                <input
+                                  type="number"
+                                  inputMode="numeric"
+                                  min={0}
+                                  max={11}
+                                  placeholder="Mo"
+                                  value={form.ageMonths}
+                                  onChange={(e) => setForm((f) => ({ ...f, ageMonths: e.target.value }))}
+                                  className="px-2.5 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 text-sm bg-white dark:bg-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B4F9E]/25 focus:border-[#0B4F9E]"
+                                />
+                                <input
+                                  type="number"
+                                  inputMode="numeric"
+                                  min={0}
+                                  max={31}
+                                  placeholder="Day"
+                                  value={form.ageDays}
+                                  onChange={(e) => setForm((f) => ({ ...f, ageDays: e.target.value }))}
+                                  className="px-2.5 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 text-sm bg-white dark:bg-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B4F9E]/25 focus:border-[#0B4F9E]"
+                                />
+                              </div>
+                            )}
+                            {validation.age.valid && (
+                              <p className="text-[11px] text-emerald-700 dark:text-emerald-400 tabular-nums">
+                                Receipt Age: <strong>{validation.age.display}</strong>{validation.age.isMinor ? ' (Minor)' : ''}
+                              </p>
+                            )}
+                            {fieldError('age') && <p className="text-[11px] text-[#C8102E]">{fieldError('age')}</p>}
+                          </div>
+
+                          {/* Gender * */}
+                          <div className="space-y-1.5">
+                            <label htmlFor="patient-gender-input" className="block text-xs font-bold text-[#052E5C] dark:text-zinc-200">
+                              {isUrdu ? 'جنس *' : 'Gender *'}
+                            </label>
+                            <div id="patient-gender-input" tabIndex={-1} className="grid grid-cols-3 gap-1.5">
+                              {PATIENT_GENDERS.map((g) => (
+                                <button
+                                  key={g}
+                                  type="button"
+                                  onClick={() => {
+                                    setForm((f) => ({ ...f, gender: g }))
+                                    setTouched((t) => ({ ...t, gender: true }))
+                                  }}
+                                  className={cn(
+                                    'py-2.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer',
+                                    form.gender === g
+                                      ? 'bg-[#0B4F9E] text-white border-[#0B4F9E]'
+                                      : fieldError('gender')
+                                        ? 'border-[#C8102E] text-neutral-700 dark:text-zinc-200'
+                                        : 'border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-200 hover:bg-neutral-50 dark:hover:bg-zinc-800'
+                                  )}
+                                >
+                                  {g}
+                                </button>
+                              ))}
+                            </div>
+                            {fieldError('gender') && <p className="text-[11px] text-[#C8102E]">{fieldError('gender')}</p>}
+                          </div>
+
+                          {/* Address — openly visible only if admin marked it required */}
+                          {controls.sectionToggles.showAddressField && controls.sectionToggles.requireAddress && (
+                            <div className="sm:col-span-2 space-y-1.5">
+                              <label htmlFor="patient-address-input" className="block text-xs font-bold text-[#052E5C] dark:text-zinc-200">
+                                {isUrdu ? 'رہائشی پتہ *' : 'Address *'}
+                              </label>
+                              <input
+                                id="patient-address-input"
+                                type="text"
+                                value={form.address}
+                                onBlur={() => setTouched((t) => ({ ...t, address: true }))}
+                                onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
+                                placeholder={isUrdu ? 'محلہ / شہر' : 'House / Street / Area, City'}
+                                className={cn(
+                                  'w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#0B4F9E]/25',
+                                  fieldError('address') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
+                                )}
+                              />
+                              {fieldError('address') && <p className="text-[11px] text-[#C8102E]">{fieldError('address')}</p>}
+                            </div>
                           )}
-                        />
-                        {fieldError('patientName') && <p className="text-[11px] text-[#C8102E]">{fieldError('patientName')}</p>}
-                      </div>
+                        </div>
 
-                      {/* Father / Husband / Guardian Name */}
-                      <div className="sm:col-span-3 space-y-1">
-                        <label className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300">
-                          {isUrdu ? 'رشتہ' : 'Relation'}
-                        </label>
-                        <select
-                          value={form.guardianRelation}
-                          onChange={(e) => setForm((f) => ({ ...f, guardianRelation: e.target.value as any }))}
-                          className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#121215]"
-                        >
-                          {GUARDIAN_RELATIONS.map((r) => (
-                            <option key={r} value={r}>{r}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="sm:col-span-9 space-y-1">
-                        <label htmlFor="guardian-name-input" className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300">
-                          {isUrdu ? 'والد / شوہر / سرپرست کا نام' : 'Father / Husband / Guardian Name'}
-                          {(validation.age.valid && validation.age.isMinor) || controls.sectionToggles.requireGuardianForAdults ? ' *' : ''}
-                        </label>
-                        <input
-                          id="guardian-name-input"
-                          type="text"
-                          value={form.guardianName}
-                          onBlur={() => setTouched((t) => ({ ...t, guardianName: true }))}
-                          onChange={(e) => setForm((f) => ({ ...f, guardianName: e.target.value }))}
-                          placeholder={isUrdu ? 'والد یا سرپرست کا مکمل نام' : 'Required for patients under 18'}
-                          className={cn(
-                            'w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#121215]',
-                            fieldError('guardianName') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
-                          )}
-                        />
-                        {fieldError('guardianName') && <p className="text-[11px] text-[#C8102E]">{fieldError('guardianName')}</p>}
-                      </div>
-
-                      {/* Age (Y/M/D or DOB) */}
-                      <div className="sm:col-span-7 space-y-1">
-                        <div className="flex items-center justify-between">
-                          <label htmlFor="patient-age-input" className="text-xs font-semibold text-neutral-700 dark:text-zinc-300">
-                            {isUrdu ? 'عمر (سال / ماہ / دن) *' : 'Age *'}
-                          </label>
+                        {/* Collapsible Optional Details (keeps main form serene & minimal) */}
+                        <div className="pt-2 border-t border-neutral-100 dark:border-zinc-800">
                           <button
                             type="button"
-                            onClick={() => setForm((f) => ({ ...f, ageMode: f.ageMode === 'age' ? 'dob' : 'age' }))}
-                            className="text-[11px] font-semibold text-[#0B4F9E] hover:underline cursor-pointer"
+                            onClick={() => setShowOptionalExtra((v) => !v)}
+                            className="text-xs font-semibold text-[#0B4F9E] dark:text-sky-400 hover:underline cursor-pointer"
                           >
-                            {form.ageMode === 'age' ? 'Use Date of Birth' : 'Enter Age (Y / M / D)'}
+                            {showOptionalExtra
+                              ? (isUrdu ? '− اختیاری تفصیلات چھپائیں' : '− Hide optional details')
+                              : (isUrdu ? '+ اختیاری تفصیلات (ایم آر نمبر، پتہ، معاونت، ای میل)' : '+ Optional details (MR #, patient type, address, assistance, email)')}
                           </button>
-                        </div>
-                        {form.ageMode === 'dob' ? (
-                          <input
-                            id="patient-age-input"
-                            type="date"
-                            max={todayPktStr}
-                            value={form.dob}
-                            onBlur={() => setTouched((t) => ({ ...t, age: true }))}
-                            onChange={(e) => setForm((f) => ({ ...f, dob: e.target.value }))}
-                            className={cn(
-                              'w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white dark:bg-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-[#121215]',
-                              fieldError('age') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
-                            )}
-                          />
-                        ) : (
-                          <div className="grid grid-cols-3 gap-2">
-                            <input
-                              id="patient-age-input"
-                              type="number"
-                              inputMode="numeric"
-                              min={0}
-                              max={125}
-                              placeholder="Years"
-                              value={form.ageYears}
-                              onBlur={() => setTouched((t) => ({ ...t, age: true }))}
-                              onChange={(e) => setForm((f) => ({ ...f, ageYears: e.target.value }))}
-                              className={cn(
-                                'px-3 py-2.5 rounded-xl border text-sm bg-white dark:bg-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-[#121215]',
-                                fieldError('age') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
+
+                          {showOptionalExtra && (
+                            <div className="space-y-4 pt-4">
+                              {controls.sectionToggles.showMrnLookup && (
+                                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                  <span className="font-semibold text-neutral-700 dark:text-zinc-300">
+                                    {isUrdu ? 'کیا آپ کے پاس پہلے سے ایم آر نمبر ہے؟' : 'Have an existing MR #?'}
+                                  </span>
+                                  <div className="flex gap-1.5">
+                                    {[false, true].map((val) => (
+                                      <button
+                                        key={String(val)}
+                                        type="button"
+                                        onClick={() => setForm((f) => ({ ...f, hasMrNumber: val, mrNumber: val ? f.mrNumber : '' }))}
+                                        className={cn(
+                                          'px-3 py-1 rounded-full font-semibold border cursor-pointer',
+                                          form.hasMrNumber === val
+                                            ? 'bg-[#052E5C] text-white border-[#052E5C]'
+                                            : 'border-neutral-300 dark:border-zinc-700 text-neutral-600 dark:text-zinc-300'
+                                        )}
+                                      >
+                                        {val ? (isUrdu ? 'جی ہاں' : 'Yes') : (isUrdu ? 'نہیں' : 'No')}
+                                      </button>
+                                    ))}
+                                  </div>
+                                  {form.hasMrNumber && (
+                                    <input
+                                      id="patient-mrn-input"
+                                      type="text"
+                                      value={form.mrNumber}
+                                      onBlur={() => setTouched((t) => ({ ...t, mrNumber: true }))}
+                                      onChange={(e) => setForm((f) => ({ ...f, mrNumber: e.target.value.toUpperCase() }))}
+                                      placeholder="e.g. AKRH-000000-26"
+                                      className="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 text-sm font-mono uppercase bg-white dark:bg-zinc-900"
+                                    />
+                                  )}
+                                </div>
                               )}
-                            />
-                            <input
-                              type="number"
-                              inputMode="numeric"
-                              min={0}
-                              max={11}
-                              placeholder="Months"
-                              value={form.ageMonths}
-                              onChange={(e) => setForm((f) => ({ ...f, ageMonths: e.target.value }))}
-                              className="px-3 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 text-sm bg-white dark:bg-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-[#121215]"
-                            />
-                            <input
-                              type="number"
-                              inputMode="numeric"
-                              min={0}
-                              max={31}
-                              placeholder="Days"
-                              value={form.ageDays}
-                              onChange={(e) => setForm((f) => ({ ...f, ageDays: e.target.value }))}
-                              className="px-3 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 text-sm bg-white dark:bg-zinc-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-[#121215]"
-                            />
-                          </div>
-                        )}
-                        {validation.age.valid && (
-                          <p className="text-[11px] text-emerald-700 dark:text-emerald-400 tabular-nums">
-                            Receipt Age: <strong>{validation.age.display}</strong>{validation.age.isMinor ? ' (Minor)' : ''}
-                          </p>
-                        )}
-                        {fieldError('age') && <p className="text-[11px] text-[#C8102E]">{fieldError('age')}</p>}
-                      </div>
 
-                      {/* Gender */}
-                      <div className="sm:col-span-5 space-y-1">
-                        <label htmlFor="patient-gender-input" className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300">
-                          {isUrdu ? 'جنس *' : 'Gender *'}
-                        </label>
-                        <div id="patient-gender-input" tabIndex={-1} className="grid grid-cols-3 gap-1.5">
-                          {PATIENT_GENDERS.map((g) => (
-                            <button
-                              key={g}
-                              type="button"
-                              onClick={() => {
-                                setForm((f) => ({ ...f, gender: g }))
-                                setTouched((t) => ({ ...t, gender: true }))
-                              }}
-                              className={cn(
-                                'py-2.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer',
-                                form.gender === g
-                                  ? 'bg-[#0B4F9E] text-white border-[#0B4F9E]'
-                                  : fieldError('gender')
-                                    ? 'border-[#C8102E] text-neutral-700 dark:text-zinc-200'
-                                    : 'border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-200 hover:bg-neutral-50 dark:hover:bg-zinc-800'
+                              {controls.sectionToggles.showPatientType && (
+                                <div className="space-y-1.5">
+                                  <label className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300">
+                                    {isUrdu ? 'مریض کی قسم' : 'Patient Type'}
+                                  </label>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {PATIENT_TYPES.map((pt) => (
+                                      <button
+                                        key={pt.id}
+                                        type="button"
+                                        onClick={() => setForm((f) => ({ ...f, patientType: pt.id }))}
+                                        className={cn(
+                                          'px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer',
+                                          form.patientType === pt.id
+                                            ? 'bg-[#0B4F9E] text-white border-[#0B4F9E]'
+                                            : 'border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-300'
+                                        )}
+                                      >
+                                        {isUrdu ? pt.labelUr : pt.labelEn}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
                               )}
-                            >
-                              {g}
-                            </button>
-                          ))}
-                        </div>
-                        {fieldError('gender') && <p className="text-[11px] text-[#C8102E]">{fieldError('gender')}</p>}
-                      </div>
 
-                      {/* Mobile # */}
-                      <div className="sm:col-span-6 space-y-1">
-                        <label htmlFor="patient-phone-input" className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300">
-                          {isUrdu ? 'موبائل نمبر *' : 'Mobile # *'}
-                        </label>
-                        <input
-                          id="patient-phone-input"
-                          type="tel"
-                          inputMode="tel"
-                          value={form.phone}
-                          onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
-                          onChange={(e) => setForm((f) => ({ ...f, phone: formatPakMobileInput(e.target.value) }))}
-                          placeholder="0300-1234567"
-                          className={cn(
-                            'w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono tabular-nums bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#121215]',
-                            fieldError('phone') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
-                          )}
-                        />
-                        {fieldError('phone') && <p className="text-[11px] text-[#C8102E]">{fieldError('phone')}</p>}
-                      </div>
+                              {controls.sectionToggles.showAddressField && !controls.sectionToggles.requireAddress && (
+                                <div className="space-y-1">
+                                  <label htmlFor="patient-address-input" className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300">
+                                    {isUrdu ? 'رہائشی پتہ' : 'Address'}
+                                  </label>
+                                  <input
+                                    id="patient-address-input"
+                                    type="text"
+                                    value={form.address}
+                                    onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
+                                    placeholder={isUrdu ? 'محلہ / شہر' : 'House / Street / Area, City'}
+                                    className="w-full px-3.5 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 text-sm bg-white dark:bg-zinc-900"
+                                  />
+                                </div>
+                              )}
 
-                      {/* CNIC / B-Form */}
-                      <div className="sm:col-span-6 space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <label htmlFor="patient-cnic-input" className="text-xs font-semibold text-neutral-700 dark:text-zinc-300">
-                            {validation.age.valid && validation.age.isMinor
-                              ? 'B-Form / Guardian CNIC'
-                              : isUrdu ? 'شناختی کارڈ نمبر' : 'CNIC #'}
-                            {controls.sectionToggles.requireCnicForAdults ? ' *' : ''}
-                          </label>
-                          {validation.age.valid && validation.age.isMinor && (
-                            <label className="text-[11px] text-neutral-500 inline-flex items-center gap-1 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={form.isGuardianCnic}
-                                onChange={(e) => setForm((f) => ({ ...f, isGuardianCnic: e.target.checked }))}
-                              />
-                              Guardian CNIC
-                            </label>
-                          )}
-                        </div>
-                        <input
-                          id="patient-cnic-input"
-                          type="text"
-                          inputMode="numeric"
-                          value={form.cnic}
-                          onBlur={() => setTouched((t) => ({ ...t, cnic: true }))}
-                          onChange={(e) => setForm((f) => ({ ...f, cnic: formatCnicInput(e.target.value) }))}
-                          placeholder="XXXXX-XXXXXXX-X"
-                          className={cn(
-                            'w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono tabular-nums bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#121215]',
-                            fieldError('cnic') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
-                          )}
-                        />
-                        {fieldError('cnic') && <p className="text-[11px] text-[#C8102E]">{fieldError('cnic')}</p>}
-                        {!fieldError('cnic') && fieldWarn('cnic') && (
-                          <p className="text-[11px] text-amber-700 dark:text-amber-400">{fieldWarn('cnic')}</p>
-                        )}
-                      </div>
+                              {(controls.sectionToggles.showEmailField || controls.sectionToggles.showRequestorField) && (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                  {controls.sectionToggles.showEmailField && (
+                                    <div className="space-y-1">
+                                      <label htmlFor="patient-email-input" className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300">Email</label>
+                                      <input
+                                        id="patient-email-input"
+                                        type="email"
+                                        value={form.email}
+                                        onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                                        onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                                        placeholder="name@example.com"
+                                        className="w-full px-3.5 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm"
+                                      />
+                                    </div>
+                                  )}
+                                  {controls.sectionToggles.showRequestorField && (
+                                    <div className="space-y-1">
+                                      <label htmlFor="patient-requestor-input" className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300">Booked By</label>
+                                      <input
+                                        id="patient-requestor-input"
+                                        type="text"
+                                        value={form.requestorName}
+                                        onChange={(e) => setForm((f) => ({ ...f, requestorName: e.target.value }))}
+                                        placeholder="Attendant / relative name"
+                                        className="w-full px-3.5 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm"
+                                      />
+                                    </div>
+                                  )}
+                                </div>
+                              )}
 
-                      {/* Patient Type */}
-                      {controls.sectionToggles.showPatientType && (
-                        <div className="sm:col-span-12 space-y-1.5">
-                          <label className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300">
-                            {isUrdu ? 'مریض کی قسم' : 'Patient Type'}
-                          </label>
-                          <div className="flex flex-wrap gap-1.5">
-                            {PATIENT_TYPES.map((pt) => (
-                              <button
-                                key={pt.id}
-                                type="button"
-                                onClick={() => setForm((f) => ({ ...f, patientType: pt.id }))}
-                                className={cn(
-                                  'px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer',
-                                  form.patientType === pt.id
-                                    ? 'bg-[#0B4F9E] text-white border-[#0B4F9E]'
-                                    : 'border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-300 hover:bg-neutral-50 dark:hover:bg-zinc-800'
-                                )}
-                              >
-                                {isUrdu ? pt.labelUr : pt.labelEn}
-                              </button>
-                            ))}
-                          </div>
-                          <p className="text-[11px] text-neutral-500">
-                            {PATIENT_TYPES.find((p) => p.id === form.patientType)?.noteEn}
-                          </p>
-                        </div>
-                      )}
-
-                      {/* Address */}
-                      {controls.sectionToggles.showAddressField && (
-                        <div className="sm:col-span-12 space-y-1">
-                          <label htmlFor="patient-address-input" className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300">
-                            {isUrdu ? 'رہائشی پتہ' : 'Address'}
-                            {controls.sectionToggles.requireAddress ? ' *' : ' (Optional)'}
-                          </label>
-                          <input
-                            id="patient-address-input"
-                            type="text"
-                            value={form.address}
-                            onBlur={() => setTouched((t) => ({ ...t, address: true }))}
-                            onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
-                            placeholder={isUrdu ? 'محلہ / شہر' : 'House / Street / Area, City'}
-                            className={cn(
-                              'w-full px-3.5 py-2.5 rounded-xl border text-sm bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#121215]',
-                              fieldError('address') ? 'border-[#C8102E]' : 'border-neutral-300 dark:border-zinc-700'
-                            )}
-                          />
-                          {fieldError('address') && <p className="text-[11px] text-[#C8102E]">{fieldError('address')}</p>}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Collapsible Optional Fields (Email / Booked-By) — Keeps form calm & uncluttered */}
-                    {(controls.sectionToggles.showEmailField || controls.sectionToggles.showRequestorField) && (
-                      <div className="border-t border-neutral-100 dark:border-zinc-800 pt-3">
-                        <button
-                          type="button"
-                          onClick={() => setShowOptionalExtra((v) => !v)}
-                          className="text-xs font-semibold text-neutral-600 dark:text-zinc-400 hover:text-[#0B4F9E] cursor-pointer"
-                        >
-                          {showOptionalExtra ? '− Hide optional details' : '+ Add email or booked-by attendant name (optional)'}
-                        </button>
-                        {showOptionalExtra && (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3">
-                            {controls.sectionToggles.showEmailField && (
-                              <div className="space-y-1">
-                                <label htmlFor="patient-email-input" className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300">Email</label>
-                                <input
-                                  id="patient-email-input"
-                                  type="email"
-                                  value={form.email}
-                                  onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-                                  onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                                  placeholder="name@example.com"
-                                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm"
-                                />
-                                {fieldError('email') && <p className="text-[11px] text-[#C8102E]">{fieldError('email')}</p>}
+                              <div className="space-y-1.5">
+                                <div className="text-xs font-semibold text-neutral-700 dark:text-zinc-300">
+                                  {isUrdu ? 'خصوصی معاونت' : 'Special Assistance'}
+                                </div>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {ACCESSIBILITY_OPTIONS.map((opt) => {
+                                    const active = accessibilityNeeds.includes(opt.key)
+                                    return (
+                                      <button
+                                        key={opt.key}
+                                        type="button"
+                                        onClick={() =>
+                                          setAccessibilityNeeds((prev) =>
+                                            prev.includes(opt.key) ? prev.filter((x) => x !== opt.key) : [...prev, opt.key]
+                                          )
+                                        }
+                                        className={cn(
+                                          'px-3 py-1.5 rounded-full border text-[11px] font-semibold cursor-pointer',
+                                          active
+                                            ? 'bg-[#0B4F9E] text-white border-[#0B4F9E]'
+                                            : 'border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-300'
+                                        )}
+                                      >
+                                        {isUrdu ? opt.ur : opt.en}
+                                      </button>
+                                    )
+                                  })}
+                                </div>
                               </div>
-                            )}
-                            {controls.sectionToggles.showRequestorField && (
-                              <div className="space-y-1">
-                                <label htmlFor="patient-requestor-input" className="block text-xs font-semibold text-neutral-700 dark:text-zinc-300">Booked By (if booking for family)</label>
-                                <input
-                                  id="patient-requestor-input"
-                                  type="text"
-                                  value={form.requestorName}
-                                  onChange={(e) => setForm((f) => ({ ...f, requestorName: e.target.value }))}
-                                  placeholder="Attendant / relative name"
-                                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm"
-                                />
-                                {fieldError('requestorName') && <p className="text-[11px] text-[#C8102E]">{fieldError('requestorName')}</p>}
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Optional Assistance / Accessibility Flags */}
-                    <div className="rounded-2xl border border-neutral-200 dark:border-zinc-800 bg-neutral-50/50 dark:bg-zinc-900/30 p-3.5 space-y-2">
-                      <div className="text-[11px] font-bold text-neutral-700 dark:text-zinc-300">
-                        {isUrdu ? 'خصوصی معاونت (اختیاری)' : 'Special Assistance (Optional)'}
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {ACCESSIBILITY_OPTIONS.map((opt) => {
-                          const active = accessibilityNeeds.includes(opt.key)
-                          return (
-                            <button
-                              key={opt.key}
-                              type="button"
-                              onClick={() =>
-                                setAccessibilityNeeds((prev) =>
-                                  prev.includes(opt.key) ? prev.filter((x) => x !== opt.key) : [...prev, opt.key]
-                                )
-                              }
-                              className={cn(
-                                'px-3 py-1.5 rounded-full border text-[11px] font-semibold transition-colors cursor-pointer',
-                                active
-                                  ? 'bg-[#0B4F9E] text-white border-[#0B4F9E]'
-                                  : 'bg-white dark:bg-zinc-900 border-neutral-300 dark:border-zinc-700 text-neutral-700 dark:text-zinc-300 hover:border-[#0B4F9E]/50'
-                              )}
-                            >
-                              {isUrdu ? opt.ur : opt.en}
-                            </button>
-                          )
-                        })}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
 
-                    {/* Consent & Delay Acknowledgment */}
-                    <div className={cn('p-3.5 rounded-2xl border', fieldError('consentGiven') ? 'border-[#C8102E] bg-rose-50/40' : 'border-neutral-200 dark:border-zinc-800 bg-neutral-50/60 dark:bg-zinc-900/40')}>
-                      <label className="flex items-start gap-2.5 cursor-pointer text-xs text-neutral-700 dark:text-zinc-300">
+                    {/* Our Understanding Box (matches reference layout) */}
+                    <div className={cn('rounded-2xl p-4 border', fieldError('consentGiven') ? 'border-[#C8102E] bg-rose-50/40' : 'border-[#0B4F9E]/15 bg-[#0B4F9E]/[0.04] dark:bg-sky-950/25 dark:border-sky-900/50')}>
+                      <label className="flex items-start gap-3 cursor-pointer">
                         <input
                           id="patient-consent-input"
                           type="checkbox"
@@ -1965,26 +2226,25 @@ export function BookingWizard({ locale }: { locale: string }) {
                             setForm((f) => ({ ...f, consentGiven: e.target.checked }))
                             setTouched((t) => ({ ...t, consentGiven: true }))
                           }}
-                          className="mt-0.5 w-4 h-4 accent-[#0B4F9E] shrink-0"
+                          className="mt-1 w-4 h-4 accent-[#0B4F9E] shrink-0"
                         />
-                        <span className={cn('leading-relaxed', isUrdu && 'font-urdu')}>
-                          {isUrdu
-                            ? 'میں تصدیق کرتا ہوں کہ درج شدہ معلومات درست ہیں۔ او پی ڈی ٹائم میں طبی ضرورت کے باعث تبدیلی ممکن ہے اور میں استقبالیہ سے رابطے کی اجازت دیتا ہوں۔'
-                            : 'I confirm these details are accurate and understand clinic timings may adjust for emergencies. Al-Khidmat Raazi reception may contact me regarding this appointment.'}
-                        </span>
+                        <div className="space-y-0.5 text-xs">
+                          <div className="font-bold text-[#052E5C] dark:text-sky-300 inline-flex items-center gap-1.5">
+                            <Info className="w-3.5 h-3.5 text-[#0B4F9E] dark:text-sky-400" />
+                            <span>{isUrdu ? 'ہمارا عہد اور رازداری' : 'Our Understanding'}</span>
+                          </div>
+                          <p className={cn('text-neutral-600 dark:text-zinc-300 leading-relaxed', isUrdu && 'font-urdu')}>
+                            {isUrdu
+                              ? 'میں تصدیق کرتا ہوں کہ درج شدہ معلومات درست ہیں۔ یہ معلومات صرف اپوائنٹمنٹ اور طبی سہولت کے لیے استعمال ہوں گی اور منظوری کے بعد ٹوکن جاری ہوگا۔'
+                              : 'By submitting this request, you confirm these details are accurate and understand your information will be used solely for appointment coordination and healthcare purposes. Reception will issue your token upon acceptance.'}
+                          </p>
+                        </div>
                       </label>
-                      {fieldError('consentGiven') && <p className="text-[11px] text-[#C8102E] mt-1 pl-6">{fieldError('consentGiven')}</p>}
+                      {fieldError('consentGiven') && <p className="text-[11px] text-[#C8102E] mt-1.5 ps-7">{fieldError('consentGiven')}</p>}
                     </div>
 
-                    {/* Hard-Gated Submit Bar */}
-                    <div className="pt-3 border-t border-neutral-200 dark:border-zinc-800 flex items-center justify-between gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setStage('slot')}
-                        className="px-5 py-2.5 rounded-full border border-neutral-300 dark:border-zinc-700 text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-zinc-800 cursor-pointer"
-                      >
-                        {isUrdu ? 'پیچھے' : 'Back'}
-                      </button>
+                    {/* Wide Primary Submit CTA + Quiet Back Link */}
+                    <div className="space-y-3">
                       <button
                         type="submit"
                         disabled={submitting || !validation.valid}
@@ -1995,21 +2255,37 @@ export function BookingWizard({ locale }: { locale: string }) {
                           }
                         }}
                         className={cn(
-                          'px-6 py-2.5 rounded-lg text-sm font-semibold text-white transition-all inline-flex items-center gap-2',
+                          'w-full py-3.5 px-6 rounded-full text-sm font-bold text-white transition-all inline-flex items-center justify-center gap-2 shadow-xs',
                           validation.valid && !submitting
-                            ? 'bg-[#0B4F9E] hover:bg-[#083c78] cursor-pointer'
+                            ? 'bg-[#052E5C] hover:bg-[#0B4F9E] cursor-pointer'
                             : 'bg-neutral-300 dark:bg-zinc-800 text-neutral-500 cursor-not-allowed'
                         )}
                       >
-                        {submitting && <RefreshCw className="h-4 w-4 animate-spin" />}
-                        <span>{submitting ? (isUrdu ? 'محفوظ ہو رہا ہے...' : 'Submitting...') : (isUrdu ? 'درخواست جمع کروائیں' : 'Submit Booking Request')}</span>
+                        {submitting ? <RefreshCw className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                        <span>
+                          {submitting
+                            ? (isUrdu ? 'محفوظ ہو رہا ہے...' : 'Submitting Request...')
+                            : (isUrdu ? 'اپوائنٹمنٹ درخواست جمع کروائیں' : 'Submit Booking Request')}
+                        </span>
                       </button>
+
+                      {!validation.valid && (
+                        <p className="text-[11px] text-neutral-500 text-center">
+                          {isUrdu ? 'آگے بڑھنے کے لیے تمام لازمی (*) خانے درست مکمل کریں۔' : 'Complete all required (*) fields to enable submission.'}
+                        </p>
+                      )}
+
+                      <div className="text-center">
+                        <button
+                          type="button"
+                          onClick={() => setStage('slot')}
+                          className="text-xs font-semibold text-neutral-500 hover:text-[#0B4F9E] inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <ChevronLeft className={cn('h-3.5 w-3.5', isRTL && 'rotate-180')} />
+                          <span>{isUrdu ? 'واپس اوقات پر جائیں' : 'Back to Time Slots'}</span>
+                        </button>
+                      </div>
                     </div>
-                    {!validation.valid && (
-                      <p className="text-[11px] text-neutral-500 text-end">
-                        {isUrdu ? 'آگے بڑھنے کے لیے تمام لازمی (*) خانے درست مکمل کریں۔' : 'Complete all required (*) fields to enable submission.'}
-                      </p>
-                    )}
                   </form>
                 )}
 

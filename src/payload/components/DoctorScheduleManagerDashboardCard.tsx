@@ -63,7 +63,7 @@ export function DoctorScheduleManagerDashboardCard() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                 <h2 style={{ fontSize: '18px', fontWeight: 700, color: '#f8fafc', margin: 0, letterSpacing: '-0.01em' }}>
-                  Al-Khidmat Raazi Hospital — Digital Operations Center
+                  Alkhidmat Raazi Hospital — Digital Operations Center
                 </h2>
                 <div
                   style={{

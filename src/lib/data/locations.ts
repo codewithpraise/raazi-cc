@@ -1,5 +1,5 @@
 /**
- * AL-KHIDMAT RAAZI HOSPITAL RAWALPINDI
+ * ALKHIDMAT RAAZI HOSPITAL RAWALPINDI
  * CAMPUS LOCATIONS & WAYFINDING DIRECTORY
  *
  * Sourced directly from official client documents:
@@ -56,7 +56,7 @@ export interface FacilityData {
 export const MAIN_HOSPITAL_FACILITY: FacilityData = {
   id: 'main-hospital',
   slug: 'main-hospital',
-  nameEn: 'Al-Khidmat Raazi Hospital (Main Campus)',
+  nameEn: 'Alkhidmat Raazi Hospital (Main Campus)',
   nameUr: 'الخدمت رازی ہسپتال (مرکزی کیمپس)',
   typeEn: '250-Bed Tertiary Care Hospital & 24/7 Emergency',
   typeUr: '۲۵۰ بستروں پر مشتمل ہسپتال و ۲۴/۷ ایمرجنسی',
@@ -83,7 +83,7 @@ export const CAMPUS_BLOCKS: CampusBlock[] = [
   {
     id: 'block-r1',
     code: 'R-1',
-    nameEn: 'Al-Khidmat Raazi Admin Block',
+    nameEn: 'Alkhidmat Raazi Admin Block',
     nameUr: 'الخدمت رازی ایڈمن بلاک',
     descEn: 'Hospital executive management, human resources, administration, and medical superintendent offices.',
     descUr: 'ہسپتال انتظامیہ، ہیومن ریسورس، اور میڈیکل سپرنٹنڈنٹ دفاتر۔',
@@ -99,7 +99,7 @@ export const CAMPUS_BLOCKS: CampusBlock[] = [
   {
     id: 'block-r2',
     code: 'R-2',
-    nameEn: 'Al-Khidmat Raazi Polyclinic II (Raazi 2)',
+    nameEn: 'Alkhidmat Raazi Polyclinic II (Raazi 2)',
     nameUr: 'الخدمت رازی پولی کلینک ۲ (رازی ۲)',
     descEn: 'Consultant outpatient polyclinic suites across medicine, dentistry, physiotherapy, cardiology, and dermatology.',
     descUr: 'میڈیسن، ڈینٹسٹری، فزیوتھراپی، کارڈیالوجی اور ڈرماتولوجی کنسلٹنٹ کلینکس۔',
@@ -115,7 +115,7 @@ export const CAMPUS_BLOCKS: CampusBlock[] = [
   {
     id: 'block-r3',
     code: 'R-3',
-    nameEn: 'Al-Khidmat Raazi Eye Clinic',
+    nameEn: 'Alkhidmat Raazi Eye Clinic',
     nameUr: 'الخدمت رازی آئی کلینک',
     descEn: 'Specialized ophthalmic examination suites, phacoemulsification, and dedicated ophthalmic surgery theatre.',
     descUr: 'آنکھوں کا تشخیصی معائنہ، فیکو سرجری اور مخصوص آئی آپریشن تھیٹر۔',
@@ -131,7 +131,7 @@ export const CAMPUS_BLOCKS: CampusBlock[] = [
   {
     id: 'block-r4',
     code: 'R-4',
-    nameEn: 'Al-Khidmat Raazi Diagnostic Center',
+    nameEn: 'Alkhidmat Raazi Diagnostic Center',
     nameUr: 'الخدمت رازی تشخیصی مرکز',
     descEn: '24/7 automated clinical pathology, PCR testing, digital X-Ray, high-resolution sonography, and urgent diagnostic tests.',
     descUr: 'چوبیس گھنٹے خودکار لیبارٹری، پی سی آر، ڈیجیٹل ایکسرے اور الٹراساؤنڈ سروسز۔',
@@ -148,7 +148,7 @@ export const CAMPUS_BLOCKS: CampusBlock[] = [
   {
     id: 'block-r5',
     code: 'R-5',
-    nameEn: 'Al-Khidmat Raazi Gyne Block',
+    nameEn: 'Alkhidmat Raazi Gyne Block',
     nameUr: 'الخدمت رازی گائنی بلاک',
     descEn: 'Comprehensive mother & child healthcare, 24/7 dedicated Gynae emergency, high-risk labor suites, and subfertility clinic.',
     descUr: 'مادر و نوزائیدہ بچہ نگہداشت، ۲۴ گھنٹے گائنی ایمرجنسی، اور لیبر رومز۔',
@@ -165,7 +165,7 @@ export const CAMPUS_BLOCKS: CampusBlock[] = [
   {
     id: 'block-r6',
     code: 'R-6',
-    nameEn: 'Al-Khidmat Raazi Hospital Surgical Block',
+    nameEn: 'Alkhidmat Raazi Hospital Surgical Block',
     nameUr: 'الخدمت رازی ہسپتال سرجیکل بلاک',
     descEn: '50-bed surgical complex housing laminar airflow operating theatres, laparoscopic surgery towers, and ICU recovery.',
     descUr: '۵۰ بیڈز کا جدید سرجیکل بلاک، لیمینار فلو آپریشن تھیٹرز، اور آئی سی یو۔',
@@ -181,7 +181,7 @@ export const CAMPUS_BLOCKS: CampusBlock[] = [
   {
     id: 'block-r9',
     code: 'R-9',
-    nameEn: 'Al-Khidmat Raazi Poly Clinic and Diagnostic Collection Center',
+    nameEn: 'Alkhidmat Raazi Poly Clinic and Diagnostic Collection Center',
     nameUr: 'الخدمت رازی پولی کلینک و تشخیصی کلیکشن سینٹر',
     descEn: 'Consultant outpatient chambers across medicine, gastroenterology, dermatology, plastic surgery, and computerized pathology specimen collection.',
     descUr: 'میڈیسن، گیسٹروانٹرولوجی، ڈرماتولوجی، پلاسٹک سرجری کلینکس اور لیب سیمپل کلیکشن پوائنٹ۔',
@@ -197,7 +197,7 @@ export const CAMPUS_BLOCKS: CampusBlock[] = [
   {
     id: 'block-r10',
     code: 'R-10',
-    nameEn: 'Al-Khidmat Raazi Children Hospital',
+    nameEn: 'Alkhidmat Raazi Children Hospital',
     nameUr: 'الخدمت رازی اطفال ہسپتال',
     descEn: 'All types of peadiatric emergencies managed, 24/7 under care of dedicated peadiatric doctors',
     descUr: 'چوبیس گھنٹے اطفال ایمرجنسی، ماہر چائلڈ سپیشلسٹ ڈاکٹرز کی زیر نگرانی تمام ایمرجنسیز کا مکمل علاج۔',
@@ -214,9 +214,9 @@ export const CAMPUS_BLOCKS: CampusBlock[] = [
   {
     id: 'block-r11',
     code: 'R-11',
-    nameEn: 'Al-Khidmat Raazi Oncology Department and General Ward',
+    nameEn: 'Alkhidmat Raazi Oncology Department and General Ward',
     nameUr: 'الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ',
-    descEn: 'Oncology Department and General Ward at Al-Khidmat Raazi Hospital Raazi 11, alongside specialist outpatient clinics.',
+    descEn: 'Oncology Department and General Ward at Alkhidmat Raazi Hospital Raazi 11, alongside specialist outpatient clinics.',
     descUr: 'الخدمت رازی ہسپتال رازی ۱۱ میں آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ سمیت ماہرین کی او پی ڈی کلینکس دستیاب ہیں۔',
     mapsUrl: 'https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A',
     addressEn: 'Raazi 11 (Oncology Department & General Ward), Satellite Town, Rawalpindi',

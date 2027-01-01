@@ -55,7 +55,7 @@ const BOARD_LEADERS: ManagementLeader[] = [
     hasMessage: true,
     messageEn: `All praise is due to Allah.
 
-Al-Khidmat Raazi Hospital, which began its journey as a modest Outpatient Department (OPD), has today emerged as a distinguished model of humanitarian service, recognized far and wide for its commitment to compassionate healthcare.
+Alkhidmat Raazi Hospital, which began its journey as a modest Outpatient Department (OPD), has today emerged as a distinguished model of humanitarian service, recognized far and wide for its commitment to compassionate healthcare.
 
 The provision of quality medical services to the public—strictly on a cost-only basis and without discrimination—has become a continuous source of benefit, serving millions of people over the years. At the same time, for those who lack the means to afford treatment, we deeply value the spirit of generosity and selfless support shown by our donors, who enable the provision of healthcare fi sabilillah.
 
@@ -84,11 +84,11 @@ Insha’Allah.`,
     initials: 'UZ',
     photoUrl: '/media/management/dr-usman-zafar.webp',
     hasMessage: true,
-    messageEn: `At Al-Khidmat Raazi Hospital Rawalpindi, our focus remains firmly on delivering safe, evidence-based, and standardized healthcare services in accordance with national regulatory requirements and international best practices. Continuous improvement in clinical governance, patient safety, infection control, and quality assurance remains central to our operations.
+    messageEn: `At Alkhidmat Raazi Hospital Rawalpindi, our focus remains firmly on delivering safe, evidence-based, and standardized healthcare services in accordance with national regulatory requirements and international best practices. Continuous improvement in clinical governance, patient safety, infection control, and quality assurance remains central to our operations.
 
 Over the years, the hospital has strengthened its clinical infrastructure, specialist services, diagnostic capabilities, and critical care systems to respond effectively to the evolving healthcare needs of the community. Emphasis is placed on multidisciplinary care, ethical medical practice, and the use of appropriate technology to ensure accurate diagnosis and effective treatment outcomes.
 
-Supported by a skilled team of consultants, nurses, allied health professionals, and support staff, Al-Khidmat Raazi Hospital remains committed to professional excellence, clinical accountability, and sustainable healthcare delivery.`,
+Supported by a skilled team of consultants, nurses, allied health professionals, and support staff, Alkhidmat Raazi Hospital remains committed to professional excellence, clinical accountability, and sustainable healthcare delivery.`,
     messageUr: `الخدمت رازی ہسپتال راولپنڈی میں ہماری تمام تر توجہ قومی ریگولیٹری تقاضوں اور بین الاقوامی بہترین طریقہ کار کے مطابق محفوظ، شواہد پر مبنی اور معیاری طبی خدمات کی فراہمی پر مرکوز ہے۔ کلینیکل گورننس، مریضوں کے تحفظ، انفیکشن کنٹرول اور کوالٹی اشورینس میں مسلسل بہتری ہمارے روزمرہ آپریشنز کا بنیادی حصہ ہے۔
 
 گزشتہ برسوں کے دوران، ہسپتال نے اپنے کلینیکل انفراسٹرکچر، سپیشلسٹ سروسز، تشخیصی صلاحیتوں اور انتہائی نگہداشت کے شعبہ جات کو مضبوط کیا ہے تاکہ کمیونٹی کی بدلتی ہوئی طبی ضروریات کا مؤثر طریقے سے جواب دیا جا سکے۔ کثیر الشعبہ جاتی نگہداشت، اخلاقی طبی طریقۂ کار اور درست تشخیص و مؤثر علاج کے لیے جدید ترین ٹیکنالوجی کے استعمال پر خصوصی زور دیا جاتا ہے۔

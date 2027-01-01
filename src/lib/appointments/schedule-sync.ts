@@ -199,7 +199,7 @@ export async function syncDoctorOpdScheduleToClinicSessions(
           version,
           updated_at
         ) VALUES (
-          $1, $2, $3, $4, $5, 1, 'Al-Khidmat Raazi Hospital Rawalpindi',
+          $1, $2, $3, $4, $5, 1, 'Alkhidmat Raazi Hospital Rawalpindi',
           $6, $7, $8, 15, 1, 'request_to_confirm', 'scheduled',
           true, 'APPROVED', 'approved', $9, CURRENT_DATE,
           'Asia/Karachi', 0, 2, 14, 1, 1, NOW()

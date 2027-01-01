@@ -19,17 +19,17 @@ export async function generateMetadata({ params }: GalleryPageProps): Promise<Me
   return {
     title: isUrdu
       ? 'طبی سہولیات و تصویری گیلری | الخدمت رازی ہسپتال راولپنڈی'
-      : 'Clinical Facilities & Photo Gallery | Al-Khidmat Raazi Hospital Rawalpindi',
+      : 'Clinical Facilities & Photo Gallery | Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'الخدمت رازی ہسپتال راولپنڈی کے جدید آپریشن تھیٹرز، این آئی سی یو انکیوبیٹرز، وارڈز اور عمارات کے تصویری مناظر۔'
-      : 'Explore high-resolution photographs of Al-Khidmat Raazi Hospital: modular surgical suites, 24/7 neonatal intensive care unit (NICU), inpatient wards, and campus facilities.',
+      : 'Explore high-resolution photographs of Alkhidmat Raazi Hospital: modular surgical suites, 24/7 neonatal intensive care unit (NICU), inpatient wards, and campus facilities.',
     openGraph: {
       title: isUrdu
         ? 'طبی سہولیات و تصویری گیلری | الخدمت رازی ہسپتال'
-        : 'Clinical Facilities & Photo Gallery | Al-Khidmat Raazi Hospital',
+        : 'Clinical Facilities & Photo Gallery | Alkhidmat Raazi Hospital',
       description: isUrdu
         ? 'الخدمت رازی ہسپتال کے جدید آپریشن تھیٹرز اور وارڈز کے مناظر۔'
-        : 'Inside Al-Khidmat Raazi Hospital: operating suites, NICU, and patient wards.',
+        : 'Inside Alkhidmat Raazi Hospital: operating suites, NICU, and patient wards.',
     },
   }
 }

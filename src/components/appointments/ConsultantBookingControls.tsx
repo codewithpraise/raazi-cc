@@ -22,6 +22,7 @@ import {
 import { cn } from '@/lib/utils'
 import { getStaffAuthBearerHeaders } from '@/lib/api-client'
 import { DoctorAvatar } from './DoctorAvatar'
+import { ToggleSwitch } from './ToggleSwitch'
 
 interface ClinicSessionSummary {
   id: number
@@ -592,31 +593,22 @@ export function ConsultantBookingControls() {
                       </span>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleToggleVisibility(doc.id, isHidden)}
+                    <ToggleSwitch
+                      checked={!isHidden}
+                      onChange={() => handleToggleVisibility(doc.id, isHidden)}
                       disabled={isToggling}
-                      className={cn(
-                        'relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#0B4F9E]',
-                        isHidden ? 'bg-neutral-300 dark:bg-zinc-700' : 'bg-emerald-600'
-                      )}
+                      ariaLabel={isHidden ? `Show ${doc.name} for online booking` : `Hide ${doc.name} from online booking`}
                       title={isHidden ? 'Click to show consultant for online booking' : 'Click to hide consultant from online booking'}
-                    >
-                      <span
-                        className={cn(
-                          'pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out flex items-center justify-center',
-                          isHidden ? 'translate-x-0 text-neutral-400' : 'translate-x-6 text-emerald-600'
-                        )}
-                      >
-                        {isToggling ? (
+                      icon={
+                        isToggling ? (
                           <RefreshCw className="h-3 w-3 animate-spin text-neutral-500" />
                         ) : isHidden ? (
-                          <EyeOff className="h-3 w-3" />
+                          <EyeOff className="h-3 w-3 text-neutral-400" />
                         ) : (
-                          <Eye className="h-3 w-3" />
-                        )}
-                      </span>
-                    </button>
+                          <Eye className="h-3 w-3 text-[#0B4F9E]" />
+                        )
+                      }
+                    />
                   </div>
                 </div>
 

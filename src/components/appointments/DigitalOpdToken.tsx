@@ -1042,7 +1042,7 @@ export function DigitalOpdToken({
       )}
 
       {/* ════════════════════════════════════════════════════════════════════ */}
-      {/* OFFICIAL AL-KHIDMAT RAAZI HOSPITAL RECEIPT / TOKEN SLIP (HALF-A4)     */}
+      {/* OFFICIAL ALKHIDMAT RAAZI HOSPITAL RECEIPT / TOKEN SLIP (HALF-A4)     */}
       {/* ════════════════════════════════════════════════════════════════════ */}
       <div
         id="printable-opd-pass"
@@ -1057,7 +1057,7 @@ export function DigitalOpdToken({
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 src="/media/branding/alkhidmat-raazi-hospital-logo.png"
-                alt="Al-Khidmat Raazi Hospital"
+                alt="Alkhidmat Raazi Hospital"
                 className="w-full h-full object-contain"
               />
             )}

@@ -100,8 +100,9 @@ function sanitizeStudioBranding(val: any, key = ''): any {
       return 'A Hospital with excellent professional services to community in accordance with the principles of Islam.'
     }
     return val
-      .replace(/(?<![/@.\w-])(?:Alkhidmat|Al Khidmat|Al-khidmat)\s+Raazi\b(?![\w.])/g, 'Al-Khidmat Raazi')
-      .replace(/(?<![/@.\w-])(?:ALKHIDMAT|AL KHIDMAT|AL-KHIDMAT)\s+RAAZI\b(?![\w.])/g, 'AL-KHIDMAT RAAZI')
+      .replace(/(?<![/@.\w-])Al-[Kk]hidmat\b(?![\w.])/g, 'Alkhidmat')
+      .replace(/(?<![/@.\w-])Al\s+Khidmat\s+Raazi\b(?![\w.])/g, 'Alkhidmat Raazi')
+      .replace(/(?<![/@.\w-])AL-KHIDMAT\b(?![\w.])/g, 'ALKHIDMAT')
       .replace(/\b159\+?\s+(verified\s+consultants?|PM&DC\s+recognized)/gi, '$1')
   }
   if (Array.isArray(val)) return val.map((item) => sanitizeStudioBranding(item, key))

@@ -35,10 +35,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: isUrdu
       ? 'ہمارے بارے میں — الخدمت رازی ہسپتال راولپنڈی'
-      : 'About Us — Al-Khidmat Raazi Hospital Rawalpindi',
+      : 'About Us — Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? '۲۰۰۶ سے راولپنڈی میں معیاری اور نادار مریضوں کے لیے فلاحی طبی خدمات۔ ۲۵۰ بستر اور ۱۳۰ سے زائد ماہر معالجین۔'
-      : 'Al-Khidmat Raazi Hospital began its journey in 2006. Serving Rawalpindi with 250 beds, non-profit cost-only healthcare, and care Fi Sabeelillah for the needy.',
+      : 'Alkhidmat Raazi Hospital began its journey in 2006. Serving Rawalpindi with 250 beds, non-profit cost-only healthcare, and care Fi Sabeelillah for the needy.',
   }
 }
 
@@ -95,7 +95,7 @@ export default async function AboutPage({
   return (
     <PageLayout>
       <div className={cn('min-h-screen bg-neutral-50/50 pb-20', isRTL && 'text-right')}>
-      {/* Editorial Header & Breadcrumb (Patch Q.1: Al-Khidmat Raazi Hospital Rawalpindi — At a glance) */}
+      {/* Editorial Header & Breadcrumb (Patch Q.1: Alkhidmat Raazi Hospital Rawalpindi — At a glance) */}
       <section className="bg-white border-b border-neutral-200/80 pt-3 pb-10 sm:pt-4 sm:pb-14">
         <div className="container-site">
           {/* Breadcrumb */}
@@ -111,7 +111,7 @@ export default async function AboutPage({
             {/* Small eyebrow tag/badge above heading */}
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-red-50 border border-brand-red-100 text-brand-red-700 text-xs font-semibold mb-4">
               <Building2 className="h-3.5 w-3.5" aria-hidden />
-              <span>{isUrdu ? 'الخدمت رازی ہسپتال راولپنڈی' : 'Al-Khidmat Raazi Hospital Rawalpindi'}</span>
+              <span>{isUrdu ? 'الخدمت رازی ہسپتال راولپنڈی' : 'Alkhidmat Raazi Hospital Rawalpindi'}</span>
             </div>
 
             {/* Heading (Q.1) */}

@@ -261,7 +261,7 @@ export function FeaturedDoctorsSection({ locale, initialDoctors, cmsData }: Feat
                     : `Filtered clinical specialists matching your search criteria.`)
                 : (cmsData?.featuredDoctorsSubheading || (isUrdu
                     ? 'الخدمت رازی ہسپتال راولپنڈی کے مستند کنسلٹنٹس و ماہر معالجین'
-                    : 'Verified clinical specialists and consultant physicians at Al-Khidmat Raazi Hospital.'))}
+                    : 'Verified clinical specialists and consultant physicians at Alkhidmat Raazi Hospital.'))}
             </p>
           </div>
 

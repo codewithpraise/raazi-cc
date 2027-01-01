@@ -1,6 +1,6 @@
 // Official Laboratory Instrumentation Inventory (2026)
 // Extracted from official hospital source: latest List of Lab Instruments-2026.xlsx
-// Operating at: Al-Khidmat Raazi Diagnostics, 9-B-1 Satellite Town Rawalpindi
+// Operating at: Alkhidmat Raazi Diagnostics, 9-B-1 Satellite Town Rawalpindi
 // Total verified diagnostic analyzers: 15
 
 export interface LabInstrument {

@@ -167,7 +167,7 @@ export function StealthStaffAccessModal({ locale }: StealthStaffAccessModalProps
               Hospital Staff Access Portal
             </h2>
             <p className="text-xs text-neutral-400">
-              Al-Khidmat Raazi Hospital Rawalpindi
+              Alkhidmat Raazi Hospital Rawalpindi
             </p>
           </div>
         </div>

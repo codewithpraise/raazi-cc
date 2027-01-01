@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: isUrdu
       ? 'ادویات کی ہوم ڈلیوری | الخدمت رازی ہسپتال راولپنڈی'
-      : 'Medicine Home Delivery | Al-Khidmat Raazi Hospital Rawalpindi',
+      : 'Medicine Home Delivery | Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'رازی ای-فارمیسی گھر پر ادویات کی ترسیل کی سہولت فراہم کرتی ہے۔ آرڈر کے لیے رابطہ کریں۔'
       : 'Raazi E-Pharmacy provides medicine delivery to your home. Contact UAN 051-111-122-333 or WhatsApp 0301-1106666 to order.',

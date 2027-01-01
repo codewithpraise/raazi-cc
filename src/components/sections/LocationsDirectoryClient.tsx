@@ -97,7 +97,7 @@ export function LocationsDirectoryClient({ locale }: LocationsDirectoryClientPro
         <div className="mb-6 sm:mb-8 p-6 sm:p-8 rounded-2xl bg-[#052E5C] text-white border border-[#0B4F9E]/40 relative overflow-hidden">
           <div className="relative z-10 max-w-3xl">
             <h1 className={cn('text-2xl sm:text-4xl font-extrabold tracking-tight', isUrdu ? 'font-urdu-heading text-2xl sm:text-3xl leading-[1.6]' : 'font-heading')}>
-              {isUrdu ? 'الخدمت رازی ہسپتال (مرکزی کیمپس)' : 'Al-Khidmat Raazi Hospital (Main Campus)'}
+              {isUrdu ? 'الخدمت رازی ہسپتال (مرکزی کیمپس)' : 'Alkhidmat Raazi Hospital (Main Campus)'}
             </h1>
           </div>
         </div>
@@ -168,7 +168,7 @@ export function LocationsDirectoryClient({ locale }: LocationsDirectoryClientPro
               >
                 <span className="font-mono">{b.code}</span>
                 <span className="hidden sm:inline text-[11px] opacity-80">
-                  {isUrdu ? b.nameUr.split(' ')[2] || b.code : b.nameEn.replace('Al-Khidmat Raazi ', '').replace('Al-Khidmat Raazi ', '')}
+                  {isUrdu ? b.nameUr.split(' ')[2] || b.code : b.nameEn.replace('Alkhidmat Raazi ', '').replace('Alkhidmat Raazi ', '')}
                 </span>
               </button>
             ))}

@@ -353,7 +353,7 @@ export async function GET(req: NextRequest) {
           : [],
       appointmentNote: doc.appointmentNote || staticMatch?.displayLocationCode || 'OPD',
       displayLocationCode: doc.appointmentNote || staticMatch?.displayLocationCode || 'OPD',
-      displayLocationName: staticMatch?.displayLocationName || 'Al-Khidmat Raazi Hospital',
+      displayLocationName: staticMatch?.displayLocationName || 'Alkhidmat Raazi Hospital',
       displayLocationNameUr: staticMatch?.displayLocationNameUr || 'الخدمت رازی ہسپتال',
       mapUrl: staticMatch?.mapUrl || 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27?g_st=aw',
       verificationMetadata: {

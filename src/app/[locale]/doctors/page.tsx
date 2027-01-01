@@ -23,14 +23,14 @@ export async function generateMetadata({ params }: DoctorsPageProps): Promise<Me
   return {
     title: isUrdu
       ? 'ڈاکٹرز و کنسلٹنٹس ڈائریکٹری | الخدمت رازی ہسپتال راولپنڈی'
-      : 'Specialist Doctors & Consultants Directory | Al-Khidmat Raazi Hospital Rawalpindi',
+      : 'Specialist Doctors & Consultants Directory | Alkhidmat Raazi Hospital Rawalpindi',
     description: isUrdu
       ? 'الخدمت رازی ہسپتال راولپنڈی کے مستند پی ایم ڈی سی رجسٹرڈ کنسلٹنٹس، پروفیسر صاحبان، سرجنز اور کلینکس کے اوقات کار۔'
-      : 'Explore verified PM&DC specialist doctors, professors, and surgeons across clinical departments and specialized disciplines at Al-Khidmat Raazi Hospital Rawalpindi. View OPD schedules and clinic suites.',
+      : 'Explore verified PM&DC specialist doctors, professors, and surgeons across clinical departments and specialized disciplines at Alkhidmat Raazi Hospital Rawalpindi. View OPD schedules and clinic suites.',
     openGraph: {
       title: isUrdu
         ? 'ہمارے مستند کنسلٹنٹس اور سرجنز | الخدمت رازی ہسپتال'
-        : 'Our Specialist Physicians & Surgeons | Al-Khidmat Raazi Hospital',
+        : 'Our Specialist Physicians & Surgeons | Alkhidmat Raazi Hospital',
       description: isUrdu
         ? 'الخدمت رازی ہسپتال کے مستند کنسلٹنٹس اور پروفیسر صاحبان۔'
         : 'Verified PM&DC recognized consultants and surgeons practicing across specialized medical departments.',

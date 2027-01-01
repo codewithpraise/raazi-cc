@@ -200,7 +200,7 @@ export function AppointmentTrackingClient({ locale = 'en' }: AppointmentTracking
         <div className="max-w-2xl mx-auto space-y-6">
           <div className="text-center space-y-2">
           <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0B4F9E] dark:text-sky-400">
-            Al-Khidmat Raazi · Patient Tracking
+            Alkhidmat Raazi · Patient Tracking
           </span>
             <h2 className={cn('text-2xl sm:text-3xl font-extrabold text-neutral-900 dark:text-zinc-100', isUrdu && 'font-urdu')}>
               {isUrdu ? 'او پی ڈی اپوائنٹمنٹ ٹریکنگ و ڈیجیٹل پاس' : 'Track Status & View Digital OPD Pass'}

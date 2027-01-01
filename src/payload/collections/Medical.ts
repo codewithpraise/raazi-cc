@@ -10,7 +10,7 @@ export const Departments: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', 'headOfDepartment', 'isActive'],
     group: 'Medical Staff',
-    description: 'Official clinical departments of Al-Khidmat Raazi Hospital.',
+    description: 'Official clinical departments of Alkhidmat Raazi Hospital.',
   },
   access: {
     read: canReadPublishedOrStaff,

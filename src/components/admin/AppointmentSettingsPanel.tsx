@@ -19,6 +19,7 @@ import {
   normalizeAppointmentControls,
   type AppointmentSystemControls,
 } from '@/lib/appointments/controls-types'
+import { ToggleSwitch } from '@/components/appointments/ToggleSwitch'
 
 interface AppointmentSettingsPanelProps {
   theme?: 'dark' | 'light'
@@ -109,24 +110,19 @@ export function AppointmentSettingsPanel({
     onChange: (next: boolean) => void
     danger?: boolean
   }) => (
-    <div className={cn('py-3 flex items-center justify-between gap-4 border-b last:border-0', isDark ? 'border-[#132037]' : 'border-neutral-100 dark:border-zinc-800')}>
-      <div>
+    <div className={cn('py-3.5 flex items-center justify-between gap-4 border-b last:border-0', isDark ? 'border-[#132037]' : 'border-neutral-100 dark:border-zinc-800')}>
+      <div className="min-w-0">
         <div className={labelCls}>{label}</div>
         <div className={mutedCls}>{desc}</div>
       </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
+      <ToggleSwitch
+        checked={checked}
+        onChange={onChange}
         disabled={saving || loading}
-        onClick={() => onChange(!checked)}
-        className={cn(
-          'relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer disabled:opacity-40',
-          checked ? (danger ? 'bg-[#C8102E]' : 'bg-[#0B4F9E]') : isDark ? 'bg-slate-700' : 'bg-neutral-300 dark:bg-zinc-700'
-        )}
-      >
-        <span className={cn('inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform mt-0.5', checked ? 'translate-x-5.5' : 'translate-x-0.5')} />
-      </button>
+        danger={danger}
+        isDark={isDark}
+        ariaLabel={label}
+      />
     </div>
   )
 

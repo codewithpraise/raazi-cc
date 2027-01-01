@@ -1,6 +1,6 @@
 <?php
 /**
- * Al-Khidmat Raazi Hospital — Production Standalone API Engine & Gateway
+ * Alkhidmat Raazi Hospital — Production Standalone API Engine & Gateway
  * Powers https://alkhidmatraazi.com/ on cPanel (Apache + LiteSpeed + PHP).
  * Provides zero-latency, bulletproof persistence for Doctor Schedule Manager,
  * Content Studio, and Public Clinical APIs with dual-source Neon DB & JSON sync.
@@ -171,15 +171,15 @@ $activeTerminalsVaultFile = $dataDir . '/.permanent_vault_active_terminals.json'
 
 function getDefaultBuildingsPhp() {
     return [
-        ['code' => 'R-1', 'prefix' => 'R1', 'nameEn' => 'Al-Khidmat Raazi Admin Block', 'nameUr' => 'الخدمت رازی ایڈمن بلاک', 'categoryEn' => 'Administration & Executive OPD', 'categoryUr' => 'انتظامیہ و ایگزیکٹو او پی ڈی', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-1 Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 1, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/WBGone1R8hA2ZFCJ7?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['General Medicine & Allied']],
-        ['code' => 'R-2', 'prefix' => 'R2', 'nameEn' => 'Al-Khidmat Raazi Polyclinic II (Raazi 2)', 'nameUr' => 'الخدمت رازی پولی کلینک ۲ (رازی ۲)', 'categoryEn' => 'Outpatient Polyclinic', 'categoryUr' => 'پولی کلینک او پی ڈی', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-2 Counter', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 9, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/DWWbaXn71ARS9cET6?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['Dental Surgery & Maxillofacial', 'Pediatrics & Neonatal Intensive Care (NICU)', 'General Medicine & Allied']],
-        ['code' => 'R-3', 'prefix' => 'R3', 'nameEn' => 'Al-Khidmat Raazi Eye Clinic', 'nameUr' => 'الخدمت رازی آئی کلینک', 'categoryEn' => 'Ophthalmology & Eye Surgery', 'categoryUr' => 'امراض چشم و آئی سرجری', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-3 Eye Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 7, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/AaBzR4J8hvcwEkup9?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['Ophthalmology (Eye Care)']],
-        ['code' => 'R-4', 'prefix' => 'R4', 'nameEn' => 'Al-Khidmat Raazi Diagnostic Center', 'nameUr' => 'الخدمت رازی تشخیصی مرکز', 'categoryEn' => 'Diagnostics (24/7 Lab & Imaging)', 'categoryUr' => 'تشخیص (۲۴/۷)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-4 Lab Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 0, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '03111-1100330', 'mapsUrl' => 'https://maps.app.goo.gl/MRR3fybKRixMeDNf6?g_st=aw', 'hoursEn' => '24/7', 'hoursUr' => '۲۴ گھنٹے', 'wheelchairAccess' => true, 'departments' => ['Pathology & Diagnostic Lab', 'Digital X-Ray & Ultrasound']],
-        ['code' => 'R-5', 'prefix' => 'R5', 'nameEn' => 'Al-Khidmat Raazi Gyne Block', 'nameUr' => 'الخدمت رازی گائنی بلاک', 'categoryEn' => 'Maternal Care (24/7)', 'categoryUr' => 'زچگی نگہداشت (۲۴/۷)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-5 Gynae Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 30, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/6p3aNUvxty5GaCPUA?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['Obstetrics & Gynaecology (Maternity Complex)', 'Radiology & Diagnostic Imaging', 'Clinical Psychology & Behavioral Sciences', 'Anaesthesiology & Pain Medicine', 'Clinical Nutrition & Dietetics', 'Haematology & Clinical Pathology', 'Pediatrics & Neonatal Intensive Care (NICU)']],
-        ['code' => 'R-6', 'prefix' => 'R6', 'nameEn' => 'Al-Khidmat Raazi Hospital Surgical Block', 'nameUr' => 'الخدمت رازی ہسپتال سرجیکل بلاک', 'categoryEn' => 'Surgical Complex (50-Bed)', 'categoryUr' => 'سرجیکل کمپلیکس', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-6 Surgical Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 38, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['General & Laparoscopic Surgery', 'Cardiology & Interventional Cardiology', 'Orthopaedics & Trauma Surgery', 'Ear, Nose & Throat (ENT) Surgery', 'Radiology & Diagnostic Imaging', 'Emergency & Outpatient Services']],
+        ['code' => 'R-1', 'prefix' => 'R1', 'nameEn' => 'Alkhidmat Raazi Admin Block', 'nameUr' => 'الخدمت رازی ایڈمن بلاک', 'categoryEn' => 'Administration & Executive OPD', 'categoryUr' => 'انتظامیہ و ایگزیکٹو او پی ڈی', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-1 Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 1, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/WBGone1R8hA2ZFCJ7?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['General Medicine & Allied']],
+        ['code' => 'R-2', 'prefix' => 'R2', 'nameEn' => 'Alkhidmat Raazi Polyclinic II (Raazi 2)', 'nameUr' => 'الخدمت رازی پولی کلینک ۲ (رازی ۲)', 'categoryEn' => 'Outpatient Polyclinic', 'categoryUr' => 'پولی کلینک او پی ڈی', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-2 Counter', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 9, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/DWWbaXn71ARS9cET6?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['Dental Surgery & Maxillofacial', 'Pediatrics & Neonatal Intensive Care (NICU)', 'General Medicine & Allied']],
+        ['code' => 'R-3', 'prefix' => 'R3', 'nameEn' => 'Alkhidmat Raazi Eye Clinic', 'nameUr' => 'الخدمت رازی آئی کلینک', 'categoryEn' => 'Ophthalmology & Eye Surgery', 'categoryUr' => 'امراض چشم و آئی سرجری', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-3 Eye Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 7, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/AaBzR4J8hvcwEkup9?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['Ophthalmology (Eye Care)']],
+        ['code' => 'R-4', 'prefix' => 'R4', 'nameEn' => 'Alkhidmat Raazi Diagnostic Center', 'nameUr' => 'الخدمت رازی تشخیصی مرکز', 'categoryEn' => 'Diagnostics (24/7 Lab & Imaging)', 'categoryUr' => 'تشخیص (۲۴/۷)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-4 Lab Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 0, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '03111-1100330', 'mapsUrl' => 'https://maps.app.goo.gl/MRR3fybKRixMeDNf6?g_st=aw', 'hoursEn' => '24/7', 'hoursUr' => '۲۴ گھنٹے', 'wheelchairAccess' => true, 'departments' => ['Pathology & Diagnostic Lab', 'Digital X-Ray & Ultrasound']],
+        ['code' => 'R-5', 'prefix' => 'R5', 'nameEn' => 'Alkhidmat Raazi Gyne Block', 'nameUr' => 'الخدمت رازی گائنی بلاک', 'categoryEn' => 'Maternal Care (24/7)', 'categoryUr' => 'زچگی نگہداشت (۲۴/۷)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-5 Gynae Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 30, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/6p3aNUvxty5GaCPUA?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['Obstetrics & Gynaecology (Maternity Complex)', 'Radiology & Diagnostic Imaging', 'Clinical Psychology & Behavioral Sciences', 'Anaesthesiology & Pain Medicine', 'Clinical Nutrition & Dietetics', 'Haematology & Clinical Pathology', 'Pediatrics & Neonatal Intensive Care (NICU)']],
+        ['code' => 'R-6', 'prefix' => 'R6', 'nameEn' => 'Alkhidmat Raazi Hospital Surgical Block', 'nameUr' => 'الخدمت رازی ہسپتال سرجیکل بلاک', 'categoryEn' => 'Surgical Complex (50-Bed)', 'categoryUr' => 'سرجیکل کمپلیکس', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-6 Surgical Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 38, 'addressEn' => 'Chandni Chowk, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/5gu3RV73bZXyJZs27?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['General & Laparoscopic Surgery', 'Cardiology & Interventional Cardiology', 'Orthopaedics & Trauma Surgery', 'Ear, Nose & Throat (ENT) Surgery', 'Radiology & Diagnostic Imaging', 'Emergency & Outpatient Services']],
         ['code' => 'R-9', 'prefix' => 'R9', 'nameEn' => 'Poly Clinic & Diagnostic Collection Center', 'nameUr' => 'پولی کلینک و تشخیصی کلیکشن سینٹر', 'categoryEn' => 'Polyclinic & Lab Collection (Daniyal Plaza)', 'categoryUr' => 'پولی کلینک و لیب کلیکشن', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-9 Polyclinic Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 39, 'addressEn' => 'Daniyal Plaza, Chandni Chowk, Rawalpindi', 'addressUr' => 'دانیال پلازہ، چاندنی چوک، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/Lkq2Vwf9GNY4zKgH9?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['General Medicine & Allied', 'Anaesthesiology & Pain Medicine', 'Dermatology & Cosmetology', 'Gastroenterology & Hepatology', 'Nephrology & Dialysis Unit', 'Neurosurgery & Spine Center', 'Rheumatology & Autoimmune Disorders', 'Urology & Renal Transplantation', 'Neurology & Stroke Care', 'Plastic & Reconstructive Surgery', 'Pulmonology & Respiratory Medicine']],
-        ['code' => 'R-10', 'prefix' => 'R10', 'nameEn' => 'Al-Khidmat Raazi Children Hospital', 'nameUr' => 'الخدمت رازی اطفال ہسپتال', 'categoryEn' => 'Children Hospital (24/7)', 'categoryUr' => 'اطفال ہسپتال (۲۴/۷)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-10 Peads Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 28, 'addressEn' => 'Chandni Chowk, Block B, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، بلاک بی، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/LjqDb9KhNEmRjM377?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['Pediatrics & Neonatal Intensive Care (NICU)', 'Pediatric Surgery', 'Physiotherapy & Rehabilitation', 'Urology & Renal Transplantation', 'Orthopaedics & Trauma Surgery', 'Emergency & Outpatient Services', 'Clinical Psychology & Behavioral Sciences', 'Psychiatry & Mental Health']],
-        ['code' => 'R-11', 'prefix' => 'R11', 'nameEn' => 'Al-Khidmat Raazi Oncology Department and General Ward', 'nameUr' => 'الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ', 'categoryEn' => 'Oncology Department & General Ward', 'categoryUr' => 'آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-11 Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 3, 'addressEn' => 'Raazi 11 (Oncology Department & General Ward), Satellite Town, Rawalpindi', 'addressUr' => 'رازی ۱۱ (آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ)، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A', 'wheelchairAccess' => true, 'departments' => ['Medical Oncology & Cancer Care', 'Audiology & Speech Therapy', 'Nephrology & Dialysis Unit']],
+        ['code' => 'R-10', 'prefix' => 'R10', 'nameEn' => 'Alkhidmat Raazi Children Hospital', 'nameUr' => 'الخدمت رازی اطفال ہسپتال', 'categoryEn' => 'Children Hospital (24/7)', 'categoryUr' => 'اطفال ہسپتال (۲۴/۷)', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-10 Peads Desk', 'hasEmergency247' => true, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 28, 'addressEn' => 'Chandni Chowk, Block B, Satellite Town, Rawalpindi', 'addressUr' => 'چاندنی چوک، بلاک بی، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/LjqDb9KhNEmRjM377?g_st=aw', 'wheelchairAccess' => true, 'departments' => ['Pediatrics & Neonatal Intensive Care (NICU)', 'Pediatric Surgery', 'Physiotherapy & Rehabilitation', 'Urology & Renal Transplantation', 'Orthopaedics & Trauma Surgery', 'Emergency & Outpatient Services', 'Clinical Psychology & Behavioral Sciences', 'Psychiatry & Mental Health']],
+        ['code' => 'R-11', 'prefix' => 'R11', 'nameEn' => 'Alkhidmat Raazi Oncology Department and General Ward', 'nameUr' => 'الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ', 'categoryEn' => 'Oncology Department & General Ward', 'categoryUr' => 'آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ', 'enabled' => true, 'bookingPaused' => false, 'startNumber' => 1, 'counterLabel' => 'R-11 Desk', 'hasEmergency247' => false, 'isConfirmed' => true, 'isCustom' => false, 'doctorCountSeed' => 3, 'addressEn' => 'Raazi 11 (Oncology Department & General Ward), Satellite Town, Rawalpindi', 'addressUr' => 'رازی ۱۱ (آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ)، سیٹلائٹ ٹاؤن، راولپنڈی', 'phone' => '051-111-122-333', 'mapsUrl' => 'https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A', 'wheelchairAccess' => true, 'departments' => ['Medical Oncology & Cancer Care', 'Audiology & Speech Therapy', 'Nephrology & Dialysis Unit']],
     ];
 }
 
@@ -314,8 +314,8 @@ function normalizeTokenConfigPhp($raw) {
                 $mapsUrl = 'https://maps.app.goo.gl/Ag7b4eL2CBpkfcZ7A';
             }
             $bIsConfirmed = true;
-            if ($bNameEn === '' || stripos($bNameEn, 'Al-Khidmat Raazi Hospital Raazi 11') !== false || stripos($bNameEn, 'Audiology Clinic') !== false) {
-                $bNameEn = 'Al-Khidmat Raazi Oncology Department and General Ward';
+            if ($bNameEn === '' || stripos($bNameEn, 'Alkhidmat Raazi Hospital Raazi 11') !== false || stripos($bNameEn, 'Audiology Clinic') !== false) {
+                $bNameEn = 'Alkhidmat Raazi Oncology Department and General Ward';
             }
             if ($bNameUr === '' || strpos($bNameUr, 'الخدمت رازی ہسپتال رازی ۱۱') === 0 || strpos($bNameUr, 'آڈیولوجی کلینک') !== false) {
                 $bNameUr = 'الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ';
@@ -513,7 +513,7 @@ function resolveBuildingMetaPhp($tokenConfig, $doctorId, $roomNote, $deptName, $
     return [
         'code' => $code,
         'prefix' => preg_replace('/[^A-Z0-9]/', '', $code) ?: 'RH',
-        'nameEn' => 'Al-Khidmat Raazi Hospital (' . $code . ')',
+        'nameEn' => 'Alkhidmat Raazi Hospital (' . $code . ')',
         'nameUr' => 'الخدمت رازی ہسپتال (' . $code . ')',
         'counterLabel' => $code . ' Desk',
         'startNumber' => 1,
@@ -717,7 +717,7 @@ function getDefaultApptControlsPhp() {
         'reason' => 'Online OPD appointment booking is active.',
         'pauseHeadlineEn' => 'Online Appointments Are Temporarily Unavailable',
         'pauseHeadlineUr' => 'آن لائن اپوائنٹمنٹس عارضی طور پر بند ہیں',
-        'pauseReasonEn' => 'Online appointment booking is paused for now. Please visit Al-Khidmat Raazi Hospital OPD Reception Desk directly for consultation tokens, or call our UAN helpline for assistance.',
+        'pauseReasonEn' => 'Online appointment booking is paused for now. Please visit Alkhidmat Raazi Hospital OPD Reception Desk directly for consultation tokens, or call our UAN helpline for assistance.',
         'pauseReasonUr' => 'آن لائن اپوائنٹمنٹ سسٹم عارضی طور پر دستیاب نہیں ہے۔ براہ کرم معائنہ اور ٹوکن کے لیے الخدمت رازی ہسپتال کے او پی ڈی استقبالیہ پر تشریف لائیں یا ہماری ہیلپ لائن پر کال کریں۔',
         'pauseReturnEta' => null,
         'allowStaffWalkinWhenPaused' => true,
@@ -776,7 +776,7 @@ function getDefaultApptControlsPhp() {
             'staffAlertSoundOnPending' => true,
         ],
         'receiptConfig' => [
-            'hospitalName' => 'Al-Khidmat Raazi Hospital Rawalpindi',
+            'hospitalName' => 'Alkhidmat Raazi Hospital Rawalpindi',
             'address' => '24 B-1, Satellite Town, Rawalpindi',
             'websiteAndSocial' => 'www.alkhidmatraazi.com | Fb: AlkhidmatRaazi',
             'uan' => 'UAN: 051-111 122 333',
@@ -3638,7 +3638,7 @@ if ($routeNoQuery === 'public/doctors') {
                     'designationEn' => $ad['designation'] ?? 'Consultant',
                     'designationUr' => 'کنسلٹنٹ',
                     'displayLocationCode' => $ad['appointmentNote'] ?? 'OPD',
-                    'displayLocationName' => 'Al-Khidmat Raazi Hospital',
+                    'displayLocationName' => 'Alkhidmat Raazi Hospital',
                     'hasImage' => !empty($ad['imageUrl']),
                     'imageUrl' => $ad['imageUrl'] ?? null,
                     'cardImageUrl' => $ad['cardImageUrl'] ?? null,
@@ -3731,7 +3731,7 @@ if ($routeNoQuery === 'public/doctors') {
             }
         }
         if (empty($cleanDoc['displayLocationName'])) {
-            $cleanDoc['displayLocationName'] = 'Al-Khidmat Raazi Hospital';
+            $cleanDoc['displayLocationName'] = 'Alkhidmat Raazi Hospital';
         }
         if (empty($cleanDoc['displayLocationNameUr'])) {
             $cleanDoc['displayLocationNameUr'] = 'الخدمت رازی ہسپتال';
@@ -3744,7 +3744,7 @@ if ($routeNoQuery === 'public/doctors') {
             || strcasecmp(trim($locNameRaw), 'Razi 11') === 0
             || strcasecmp(trim($locNameRaw), 'Raazi 11') === 0
             || stripos($locNameRaw, 'Oncology Department & General Ward') !== false) {
-            $r11En = 'Al-Khidmat Raazi Oncology Department and General Ward';
+            $r11En = 'Alkhidmat Raazi Oncology Department and General Ward';
             $r11Ur = 'الخدمت رازی آنکولوجی ڈیپارٹمنٹ اور جنرل وارڈ';
             $cleanDoc['displayLocationName'] = $r11En;
             $cleanDoc['displayLocationNameUr'] = $r11Ur;
@@ -3759,7 +3759,7 @@ if ($routeNoQuery === 'public/doctors') {
         } else {
             foreach (['displayLocationName', 'blockName', 'locationBlockEn', 'locationEn'] as $lk) {
                 if (!empty($cleanDoc[$lk]) && is_string($cleanDoc[$lk])) {
-                    $cleanDoc[$lk] = preg_replace('/(?<![\/@.\w\-])(?:Alkhidmat|Al Khidmat|Al-khidmat)\s+Raazi\b(?![\w.])/i', 'Al-Khidmat Raazi', $cleanDoc[$lk]);
+                    $cleanDoc[$lk] = preg_replace('/(?<![\/@.\w\-])(?:Al-Khidmat|Al-khidmat|Al Khidmat)\s+Raazi\b(?![\w.])/i', 'Alkhidmat Raazi', $cleanDoc[$lk]);
                 }
             }
         }
@@ -5648,8 +5648,9 @@ if ($routeNoQuery === 'admin/content-studio' || $routeNoQuery === 'public/conten
                 if (preg_match('/^(https?:\/\/|mailto:|\/)/i', trim($v)) || strpos($v, '@') !== false) {
                     return $v;
                 }
-                $v = preg_replace('/(?<![\/@.\w\-])(?:Alkhidmat|Al Khidmat|Al-khidmat)\s+Raazi\b(?![\w.])/', 'Al-Khidmat Raazi', $v);
-                $v = preg_replace('/(?<![\/@.\w\-])(?:ALKHIDMAT|AL KHIDMAT|AL-KHIDMAT)\s+RAAZI\b(?![\w.])/', 'AL-KHIDMAT RAAZI', $v);
+                $v = preg_replace('/(?<![\/@.\w\-])(?:Al-Khidmat|Al-khidmat|Al Khidmat)\s+Raazi\b(?![\w.])/', 'Alkhidmat Raazi', $v);
+                $v = preg_replace('/(?<![\/@.\w\-])(?:AL-KHIDMAT|AL KHIDMAT)\s+RAAZI\b(?![\w.])/', 'ALKHIDMAT RAAZI', $v);
+                $v = preg_replace('/(?<![\/@.\w\-])Al-[Kk]hidmat\b(?![\w.])/', 'Alkhidmat', $v);
                 $v = preg_replace('/\b159\+?\s+(verified\s+consultants?|PM&DC\s+recognized)/i', '$1', $v);
                 return $v;
             }
@@ -5921,7 +5922,7 @@ if ($routeNoQuery === 'admin/schedule/create-doctor') {
             'qualification' => $qualifications,
             'bioEn' => $bioEn,
             'displayLocationCode' => $room ?: 'OPD',
-            'displayLocationName' => 'Al-Khidmat Raazi Hospital',
+            'displayLocationName' => 'Alkhidmat Raazi Hospital',
             'hasImage' => !empty($imageUrl),
             'imageUrl' => $imageUrl,
             'cardImageUrl' => null,
@@ -6681,7 +6682,7 @@ function buildLiveSessionsAndSlots($catalogData, $apptStore, $consultantsCfg, $f
         $feeDisplay = trim((string)($verifiedFees['doc_' . $docId] ?? $verifiedFees['dept_' . $deptId] ?? ''));
         $roomNote = trim((string)($doc['appointmentNote'] ?? ($doc['displayLocationCode'] ?? 'OPD Consultation Room')));
         $bMeta = resolveBuildingMetaPhp($effTokenCfg, $docId, $roomNote, $deptName, $deptSlugLow);
-        $facilityName = $bMeta['nameEn'] ?? 'Al-Khidmat Raazi Hospital, Rawalpindi';
+        $facilityName = $bMeta['nameEn'] ?? 'Alkhidmat Raazi Hospital, Rawalpindi';
 
         // Doctor-level daily status check (transient statusTags like on_leave/ot_day apply to statusTagsDate/today only, never block future days)
         $statusTags = is_array($doc['statusTags'] ?? null) ? array_map('strtolower', $doc['statusTags']) : [];

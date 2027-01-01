@@ -19,10 +19,10 @@ export async function generateMetadata({
   return {
     title: isUrdu
       ? 'او پی ڈی اپوائنٹمنٹ ٹریکنگ و ڈیجیٹل ٹوکن | الخدمت رازی ہسپتال راولپنڈی'
-      : 'Track OPD Appointment & Digital Token Pass | Al-Khidmat Raazi Hospital',
+      : 'Track OPD Appointment & Digital Token Pass | Alkhidmat Raazi Hospital',
     description: isUrdu
       ? 'اپنا ریفرنس نمبر درج کر کے او پی ڈی اپوائنٹمنٹ کی تصدیقی صورتحال دیکھیں یا ہسپتال تشریف لانے کے لیے ڈیجیٹل ٹوکن پاس پرنٹ کریں۔'
-      : 'Track your OPD appointment status in real-time or retrieve your verified digital token pass for hospital arrival at Al-Khidmat Raazi Hospital Rawalpindi.',
+      : 'Track your OPD appointment status in real-time or retrieve your verified digital token pass for hospital arrival at Alkhidmat Raazi Hospital Rawalpindi.',
   }
 }
 

@@ -1,5 +1,5 @@
 /**
- * AL-KHIDMAT RAAZI HOSPITAL — CMS DATA ACCESS LAYER
+ * ALKHIDMAT RAAZI HOSPITAL — CMS DATA ACCESS LAYER
  *
  * Implements resilient, dual-source access with documented freshness and fallback policy:
  * - Primary Source: Payload CMS database (via Payload Local API with `overrideAccess: false`).
@@ -226,7 +226,7 @@ function mapCmsDoctorToDoctor(doc: any): Doctor {
     scheduleEn: resolvedDisplayScheduleEn || '',
     scheduleUr: resolvedDisplayScheduleUr || '',
     displayLocationCode: doc.clinicLocation?.locationNote || staticDoc?.displayLocationCode || null,
-    displayLocationName: staticDoc?.displayLocationName || 'Al-Khidmat Raazi Hospital Rawalpindi',
+    displayLocationName: staticDoc?.displayLocationName || 'Alkhidmat Raazi Hospital Rawalpindi',
     displayLocationNameUr: staticDoc?.displayLocationNameUr || 'الخدمت رازی ہسپتال راولپنڈی',
     contactPhone: '051 111 122 333',
     verified: Boolean(doc.verificationMetadata?.verificationStatus === 'verified_by_hospital' || staticDoc?.verified),
@@ -648,9 +648,9 @@ async function fetchCmsServicesRaw(): Promise<ClinicalService[]> {
         return result.docs.map((doc: any) => {
           const staticService = getStaticServiceBySlug(doc.slug)
           const nameEn = doc.name === '24/7 In-House Hospital Pharmacy'
-            ? 'Al-Khidmat Raazi Pharmacy'
+            ? 'Alkhidmat Raazi Pharmacy'
             : doc.name === 'Automated Pathology & Diagnostic Laboratory'
-            ? 'Al-Khidmat Raazi Diagnostic & Blood Bank'
+            ? 'Alkhidmat Raazi Diagnostic & Blood Bank'
             : (doc.name || staticService?.nameEn || '')
 
           return {
@@ -727,9 +727,9 @@ export async function getCmsServiceBySlug(slug: string): Promise<ClinicalService
         const doc = result.docs[0] as any
         const staticService = getStaticServiceBySlug(slug)
         const nameEn = doc.name === '24/7 In-House Hospital Pharmacy'
-          ? 'Al-Khidmat Raazi Pharmacy'
+          ? 'Alkhidmat Raazi Pharmacy'
           : doc.name === 'Automated Pathology & Diagnostic Laboratory'
-          ? 'Al-Khidmat Raazi Diagnostic & Blood Bank'
+          ? 'Alkhidmat Raazi Diagnostic & Blood Bank'
           : (doc.name || staticService?.nameEn || '')
 
         return {
@@ -818,7 +818,7 @@ export function resolvePrimaryColor(preset?: string, customHex?: string): string
 
 async function fetchCmsSiteSettingsRaw(): Promise<CmsSiteSettings> {
   const defaults: CmsSiteSettings = {
-    siteName: 'Al-Khidmat Raazi Hospital Rawalpindi',
+    siteName: 'Alkhidmat Raazi Hospital Rawalpindi',
     siteNameUrdu: 'الخدمت رازی ہسپتال راولپنڈی',
     emergencyNumber: '051 111 122 333',
     emergencyNumberDialable: '051111122333',
@@ -1894,10 +1894,10 @@ export async function getCmsCareerData(locale: 'en' | 'ur' = 'en'): Promise<{
 }> {
   const isUrdu = locale === 'ur'
   const defaults = {
-    title: isUrdu ? 'الخدمت رازی ہسپتال میں کیریئر کے مواقع' : 'Careers at Al-Khidmat Raazi Hospital',
+    title: isUrdu ? 'الخدمت رازی ہسپتال میں کیریئر کے مواقع' : 'Careers at Alkhidmat Raazi Hospital',
     excerpt: isUrdu
       ? 'انسانیت کی خدمت اور شاندار طبی ماحول میں شمولیت اختیار کریں۔ پنجاب ہیلتھ کیئر کمیشن سے تصدیق شدہ کیٹگری-۱ ہسپتال میں کیریئر رہنمائی۔'
-      : 'Join our mission of compassionate, high-standard patient care. Explore clinical and administrative career opportunities at Al-Khidmat Raazi Hospital Rawalpindi.',
+      : 'Join our mission of compassionate, high-standard patient care. Explore clinical and administrative career opportunities at Alkhidmat Raazi Hospital Rawalpindi.',
     heroImageUrl: null,
     headerLogoMode: 'default' as CareerHeaderLogoMode,
     headerLogoUrl: null as string | null,
@@ -1913,7 +1913,7 @@ export async function getCmsCareerData(locale: 'en' | 'ur' = 'en'): Promise<{
     cvHeading: isUrdu ? 'مستقبل کے مواقع کے لیے سی وی ارسال کریں' : 'Submit Your CV for Upcoming Opportunities',
     cvBody: isUrdu
       ? 'الخدمت رازی ہسپتال میں ڈاکٹرز، نرسنگ اور پیرامیڈیکل اسٹاف کی بھرتی وقتاً فوقتاً کی جاتی ہے۔ اپنا اپڈیٹ شدہ سی وی محکمہ ہیومن ریسورسز کو ارسال کریں۔'
-      : 'Al-Khidmat Raazi Hospital continuously accepts qualified applications for medical consultants, nursing officers, and clinical support staff for upcoming departmental rosters.',
+      : 'Alkhidmat Raazi Hospital continuously accepts qualified applications for medical consultants, nursing officers, and clinical support staff for upcoming departmental rosters.',
     cvImages: [] as StudioGalleryImage[],
     cvImagePosition: 'bottom' as StudioImagePosition,
     cvImageSize: 'balanced' as StudioImageSize,
@@ -2035,9 +2035,9 @@ export async function getCmsAboutPageData(): Promise<{
   heroImageUrl?: string
 }> {
   const defaults = {
-    titleEn: 'Al-Khidmat Raazi Hospital Rawalpindi — At a glance',
+    titleEn: 'Alkhidmat Raazi Hospital Rawalpindi — At a glance',
     titleUr: 'الخدمت رازی ہسپتال راولپنڈی — ایک نظر میں',
-    introEn: 'Al-Khidmat Raazi Hospital began its journey in 2006 with nothing more than a small OPD and a big dream to serve humanity. By the grace of Allah and the selfless support of generous donors, that humble beginning has today transformed into a 250-Bed healthcare institution, trusted and respected by all communities far and wide. At Raazi Hospital, healthcare is not a business — it is a service. Every medical facility is offered on a strictly cost-only, non-profit basis, ensuring that quality treatment remains within reach for all. The true soul of Raazi Hospital lies in its compassion: those who cannot afford treatment are never turned away. Instead, they are cared for Fi Sabeelillah, with dignity, mercy, and hope.',
+    introEn: 'Alkhidmat Raazi Hospital began its journey in 2006 with nothing more than a small OPD and a big dream to serve humanity. By the grace of Allah and the selfless support of generous donors, that humble beginning has today transformed into a 250-Bed healthcare institution, trusted and respected by all communities far and wide. At Raazi Hospital, healthcare is not a business — it is a service. Every medical facility is offered on a strictly cost-only, non-profit basis, ensuring that quality treatment remains within reach for all. The true soul of Raazi Hospital lies in its compassion: those who cannot afford treatment are never turned away. Instead, they are cared for Fi Sabeelillah, with dignity, mercy, and hope.',
     introUr: 'الخدمت رازی ہسپتال نے ۲۰۰۶ میں ایک چھوٹے او پی ڈی اور انسانیت کی خدمت کے بڑے عزم کے ساتھ اپنے سفر کا آغاز کیا۔ اللہ تعالیٰ کے فضل و کرم اور مخیر حضرات کے بے لوث تعاون سے، یہ عاجزانہ شروعات آج ۲۵۰ بستروں کے ایک ایسے جدید ہسپتال میں تبدیل ہو چکی ہے جس پر دور و نزدیک کی تمام برادریاں بھرپور اعتماد کرتی ہیں۔ رازی ہسپتال میں علاج کوئی کاروبار نہیں بلکہ ایک خدمت ہے۔ ہر طبی سہولت بلا منافع، محض لاگت کی بنیاد پر فراہم کی جاتی ہے تاکہ معیاری علاج ہر خاص و عام کی پہنچ میں رہے۔ رازی ہسپتال کی اصل روح اس کے جذبۂ ہمدردی میں پنہاں ہے: علاج کے اخراجات برداشت نہ کر سکنے والوں کو کبھی مایوس نہیں لوٹایا جاتا، بلکہ انہیں فی سبیل اللہ عزت، شفقت اور امید کے ساتھ مکمل طبی نگہداشت فراہم کی جاتی ہے۔',
     missionEn: 'To provide comprehensive, compassionate, and high-standard medical treatment to all segments of society without discrimination.',
     missionUr: 'بغیر کسی تفریق کے معاشرے کے تمام طبقات کو اعلیٰ ترین، معیاری اور ہمدردانہ طبی علاج فراہم کرنا۔',

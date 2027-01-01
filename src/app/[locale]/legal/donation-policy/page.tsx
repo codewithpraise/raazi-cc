@@ -48,7 +48,7 @@ export default async function DonationPolicyPage({ params }: Props) {
       code: 'REG-03',
       titleEn: 'Tax Exemption under Section 61 (Income Tax Ordinance 2001)',
       titleUr: 'انکم ٹیکس آرڈیننس ۲۰۰۱ کی دفعہ ۶۱ کے تحت ٹیکس چھوٹ',
-      bodyEn: 'Donations made to the Al-Khidmat Raazi Hospital Patient Welfare Fund qualify for direct tax credit under Section 61 and Section 2(36) of the Pakistan Income Tax Ordinance, 2001. Official tax receipts bearing our National Tax Number (NTN: 2640248-1) and automated QR verification codes are issued immediately upon donation confirmation.',
+      bodyEn: 'Donations made to the Alkhidmat Raazi Hospital Patient Welfare Fund qualify for direct tax credit under Section 61 and Section 2(36) of the Pakistan Income Tax Ordinance, 2001. Official tax receipts bearing our National Tax Number (NTN: 2640248-1) and automated QR verification codes are issued immediately upon donation confirmation.',
       bodyUr: 'رازی ہسپتال ویلفیئر فنڈ کو دیے گئے عطیات انکم ٹیکس آرڈیننس ۲۰۰۱ کی دفعہ ۶۱ کے تحت ٹیکس چھوٹ کے اہل ہیں۔ عطیہ کی تصدیق پر سرکاری این ٹی این نمبر اور کیو آر کوڈ کے ساتھ رسمی رسید جاری کی جاتی ہے۔',
     },
     {
