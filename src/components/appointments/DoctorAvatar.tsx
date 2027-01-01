@@ -93,7 +93,7 @@ export function DoctorAvatar({ src, name, gender, className, size = 'md' }: Doct
         isCard
           ? cn(
               'block object-contain object-bottom bg-[#F5F8FC] dark:bg-zinc-900 origin-bottom',
-              !isNormalized && 'pt-[11.4%]'
+              !isNormalized && 'pt-[11.4%] px-[9%]'
             )
           : 'block object-contain object-bottom bg-[#F3F6FA] dark:bg-zinc-800 shrink-0',
         className
