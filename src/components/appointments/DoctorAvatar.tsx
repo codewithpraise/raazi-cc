@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { cn } from '@/lib/utils'
 
 export const MALE_DOCTOR_SILHOUETTE = '/media/doctors/portraits-normalized/male-demi.webp'
@@ -14,6 +14,24 @@ export function getDoctorFallbackAvatar(name?: string | null, gender?: string | 
   if (String(gender || '').toLowerCase() === 'female') return FEMALE_DOCTOR_SILHOUETTE
   if (name && FEMALE_NAME_PATTERN.test(name)) return FEMALE_DOCTOR_SILHOUETTE
   return MALE_DOCTOR_SILHOUETTE
+}
+
+function toNormalizedPortraitUrl(url: string): string | null {
+  if (!url) return null
+  if (
+    url.startsWith('http://') ||
+    url.startsWith('https://') ||
+    url.startsWith('data:') ||
+    url.startsWith('blob:') ||
+    url.startsWith('//') ||
+    url.startsWith('/media/uploads/')
+  ) {
+    return null
+  }
+  if (url.includes('/portraits-normalized/')) return url
+  if (!url.includes('/media/doctors/portraits/')) return null
+  const filename = url.split('?')[0]?.split('/').pop()?.replace(/\.(webp|png|jpg|jpeg)$/i, '')
+  return filename ? `/media/doctors/portraits-normalized/${filename}.webp` : null
 }
 
 interface DoctorAvatarProps {
@@ -33,33 +51,51 @@ const SIZE_CLASSES: Record<NonNullable<DoctorAvatarProps['size']>, string> = {
 
 export function DoctorAvatar({ src, name, gender, className, size = 'md' }: DoctorAvatarProps) {
   const fallback = getDoctorFallbackAvatar(name, gender)
-  const raw = typeof src === 'string' ? src.trim() : ''
-  const isMissingOrGeneric =
-    !raw ||
-    raw === '__NONE__' ||
-    raw.includes('consultant-avatar')
-  const cleanSrc = isMissingOrGeneric ? fallback : raw
-  const [imgSrc, setImgSrc] = useState<string>(cleanSrc)
 
+  // Ordered fallback chain: normalized 800x700 cutout -> raw source -> gender-matched 800x700 silhouette
+  const candidates = useMemo(() => {
+    const raw = typeof src === 'string' ? src.trim() : ''
+    const isMissingOrGeneric = !raw || raw === '__NONE__' || raw.includes('consultant-avatar')
+    if (isMissingOrGeneric) return [fallback]
+
+    const list: string[] = []
+    const norm = toNormalizedPortraitUrl(raw)
+    if (norm) list.push(norm)
+    if (!list.includes(raw)) list.push(raw)
+    if (!list.includes(fallback)) list.push(fallback)
+    return list
+  }, [src, fallback])
+
+  const [idx, setIdx] = useState(0)
+  const candidatesKey = candidates.join('|')
   useEffect(() => {
-    setImgSrc(cleanSrc)
-  }, [cleanSrc])
+    setIdx(0)
+  }, [candidatesKey])
+
+  const currentSrc = candidates[Math.min(idx, candidates.length - 1)] || fallback
+  const isNormalized = currentSrc.includes('/portraits-normalized/')
+  const isCard = size === 'card'
 
   return (
     /* eslint-disable-next-line @next/next/no-img-element */
     <img
-      src={imgSrc}
+      src={currentSrc}
       alt={name}
       loading="lazy"
       decoding="async"
       onError={() => {
-        if (imgSrc !== fallback) {
-          setImgSrc(fallback)
+        if (idx < candidates.length - 1) {
+          setIdx((prev) => prev + 1)
         }
       }}
       className={cn(
         SIZE_CLASSES[size],
-        'block object-cover object-top bg-[#F3F6FA] dark:bg-zinc-800 shrink-0',
+        isCard
+          ? cn(
+              'block object-contain object-bottom bg-[#F5F8FC] dark:bg-zinc-900 origin-bottom',
+              !isNormalized && 'pt-[11.4%]'
+            )
+          : 'block object-contain object-bottom bg-[#F3F6FA] dark:bg-zinc-800 shrink-0',
         className
       )}
     />

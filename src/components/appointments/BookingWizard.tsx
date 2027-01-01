@@ -1521,12 +1521,12 @@ export function BookingWizard({ locale }: { locale: string }) {
                                     : 'border-neutral-200/90 dark:border-zinc-800 hover:border-[#0B4F9E]/50'
                                 )}
                               >
-                                <div className="relative aspect-square w-full bg-[#F3F6FA] dark:bg-zinc-900 overflow-hidden border-b border-neutral-100 dark:border-zinc-800 shrink-0">
+                                <div className="relative aspect-[8/7] w-full bg-[#F5F8FC] dark:bg-zinc-900 overflow-hidden border-b border-neutral-100 dark:border-zinc-800 shrink-0">
                                   <DoctorAvatar
                                     src={doc.image_url}
                                     name={doc.name}
                                     size="card"
-                                    className="transition-transform duration-300 group-hover:scale-[1.03]"
+                                    className="transition-transform duration-300 group-hover:scale-[1.02]"
                                   />
                                 </div>
                                 <div className="p-4 flex-1 flex flex-col items-center text-center">
