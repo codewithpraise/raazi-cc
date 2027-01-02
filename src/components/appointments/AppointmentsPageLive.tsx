@@ -13,7 +13,6 @@ import {
   Stethoscope,
   Shield,
   MessageCircle,
-  AlertTriangle,
   Building2,
   Navigation,
   Accessibility,
@@ -59,31 +58,31 @@ export interface ApptTimingRow {
 export const DEFAULT_APPT_STEPS: ApptStepItem[] = [
   {
     num: '01',
-    en: 'Submit online request',
-    ur: 'آن لائن درخواست دیں',
-    descEn: 'Select an approved specialist clinic and preferred time slot above. No password or account required.',
-    descUr: 'اوپر موجود فارم سے متعلقہ کلینک اور وقت منتخب کریں۔ کسی پاس ورڈ یا اکاؤنٹ کی ضرورت نہیں۔',
+    en: 'Select doctor & time inline',
+    ur: 'ڈاکٹر اور وقت منتخب کریں',
+    descEn: 'Choose a verified consultant and pick an available day and time slot directly below their card.',
+    descUr: 'متعلقہ معالج کا انتخاب کریں اور ان کے کارڈ کے نیچے ہی دستیاب دن اور وقت منتخب کریں۔',
   },
   {
     num: '02',
-    en: 'Hospital review & confirmation',
-    ur: 'ہسپتال تصدیق و جائزہ',
-    descEn: 'Reception reviews doctor availability and issues your official Token #. Check back on the tracking page in a few minutes.',
-    descUr: 'استقبالیہ ڈاکٹر کی دستیابی کا جائزہ لے کر آپ کا باقاعدہ ٹوکن جاری کرتا ہے۔ چند منٹ بعد ٹریکنگ صفحے پر چیک کریں۔',
+    en: 'Submit patient details',
+    ur: 'مریض کی تفصیلات درج کریں',
+    descEn: 'Complete the essential patient details and submit your outpatient booking request. No account needed.',
+    descUr: 'ضروری معلومات درج کر کے اپنی او پی ڈی درخواست جمع کروائیں۔ کسی اکاؤنٹ کی ضرورت نہیں۔',
   },
   {
     num: '03',
-    en: 'Arrive at OPD reception',
-    ur: 'او پی ڈی استقبالیہ پر تشریف لائیں',
-    descEn: 'Once accepted, bring your issued Token # / QR receipt to the listed building counter at least 15 minutes early.',
-    descUr: 'منظوری کے بعد اپنا ٹوکن نمبر / رسید مقررہ وقت سے ۱۵ منٹ پہلے متعلقہ بلڈنگ کاؤنٹر پر دکھائیں۔',
+    en: 'Hospital review & token',
+    ur: 'ہسپتال تصدیق اور ٹوکن',
+    descEn: 'Reception reviews doctor availability and issues your official Token #. Check back on the tracking page in a few minutes.',
+    descUr: 'استقبالیہ دستیابی کا جائزہ لے کر آپ کا باقاعدہ ٹوکن جاری کرتا ہے۔ چند منٹ بعد ٹریکنگ صفحے پر چیک کریں۔',
   },
   {
     num: '04',
-    en: 'Consult specialist',
-    ur: 'ڈاکٹر سے معائنہ',
-    descEn: 'Proceed to the specialist suite. In-house pharmacy and lab diagnostics are available 24/7 on-site.',
-    descUr: 'متعلقہ کلینک میں ڈاکٹر سے معائنہ کروائیں۔ ہسپتال کے اندر فارمیسی اور لیبارٹری ۲۴ گھنٹے فعال ہیں۔',
+    en: 'Arrive & consult specialist',
+    ur: 'تشریف لائیں اور معائنہ کروائیں',
+    descEn: 'Once accepted, bring your issued Token # / QR receipt to the listed building counter at least 15 minutes early.',
+    descUr: 'منظوری کے بعد اپنا ٹوکن نمبر / رسید مقررہ وقت سے ۱۵ منٹ پہلے متعلقہ بلڈنگ کاؤنٹر پر دکھائیں۔',
   },
 ]
 
@@ -160,7 +159,7 @@ export function AppointmentsPageLive({ locale }: { locale: string }) {
     'appointmentHeroTitleEn',
     'appointmentHeroTitleUr',
     isUrdu,
-    isUrdu ? 'آن لائن اپوائنٹمنٹ سروس' : 'Outpatient Appointment Coordination'
+    isUrdu ? 'اپنے معالج سے ملاقات کا وقت بک کریں' : "Book Your Doctor's Appointment"
   )
   const heroSubtitle = pickStudioString(
     studio,
@@ -168,8 +167,8 @@ export function AppointmentsPageLive({ locale }: { locale: string }) {
     'appointmentHeroSubtitleUr',
     isUrdu,
     isUrdu
-      ? 'الخدمت رازی ہسپتال راولپنڈی میں ماہر معالجین سے معائنہ کے لیے آن لائن وقت حاصل کریں۔ محفوظ، شفاف اور آسان طریقہ کار۔'
-      : 'Coordinate an outpatient consultation with verified PMDC specialists. Book directly online as a guest or contact our 24/7 reception desk.'
+      ? 'اپنا معالج منتخب کریں، سہولت کے مطابق وقت چنیں اور چند منٹوں میں درخواست جمع کروائیں۔'
+      : 'Choose a specialist, select a convenient time, and submit your visit request in minutes.'
   )
   const heroHoursBadge = pickStudioString(
     studio,
@@ -236,102 +235,125 @@ export function AppointmentsPageLive({ locale }: { locale: string }) {
 
   return (
     <div className="min-h-screen bg-[#FAFAF7] dark:bg-[#09090C] text-neutral-900 dark:text-zinc-100">
-      {/* Page Header */}
-      <div className="bg-[#052E5C] dark:bg-[#06182E] text-white pt-6 pb-12 sm:pt-10 sm:pb-16 border-b border-[#0B4F9E]/30 dark:border-zinc-800">
-        <div className="container-site">
-          <div className={cn('max-w-3xl', isRTL ? 'text-right' : 'text-left')}>
+      {/* Refined Demure OPD Hero Banner */}
+      <div className="relative overflow-hidden bg-[#F2F6FB] dark:bg-[#071526] border-b border-[#DCE5F0] dark:border-zinc-800">
+        {/* Desktop seamlessly blended consultation photograph on the trailing side */}
+        <div
+          className={cn(
+            'hidden md:block pointer-events-none absolute inset-y-0 w-[52%] lg:w-[50%] overflow-hidden',
+            isRTL ? 'left-0' : 'right-0'
+          )}
+          aria-hidden="true"
+        >
+          <img
+            src="/media/appointments/opd-hero-consultation.webp"
+            alt=""
+            className={cn(
+              'h-full w-full object-cover object-[center_20%]',
+              isRTL && '-scale-x-100'
+            )}
+          />
+          <div
+            className={cn(
+              'absolute inset-0',
+              isRTL
+                ? 'bg-gradient-to-l from-[#F2F6FB] from-0% via-[#F2F6FB]/55 via-[13%] to-transparent to-[28%] dark:from-[#071526] dark:via-[#071526]/65'
+                : 'bg-gradient-to-r from-[#F2F6FB] from-0% via-[#F2F6FB]/55 via-[13%] to-transparent to-[28%] dark:from-[#071526] dark:via-[#071526]/65'
+            )}
+          />
+        </div>
+
+        <div className="container-site relative z-10 py-8 sm:py-12 lg:py-14">
+          <div className={cn('max-w-xl lg:max-w-[560px]', isRTL ? 'text-right md:ms-auto' : 'text-left')}>
             <div className="flex items-center gap-2 mb-3">
-              <Link href={lh('/')} className="text-white/60 hover:text-white text-xs transition-colors">
+              <Link href={lh('/')} className="text-[#052E5C]/65 hover:text-[#0B4F9E] dark:text-white/60 dark:hover:text-white text-xs font-medium transition-colors">
                 {isUrdu ? 'ہوم' : 'Home'}
               </Link>
-              <ChevronRight className={cn('h-3 w-3 text-white/30', isRTL && 'rotate-180')} />
-              <span className="text-white/90 text-xs font-semibold">{breadcrumbText}</span>
+              <ChevronRight className={cn('h-3 w-3 text-[#052E5C]/35 dark:text-white/30', isRTL && 'rotate-180')} />
+              <span className="text-[#052E5C]/90 dark:text-white/90 text-xs font-semibold">{breadcrumbText}</span>
             </div>
+
             <h1
               className={cn(
-                'font-bold text-white tracking-tight mb-4',
-                isUrdu ? 'font-urdu text-3xl sm:text-4xl lg:text-5xl leading-snug' : 'text-3xl sm:text-4xl lg:text-5xl'
+                'font-bold text-[#052E5C] dark:text-white tracking-tight mb-3.5',
+                isUrdu ? 'font-urdu text-3xl sm:text-4xl lg:text-[42px] leading-snug' : 'text-3xl sm:text-4xl lg:text-[44px] leading-[1.12]'
               )}
             >
               {heroTitle}
             </h1>
+
             <p
               className={cn(
-                'text-white/80 leading-relaxed text-sm sm:text-base max-w-2xl',
+                'text-neutral-600 dark:text-zinc-300 leading-relaxed text-sm sm:text-base max-w-md',
                 isUrdu && 'font-urdu text-sm leading-[2]'
               )}
             >
               {heroSubtitle}
             </p>
 
-            <div className="flex items-center gap-3.5 mt-6 flex-wrap">
+            <div className="flex items-center gap-3 mt-6 flex-wrap">
+              <a
+                href="#booking-wizard"
+                onClick={(e) => {
+                  const target = document.getElementById('booking-wizard')
+                  if (target) {
+                    e.preventDefault()
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#052E5C] hover:bg-[#0B4F9E] text-white font-semibold text-sm rounded-xl transition-colors shadow-sm"
+              >
+                <Calendar className="h-4 w-4" />
+                <span className={isUrdu ? 'font-urdu text-xs' : ''}>
+                  {isUrdu ? 'وقت بک کریں' : 'Book Appointment'}
+                </span>
+                <ArrowRight className={cn('h-4 w-4', isRTL && 'rotate-180')} />
+              </a>
+
               <a
                 href={formatTelHref(helpline)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-[#052E5C] font-bold text-sm rounded-xl hover:bg-neutral-100 transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/90 dark:bg-zinc-900/90 hover:bg-white text-[#052E5C] dark:text-white font-semibold text-xs rounded-xl border border-[#DCE5F0] dark:border-zinc-700 transition-colors"
               >
-                <Phone className="h-4 w-4" />
-                <span className={cn(isUrdu && 'font-mono text-sm')} dir="ltr">
+                <Phone className="h-3.5 w-3.5 text-[#0B4F9E] dark:text-sky-400" />
+                <span className="tabular-nums" dir="ltr">
                   {helpline}
                 </span>
               </a>
+
               {whatsappRaw && (
                 <a
                   href={formatWhatsAppHref(whatsappRaw)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600/90 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors shadow-sm border border-emerald-400/30"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl transition-colors shadow-sm"
                 >
-                  <MessageCircle className="h-4 w-4" />
+                  <MessageCircle className="h-3.5 w-3.5" />
                   <span className={isUrdu ? 'font-urdu text-xs' : ''}>
-                    {isUrdu ? 'واٹس ایپ رہنمائی' : 'WhatsApp Desk'}
+                    {isUrdu ? 'واٹس ایپ' : 'WhatsApp'}
                   </span>
                 </a>
               )}
-              <div className="flex items-center gap-2 text-white/80 text-xs">
-                <Clock className="h-3.5 w-3.5 shrink-0" />
-                <span className={isUrdu ? 'font-urdu text-xs leading-loose' : ''}>{heroHoursBadge}</span>
-              </div>
             </div>
+
+            <div className="flex items-center gap-2 text-neutral-500 dark:text-zinc-400 text-xs mt-4">
+              <Clock className="h-3.5 w-3.5 shrink-0 text-[#0B4F9E]/80 dark:text-sky-400" />
+              <span className={isUrdu ? 'font-urdu text-xs leading-loose' : ''}>{heroHoursBadge}</span>
+            </div>
+          </div>
+
+          {/* Mobile cleanly proportioned consultation photo underneath text for perfect readability */}
+          <div className="md:hidden mt-6 overflow-hidden rounded-2xl border border-[#DCE5F0] dark:border-zinc-800 shadow-xs aspect-[16/10] bg-white dark:bg-zinc-900">
+            <img
+              src="/media/appointments/opd-hero-consultation.webp"
+              alt={isUrdu ? 'معالج اور مریض کا مشورہ' : 'Doctor consulting with a patient'}
+              className="h-full w-full object-cover object-[center_18%]"
+            />
           </div>
         </div>
       </div>
 
       {/* Main Content Area */}
-      <div className="container-site py-10 sm:py-14">
-        {/* Emergency Red-Flag Diversion Banner (International Hospital Safety Standard) */}
-        {controls.sectionToggles.showEmergencyStrip && (
-          <div className={cn('mb-6 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3', isRTL && 'text-right')}>
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-[#C8102E] dark:text-rose-400 shrink-0 mt-0.5" />
-              <div className="space-y-0.5">
-                <div className={cn('text-xs sm:text-sm font-bold text-rose-950 dark:text-rose-100', isUrdu && 'font-urdu leading-loose')}>
-                  {isUrdu ? 'شدید ہنگامی حالت میں آن لائن ٹوکن کا انتظار نہ کریں' : 'Emergency Symptoms? Do Not Wait for an OPD Slot'}
-                </div>
-                <p className={cn('text-[11px] sm:text-xs text-rose-800/90 dark:text-rose-200/90', isUrdu && 'font-urdu leading-loose')}>
-                  {isUrdu
-                    ? 'سینے میں درد، فالج کی علامات، سانس کی شدید تکلیف یا زیادہ خون بہنے کی صورت میں فوراً ۲۴/۷ ایمرجنسی تشریف لائیں۔'
-                    : 'Chest pain, stroke signs, severe bleeding, unconsciousness, or breathing difficulty → walk straight into our 24/7 Emergency.'}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <a
-                href={formatTelHref('051-111-122-333')}
-                className="px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm"
-              >
-                <Phone className="h-3.5 w-3.5" />
-                <span dir="ltr">051-111-122-333</span>
-              </a>
-              <Link
-                href={lh('/emergency')}
-                className="px-3.5 py-2 rounded-xl border border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 text-xs font-bold hover:bg-rose-100/60"
-              >
-                {isUrdu ? 'ایمرجنسی گائیڈ' : '24/7 ER Info'}
-              </Link>
-            </div>
-          </div>
-        )}
-
+      <div className="container-site py-8 sm:py-12">
         {/* Active Live Building / Delay Alerts */}
         {controls.tokenConfig.clinicDelays.length > 0 && (
           <div className="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-1 text-xs text-amber-900 dark:text-amber-200">
@@ -344,7 +366,7 @@ export function AppointmentsPageLive({ locale }: { locale: string }) {
         )}
 
         {/* Section 1: Interactive Booking Wizard */}
-        <section className="mb-10">
+        <section id="booking-wizard" className="mb-10 scroll-mt-24">
           <BookingWizard locale={locale} />
         </section>
 

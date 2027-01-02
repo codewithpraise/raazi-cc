@@ -182,6 +182,11 @@ export function BookingWizard({ locale }: { locale: string }) {
   const [showAllSpecialtyChips, setShowAllSpecialtyChips] = useState<boolean>(false)
   const [showAllSavedTokens, setShowAllSavedTokens] = useState<boolean>(false)
   const [selectedDoctor, setSelectedDoctor] = useState<CatalogDoctor | null>(null)
+  const [pinnedDoctorSlug, setPinnedDoctorSlug] = useState<string | null>(null)
+  const [timetableViewMode, setTimetableViewMode] = useState<'week' | 'month'>('week')
+  const [weekStartStr, setWeekStartStr] = useState<string>('')
+  const [gridCols, setGridCols] = useState<1 | 2 | 4>(4)
+  const inlinePanelRef = useRef<HTMLDivElement | null>(null)
   const [selectedDateTab, setSelectedDateTab] = useState<string>('')
   const [calendarMonth, setCalendarMonth] = useState<string>('') // YYYY-MM
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null)
@@ -203,22 +208,42 @@ export function BookingWizard({ locale }: { locale: string }) {
   const [recentAcceptanceNotice, setRecentAcceptanceNotice] = useState<string | null>(null)
   const preselectAppliedRef = useRef<boolean>(false)
 
+  // Responsive column count so inline timetable always renders ONCE directly below the selected doctor's row
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+    const mqLg = window.matchMedia('(min-width: 1024px)')
+    const mqSm = window.matchMedia('(min-width: 640px)')
+    const updateCols = () => {
+      if (mqLg.matches) setGridCols(4)
+      else if (mqSm.matches) setGridCols(2)
+      else setGridCols(1)
+    }
+    updateCols()
+    mqLg.addEventListener?.('change', updateCols)
+    mqSm.addEventListener?.('change', updateCols)
+    return () => {
+      mqLg.removeEventListener?.('change', updateCols)
+      mqSm.removeEventListener?.('change', updateCols)
+    }
+  }, [])
+
   // Determine ordered visible steps based on admin `hideDepartmentStep` toggle
-  const stepSequence = useMemo<Array<'department' | 'doctor' | 'slot' | 'details' | 'pass'>>(() => {
+  // Slots open inline under the selected doctor, so Doctor & Time is one unified step
+  const stepSequence = useMemo<Array<'department' | 'doctor' | 'details' | 'pass'>>(() => {
     return controls.hideDepartmentStep
-      ? ['doctor', 'slot', 'details', 'pass']
-      : ['department', 'doctor', 'slot', 'details', 'pass']
+      ? ['doctor', 'details', 'pass']
+      : ['department', 'doctor', 'details', 'pass']
   }, [controls.hideDepartmentStep])
 
   const stepMeta: Record<string, { en: string; ur: string }> = {
     department: { en: 'Department', ur: 'شعبہ' },
-    doctor: { en: 'Doctor', ur: 'معالج' },
-    slot: { en: 'Time Slot', ur: 'وقت' },
+    doctor: { en: 'Doctor & Time', ur: 'معالج اور وقت' },
     details: { en: 'Patient Info', ur: 'مریض تفصیلات' },
     pass: { en: 'Status & Token', ur: 'کیفیت و ٹوکن' },
   }
 
-  const currentStepIndex = Math.max(0, stepSequence.indexOf(stage))
+  const effectiveStage = stage === 'slot' ? 'doctor' : stage
+  const currentStepIndex = Math.max(0, stepSequence.indexOf(effectiveStage))
 
   // Load saved intake draft (excluding CNIC) & appointment history on mount
   useEffect(() => {
@@ -411,10 +436,14 @@ export function BookingWizard({ locale }: { locale: string }) {
 
     if (matchedLive) {
       setSelectedDoctor(matchedLive)
+      setPinnedDoctorSlug(matchedLive.slug || matchedLive.name || rawParam)
       setSelectedSlot(null)
       setActiveTab('book')
-      setStage('slot')
+      setStage('doctor')
       preselectAppliedRef.current = true
+      setTimeout(() => {
+        inlinePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+      }, 220)
       return
     }
 
@@ -441,10 +470,14 @@ export function BookingWizard({ locale }: { locale: string }) {
         active_slots: 0,
         isActive: true,
       })
+      setPinnedDoctorSlug(matchedStatic.slug || matchedStatic.displayName || rawParam)
       setSelectedSlot(null)
       setActiveTab('book')
-      setStage('slot')
+      setStage('doctor')
       preselectAppliedRef.current = true
+      setTimeout(() => {
+        inlinePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+      }, 220)
       return
     }
 
@@ -460,10 +493,14 @@ export function BookingWizard({ locale }: { locale: string }) {
       active_slots: 0,
       isActive: true,
     })
+    setPinnedDoctorSlug(rawParam)
     setSelectedSlot(null)
     setActiveTab('book')
-    setStage('slot')
+    setStage('doctor')
     preselectAppliedRef.current = true
+    setTimeout(() => {
+      inlinePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }, 220)
   }, [doctors, loading])
 
   // Smooth scroll to wizard top when stage changes
@@ -608,12 +645,52 @@ export function BookingWizard({ locale }: { locale: string }) {
 
   useEffect(() => {
     if (availableDates.length > 0 && (!selectedDateTab || !availableDates.includes(selectedDateTab))) {
-      setSelectedDateTab(availableDates[0]!)
-      setCalendarMonth(availableDates[0]!.slice(0, 7))
+      const firstDate = availableDates[0]!
+      setSelectedDateTab(firstDate)
+      setCalendarMonth(firstDate.slice(0, 7))
+      setWeekStartStr(firstDate)
     } else if (!calendarMonth) {
       setCalendarMonth(todayPktStr.slice(0, 7))
+      if (!weekStartStr) setWeekStartStr(todayPktStr)
     }
-  }, [availableDates, selectedDateTab, calendarMonth, todayPktStr])
+  }, [availableDates, selectedDateTab, calendarMonth, weekStartStr, todayPktStr])
+
+  const slotCountByDate = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const s of doctorSlots) {
+      if (!s.slot_date || s.slot_date < todayPktStr) continue
+      const isPast = Boolean(s.is_past) || new Date(s.start_time).getTime() <= Date.now()
+      const isOpen = !isPast && !s.is_booked && !s.is_held && s.available_capacity > 0
+      if (isOpen) map.set(s.slot_date, (map.get(s.slot_date) || 0) + 1)
+    }
+    return map
+  }, [doctorSlots, todayPktStr])
+
+  const addDaysIso = useCallback((dateStr: string, days: number) => {
+    const d = new Date(dateStr + 'T12:00:00Z')
+    d.setUTCDate(d.getUTCDate() + days)
+    return d.toISOString().slice(0, 10)
+  }, [])
+
+  const weekDates = useMemo(() => {
+    const anchor = weekStartStr && /^\d{4}-\d{2}-\d{2}$/.test(weekStartStr) ? weekStartStr : (availableDates[0] || todayPktStr)
+    return Array.from({ length: 7 }, (_, i) => addDaysIso(anchor, i))
+  }, [weekStartStr, availableDates, todayPktStr, addDaysIso])
+
+  const shiftWeek = (deltaDays: number) => {
+    const anchor = weekDates[0] || todayPktStr
+    const nextStart = addDaysIso(anchor, deltaDays)
+    setWeekStartStr(nextStart < todayPktStr ? todayPktStr : nextStart)
+  }
+
+  const weekRangeLabel = useMemo(() => {
+    if (weekDates.length === 0) return ''
+    const start = new Date(weekDates[0]! + 'T12:00:00Z')
+    const end = new Date(weekDates[weekDates.length - 1]! + 'T12:00:00Z')
+    const opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', timeZone: 'UTC' }
+    const loc = isUrdu ? 'ur-PK' : 'en-US'
+    return `${start.toLocaleDateString(loc, opts)} – ${end.toLocaleDateString(loc, opts)}`
+  }, [weekDates, isUrdu])
 
   const calendarCells = useMemo(() => {
     const ym = calendarMonth && /^\d{4}-\d{2}$/.test(calendarMonth) ? calendarMonth : todayPktStr.slice(0, 7)
@@ -845,11 +922,22 @@ export function BookingWizard({ locale }: { locale: string }) {
 
   const progressPct = ((currentStepIndex + 1) / stepSequence.length) * 100
 
-  const visibleDoctorCards = useMemo(
-    () => filteredDoctors.slice(0, doctorLimit),
-    [filteredDoctors, doctorLimit]
-  )
-  const remainingDoctors = Math.max(0, filteredDoctors.length - visibleDoctorCards.length)
+  const visibleDoctorCards = useMemo(() => {
+    const sliced = filteredDoctors.slice(0, doctorLimit)
+    if (pinnedDoctorSlug && selectedDoctor && selectedDept === 'ALL' && !doctorSearch.trim()) {
+      const alreadyShown = sliced.some((d) =>
+        selectedDoctor.id !== 0 ? d.id === selectedDoctor.id : d.slug === selectedDoctor.slug
+      )
+      if (!alreadyShown) {
+        const matched = filteredDoctors.find((d) =>
+          selectedDoctor.id !== 0 ? d.id === selectedDoctor.id : d.slug === selectedDoctor.slug
+        )
+        return [matched || { ...selectedDoctor, liveSlots: 0 }, ...sliced]
+      }
+    }
+    return sliced
+  }, [filteredDoctors, doctorLimit, pinnedDoctorSlug, selectedDoctor, selectedDept, doctorSearch])
+  const remainingDoctors = Math.max(0, filteredDoctors.length - Math.min(filteredDoctors.length, doctorLimit))
 
   const displayedDepartments = useMemo(
     () => (showAllDepts ? visibleDepartments : visibleDepartments.slice(0, INITIAL_DEPT_LIMIT)),
@@ -882,23 +970,6 @@ export function BookingWizard({ locale }: { locale: string }) {
           <button type="button" onClick={() => setBannerDismissed(true)} className="opacity-75 hover:opacity-100 cursor-pointer" aria-label="Dismiss notice">
             <X className="h-3.5 w-3.5" />
           </button>
-        </div>
-      )}
-
-      {/* Compact Emergency Line (toggleable by Admin) */}
-      {controls.sectionToggles.showEmergencyStrip && (
-        <div className="border-b border-neutral-200/80 dark:border-zinc-800 px-5 py-2.5 bg-neutral-50/70 dark:bg-zinc-900/40 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 text-neutral-700 dark:text-zinc-300">
-            <span className="w-2 h-2 rounded-full bg-[#C8102E] shrink-0" />
-            <span className={cn(isUrdu && 'font-urdu')}>
-              {isUrdu
-                ? 'ہنگامی حالت میں آن لائن بکنگ کی ضرورت نہیں — براہِ راست ۲۴/۷ ایمرجنسی تشریف لائیں۔'
-                : 'Medical emergency? Walk straight into 24/7 Emergency — online booking is for routine OPD only.'}
-            </span>
-          </div>
-          <a href="tel:051111122333" className="font-bold text-[#C8102E] hover:underline tabular-nums shrink-0">
-            051-111-122-333
-          </a>
         </div>
       )}
 
@@ -1166,11 +1237,9 @@ export function BookingWizard({ locale }: { locale: string }) {
                         ? Building2
                         : key === 'doctor'
                           ? Stethoscope
-                          : key === 'slot'
-                            ? Clock
-                            : key === 'details'
-                              ? User
-                              : CheckCircle2
+                          : key === 'details'
+                            ? User
+                            : CheckCircle2
                     const canClickBack = isDone && stage !== 'pass'
                     return (
                       <React.Fragment key={key}>
@@ -1297,12 +1366,12 @@ export function BookingWizard({ locale }: { locale: string }) {
                   </div>
                 )}
 
-                {/* ─── STEP: DOCTOR (Step 1 when hideDepartmentStep is TRUE) ─── */}
-                {stage === 'doctor' && (
+                {/* ─── STEP: DOCTOR & INLINE TIME SLOTS ─── */}
+                {(stage === 'doctor' || stage === 'slot') && (
                   <div className="space-y-5">
-                    {/* Section Header: Our Doctors + View All Doctors */}
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
+                    {/* Section Header: Our Doctors + Search Bar directly in front + View All */}
+                    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                      <div className="min-w-0">
                         {!controls.hideDepartmentStep && (
                           <button
                             type="button"
@@ -1323,31 +1392,52 @@ export function BookingWizard({ locale }: { locale: string }) {
                         </div>
                         <p className="text-xs sm:text-sm text-neutral-500 mt-1">
                           {isUrdu
-                            ? 'ڈاکٹر منتخب کریں اور دستیاب وقت دیکھیں۔ آن لائن اور واک اِن مریض یکساں قطار میں دیکھے جاتے ہیں۔'
-                            : 'Select a consultant to view available dates & time slots. Online and walk-in patients share one fair queue.'}
+                            ? 'ڈاکٹر پر کلک کریں تو اسی کارڈ کے نیچے دستیاب اوقات کھل جائیں گے۔'
+                            : 'Select a doctor to expand their available dates & time slots directly underneath.'}
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-3">
-                        {controls.antiScamBannerEnabled && (
-                          <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-neutral-500 dark:text-zinc-400">
-                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
-                            <span>{isUrdu ? 'آن لائن بکنگ مفت · فیس کاؤنٹر پر' : 'Free to book · Pay at counter'}</span>
-                          </span>
-                        )}
+                      {/* Search Bar positioned right next to Our Doctors */}
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto lg:min-w-[400px] xl:min-w-[460px]">
+                        <div className="relative flex-1">
+                          <Search className={cn('h-4 w-4 text-neutral-400 absolute top-1/2 -translate-y-1/2', isRTL ? 'right-3.5' : 'left-3.5')} />
+                          <input
+                            id="doctor-search-input"
+                            name="doctorSearch"
+                            type="text"
+                            value={doctorSearch}
+                            onChange={(e) => setDoctorSearch(e.target.value)}
+                            placeholder={isUrdu ? 'ڈاکٹر کا نام، شعبہ یا علامت...' : 'Search doctor, specialty, or symptom...'}
+                            className={cn(
+                              'w-full py-2.5 rounded-xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B4F9E]/25 focus:border-[#0B4F9E] transition-all shadow-2xs',
+                              isRTL ? 'pr-10 pl-9' : 'pl-10 pr-9'
+                            )}
+                          />
+                          {doctorSearch && (
+                            <button
+                              type="button"
+                              onClick={() => setDoctorSearch('')}
+                              className={cn('p-1 text-neutral-400 hover:text-neutral-700 absolute top-1/2 -translate-y-1/2 cursor-pointer', isRTL ? 'left-2.5' : 'right-2.5')}
+                              aria-label="Clear search"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+
                         {filteredDoctors.length > INITIAL_DOCTOR_LIMIT && (
                           <button
                             type="button"
                             onClick={() =>
                               setDoctorLimit((prev) => (prev < filteredDoctors.length ? filteredDoctors.length : INITIAL_DOCTOR_LIMIT))
                             }
-                            className="px-4 py-2 rounded-full border border-[#0B4F9E]/30 bg-white dark:bg-zinc-900 text-xs font-bold text-[#0B4F9E] dark:text-sky-300 hover:bg-[#0B4F9E] hover:text-white hover:border-[#0B4F9E] transition-colors inline-flex items-center gap-1.5 cursor-pointer tabular-nums"
+                            className="px-4 py-2.5 rounded-xl border border-[#0B4F9E]/30 bg-white dark:bg-zinc-900 text-xs font-bold text-[#0B4F9E] dark:text-sky-300 hover:bg-[#0B4F9E] hover:text-white hover:border-[#0B4F9E] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 tabular-nums"
                           >
                             <span>
                               {doctorLimit < filteredDoctors.length
                                 ? isUrdu
-                                  ? `تمام ${filteredDoctors.length} ڈاکٹرز`
-                                  : `View All Doctors`
+                                  ? `تمام ${filteredDoctors.length}`
+                                  : `View All`
                                 : isUrdu
                                   ? 'کم دکھائیں'
                                   : 'Show Fewer'}
@@ -1358,48 +1448,9 @@ export function BookingWizard({ locale }: { locale: string }) {
                       </div>
                     </div>
 
-                    {/* Unified Direct Search Bar */}
-                    <div className="relative">
-                      <Search className={cn('h-4 w-4 text-neutral-400 absolute top-1/2 -translate-y-1/2', isRTL ? 'right-4' : 'left-4')} />
-                      <input
-                        id="doctor-search-input"
-                        name="doctorSearch"
-                        type="text"
-                        value={doctorSearch}
-                        onChange={(e) => setDoctorSearch(e.target.value)}
-                        placeholder={isUrdu ? 'ڈاکٹر کا نام، شعبہ یا علامت تلاش کریں (مثلاً دل، بچے، ہڈی)...' : 'Search doctor, specialty, or symptom (e.g. heart, child, skin)...'}
-                        className={cn(
-                          'w-full py-3 rounded-2xl border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#121215] dark:focus:ring-sky-500 transition-shadow',
-                          isRTL ? 'pr-11 pl-10' : 'pl-11 pr-10'
-                        )}
-                      />
-                      {doctorSearch && (
-                        <button
-                          type="button"
-                          onClick={() => setDoctorSearch('')}
-                          className={cn('p-1 text-neutral-400 hover:text-neutral-700 absolute top-1/2 -translate-y-1/2 cursor-pointer', isRTL ? 'left-3' : 'right-3')}
-                          aria-label="Clear search"
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Sleek Specialty Filter Chips (wrap + expand, zero chunky browser scrollbar) */}
+                    {/* Sleek Specialty Filter Chips ("All" chip removed per client request — click active chip again to clear) */}
                     {controls.hideDepartmentStep && visibleDepartments.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedDept('ALL')}
-                          className={cn(
-                            'px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border cursor-pointer transition-colors',
-                            selectedDept === 'ALL'
-                              ? 'bg-[#0B4F9E] text-white border-[#0B4F9E] shadow-xs'
-                              : 'border-neutral-200 dark:border-zinc-800 text-neutral-600 dark:text-zinc-300 hover:border-[#0B4F9E]/40 hover:bg-neutral-50 dark:hover:bg-zinc-800'
-                          )}
-                        >
-                          {isUrdu ? 'تمام ڈاکٹرز' : 'All'}
-                        </button>
                         {displayedSpecialtyChips.map((d) => {
                           const key = d.name_en || d.name || d.slug
                           const active = selectedDept === key
@@ -1488,6 +1539,7 @@ export function BookingWizard({ locale }: { locale: string }) {
                               ? `${filteredDoctors.length} میں سے ${visibleDoctorCards.length} معالجین دکھائے جا رہے ہیں`
                               : `Showing ${visibleDoctorCards.length} of ${filteredDoctors.length} specialist${filteredDoctors.length === 1 ? '' : 's'}`}
                             {selectedDept !== 'ALL' ? ` · ${selectedDept}` : ''}
+                            {controls.antiScamBannerEnabled ? (isUrdu ? ' · آن لائن بکنگ مفت' : ' · Free to book · Pay at counter') : ''}
                           </span>
                           {(selectedDept !== 'ALL' || doctorSearch.trim()) && (
                             <button
@@ -1503,70 +1555,448 @@ export function BookingWizard({ locale }: { locale: string }) {
                           )}
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-                          {visibleDoctorCards.map((doc) => {
-                            const isSelected = selectedDoctor?.id === doc.id && (doc.id !== 0 || selectedDoctor?.slug === doc.slug)
-                            return (
-                              <div
-                                key={doc.id || doc.slug || doc.name}
-                                onClick={() => {
-                                  setSelectedDoctor(doc)
-                                  setSelectedSlot(null)
-                                  setStage('slot')
-                                }}
-                                className={cn(
-                                  'group h-full rounded-2xl border bg-white dark:bg-zinc-900/60 overflow-hidden flex flex-col transition-all duration-200 cursor-pointer hover:shadow-md hover:-translate-y-0.5',
-                                  isSelected
-                                    ? 'border-[#0B4F9E] ring-2 ring-[#0B4F9E]/15 shadow-sm'
-                                    : 'border-neutral-200/90 dark:border-zinc-800 hover:border-[#0B4F9E]/50'
-                                )}
-                              >
-                                <div className="relative aspect-[8/7] w-full bg-[#F5F8FC] dark:bg-zinc-900 overflow-hidden border-b border-neutral-100 dark:border-zinc-800 shrink-0">
-                                  <DoctorAvatar
-                                    src={doc.image_url}
-                                    name={doc.name}
-                                    size="card"
-                                    className="transition-transform duration-300 group-hover:scale-[1.02]"
-                                  />
-                                </div>
-                                <div className="p-4 flex-1 flex flex-col items-center text-center">
-                                  <h3 className="font-bold text-sm text-[#052E5C] dark:text-white leading-snug line-clamp-2 min-h-[2.5rem] flex items-center justify-center group-hover:text-[#0B4F9E] dark:group-hover:text-sky-400">
-                                    {doc.name}
-                                  </h3>
-                                  <p className="text-xs text-neutral-500 dark:text-zinc-400 line-clamp-1 min-h-[1rem] mt-1">
-                                    {doc.department_name || 'OPD Consultant'}
-                                  </p>
-                                  <div className="text-[11px] font-medium tabular-nums min-h-[1.25rem] mt-1 mb-3 text-neutral-500 dark:text-zinc-400 flex items-center justify-center">
-                                    {doc.liveSlots > 0 ? (
-                                      <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                                        {isUrdu ? `${doc.liveSlots} اوقات دستیاب` : `${doc.liveSlots} slots open`}
-                                      </span>
-                                    ) : (
-                                      <span>{isUrdu ? 'اوقات دیکھیں' : 'Check timings'}</span>
-                                    )}
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation()
-                                      setSelectedDoctor(doc)
-                                      setSelectedSlot(null)
-                                      setStage('slot')
-                                    }}
+                        {/* Chunked Responsive Grid: inline timetable ALWAYS expands directly underneath the selected doctor's row */}
+                        <div className="space-y-4">
+                          {(() => {
+                            const rows: Array<typeof visibleDoctorCards> = []
+                            for (let i = 0; i < visibleDoctorCards.length; i += gridCols) {
+                              rows.push(visibleDoctorCards.slice(i, i + gridCols))
+                            }
+                            const isDocSelected = (d: (typeof visibleDoctorCards)[number]) =>
+                              Boolean(
+                                selectedDoctor &&
+                                (d.id !== 0 ? selectedDoctor.id === d.id : selectedDoctor.slug === d.slug)
+                              )
+
+                            const handleToggleDoctor = (doc: (typeof visibleDoctorCards)[number]) => {
+                              if (isDocSelected(doc)) {
+                                setSelectedDoctor(null)
+                                setSelectedSlot(null)
+                                return
+                              }
+                              setSelectedDoctor(doc)
+                              setSelectedSlot(null)
+                              setTimetableViewMode('week')
+                              setTimeout(() => {
+                                inlinePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+                              }, 80)
+                            }
+
+                            return rows.map((rowCards, rowIdx) => {
+                              const activeDocInRow = rowCards.find(isDocSelected) || null
+                              return (
+                                <div key={`doc-row-${rowIdx}`} className="space-y-4">
+                                  <div
                                     className={cn(
-                                      'mt-auto w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer',
-                                      isSelected
-                                        ? 'bg-[#0B4F9E] border-[#0B4F9E] text-white'
-                                        : 'bg-white dark:bg-zinc-900 border-neutral-200 dark:border-zinc-700 text-[#052E5C] dark:text-zinc-100 group-hover:bg-[#0B4F9E] group-hover:border-[#0B4F9E] group-hover:text-white'
+                                      'grid gap-4 items-stretch',
+                                      gridCols === 1 ? 'grid-cols-1' : gridCols === 2 ? 'grid-cols-2' : 'grid-cols-4'
                                     )}
                                   >
-                                    <span>{isSelected ? (isUrdu ? 'منتخب شدہ' : 'Selected') : (isUrdu ? 'ڈاکٹر منتخب کریں' : 'Select Doctor')}</span>
-                                    {isSelected && <Check className="w-3.5 h-3.5" />}
-                                  </button>
+                                    {rowCards.map((doc) => {
+                                      const isSelected = isDocSelected(doc)
+                                      return (
+                                        <div
+                                          key={doc.id || doc.slug || doc.name}
+                                          onClick={() => handleToggleDoctor(doc)}
+                                          className={cn(
+                                            'group h-full rounded-2xl border bg-white dark:bg-zinc-900/60 overflow-hidden flex flex-col transition-all duration-200 cursor-pointer hover:shadow-md hover:-translate-y-0.5',
+                                            isSelected
+                                              ? 'border-[#0B4F9E] ring-2 ring-[#0B4F9E]/20 shadow-sm'
+                                              : 'border-neutral-200/90 dark:border-zinc-800 hover:border-[#0B4F9E]/50'
+                                          )}
+                                        >
+                                          <div className="relative aspect-[8/7] w-full bg-[#F5F8FC] dark:bg-zinc-900 overflow-hidden border-b border-neutral-100 dark:border-zinc-800 shrink-0">
+                                            <DoctorAvatar
+                                              src={doc.image_url}
+                                              name={doc.name}
+                                              size="card"
+                                              className="transition-transform duration-300 group-hover:scale-[1.02]"
+                                            />
+                                          </div>
+                                          <div className="p-4 flex-1 flex flex-col items-center text-center">
+                                            <h3 className="font-bold text-sm text-[#052E5C] dark:text-white leading-snug line-clamp-2 min-h-[2.5rem] flex items-center justify-center group-hover:text-[#0B4F9E] dark:group-hover:text-sky-400">
+                                              {doc.name}
+                                            </h3>
+                                            <p className="text-xs text-neutral-500 dark:text-zinc-400 line-clamp-1 min-h-[1rem] mt-1">
+                                              {doc.department_name || 'OPD Consultant'}
+                                            </p>
+                                            <div className="text-[11px] font-medium tabular-nums min-h-[1.25rem] mt-1 mb-3 text-neutral-500 dark:text-zinc-400 flex items-center justify-center">
+                                              {doc.liveSlots > 0 ? (
+                                                <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                                                  {isUrdu ? `${doc.liveSlots} اوقات دستیاب` : `${doc.liveSlots} slots open`}
+                                                </span>
+                                              ) : (
+                                                <span>{isUrdu ? 'اوقات دیکھیں' : 'Check timings'}</span>
+                                              )}
+                                            </div>
+                                            <button
+                                              type="button"
+                                              aria-expanded={isSelected}
+                                              onClick={(e) => {
+                                                e.stopPropagation()
+                                                handleToggleDoctor(doc)
+                                              }}
+                                              className={cn(
+                                                'mt-auto w-full py-2.5 px-3 rounded-xl text-xs font-bold border transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer',
+                                                isSelected
+                                                  ? 'bg-[#0B4F9E] border-[#0B4F9E] text-white'
+                                                  : 'bg-white dark:bg-zinc-900 border-neutral-200 dark:border-zinc-700 text-[#052E5C] dark:text-zinc-100 group-hover:bg-[#0B4F9E] group-hover:border-[#0B4F9E] group-hover:text-white'
+                                              )}
+                                            >
+                                              <span>
+                                                {isSelected
+                                                  ? (isUrdu ? 'اوقات بند کریں' : 'Hide Timings')
+                                                  : (isUrdu ? 'ڈاکٹر منتخب کریں' : 'Select Doctor')}
+                                              </span>
+                                              {isSelected && <X className="w-3.5 h-3.5" />}
+                                            </button>
+                                          </div>
+                                        </div>
+                                      )
+                                    })}
+                                  </div>
+
+                                  {/* Inline Expandable Timetable Panel Directly Underneath Selected Doctor */}
+                                  {activeDocInRow && (
+                                    <div
+                                      ref={inlinePanelRef}
+                                      className="rounded-2xl border border-[#0B4F9E]/35 border-t-[3px] border-t-[#0B4F9E] bg-white dark:bg-[#121215] shadow-md overflow-hidden scroll-mt-24"
+                                    >
+                                      {/* Panel Header */}
+                                      <div className="px-4 sm:px-5 py-3.5 bg-[#F4F8FD] dark:bg-zinc-900/70 border-b border-neutral-200/80 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+                                        <div className="flex items-center gap-3 min-w-0">
+                                          <DoctorAvatar src={activeDocInRow.image_url} name={activeDocInRow.name} size="sm" />
+                                          <div className="min-w-0">
+                                            <div className="font-bold text-sm sm:text-base text-[#052E5C] dark:text-white truncate">
+                                              {activeDocInRow.name}
+                                            </div>
+                                            <div className="text-[11px] sm:text-xs text-neutral-500 dark:text-zinc-400 truncate">
+                                              {activeDocInRow.department_name || 'OPD Consultant'} · {feeLabel(activeDocInRow.fee_display)}
+                                            </div>
+                                          </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-2 shrink-0">
+                                          {availableDates.length > 0 && (
+                                            <div className="inline-flex rounded-lg border border-neutral-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-0.5 text-[11px] font-semibold">
+                                              <button
+                                                type="button"
+                                                onClick={() => setTimetableViewMode('week')}
+                                                className={cn(
+                                                  'px-2.5 py-1 rounded-md transition-colors cursor-pointer',
+                                                  timetableViewMode === 'week'
+                                                    ? 'bg-[#0B4F9E] text-white'
+                                                    : 'text-neutral-600 dark:text-zinc-300 hover:text-[#0B4F9E]'
+                                                )}
+                                              >
+                                                {isUrdu ? 'ہفتہ' : 'Week'}
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() => setTimetableViewMode('month')}
+                                                className={cn(
+                                                  'px-2.5 py-1 rounded-md transition-colors cursor-pointer',
+                                                  timetableViewMode === 'month'
+                                                    ? 'bg-[#0B4F9E] text-white'
+                                                    : 'text-neutral-600 dark:text-zinc-300 hover:text-[#0B4F9E]'
+                                                )}
+                                              >
+                                                {isUrdu ? 'مہینہ' : 'Month'}
+                                              </button>
+                                            </div>
+                                          )}
+
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setSelectedDoctor(null)
+                                              setSelectedSlot(null)
+                                            }}
+                                            aria-label="Close timetable"
+                                            className="p-1.5 rounded-lg border border-neutral-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-neutral-500 hover:text-neutral-900 dark:hover:text-white cursor-pointer"
+                                          >
+                                            <X className="w-4 h-4" />
+                                          </button>
+                                        </div>
+                                      </div>
+
+                                      {availableDates.length === 0 ? (
+                                        <div className="py-10 px-5 text-center space-y-3">
+                                          <Clock className="h-6 w-6 mx-auto text-neutral-400" />
+                                          <p className="text-sm font-semibold text-neutral-800 dark:text-zinc-200">
+                                            {isUrdu
+                                              ? 'اس ڈاکٹر کے لیے فی الحال کوئی وقت دستیاب نہیں ہے۔'
+                                              : 'No open slots right now for this doctor.'}
+                                          </p>
+                                          <p className="text-xs text-neutral-500">
+                                            {isUrdu
+                                              ? 'واک اِن اوقات یا مزید معلومات کے لیے ہسپتال استقبالیہ سے رابطہ کریں۔'
+                                              : 'Please call reception for walk-in OPD timings or choose another consultant.'}
+                                          </p>
+                                          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                                            <a
+                                              href="tel:051111122333"
+                                              className="px-4 py-2 rounded-xl bg-[#052E5C] text-white text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#0B4F9E]"
+                                            >
+                                              <Phone className="h-3.5 w-3.5" />
+                                              <span dir="ltr">051-111-122-333</span>
+                                            </a>
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                setSelectedDoctor(null)
+                                                setSelectedSlot(null)
+                                              }}
+                                              className="px-4 py-2 rounded-xl border border-neutral-300 dark:border-zinc-700 text-xs font-semibold text-neutral-700 dark:text-zinc-200 hover:bg-neutral-50 dark:hover:bg-zinc-800 cursor-pointer"
+                                            >
+                                              {isUrdu ? 'دوسرا ڈاکٹر دیکھیں' : 'Choose Another Doctor'}
+                                            </button>
+                                          </div>
+                                        </div>
+                                      ) : (
+                                        <div className="p-4 sm:p-5 space-y-5">
+                                          {/* Weekly 7-Day Strip (Default) OR Compact Monthly Calendar */}
+                                          {timetableViewMode === 'week' ? (
+                                            <div className="space-y-3">
+                                              <div className="flex items-center justify-between gap-2">
+                                                <button
+                                                  type="button"
+                                                  disabled={weekDates[0]! <= todayPktStr}
+                                                  onClick={() => shiftWeek(-7)}
+                                                  className={cn(
+                                                    'px-2.5 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 transition-colors',
+                                                    weekDates[0]! <= todayPktStr
+                                                      ? 'border-neutral-100 dark:border-zinc-800 text-neutral-300 dark:text-zinc-700 cursor-not-allowed'
+                                                      : 'border-neutral-200 dark:border-zinc-700 text-neutral-700 dark:text-zinc-200 hover:border-[#0B4F9E] hover:text-[#0B4F9E] cursor-pointer'
+                                                  )}
+                                                >
+                                                  <ChevronLeft className={cn('w-3.5 h-3.5', isRTL && 'rotate-180')} />
+                                                  <span>{isUrdu ? 'پچھلا ہفتہ' : 'Prev Week'}</span>
+                                                </button>
+                                                <span className="text-xs sm:text-sm font-bold text-[#052E5C] dark:text-white tabular-nums">
+                                                  {weekRangeLabel}
+                                                </span>
+                                                <button
+                                                  type="button"
+                                                  onClick={() => shiftWeek(7)}
+                                                  className="px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-zinc-700 text-xs font-semibold text-neutral-700 dark:text-zinc-200 hover:border-[#0B4F9E] hover:text-[#0B4F9E] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                                                >
+                                                  <span>{isUrdu ? 'اگلا ہفتہ' : 'Next Week'}</span>
+                                                  <ChevronRight className={cn('w-3.5 h-3.5', isRTL && 'rotate-180')} />
+                                                </button>
+                                              </div>
+
+                                              <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                                                {weekDates.map((dStr) => {
+                                                  const openCount = slotCountByDate.get(dStr) || 0
+                                                  const hasAnySlot = availableDateSet.has(dStr)
+                                                  const isActive = selectedDateTab === dStr
+                                                  const dayNum = Number(dStr.slice(8, 10))
+                                                  return (
+                                                    <button
+                                                      key={dStr}
+                                                      type="button"
+                                                      disabled={!hasAnySlot}
+                                                      onClick={() => {
+                                                        setSelectedDateTab(dStr)
+                                                        setCalendarMonth(dStr.slice(0, 7))
+                                                        setSelectedSlot(null)
+                                                      }}
+                                                      className={cn(
+                                                        'rounded-xl border px-2 py-2.5 text-center transition-all flex flex-col items-center justify-center gap-0.5 tabular-nums',
+                                                        isActive
+                                                          ? 'bg-[#0B4F9E] border-[#0B4F9E] text-white shadow-xs cursor-pointer'
+                                                          : hasAnySlot
+                                                            ? 'bg-[#F8FAFD] dark:bg-zinc-900 border-neutral-200 dark:border-zinc-700 text-[#052E5C] dark:text-zinc-100 hover:border-[#0B4F9E] hover:bg-[#0B4F9E]/5 cursor-pointer'
+                                                            : 'bg-neutral-50/70 dark:bg-zinc-900/30 border-neutral-100 dark:border-zinc-800/70 text-neutral-300 dark:text-zinc-700 cursor-not-allowed'
+                                                      )}
+                                                    >
+                                                      <span className={cn('text-[10px] font-semibold uppercase tracking-wide', isActive ? 'text-white/85' : hasAnySlot ? 'text-neutral-500 dark:text-zinc-400' : 'text-neutral-300 dark:text-zinc-700')}>
+                                                        {fmtDayLabel(dStr)}
+                                                      </span>
+                                                      <span className="text-base font-bold leading-tight">{dayNum}</span>
+                                                      <span className={cn('text-[10px] font-medium', isActive ? 'text-white/90' : openCount > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-neutral-300 dark:text-zinc-700')}>
+                                                        {openCount > 0
+                                                          ? (isUrdu ? `${openCount} دستیاب` : `${openCount} open`)
+                                                          : '—'}
+                                                      </span>
+                                                    </button>
+                                                  )
+                                                })}
+                                              </div>
+                                            </div>
+                                          ) : (
+                                            <div className="max-w-sm mx-auto space-y-3 pb-2">
+                                              <div className="flex items-center justify-between">
+                                                <button
+                                                  type="button"
+                                                  onClick={() => shiftCalendarMonth(-1)}
+                                                  aria-label="Previous month"
+                                                  className="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-zinc-800 text-neutral-600 dark:text-zinc-300 cursor-pointer"
+                                                >
+                                                  <ChevronLeft className={cn('w-4 h-4', isRTL && 'rotate-180')} />
+                                                </button>
+                                                <span className="text-sm font-bold text-[#052E5C] dark:text-white">{calendarCells.label}</span>
+                                                <button
+                                                  type="button"
+                                                  onClick={() => shiftCalendarMonth(1)}
+                                                  aria-label="Next month"
+                                                  className="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-zinc-800 text-neutral-600 dark:text-zinc-300 cursor-pointer"
+                                                >
+                                                  <ChevronRight className={cn('w-4 h-4', isRTL && 'rotate-180')} />
+                                                </button>
+                                              </div>
+
+                                              <div className="grid grid-cols-7 gap-1 text-center">
+                                                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((wd) => (
+                                                  <div key={wd} className="text-[11px] font-semibold text-neutral-400 pb-1">
+                                                    {wd}
+                                                  </div>
+                                                ))}
+                                                {calendarCells.cells.map((cell, idx) => {
+                                                  if (!cell) return <div key={`empty-${idx}`} />
+                                                  const hasSlots = availableDateSet.has(cell.dateStr)
+                                                  const isActive = selectedDateTab === cell.dateStr
+                                                  return (
+                                                    <button
+                                                      key={cell.dateStr}
+                                                      type="button"
+                                                      disabled={!hasSlots}
+                                                      onClick={() => {
+                                                        setSelectedDateTab(cell.dateStr)
+                                                        setWeekStartStr(cell.dateStr)
+                                                        setSelectedSlot(null)
+                                                      }}
+                                                      className={cn(
+                                                        'relative h-9 w-9 mx-auto rounded-full text-xs font-semibold tabular-nums flex items-center justify-center transition-all',
+                                                        isActive
+                                                          ? 'bg-[#0B4F9E] text-white font-bold shadow-xs cursor-pointer'
+                                                          : hasSlots
+                                                            ? 'text-neutral-900 dark:text-zinc-100 hover:bg-[#0B4F9E]/10 cursor-pointer'
+                                                            : 'text-neutral-300 dark:text-zinc-700 cursor-not-allowed'
+                                                      )}
+                                                    >
+                                                      {cell.day}
+                                                      {hasSlots && !isActive && (
+                                                        <span className="absolute bottom-1 h-1 w-1 rounded-full bg-[#0B4F9E]" />
+                                                      )}
+                                                    </button>
+                                                  )
+                                                })}
+                                              </div>
+                                            </div>
+                                          )}
+
+                                          {/* Time Slots for Selected Day */}
+                                          <div className="pt-4 border-t border-neutral-100 dark:border-zinc-800 space-y-4">
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                              <span className="text-xs sm:text-sm font-bold text-[#052E5C] dark:text-white inline-flex items-center gap-1.5">
+                                                <Clock className="h-3.5 w-3.5 text-[#0B4F9E]" />
+                                                <span>{isUrdu ? 'دستیاب اوقات منتخب کریں' : 'Choose an Available Time'}</span>
+                                              </span>
+                                              {selectedDateTab && (
+                                                <span className="text-xs font-medium text-neutral-500 tabular-nums">
+                                                  {fmtDayLabel(selectedDateTab)}, {fmtDateShort(selectedDateTab)}
+                                                </span>
+                                              )}
+                                            </div>
+
+                                            {[
+                                              { id: 'morning', label: isUrdu ? 'صبح کی کلینک' : 'Morning', icon: Sun, items: activeDateShifts.morning },
+                                              { id: 'afternoon', label: isUrdu ? 'دوپہر کی کلینک' : 'Afternoon', icon: CloudSun, items: activeDateShifts.afternoon },
+                                              { id: 'evening', label: isUrdu ? 'شام کی کلینک' : 'Evening', icon: Moon, items: activeDateShifts.evening },
+                                            ]
+                                              .filter((sh) => sh.items.length > 0)
+                                              .map((shift) => {
+                                                const ShIcon = shift.icon
+                                                return (
+                                                  <div key={shift.id} className="space-y-2">
+                                                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
+                                                      <ShIcon className="h-3.5 w-3.5 text-[#0B4F9E]" />
+                                                      <span>{shift.label}</span>
+                                                    </div>
+                                                    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
+                                                      {shift.items.map((s) => {
+                                                        const isPast = Boolean(s.is_past) || new Date(s.start_time).getTime() <= Date.now()
+                                                        const isBooked = !isPast && (Boolean(s.is_booked) || s.available_capacity <= 0)
+                                                        const isHeld = !isPast && !isBooked && Boolean(s.is_held)
+                                                        const disabled = isPast || isBooked || isHeld
+                                                        const chosen = selectedSlot?.slot_id === s.slot_id
+                                                        return (
+                                                          <button
+                                                            key={s.slot_id}
+                                                            type="button"
+                                                            disabled={disabled}
+                                                            onClick={() => handleSelectSlot(s, false)}
+                                                            className={cn(
+                                                              'min-h-[44px] px-3 py-2 rounded-xl border text-xs font-bold tabular-nums transition-all cursor-pointer',
+                                                              disabled
+                                                                ? 'border-neutral-200 dark:border-zinc-800 bg-neutral-100 dark:bg-zinc-900 text-neutral-400 cursor-not-allowed line-through'
+                                                                : chosen
+                                                                  ? 'bg-[#0B4F9E] text-white border-[#0B4F9E] shadow-xs ring-2 ring-[#0B4F9E]/20'
+                                                                  : 'bg-[#F8FAFD] dark:bg-zinc-900 border-neutral-200 dark:border-zinc-700 hover:border-[#0B4F9E] hover:bg-[#0B4F9E]/5 text-[#052E5C] dark:text-zinc-100'
+                                                            )}
+                                                          >
+                                                            {fmtTime(s.start_time)}
+                                                            {isHeld && <span className="block text-[9px] no-underline font-normal">Held</span>}
+                                                            {isBooked && <span className="block text-[9px] no-underline font-normal">Booked</span>}
+                                                          </button>
+                                                        )
+                                                      })}
+                                                    </div>
+                                                  </div>
+                                                )
+                                              })}
+
+                                            {!activeDateShifts.morning.length && !activeDateShifts.afternoon.length && !activeDateShifts.evening.length && (
+                                              <p className="text-xs text-neutral-500 py-3">
+                                                {isUrdu ? 'اس تاریخ پر کوئی وقت دستیاب نہیں — اوپر سے دوسری تاریخ منتخب کریں۔' : 'No open slots on this date — select another highlighted day above.'}
+                                              </p>
+                                            )}
+                                          </div>
+
+                                          {/* Inline Footer Action */}
+                                          <div className="pt-3 border-t border-neutral-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+                                            <div className="text-xs text-neutral-600 dark:text-zinc-300 tabular-nums">
+                                              {selectedSlot ? (
+                                                <span className="font-semibold text-[#052E5C] dark:text-white">
+                                                  {isUrdu ? 'منتخب وقت:' : 'Selected:'}{' '}
+                                                  <span className="text-[#0B4F9E] dark:text-sky-400">
+                                                    {fmtDayLabel(selectedSlot.slot_date)}, {fmtDateShort(selectedSlot.slot_date)} · {fmtTime(selectedSlot.start_time)}
+                                                  </span>
+                                                </span>
+                                              ) : (
+                                                <span>
+                                                  {isUrdu ? 'آگے بڑھنے کے لیے کوئی ایک وقت منتخب کریں۔' : 'Select an available time slot above to continue.'}
+                                                </span>
+                                              )}
+                                            </div>
+
+                                            <button
+                                              type="button"
+                                              disabled={!selectedSlot}
+                                              onClick={() => {
+                                                if (selectedSlot) setStage('details')
+                                              }}
+                                              className={cn(
+                                                'px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white transition-all inline-flex items-center gap-2',
+                                                selectedSlot
+                                                  ? 'bg-[#052E5C] hover:bg-[#0B4F9E] cursor-pointer shadow-xs'
+                                                  : 'bg-neutral-300 dark:bg-zinc-800 text-neutral-500 cursor-not-allowed'
+                                              )}
+                                            >
+                                              <span>{isUrdu ? 'مریض کی معلومات درج کریں' : 'Continue to Patient Info'}</span>
+                                              <ArrowRight className={cn('h-4 w-4', isRTL && 'rotate-180')} />
+                                            </button>
+                                          </div>
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
                                 </div>
-                              </div>
-                            )
-                          })}
+                              )
+                            })
+                          })()}
                         </div>
 
                         {filteredDoctors.length > INITIAL_DOCTOR_LIMIT && (
@@ -1607,233 +2037,6 @@ export function BookingWizard({ locale }: { locale: string }) {
                           </div>
                         )}
                       </div>
-                    )}
-                  </div>
-                )}
-
-                {/* ─── STEP: DATE & TIME SLOT (Split Monthly Calendar + Time Grid) ─── */}
-                {stage === 'slot' && (
-                  <div className="space-y-6">
-                    <div className="rounded-2xl border border-neutral-200/90 dark:border-zinc-800 bg-[#F8FAFD] dark:bg-zinc-900/40 p-4 flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        {selectedDoctor && <DoctorAvatar src={selectedDoctor.image_url} name={selectedDoctor.name} size="lg" />}
-                        <div className="min-w-0">
-                          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[#052E5C] dark:text-white truncate">
-                            {selectedDoctor?.name || 'Select Time'}
-                          </h2>
-                          <p className="text-xs text-neutral-500 dark:text-zinc-400 truncate mt-0.5">
-                            {selectedDoctor?.department_name} · {feeLabel(selectedDoctor?.fee_display)}
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setStage('doctor')}
-                        className="px-3.5 py-2 rounded-full border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold text-neutral-700 dark:text-zinc-200 hover:border-[#0B4F9E] hover:text-[#0B4F9E] inline-flex items-center gap-1 cursor-pointer shrink-0"
-                      >
-                        <ChevronLeft className={cn('h-3.5 w-3.5', isRTL && 'rotate-180')} />
-                        <span>{isUrdu ? 'ڈاکٹر تبدیل کریں' : 'Change Doctor'}</span>
-                      </button>
-                    </div>
-
-                    {availableDates.length === 0 ? (
-                      <div className="py-12 text-center rounded-2xl border border-dashed border-neutral-300 dark:border-zinc-800 space-y-3">
-                        <Clock className="h-7 w-7 mx-auto text-neutral-400" />
-                        <p className="text-sm font-semibold">
-                          {isUrdu ? 'اس ڈاکٹر کے لیے فی الحال کوئی وقت دستیاب نہیں ہے۔' : 'No open slots right now for this doctor.'}
-                        </p>
-                        <div className="flex items-center justify-center gap-3">
-                          <button type="button" onClick={() => setStage('doctor')} className="px-4 py-2 rounded-full bg-[#0B4F9E] text-white text-xs font-semibold cursor-pointer">
-                            {isUrdu ? 'دوسرا ڈاکٹر منتخب کریں' : 'Choose Another Doctor'}
-                          </button>
-                          <a href="tel:051111122333" className="px-4 py-2 rounded-full border border-neutral-300 text-xs font-semibold">
-                            051-111-122-333
-                          </a>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="rounded-2xl border border-neutral-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-[#121215]">
-                          <div className="px-5 py-3.5 bg-[#0B4F9E]/[0.05] dark:bg-zinc-900 border-b border-neutral-200/80 dark:border-zinc-800 flex items-center gap-2 text-sm font-bold text-[#052E5C] dark:text-white">
-                            <Calendar className="h-4 w-4 text-[#0B4F9E]" />
-                            <span>{isUrdu ? 'تاریخ اور وقت منتخب کریں' : 'Select Appointment Date & Time'}</span>
-                          </div>
-
-                          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-neutral-100 dark:divide-zinc-800">
-                            {/* Left: Interactive Monthly Calendar */}
-                            <div className="lg:col-span-5 p-5 space-y-4">
-                              <div className="flex items-center justify-between">
-                                <button
-                                  type="button"
-                                  onClick={() => shiftCalendarMonth(-1)}
-                                  aria-label="Previous month"
-                                  className="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-zinc-800 text-neutral-600 dark:text-zinc-300 cursor-pointer"
-                                >
-                                  <ChevronLeft className={cn('w-4 h-4', isRTL && 'rotate-180')} />
-                                </button>
-                                <span className="text-sm font-bold text-[#052E5C] dark:text-white">{calendarCells.label}</span>
-                                <button
-                                  type="button"
-                                  onClick={() => shiftCalendarMonth(1)}
-                                  aria-label="Next month"
-                                  className="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-zinc-800 text-neutral-600 dark:text-zinc-300 cursor-pointer"
-                                >
-                                  <ChevronRight className={cn('w-4 h-4', isRTL && 'rotate-180')} />
-                                </button>
-                              </div>
-
-                              <div className="grid grid-cols-7 gap-1 text-center">
-                                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((wd) => (
-                                  <div key={wd} className="text-[11px] font-semibold text-neutral-400 pb-1.5">
-                                    {wd}
-                                  </div>
-                                ))}
-                                {calendarCells.cells.map((cell, idx) => {
-                                  if (!cell) return <div key={`empty-${idx}`} />
-                                  const hasSlots = availableDateSet.has(cell.dateStr)
-                                  const isActive = selectedDateTab === cell.dateStr
-                                  return (
-                                    <button
-                                      key={cell.dateStr}
-                                      type="button"
-                                      disabled={!hasSlots}
-                                      onClick={() => {
-                                        setSelectedDateTab(cell.dateStr)
-                                        setSelectedSlot(null)
-                                      }}
-                                      className={cn(
-                                        'relative h-9 w-9 mx-auto rounded-full text-xs font-semibold tabular-nums flex items-center justify-center transition-all',
-                                        isActive
-                                          ? 'bg-[#0B4F9E] text-white font-bold shadow-xs cursor-pointer'
-                                          : hasSlots
-                                            ? 'text-neutral-900 dark:text-zinc-100 hover:bg-[#0B4F9E]/10 cursor-pointer'
-                                            : 'text-neutral-300 dark:text-zinc-700 cursor-not-allowed'
-                                      )}
-                                    >
-                                      {cell.day}
-                                      {hasSlots && !isActive && (
-                                        <span className="absolute bottom-1 h-1 w-1 rounded-full bg-[#0B4F9E]" />
-                                      )}
-                                    </button>
-                                  )
-                                })}
-                              </div>
-
-                              <div className="pt-2 border-t border-neutral-100 dark:border-zinc-800 flex flex-wrap gap-1.5">
-                                {availableDates.slice(0, 5).map((dStr) => (
-                                  <button
-                                    key={dStr}
-                                    type="button"
-                                    onClick={() => {
-                                      setSelectedDateTab(dStr)
-                                      setCalendarMonth(dStr.slice(0, 7))
-                                      setSelectedSlot(null)
-                                    }}
-                                    className={cn(
-                                      'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer tabular-nums',
-                                      selectedDateTab === dStr
-                                        ? 'bg-[#0B4F9E] text-white border-[#0B4F9E]'
-                                        : 'border-neutral-200 dark:border-zinc-700 text-neutral-600 dark:text-zinc-300 hover:border-[#0B4F9E]'
-                                    )}
-                                  >
-                                    {fmtDayLabel(dStr)} · {fmtDateShort(dStr)}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-
-                            {/* Right: Available Time Slots */}
-                            <div className="lg:col-span-7 p-5 space-y-5">
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-sm font-bold text-[#052E5C] dark:text-white">
-                                  {isUrdu ? 'دستیاب اوقات' : 'Available Time Slots'}
-                                </span>
-                                {selectedDateTab && (
-                                  <span className="text-xs font-medium text-neutral-500 tabular-nums">
-                                    {fmtDayLabel(selectedDateTab)}, {fmtDateShort(selectedDateTab)}
-                                  </span>
-                                )}
-                              </div>
-
-                              {[
-                                { id: 'morning', label: isUrdu ? 'صبح کی کلینک' : 'Morning', icon: Sun, items: activeDateShifts.morning },
-                                { id: 'afternoon', label: isUrdu ? 'دوپہر کی کلینک' : 'Afternoon', icon: CloudSun, items: activeDateShifts.afternoon },
-                                { id: 'evening', label: isUrdu ? 'شام کی کلینک' : 'Evening', icon: Moon, items: activeDateShifts.evening },
-                              ]
-                                .filter((sh) => sh.items.length > 0)
-                                .map((shift) => {
-                                  const ShIcon = shift.icon
-                                  return (
-                                    <div key={shift.id} className="space-y-2">
-                                      <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
-                                        <ShIcon className="h-3.5 w-3.5 text-[#0B4F9E]" />
-                                        <span>{shift.label}</span>
-                                      </div>
-                                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-                                        {shift.items.map((s) => {
-                                          const isPast = Boolean(s.is_past) || new Date(s.start_time).getTime() <= Date.now()
-                                          const isBooked = !isPast && (Boolean(s.is_booked) || s.available_capacity <= 0)
-                                          const isHeld = !isPast && !isBooked && Boolean(s.is_held)
-                                          const disabled = isPast || isBooked || isHeld
-                                          const chosen = selectedSlot?.slot_id === s.slot_id
-                                          return (
-                                            <button
-                                              key={s.slot_id}
-                                              type="button"
-                                              disabled={disabled}
-                                              onClick={() => handleSelectSlot(s, false)}
-                                              className={cn(
-                                                'min-h-[44px] px-3 py-2.5 rounded-xl border text-xs font-bold tabular-nums transition-all cursor-pointer',
-                                                disabled
-                                                  ? 'border-neutral-200 dark:border-zinc-800 bg-neutral-100 dark:bg-zinc-900 text-neutral-400 cursor-not-allowed line-through'
-                                                  : chosen
-                                                    ? 'bg-[#0B4F9E] text-white border-[#0B4F9E] shadow-xs'
-                                                    : 'bg-[#F8FAFD] dark:bg-zinc-900 border-neutral-200 dark:border-zinc-700 hover:border-[#0B4F9E] hover:bg-[#0B4F9E]/5 text-[#052E5C] dark:text-zinc-100'
-                                              )}
-                                            >
-                                              {fmtTime(s.start_time)}
-                                              {isHeld && <span className="block text-[9px] no-underline font-normal">Held</span>}
-                                              {isBooked && <span className="block text-[9px] no-underline font-normal">Booked</span>}
-                                            </button>
-                                          )
-                                        })}
-                                      </div>
-                                    </div>
-                                  )
-                                })}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Bottom Navigation Row */}
-                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                          <button
-                            type="button"
-                            onClick={() => setStage('doctor')}
-                            className="px-5 py-2.5 rounded-full border border-neutral-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold text-neutral-700 dark:text-zinc-200 hover:bg-neutral-50 dark:hover:bg-zinc-800 inline-flex items-center gap-1.5 cursor-pointer"
-                          >
-                            <ChevronLeft className={cn('h-3.5 w-3.5', isRTL && 'rotate-180')} />
-                            <span>{isUrdu ? 'واپس' : 'Back'}</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={!selectedSlot}
-                            onClick={() => {
-                              if (selectedSlot) setStage('details')
-                            }}
-                            className={cn(
-                              'px-7 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white transition-all inline-flex items-center gap-2',
-                              selectedSlot
-                                ? 'bg-[#052E5C] hover:bg-[#0B4F9E] cursor-pointer shadow-xs'
-                                : 'bg-neutral-300 dark:bg-zinc-800 text-neutral-500 cursor-not-allowed'
-                            )}
-                          >
-                            <span>{isUrdu ? 'معلومات درج کریں' : 'Continue to Details'}</span>
-                            <ArrowRight className={cn('h-4 w-4', isRTL && 'rotate-180')} />
-                          </button>
-                        </div>
-                      </>
                     )}
                   </div>
                 )}
@@ -2373,11 +2576,11 @@ export function BookingWizard({ locale }: { locale: string }) {
                       <div className="text-center">
                         <button
                           type="button"
-                          onClick={() => setStage('slot')}
+                          onClick={() => setStage('doctor')}
                           className="text-xs font-semibold text-neutral-500 hover:text-[#0B4F9E] inline-flex items-center gap-1 cursor-pointer"
                         >
                           <ChevronLeft className={cn('h-3.5 w-3.5', isRTL && 'rotate-180')} />
-                          <span>{isUrdu ? 'واپس اوقات پر جائیں' : 'Back to Time Slots'}</span>
+                          <span>{isUrdu ? 'واپس ڈاکٹر اور اوقات پر جائیں' : 'Back to Doctor & Times'}</span>
                         </button>
                       </div>
                     </div>
